@@ -18,7 +18,7 @@ are real robot descriptions shared under open licenses.
 | LEAP Hand (right) | Hand | `robots/leap-hand/` | [MuJoCo Menagerie `leap_hand`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/leap_hand) | MIT |
 | Allegro Hand v3 (right) | Hand | `robots/allegro-hand/` | [MuJoCo Menagerie `wonik_allegro`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/wonik_allegro) | BSD-2-Clause |
 | Shadow Dexterous Hand E3M5 (right) | Hand | `robots/shadow-hand/` | [MuJoCo Menagerie `shadow_hand`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/shadow_hand) | Apache-2.0 |
-| Open Duck Mini | Legged | | Coming soon | |
+| Open Duck Mini v2 | Biped | `robots/open-duck-mini/` | [Open_Duck_Mini `mini_bdx/robots/open_duck_mini_v2`](https://github.com/apirrone/Open_Duck_Mini/tree/main/mini_bdx/robots/open_duck_mini_v2) | Apache-2.0 |
 | LeKiwi | Mobile arm | | Coming soon | |
 
 Robot and company names are used only to say what each model is. This site
@@ -68,7 +68,8 @@ python3 -m http.server 8000 --directory /tmp/site
    - From a MuJoCo (MJCF) model: `pip install mujoco`, then
      `python3 tools/mjcf_to_urdf.py model.xml <outDir> <name>` and
      `node tools/compress-glb.mjs <outDir>/meshes`.
-     `tools/build-menagerie-robots.sh` rebuilds all the MuJoCo Menagerie robots.
+     `tools/build-menagerie-robots.sh` rebuilds all the MuJoCo Menagerie robots, and
+     `tools/build-open-duck-mini.sh` rebuilds Open Duck Mini v2.
 2. Copy one of `robots/<name>/` (for example `robots/panda/`) and edit
    `config.js` (joint text, start pose, presets, collision settings) and the
    text in `index.html`.

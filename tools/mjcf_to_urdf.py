@@ -1,6 +1,6 @@
 """Turn a MuJoCo (MJCF) robot model into a URDF + raw GLB meshes for the viewer.
 
-The site viewer reads URDF (urdf-loader). The models from MuJoCo Menagerie are MJCF,
+The site viewer reads URDF (urdf-loader). The models from MuJoCo Menagerie and Open Duck Mini are MJCF,
 so this script loads the MJCF with the `mujoco` Python package and writes:
 
   <out>/<name>.urdf          links, joints, axes and limits
@@ -17,6 +17,7 @@ Run tools/compress-glb.mjs on <out>/meshes afterwards to weld, simplify and comp
 Usage:
   pip install mujoco
   python3 mjcf_to_urdf.py MODEL.xml OUT_DIR NAME [--mount-rpy R P Y] [--mimic CHILD=PARENT ...]
+                          [--joint-order JOINT ...]
 """
 import argparse
 import json
@@ -114,6 +115,8 @@ def main():
                     help='turn the whole model by these angles (radians, URDF rpy, applied in the world frame)')
     ap.add_argument('--mimic', nargs='*', default=[], help='CHILD=PARENT joint pairs (multiplier 1)')
     ap.add_argument('--source', default='', help='text for the header comment')
+    ap.add_argument('--joint-order', nargs='*', default=[],
+                    help='joints to write first, in this order (the viewer numbers sliders in file order)')
     a = ap.parse_args()
 
     m = mujoco.MjModel.from_xml_path(a.model)
@@ -124,6 +127,8 @@ def main():
             assert abs(m.qpos0[m.jnt_qposadr[j]]) < 1e-12, 'joint ref must be 0'
     mujoco.mj_kinematics(m, d)
     name = lambda kind, i: mujoco.mj_id2name(m, kind, i)
+    BODY, JOINT, KEY = (int(mujoco.mjtObj.mjOBJ_BODY), int(mujoco.mjtObj.mjOBJ_JOINT),
+                        int(mujoco.mjtObj.mjOBJ_KEY))
 
     # ---------- links ----------
     owner, joint_of = {}, {}
@@ -131,8 +136,10 @@ def main():
     for b in range(1, m.nbody):
         js = [j for j in range(m.body_jntadr[b], m.body_jntadr[b] + m.body_jntnum[b])
               if int(m.jnt_type[j]) in (HINGE, SLIDE)]
-        assert len(js) <= 1, f'body {name(1, b)} has {len(js)} joints'
+        assert len(js) <= 1, f'body {name(BODY, b)} has {len(js)} joints'
         if m.body_parentid[b] == 0:
+            # The root link has no joint above it in the URDF, so a joint here would be lost.
+            assert not js, f'root body {name(BODY, b)} has a hinge or slide joint'
             owner[b] = b
             roots.append(b)
         elif js:
@@ -169,7 +176,9 @@ def main():
         L = owner[m.geom_bodyid[g]]
         lp, lr = frame[L]
         local = (world - lp) @ lr
-        rgba = m.mat_rgba[m.geom_matid[g]] if m.geom_matid[g] >= 0 else m.geom_rgba[g]
+        # MuJoCo uses the geom's own rgba when it is set (not the default grey), else the material's.
+        own = not np.allclose(m.geom_rgba[g], (0.5, 0.5, 0.5, 1))
+        rgba = m.mat_rgba[m.geom_matid[g]] if m.geom_matid[g] >= 0 and not own else m.geom_rgba[g]
         if rgba[3] <= 0:
             continue
         key = tuple(np.round(rgba, 4))
@@ -185,7 +194,7 @@ def main():
             continue
         prims = [(np.concatenate(v[0]).astype(np.float32), np.concatenate(v[1]).ravel(), np.array(k))
                  for k, v in per_link[b].items()]
-        write_glb(os.path.join(a.out, 'meshes', f'{name(1, b)}.glb'), prims)
+        write_glb(os.path.join(a.out, 'meshes', f'{name(BODY, b)}.glb'), prims)
         has_mesh.add(b)
 
     # ---------- URDF ----------
@@ -201,7 +210,7 @@ def main():
     if mount:
         out.append('  <link name="mount"/>')
     for b in links:
-        n = name(1, b)
+        n = name(BODY, b)
         if b in has_mesh:
             out += [f'  <link name="{n}">', '    <visual>', '      <origin xyz="0 0 0" rpy="0 0 0"/>',
                     f'      <geometry><mesh filename="meshes/{n}.glb"/></geometry>', '    </visual>', '  </link>']
@@ -209,11 +218,12 @@ def main():
             out.append(f'  <link name="{n}"/>')
     if mount:
         out += ['  <joint name="mount_joint" type="fixed">', '    <parent link="mount"/>',
-                f'    <child link="{name(1, roots[0])}"/>',
+                f'    <child link="{name(BODY, roots[0])}"/>',
                 '    <origin xyz="0 0 0" rpy="{}"/>'.format(' '.join(fmt(v) for v in rpy_from_matrix(root_rot))), '  </joint>']
-    for b in links:
-        if b not in joint_of:
-            continue
+    first = {n: i for i, n in enumerate(a.joint_order)}
+    assert all(mujoco.mj_name2id(m, JOINT, n) >= 0 for n in first), 'unknown joint in --joint-order'
+    ordered = sorted((b for b in links if b in joint_of), key=lambda b: first.get(name(JOINT, joint_of[b]), len(first)))
+    for b in ordered:
         j = joint_of[b]
         P = owner[m.body_parentid[b]]
         pp, pr = frame[P]
@@ -228,11 +238,11 @@ def main():
             lo, hi = m.jnt_range[j]
         else:
             # A URDF slider needs limits. One full turn for a hinge; a slide joint must have a range.
-            assert jt == 'revolute', f'slide joint {name(3, j)} has no range'
+            assert jt == 'revolute', f'slide joint {name(JOINT, j)} has no range'
             lo, hi = -math.pi, math.pi
-        jn = name(3, j)
-        out += [f'  <joint name="{jn}" type="{jt}">', f'    <parent link="{name(1, P)}"/>',
-                f'    <child link="{name(1, b)}"/>',
+        jn = name(JOINT, j)
+        out += [f'  <joint name="{jn}" type="{jt}">', f'    <parent link="{name(BODY, P)}"/>',
+                f'    <child link="{name(BODY, b)}"/>',
                 '    <origin xyz="{}" rpy="{}"/>'.format(' '.join(fmt(v) for v in xyz), ' '.join(fmt(v) for v in rpy)),
                 '    <axis xyz="{}"/>'.format(' '.join(fmt(v) for v in axis)),
                 f'    <limit lower="{fmt(lo)}" upper="{fmt(hi)}" effort="0" velocity="0"/>']
@@ -247,9 +257,9 @@ def main():
     print(f'{a.name}: {len(links)} links, {njoints} movable joints, {len(has_mesh)} mesh files, {tri_total} triangles')
     # Keyframes, for presets: joint name -> value
     for k in range(m.nkey):
-        vals = {name(3, j): round(float(m.key_qpos[k][m.jnt_qposadr[j]]), 5)
+        vals = {name(JOINT, j): round(float(m.key_qpos[k][m.jnt_qposadr[j]]), 5)
                 for j in range(m.njnt) if int(m.jnt_type[j]) in (HINGE, SLIDE)}
-        print('  key', name(8, k), json.dumps(vals))
+        print('  key', name(KEY, k), json.dumps(vals))
 
 
 if __name__ == '__main__':
