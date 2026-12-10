@@ -164,6 +164,8 @@ def main():
         faces = m.mesh_face[fa:fa + fn].astype(np.uint32)
         R = d.geom_xmat[g].reshape(3, 3)
         world = verts @ R.T + d.geom_xpos[g]
+        if m.geom_bodyid[g] == 0:
+            continue  # mesh on the world body (scene), not part of the robot
         L = owner[m.geom_bodyid[g]]
         lp, lr = frame[L]
         local = (world - lp) @ lr
@@ -222,7 +224,12 @@ def main():
         axis = cr.T @ d.xaxis[j]
         axis /= np.linalg.norm(axis)
         jt = 'revolute' if int(m.jnt_type[j]) == HINGE else 'prismatic'
-        lo, hi = m.jnt_range[j] if m.jnt_limited[j] else (-math.pi, math.pi)
+        if m.jnt_limited[j]:
+            lo, hi = m.jnt_range[j]
+        else:
+            # A URDF slider needs limits. One full turn for a hinge; a slide joint must have a range.
+            assert jt == 'revolute', f'slide joint {name(3, j)} has no range'
+            lo, hi = -math.pi, math.pi
         jn = name(3, j)
         out += [f'  <joint name="{jn}" type="{jt}">', f'    <parent link="{name(1, P)}"/>',
                 f'    <child link="{name(1, b)}"/>',

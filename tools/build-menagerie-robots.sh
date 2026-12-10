@@ -20,7 +20,8 @@ build() {
   rm -rf "$out/meshes" "$out/$name.urdf"
   mkdir -p "$out"
   python3 "$HERE/mjcf_to_urdf.py" "$MEN/$model" "$out" "$name" --source "mujoco_menagerie/$model" "$@"
-  node "$HERE/compress-glb.mjs" "$out/meshes" 0 "$err" | tail -n 1
+  log=$(node "$HERE/compress-glb.mjs" "$out/meshes" 0 "$err")
+  echo "$log" | tail -n 1
 }
 
 build panda        franka_emika_panda/panda.xml 0.0008 --mimic finger_joint2=finger_joint1

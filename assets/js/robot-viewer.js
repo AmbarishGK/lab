@@ -33,17 +33,17 @@ const isDark = () => document.documentElement.getAttribute('data-theme') === 'da
  * @param {HTMLElement} o.sliders     element to put the joint sliders in
  * @param {HTMLElement} o.status      loading / error message element
  * @param {string}      o.urdf        URL of the URDF file (relative to the page)
- * @param {object}      o.joints      { urdfJointName: { label, help } }
+ * @param {object}      o.joints      { urdfJointName: { label, help, group } }; group adds a heading above the slider
  * @param {Array}       o.presets     [{ id, label, values: { jointName: radians } }]
  * @param {HTMLElement} o.presetBar   element to put preset buttons in
- * @param {HTMLElement} o.resetButton button that returns every joint to 0
+ * @param {HTMLElement} o.resetButton button that returns every joint to the start pose (o.home, or 0)
  * @param {HTMLElement} o.resetView   button that returns the camera to the start view
  * @param {number[]}    o.viewDir     camera direction from the robot, in three.js (Y-up) axes
  * @param {HTMLElement} [o.note]      message shown in the 3D view when a move is stopped
  * @param {HTMLElement} [o.dofCount]  element that shows how many joints (DOF) the robot has
  * @param {HTMLInputElement} [o.collisionToggle]  checkbox: stop moves that make the robot hit itself or the floor
  * @param {HTMLInputElement} [o.numbersToggle]    checkbox: show joint numbers in the 3D view
- * @param {object}      [o.collision] { voxel, ignore } passed to createCollisionChecker
+ * @param {object}      [o.collision] { voxel, ignore, floor, floorMargin } passed to createCollisionChecker
  * @param {object}      [o.linkLabels] { urdfLinkName: 'plain name' } used in messages
  * @param {object}      [o.home]      start pose { jointName: value }, also used by the Reset button (default: all 0)
  * @param {boolean}     [o.meshColors] use the colors stored in the GLB meshes instead of the URDF material colors
@@ -178,11 +178,12 @@ export function createRobotViewer(o) {
   };
   manager.onLoad = () => {
     if (loadFailed || !robot) return;
-    frameRobot();
+    // Measure at the start pose, even if a slider was moved while the meshes were loading.
+    atStartPose(frameRobot);
     // Build the collision check after the first frame is on screen (it takes a moment on phones).
     setTimeout(() => {
       try {
-        checker = createCollisionChecker(robot, o.collision || {});
+        checker = atStartPose(() => createCollisionChecker(robot, o.collision || {}));
       } catch (err) {
         console.warn('Collision check is off: could not build it.', err);
         checker = null;
@@ -203,6 +204,21 @@ export function createRobotViewer(o) {
     loadFailed = true;
     setStatus('Could not load the robot model. Check your connection and reload the page.', true);
   });
+
+  // Run fn with every joint at the start pose, then put the joints back where they were.
+  function atStartPose(fn) {
+    const was = new Map();
+    for (const [name, s] of sliders) {
+      was.set(name, s.joint.angle);
+      robot.setJointValue(name, homeValue(o, s.joint));
+    }
+    try {
+      return fn();
+    } finally {
+      for (const [name, v] of was) robot.setJointValue(name, v);
+      holder.updateMatrixWorld(true);
+    }
+  }
 
   // Fit the camera and floor to the robot, at its start pose.
   let homeView = null;
@@ -412,7 +428,8 @@ export function createRobotViewer(o) {
       const lo = joint.limit.lower, hi = joint.limit.upper;
       const id = `joint-${name}`;
       // Optional headings for long joint lists (legs, arms, fingers).
-      if (info.group && info.group !== group) {
+      if (!info.group) group = null;
+      else if (info.group !== group) {
         group = info.group;
         const h = document.createElement('h3');
         h.className = 'joint-group';
@@ -521,8 +538,9 @@ export function createRobotViewer(o) {
       if (tween.leg >= tween.legs.length) tween = null;
     }
   }
-  // Does the straight move from pose a to pose b stay clear of collisions? Leaves the robot at a.
-  function pathFree(a, b, steps = 24) {
+  // Does the straight move from pose a to pose b stay clear of collisions?
+  // Leaves the robot at pose a. 12 steps is enough for the presets and keeps phones quick.
+  function pathFree(a, b, steps = 12) {
     let free = true;
     for (let i = 1; i <= steps && free; i++) {
       const t = i / steps;
@@ -550,6 +568,7 @@ export function createRobotViewer(o) {
     if (blocking() && !checker.collides() && !pathFree(from, to) && pathFree(from, home) && pathFree(home, to)) {
       legs = [[from, home], [home, to]];
     }
+    for (const name of sliders.keys()) robot.setJointValue(name, from[name]);
     tween = { legs, leg: 0, ms: legs.length > 1 ? 550 : 700, start: null };
     requestRender();
   }
