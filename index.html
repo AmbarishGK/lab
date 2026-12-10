@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robot Lab | Ambarish G K</title>
+  <meta name="description" content="Open-source robots you can explore in the browser. Move each joint and see how the robot works.">
+  <link rel="canonical" href="https://ambarishgk.me/lab/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Robot Lab | Ambarish G K">
+  <meta property="og:description" content="Open-source robots you can explore in the browser. Move each joint and see how the robot works.">
+  <meta property="og:url" content="https://ambarishgk.me/lab/">
+  <meta property="og:image" content="https://ambarishgk.me/lab/assets/img/so101-card.png">
+  <meta name="theme-color" content="#f5f6fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <script>
+    (function () {
+      var s = null;
+      try { s = localStorage.getItem('theme'); } catch (_) { }
+      if (s === 'dark' || (!s && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="preload" href="vendor/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <a class="logo" href="./">AGK<span>Lab</span></a>
+    <nav class="site-nav" id="nav" aria-label="Main">
+      <a href="./" aria-current="page">Robots</a>
+      <a href="about.html">About</a>
+      <a href="https://ambarishgk.me/">Portfolio ↗</a>
+    </nav>
+    <div class="right-ctas">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Current theme: Light. Switch to dark">🌞</button>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main id="content">
+    <section class="page-intro">
+      <h1>Robot Lab</h1>
+      <p>Open real robot models in your browser. Move each joint with a slider and see how the robot works.</p>
+    </section>
+
+    <section class="section" aria-labelledby="robots-title">
+      <h2 id="robots-title" class="visually-hidden">Robots</h2>
+      <ul class="robot-grid" role="list" style="list-style:none;padding:0;margin:0">
+        <li class="card robot-card is-available">
+          <div class="card-media"><img src="assets/img/so101-card.webp" width="800" height="600" alt="SO-101 robot arm, yellow 3D printed parts and dark servo motors"></div>
+          <h3><a class="stretched" href="robots/so101/">SO-101 robot arm</a></h3>
+          <p>Open-source arm with five joints and a gripper, used with Hugging Face LeRobot.</p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">6 joints</span></div>
+        </li>
+        <li class="card robot-card is-soon">
+          <div class="card-media" aria-hidden="true"><span class="placeholder">ODM</span></div>
+          <h3>Open Duck Mini</h3>
+          <p>Small open-source walking robot inspired by the Disney BDX droids.</p>
+          <div class="card-foot"><span class="badge badge-soon">Coming soon</span></div>
+        </li>
+        <li class="card robot-card is-soon">
+          <div class="card-media" aria-hidden="true"><span class="placeholder">LK</span></div>
+          <h3>LeKiwi</h3>
+          <p>Mobile robot: an SO-101 arm on a three-wheel base.</p>
+          <div class="card-foot"><span class="badge badge-soon">Coming soon</span></div>
+        </li>
+        <li class="card robot-card is-soon">
+          <div class="card-media" aria-hidden="true"><span class="placeholder">G1</span></div>
+          <h3>Unitree G1</h3>
+          <p>Humanoid robot by Unitree Robotics.</p>
+          <div class="card-foot"><span class="badge badge-soon">Coming soon</span></div>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>The robots on this site come from open-source projects. Each robot page credits the original project and its license.</p>
+    <p>&copy; <span id="year">2026</span> Ambarish G K · <a href="https://ambarishgk.me/">ambarishgk.me</a></p>
+  </footer>
+</body>
+</html>
