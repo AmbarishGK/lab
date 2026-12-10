@@ -1,0 +1,1 @@
+/*! lab-vendor.min.js: three.js r187 (MIT, three.js authors), three.js addons OrbitControls, GLTFLoader, STLLoader, ColladaLoader (MIT), meshoptimizer decoder 1.1 (MIT, Copyright (C) 2016-2026 Arseny Kapoulkine), urdf-loader 0.13.1 (Apache-2.0, Copyright 2020 California Institute of Technology). Full license texts: vendor/licenses/. Build steps: vendor/README.md */

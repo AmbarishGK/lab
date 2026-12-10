@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About | Robot Lab</title>
+  <meta name="description" content="Open-source robots you can explore in the browser. Built by Ambarish G K.">
+  <link rel="canonical" href="https://ambarishgk.me/lab/about.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="About | Robot Lab">
+  <meta property="og:description" content="Open-source robots you can explore in the browser. Built by Ambarish G K.">
+  <meta property="og:url" content="https://ambarishgk.me/lab/about.html">
+  <meta property="og:image" content="https://ambarishgk.me/lab/assets/img/so101-card.png">
+  <meta name="theme-color" content="#f5f6fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <script>
+    (function () {
+      var s = null;
+      try { s = localStorage.getItem('theme'); } catch (_) { }
+      if (s === 'dark' || (!s && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="preload" href="vendor/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <a class="logo" href="./">AGK<span>Lab</span></a>
+    <nav class="site-nav" id="nav" aria-label="Main">
+      <a href="./">Robots</a>
+      <a href="about.html" aria-current="page">About</a>
+      <a href="https://ambarishgk.me/">Portfolio ↗</a>
+    </nav>
+    <div class="right-ctas">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Current theme: Light. Switch to dark">🌞</button>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main id="content">
+    <article class="prose">
+      <section class="page-intro">
+        <h1>About</h1>
+        <p>Open-source robots you can explore in the browser. Built by Ambarish G K.</p>
+      </section>
+
+      <h2>What this is</h2>
+      <p>Each robot here is a real robot model, loaded from the same URDF file that engineers use in simulation and in ROS. You can turn the view, move every joint with a slider, and read what each joint does.</p>
+      <p>Everything runs in your browser. There is no login, no cookies, and no server.</p>
+
+      <h2>Where the robots come from</h2>
+      <p>The robots come from open-source projects. Each robot page has a credit box with the original project, a link, and the license. If a model was changed for this site, for example to make the files smaller, the change is written down next to the files.</p>
+
+      <h2>What comes next</h2>
+      <p>More open-source robots are on the way. Later I will also add robots that I build myself.</p>
+
+      <h2>Built with</h2>
+      <ul>
+        <li><a href="https://threejs.org/">three.js</a> for 3D (MIT license)</li>
+        <li><a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> by Garrett Johnson to read URDF files (Apache License 2.0)</li>
+        <li><a href="https://rsms.me/inter/">Inter</a> font (SIL Open Font License 1.1)</li>
+      </ul>
+      <p>Source code: <a href="https://github.com/AmbarishGK/lab">github.com/AmbarishGK/lab</a>. More about me: <a href="https://ambarishgk.me/">ambarishgk.me</a>.</p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>The robots on this site come from open-source projects. Each robot page credits the original project and its license.</p>
+    <p>&copy; <span id="year">2026</span> Ambarish G K · <a href="https://ambarishgk.me/">ambarishgk.me</a></p>
+  </footer>
+</body>
+</html>

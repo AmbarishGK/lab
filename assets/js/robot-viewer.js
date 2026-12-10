@@ -1,0 +1,369 @@
+// Robot viewer: loads a URDF with urdf-loader and three.js, builds one slider per joint.
+// Plain ES module, no build step. Third-party code lives in vendor/.
+import {
+  Scene, PerspectiveCamera, WebGLRenderer, Color, Group, Box3, Vector3,
+  HemisphereLight, DirectionalLight, Mesh, PlaneGeometry, ShadowMaterial, GridHelper,
+  MeshStandardMaterial, LoadingManager, PCFShadowMap, SRGBColorSpace,
+  OrbitControls, GLTFLoader, MeshoptDecoder, URDFLoader
+} from '../../vendor/lab-vendor.min.js';
+
+const DEG = 180 / Math.PI;
+const fmtDeg = (rad) => {
+  const d = rad * DEG;
+  return (Math.abs(d) < 0.05 ? 0 : d).toFixed(1) + '°';
+};
+const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+
+/**
+ * @param {object} o
+ * @param {HTMLElement} o.viewport    element that holds the canvas
+ * @param {HTMLElement} o.sliders     element to put the joint sliders in
+ * @param {HTMLElement} o.status      loading / error message element
+ * @param {string}      o.urdf        URL of the URDF file (relative to the page)
+ * @param {object}      o.joints      { urdfJointName: { label, help } }
+ * @param {Array}       o.presets     [{ id, label, values: { jointName: radians } }]
+ * @param {HTMLElement} o.presetBar   element to put preset buttons in
+ * @param {HTMLElement} o.resetButton button that returns every joint to 0
+ * @param {HTMLElement} o.resetView   button that returns the camera to the start view
+ * @param {number[]}    o.viewDir     camera direction from the robot, in three.js (Y-up) axes
+ */
+export function createRobotViewer(o) {
+  const setStatus = (text, isError = false) => {
+    o.status.textContent = text;
+    o.status.hidden = !text;
+    o.status.classList.toggle('is-error', isError);
+  };
+
+  // ---------- renderer ----------
+  let renderer;
+  try {
+    renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  } catch (err) {
+    setStatus('Your browser could not start 3D graphics (WebGL). Try another browser or device.', true);
+    return null;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = SRGBColorSpace;
+  renderer.setClearColor(0x000000, 0);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+  renderer.domElement.setAttribute('aria-label', '3D view of the robot. Drag to turn, pinch or scroll to zoom.');
+  renderer.domElement.setAttribute('role', 'img');
+  o.viewport.prepend(renderer.domElement);
+
+  // ---------- scene ----------
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(40, 1, 0.01, 20);
+  const hemi = new HemisphereLight(0xffffff, 0x8a8f9c, 1.6);
+  scene.add(hemi);
+  const key = new DirectionalLight(0xffffff, 2.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.bias = -0.0005;
+  scene.add(key, key.target);
+  const fill = new DirectionalLight(0xffffff, 0.6);
+  scene.add(fill);
+
+  const shadowMat = new ShadowMaterial({ opacity: 0.18 });
+  const ground = new Mesh(new PlaneGeometry(4, 4), shadowMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+  let grid = null;
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.12;
+  controls.screenSpacePanning = true;
+  controls.maxPolarAngle = Math.PI * 0.495; // do not go under the floor
+
+  // ---------- render on demand (keeps phones cool and smooth) ----------
+  let frameReq = 0;
+  let tween = null;
+  const requestRender = () => { if (!frameReq) frameReq = requestAnimationFrame(frame); };
+  function frame(now) {
+    frameReq = 0;
+    if (tween) stepTween(now);
+    const moving = controls.update();
+    renderer.render(scene, camera);
+    if (moving || tween) requestRender();
+  }
+  controls.addEventListener('change', requestRender);
+
+  const resize = () => {
+    const w = o.viewport.clientWidth, h = o.viewport.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    requestRender();
+  };
+  new ResizeObserver(resize).observe(o.viewport);
+
+  // ---------- theme ----------
+  function applyTheme() {
+    const dark = isDark();
+    shadowMat.opacity = dark ? 0.4 : 0.18;
+    hemi.groundColor.set(dark ? 0x4a4f5c : 0x8a8f9c);
+    if (grid) {
+      grid.material.color = new Color(dark ? 0x4a5062 : 0xc9cfdc);
+      grid.material.opacity = dark ? 0.5 : 0.6;
+    }
+    requestRender();
+  }
+  new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // ---------- loading ----------
+  const manager = new LoadingManager();
+  const gltf = new GLTFLoader(manager);
+  gltf.setMeshoptDecoder(MeshoptDecoder);
+  const loader = new URDFLoader(manager);
+  loader.parseCollision = false;
+  // Meshes are GLB (converted from the upstream STL files, see SOURCE.md).
+  loader.loadMeshCb = (path, _manager, urdfMaterial, done) => {
+    gltf.load(path, (res) => {
+      // URDF colors are written as sRGB values; urdf-loader stores them as-is.
+      const c = urdfMaterial ? urdfMaterial.color : new Color(0.8, 0.8, 0.8);
+      const color = new Color().setRGB(c.r, c.g, c.b, SRGBColorSpace);
+      res.scene.traverse((m) => {
+        if (!m.isMesh) return;
+        m.material = new MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05, flatShading: true });
+        m.castShadow = true;
+      });
+      done(res.scene);
+    }, undefined, (err) => done(null, err));
+  };
+
+  let robot = null;
+  let loadFailed = false;
+  const holder = new Group();
+  holder.rotation.x = -Math.PI / 2; // URDF is Z-up, three.js is Y-up
+  scene.add(holder);
+  const sliders = new Map();       // joint name -> { joint, input, output }
+  const jointMeshes = new Map();   // joint name -> meshes that move with this joint's own link
+
+  manager.onProgress = (_url, loaded, total) => {
+    if (!loadFailed) setStatus(`Loading model… ${loaded} of ${total} files`);
+  };
+  manager.onError = (url) => {
+    loadFailed = true;
+    setStatus('Could not load the robot model. Check your connection and reload the page.', true);
+    console.error('Failed to load', url);
+  };
+  manager.onLoad = () => {
+    if (loadFailed || !robot) return;
+    frameRobot();
+    setStatus('');
+    o.viewport.classList.add('is-ready');
+    requestRender();
+  };
+
+  setStatus('Loading model…');
+  loader.load(o.urdf, (r) => {
+    robot = r;
+    holder.add(robot);
+    buildSliders();
+  }, undefined, () => {
+    loadFailed = true;
+    setStatus('Could not load the robot model. Check your connection and reload the page.', true);
+  });
+
+  // Fit the camera and floor to the robot, at the zero pose.
+  let homeView = null;
+  function frameRobot() {
+    holder.updateMatrixWorld(true);
+    const box = new Box3().setFromObject(holder);
+    holder.position.y -= box.min.y;                  // stand on the floor
+    holder.updateMatrixWorld(true);
+    box.setFromObject(holder);
+    const size = box.getSize(new Vector3());
+    const center = box.getCenter(new Vector3());
+    const radius = Math.max(size.x, size.y, size.z);
+
+    grid = new GridHelper(radius * 4, 16);
+    grid.material.transparent = true;
+    grid.material.depthWrite = false;
+    scene.add(grid);
+    ground.scale.setScalar(radius * 2);
+
+    key.position.set(radius * 1.5, radius * 3, radius * 2);
+    key.target.position.set(center.x, 0, center.z);
+    const s = key.shadow.camera;
+    s.left = s.bottom = -radius * 1.6; s.right = s.top = radius * 1.6;
+    s.near = 0.01; s.far = radius * 8;
+    s.updateProjectionMatrix();
+    fill.position.set(-radius * 2, radius, -radius);
+
+    const target = new Vector3(center.x, size.y * 0.42, center.z);
+    const dir = new Vector3(...(o.viewDir || [1, 0.6, 1])).normalize();
+    const dist = radius / Math.tan((camera.fov * Math.PI / 180) / 2) * 0.78;
+    homeView = { target, pos: target.clone().addScaledVector(dir, dist) };
+    controls.minDistance = radius * 0.6;
+    controls.maxDistance = radius * 8;
+    camera.near = radius / 100; camera.far = radius * 40;
+    camera.updateProjectionMatrix();
+    resetView();
+    applyTheme();
+  }
+  function resetView() {
+    if (!homeView) return;
+    camera.position.copy(homeView.pos);
+    controls.target.copy(homeView.target);
+    controls.update();
+    requestRender();
+  }
+
+  // ---------- sliders ----------
+  function movableJoints() {
+    // Tree order, from the base out to the tip.
+    const list = [];
+    robot.traverse((c) => {
+      if (c.isURDFJoint && c.jointType !== 'fixed' && !c.isURDFMimicJoint) list.push(c);
+    });
+    return list;
+  }
+
+  function collectLinkMeshes(joint) {
+    // Meshes of the link this joint moves, but not of the links further out.
+    const out = [];
+    const walk = (node) => {
+      for (const ch of node.children) {
+        if (ch.isURDFJoint) continue;
+        if (ch.isMesh) out.push(ch);
+        walk(ch);
+      }
+    };
+    joint.children.filter((c) => c.isURDFLink).forEach(walk);
+    return out;
+  }
+
+  function highlight(name, on) {
+    // Meshes may still be loading on the first touch, so collect lazily.
+    let list = jointMeshes.get(name);
+    if (!list || !list.length) { list = collectLinkMeshes(robot.joints[name]); jointMeshes.set(name, list); }
+    const em = isDark() ? 0x6f8fe0 : 0x3c58a6;
+    list.forEach((m) => { m.material.emissive.setHex(on ? em : 0x000000); m.material.emissiveIntensity = on ? 0.35 : 0; });
+    requestRender();
+  }
+
+  function setJoint(name, rad, fromSlider = false) {
+    const s = sliders.get(name);
+    if (!s) return;
+    const lo = s.joint.limit.lower, hi = s.joint.limit.upper;
+    const v = Math.min(hi, Math.max(lo, rad));
+    robot.setJointValue(name, v);
+    if (!fromSlider) s.input.value = String(v);
+    s.output.textContent = fmtDeg(v);
+    s.input.setAttribute('aria-valuetext', `${(v * DEG).toFixed(1)} degrees`);
+    requestRender();
+  }
+
+  function buildSliders() {
+    o.sliders.textContent = '';
+    for (const joint of movableJoints()) {
+      const name = joint.name;
+      const info = (o.joints && o.joints[name]) || {};
+      const lo = joint.limit.lower, hi = joint.limit.upper;
+      const id = `joint-${name}`;
+
+      const row = document.createElement('div');
+      row.className = 'joint';
+      row.innerHTML = `
+        <div class="joint-top">
+          <label for="${id}"><span class="joint-label"></span> <code class="joint-name"></code></label>
+          <output for="${id}" class="joint-value">0.0°</output>
+        </div>
+        <input type="range" id="${id}" step="any">
+        <div class="joint-limits" aria-hidden="true"><span></span><span></span></div>`;
+      row.querySelector('.joint-label').textContent = info.label || name;
+      row.querySelector('.joint-name').textContent = name;
+      const [loEl, hiEl] = row.querySelectorAll('.joint-limits span');
+      loEl.textContent = fmtDeg(lo);
+      hiEl.textContent = fmtDeg(hi);
+
+      const input = row.querySelector('input');
+      // Exact URDF limits, in radians. Degrees are for display only.
+      input.min = String(lo);
+      input.max = String(hi);
+      input.value = String(Math.min(hi, Math.max(lo, 0)));
+      input.dataset.joint = name;
+      if (info.help) input.title = info.help;
+      const output = row.querySelector('output');
+      sliders.set(name, { joint, input, output });
+
+      input.addEventListener('input', () => { stopTween(); setJoint(name, parseFloat(input.value), true); });
+      // step="any" keeps the exact limits; give the keyboard 1° and 10° steps.
+      input.addEventListener('keydown', (e) => {
+        const cur = parseFloat(input.value);
+        const one = 1 / DEG, ten = 10 / DEG;
+        const map = { ArrowRight: one, ArrowUp: one, ArrowLeft: -one, ArrowDown: -one, PageUp: ten, PageDown: -ten };
+        let next = null;
+        if (e.key in map) next = cur + map[e.key];
+        else if (e.key === 'Home') next = lo;
+        else if (e.key === 'End') next = hi;
+        if (next === null) return;
+        e.preventDefault();
+        stopTween();
+        setJoint(name, next);
+      });
+      const on = () => highlight(name, true), off = () => highlight(name, false);
+      input.addEventListener('focus', on);
+      input.addEventListener('blur', off);
+      input.addEventListener('pointerenter', on);
+      input.addEventListener('pointerleave', () => { if (document.activeElement !== input) off(); });
+
+      o.sliders.appendChild(row);
+      setJoint(name, parseFloat(input.value));
+    }
+    buildPresets();
+  }
+
+  // ---------- presets and reset ----------
+  function stopTween() { tween = null; }
+  function stepTween(now) {
+    if (tween.start === null) tween.start = now;
+    const t = Math.min(1, (now - tween.start) / tween.ms);
+    const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    for (const [name, [a, b]] of tween.pairs) setJoint(name, a + (b - a) * e);
+    if (t >= 1) tween = null;
+  }
+  function goTo(values) {
+    const pairs = new Map();
+    for (const [name, s] of sliders) {
+      const target = name in values ? values[name] : 0;
+      pairs.set(name, [parseFloat(s.input.value), target]);
+    }
+    if (reducedMotion()) {
+      for (const [name, [, b]] of pairs) setJoint(name, b);
+      return;
+    }
+    tween = { pairs, ms: 700, start: null };
+    requestRender();
+  }
+  function buildPresets() {
+    if (!o.presetBar) return;
+    o.presetBar.textContent = '';
+    for (const p of o.presets || []) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'button-outline';
+      b.textContent = p.label;
+      b.dataset.preset = p.id;
+      b.addEventListener('click', () => goTo(p.values));
+      o.presetBar.appendChild(b);
+    }
+  }
+  if (o.resetButton) o.resetButton.addEventListener('click', () => goTo({}));
+  if (o.resetView) o.resetView.addEventListener('click', resetView);
+
+  const api = {
+    get robot() { return robot; },
+    setJoint, goTo, resetView,
+    jointNames: () => [...sliders.keys()],
+    // Hide the floor grid and shadow, for clean images of the robot.
+    showStage: (on) => { if (grid) grid.visible = on; ground.visible = on; requestRender(); },
+    render: () => renderer.render(scene, camera),
+  };
+  return api;
+}

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SO-101 robot arm | Robot Lab</title>
+  <meta name="description" content="Move the joints of the open-source SO-101 robot arm in your browser and see how it works.">
+  <link rel="canonical" href="https://ambarishgk.me/lab/robots/so101/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SO-101 robot arm | Robot Lab">
+  <meta property="og:description" content="Move the joints of the open-source SO-101 robot arm in your browser and see how it works.">
+  <meta property="og:url" content="https://ambarishgk.me/lab/robots/so101/">
+  <meta property="og:image" content="https://ambarishgk.me/lab/assets/img/so101-card.png">
+  <meta name="theme-color" content="#f5f6fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <script>
+    (function () {
+      var s = null;
+      try { s = localStorage.getItem('theme'); } catch (_) { }
+      if (s === 'dark' || (!s && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="preload" href="../../vendor/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <link rel="stylesheet" href="../../assets/css/robot.css">
+  <link rel="modulepreload" href="../../vendor/lab-vendor.min.js">
+  <link rel="modulepreload" href="../../assets/js/robot-viewer.js">
+  <script src="../../assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <a class="logo" href="../../">AGK<span>Lab</span></a>
+    <nav class="site-nav" id="nav" aria-label="Main">
+      <a href="../../">Robots</a>
+      <a href="../../about.html">About</a>
+      <a href="https://ambarishgk.me/">Portfolio ↗</a>
+    </nav>
+    <div class="right-ctas">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Current theme: Light. Switch to dark">🌞</button>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main id="content">
+    <p class="crumbs"><a href="../../">Robots</a> / SO-101</p>
+    <div class="robot-head">
+      <h1>SO-101 robot arm</h1>
+      <p>An open-source robot arm with five joints and a gripper. Move each joint with the sliders and watch the arm respond.</p>
+    </div>
+
+    <div class="robot-layout">
+      <div class="card viewer" id="viewport">
+        <div class="viewer-status" id="status" role="status" aria-live="polite">Loading model…</div>
+        <noscript><div class="viewer-status">The 3D view needs JavaScript.</div></noscript>
+        <div class="viewer-bar">
+          <span class="viewer-hint">Drag to turn · Pinch or scroll to zoom · Two fingers or right-drag to pan</span>
+          <button type="button" class="button-outline" id="resetView">Reset view</button>
+        </div>
+      </div>
+
+      <section class="card controls" aria-labelledby="joints-title">
+        <h2 id="joints-title">Joints</h2>
+        <div id="sliders"></div>
+        <div class="pose-actions">
+          <span class="label">Poses</span>
+          <button type="button" class="button" id="resetPose">Reset</button>
+          <div class="preset-bar" id="presets"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="info-grid">
+      <section class="card" aria-labelledby="seeing">
+        <h2 id="seeing">What you are seeing</h2>
+        <p>This is the SO-101, a low-cost robot arm that people build at home from 3D printed parts. It is used with Hugging Face LeRobot to teach robots new tasks from examples.</p>
+        <p>The yellow parts are 3D printed. The dark boxes are the servo motors, one in each joint. The model is loaded from a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+        <p>The slider limits come straight from that file, so the arm here can only move as far as the URDF allows.</p>
+      </section>
+
+      <section class="card" aria-labelledby="try">
+        <h2 id="try">Try this</h2>
+        <ul>
+          <li>Move <strong>shoulder_pan</strong>. Everything above it turns too. Each joint carries all the joints after it. This is called a kinematic chain.</li>
+          <li>Move <strong>shoulder_lift</strong> and <strong>elbow_flex</strong> together to reach forward or down to the table.</li>
+          <li>Push any slider to its end. It stops at the joint limit from the URDF.</li>
+          <li>Open the gripper, then turn <strong>wrist_roll</strong>. The jaw turns with the wrist.</li>
+          <li>Pick a pose, then try to make it again by hand.</li>
+        </ul>
+      </section>
+
+      <section class="card span-2" aria-labelledby="each-joint">
+        <h2 id="each-joint">What each joint does</h2>
+        <table class="joint-table">
+          <tbody>
+            <tr><th scope="row">shoulder_pan</th><td>Base rotation. Turns the whole arm left and right around the vertical axis.</td></tr>
+            <tr><th scope="row">shoulder_lift</th><td>Shoulder. Swings the upper arm forward and back, which raises or lowers the arm.</td></tr>
+            <tr><th scope="row">elbow_flex</th><td>Elbow. Bends the lower arm relative to the upper arm.</td></tr>
+            <tr><th scope="row">wrist_flex</th><td>Wrist pitch. Tilts the gripper up and down.</td></tr>
+            <tr><th scope="row">wrist_roll</th><td>Wrist roll. Spins the gripper around its own long axis.</td></tr>
+            <tr><th scope="row">gripper</th><td>Gripper. Swings the moving jaw open and closed against the fixed jaw.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card credit span-2" aria-labelledby="credits">
+        <h2 id="credits">Credits</h2>
+        <dl>
+          <dt>Project</dt>
+          <dd>Standard Open SO-100 &amp; SO-101 Arms (SO-ARM100), designed by The Robot Studio in collaboration with Hugging Face</dd>
+          <dt>Source</dt>
+          <dd><a href="https://github.com/TheRobotStudio/SO-ARM100">github.com/TheRobotStudio/SO-ARM100</a></dd>
+          <dt>License</dt>
+          <dd>Apache License 2.0 (<a href="../../assets/robots/so101/LICENSE.txt">full text</a>)</dd>
+          <dt>Files used</dt>
+          <dd><code>Simulation/SO101/so101_new_calib.urdf</code> and its meshes</dd>
+          <dt>Changes</dt>
+          <dd>Meshes converted from STL to compressed GLB to load faster. Mesh paths in the URDF updated to match. Joints, limits and dimensions are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/so101/SOURCE.md">Details</a></dd>
+          <dt>Viewer</dt>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+        </dl>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="so101.js"></script>
+
+  <footer class="site-footer">
+    <p>The robots on this site come from open-source projects. Each robot page credits the original project and its license.</p>
+    <p>&copy; <span id="year">2026</span> Ambarish G K · <a href="https://ambarishgk.me/">ambarishgk.me</a></p>
+  </footer>
+</body>
+</html>
