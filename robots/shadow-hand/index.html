@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shadow Dexterous Hand robot hand | Robot Lab</title>
+  <meta name="description" content="Move the 24 joints of the Shadow Dexterous Hand in your browser: wrist, four fingers and thumb.">
+  <link rel="canonical" href="https://ambarishgk.me/lab/robots/shadow-hand/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Shadow Dexterous Hand robot hand | Robot Lab">
+  <meta property="og:description" content="Move the 24 joints of the Shadow Dexterous Hand in your browser: wrist, four fingers and thumb.">
+  <meta property="og:url" content="https://ambarishgk.me/lab/robots/shadow-hand/">
+  <meta property="og:image" content="https://ambarishgk.me/lab/assets/img/shadow-hand-card.png">
+  <meta name="theme-color" content="#f5f6fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <script>
+    (function () {
+      var s = null;
+      try { s = localStorage.getItem('theme'); } catch (_) { }
+      if (s === 'dark' || (!s && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="preload" href="../../vendor/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <link rel="stylesheet" href="../../assets/css/robot.css">
+  <link rel="modulepreload" href="../../vendor/lab-vendor.min.js">
+  <link rel="modulepreload" href="../../assets/js/robot-viewer.js">
+  <link rel="modulepreload" href="../../assets/js/robot-page.js">
+  <script src="../../assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <a class="logo" href="../../">AGK<span>Lab</span></a>
+    <nav class="site-nav" id="nav" aria-label="Main">
+      <a href="../../">Robots</a>
+      <a href="../../about.html">About</a>
+      <a href="https://ambarishgk.me/">Portfolio ↗</a>
+    </nav>
+    <div class="right-ctas">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Current theme: Light. Switch to dark">🌞</button>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main id="content">
+    <p class="crumbs"><a href="../../">Robots</a> / <a href="../../#hands">Hands</a> / Shadow Hand</p>
+    <div class="robot-head">
+      <h1>Shadow Dexterous Hand robot hand</h1>
+      <p>A robot hand built to move like a human hand, with a wrist, four fingers and a thumb. Move each joint with the sliders and watch the hand respond.</p>
+    </div>
+
+    <div class="robot-layout">
+      <div class="card viewer" id="viewport">
+        <div class="viewer-status" id="status" role="status" aria-live="polite">Loading model…</div>
+        <noscript><div class="viewer-status">The 3D view needs JavaScript.</div></noscript>
+        <div class="viewer-note" id="viewerNote" role="status" aria-live="polite" hidden></div>
+        <div class="viewer-bar">
+          <span class="viewer-hint">Drag to turn · Pinch or scroll to zoom · Two fingers or right-drag to pan</span>
+          <button type="button" class="button-outline" id="resetView">Reset view</button>
+        </div>
+      </div>
+
+      <section class="card controls" aria-labelledby="joints-title">
+        <h2 id="joints-title">Joints <span class="dof-badge" id="dofCount">24 DOF</span></h2>
+        <p class="dof-note">2 joints in the wrist, 4 in each finger, 5 in the little finger and 5 in the thumb: 24 degrees of freedom (DOF). The forearm is held still.</p>
+        <div class="pose-actions is-top">
+          <span class="label">Poses</span>
+          <button type="button" class="button" id="resetPose">Reset</button>
+          <div class="preset-bar" id="presets"></div>
+        </div>
+        <div id="sliders"></div>
+        <div class="view-options">
+          <label class="check"><input type="checkbox" id="blockCollisions" checked> Stop before a finger hits the palm or another finger</label>
+          <label class="check"><input type="checkbox" id="showNumbers" checked> Show joint numbers on the robot</label>
+        </div>
+      </section>
+    </div>
+
+    <div class="info-grid">
+      <section class="card" aria-labelledby="seeing">
+        <h2 id="seeing">What you are seeing</h2>
+        <p>This is the Shadow Dexterous Hand, a robot hand made close to the size and shape of a human hand. The little finger has an extra joint in the palm, so the palm can cup, like yours does. The motors that pull the fingers sit in the large forearm.</p>
+        <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+        <p>The page checks the real shape of every part as you move. When a move would make two parts touch, the finger stops just before that point and the parts flash red. Turn off the check to let fingers pass through each other.</p>
+      </section>
+
+      <section class="card" aria-labelledby="try">
+        <h2 id="try">Try this</h2>
+        <ul>
+          <li>Press <strong>Scissors</strong> and <strong>Point</strong>. These poses come with the MuJoCo Menagerie model.</li>
+          <li>Move the little finger <strong>Palm fold</strong>. The side of the palm cups toward the thumb.</li>
+          <li>Move the two <strong>Wrist</strong> sliders. The whole hand tilts, the way your wrist does.</li>
+          <li>Press <strong>Hold a ball</strong>. All fingers and the thumb curve around an imaginary ball.</li>
+          <li>Pick a pose, then try to make it again by hand.</li>
+        </ul>
+      </section>
+
+      <section class="card span-2" aria-labelledby="each-joint">
+        <h2 id="each-joint">What each joint does</h2>
+        <p>The Shadow Hand has 24 degrees of freedom (24 DOF): two in the wrist, four in each of the first three fingers, five in the little finger and five in the thumb.</p>
+        <table class="joint-table">
+          <tbody>
+            <tr><th scope="rowgroup" colspan="2">Wrist</th></tr>
+            <tr><th scope="row">J1 rh_WRJ2</th><td>Wrist (side). Bends the hand toward the thumb or the little finger.</td></tr>
+            <tr><th scope="row">J2 rh_WRJ1</th><td>Wrist (up/down). Bends the hand forward and back.</td></tr>
+            <tr><th scope="rowgroup" colspan="2">Index finger</th></tr>
+            <tr><th scope="row">J3 rh_FFJ4</th><td>Knuckle side. Swings the finger left and right.</td></tr>
+            <tr><th scope="row">J4 rh_FFJ3</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+            <tr><th scope="row">J5 rh_FFJ2</th><td>Middle joint. Bends the middle joint.</td></tr>
+            <tr><th scope="row">J6 rh_FFJ1</th><td>Tip joint. Bends the fingertip.</td></tr>
+            <tr><th scope="rowgroup" colspan="2">Middle finger</th></tr>
+            <tr><th scope="row">J7 rh_MFJ4</th><td>Knuckle side. Swings the finger left and right.</td></tr>
+            <tr><th scope="row">J8 rh_MFJ3</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+            <tr><th scope="row">J9 rh_MFJ2</th><td>Middle joint. Bends the middle joint.</td></tr>
+            <tr><th scope="row">J10 rh_MFJ1</th><td>Tip joint. Bends the fingertip.</td></tr>
+            <tr><th scope="rowgroup" colspan="2">Ring finger</th></tr>
+            <tr><th scope="row">J11 rh_RFJ4</th><td>Knuckle side. Swings the finger left and right.</td></tr>
+            <tr><th scope="row">J12 rh_RFJ3</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+            <tr><th scope="row">J13 rh_RFJ2</th><td>Middle joint. Bends the middle joint.</td></tr>
+            <tr><th scope="row">J14 rh_RFJ1</th><td>Tip joint. Bends the fingertip.</td></tr>
+            <tr><th scope="rowgroup" colspan="2">Little finger</th></tr>
+            <tr><th scope="row">J15 rh_LFJ5</th><td>Palm fold. Folds the little finger side of the palm.</td></tr>
+            <tr><th scope="row">J16 rh_LFJ4</th><td>Knuckle side. Swings the finger left and right.</td></tr>
+            <tr><th scope="row">J17 rh_LFJ3</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+            <tr><th scope="row">J18 rh_LFJ2</th><td>Middle joint. Bends the middle joint.</td></tr>
+            <tr><th scope="row">J19 rh_LFJ1</th><td>Tip joint. Bends the fingertip.</td></tr>
+            <tr><th scope="rowgroup" colspan="2">Thumb</th></tr>
+            <tr><th scope="row">J20 rh_THJ5</th><td>Thumb base (turn). Turns the thumb around toward the fingers.</td></tr>
+            <tr><th scope="row">J21 rh_THJ4</th><td>Thumb base (in/out). Moves the thumb across the palm.</td></tr>
+            <tr><th scope="row">J22 rh_THJ3</th><td>Thumb knuckle (side). Tilts the thumb a little to the side.</td></tr>
+            <tr><th scope="row">J23 rh_THJ2</th><td>Thumb knuckle (bend). Bends the thumb at its knuckle.</td></tr>
+            <tr><th scope="row">J24 rh_THJ1</th><td>Thumb tip. Bends the thumb tip.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card credit span-2" aria-labelledby="credits">
+        <h2 id="credits">Credits</h2>
+        <dl>
+          <dt>Project</dt>
+          <dd>Shadow Dexterous Hand (E3M5 version), right hand model from MuJoCo Menagerie (Google DeepMind). The original model and meshes were provided by Shadow Robot Company</dd>
+          <dt>Source</dt>
+          <dd><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/shadow_hand">github.com/google-deepmind/mujoco_menagerie</a> (folder <code>shadow_hand</code>)</dd>
+          <dt>License</dt>
+          <dd>Apache License 2.0. Copyright 2022 Shadow Robot Company Ltd (<a href="../../assets/robots/shadow_hand/LICENSE.txt">full text</a>)</dd>
+          <dt>Files used</dt>
+          <dd><code>shadow_hand/right_hand.xml</code> and its meshes</dd>
+          <dt>Changes</dt>
+          <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. The hand is turned so the fingers point up. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/shadow_hand/SOURCE.md">Details</a></dd>
+          <dt>Note</dt>
+          <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+          <dt>Viewer</dt>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+        </dl>
+      </section>
+    </div>
+  </main>
+  <script type="module">
+    import config from './config.js';
+    import { startRobotPage } from '../../assets/js/robot-page.js';
+    startRobotPage(config);
+  </script>
+
+  <footer class="site-footer">
+    <p>The robot models on this site are shared under open licenses. Each robot page credits the original project and its license.</p>
+    <p>&copy; <span id="year">2026</span> Ambarish G K · <a href="https://ambarishgk.me/">ambarishgk.me</a></p>
+  </footer>
+</body>
+</html>

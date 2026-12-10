@@ -13,6 +13,17 @@ const fmtDeg = (rad) => {
   const d = rad * DEG;
   return (Math.abs(d) < 0.05 ? 0 : d).toFixed(1) + '°';
 };
+// Sliding (prismatic) joints move in meters; show millimeters.
+const fmtMm = (m) => {
+  const mm = m * 1000;
+  return (Math.abs(mm) < 0.05 ? 0 : mm).toFixed(1) + ' mm';
+};
+const isSliding = (joint) => joint.jointType === 'prismatic';
+const fmtJoint = (joint, v) => (isSliding(joint) ? fmtMm(v) : fmtDeg(v));
+const homeValue = (o, joint) => {
+  const v = o.home && joint.name in o.home ? o.home[joint.name] : 0;
+  return Math.min(joint.limit.upper, Math.max(joint.limit.lower, v));
+};
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
 
@@ -22,18 +33,21 @@ const isDark = () => document.documentElement.getAttribute('data-theme') === 'da
  * @param {HTMLElement} o.sliders     element to put the joint sliders in
  * @param {HTMLElement} o.status      loading / error message element
  * @param {string}      o.urdf        URL of the URDF file (relative to the page)
- * @param {object}      o.joints      { urdfJointName: { label, help } }
+ * @param {object}      o.joints      { urdfJointName: { label, help, group } }; group adds a heading above the slider
  * @param {Array}       o.presets     [{ id, label, values: { jointName: radians } }]
  * @param {HTMLElement} o.presetBar   element to put preset buttons in
- * @param {HTMLElement} o.resetButton button that returns every joint to 0
+ * @param {HTMLElement} o.resetButton button that returns every joint to the start pose (o.home, or 0)
  * @param {HTMLElement} o.resetView   button that returns the camera to the start view
  * @param {number[]}    o.viewDir     camera direction from the robot, in three.js (Y-up) axes
  * @param {HTMLElement} [o.note]      message shown in the 3D view when a move is stopped
  * @param {HTMLElement} [o.dofCount]  element that shows how many joints (DOF) the robot has
  * @param {HTMLInputElement} [o.collisionToggle]  checkbox: stop moves that make the robot hit itself or the floor
  * @param {HTMLInputElement} [o.numbersToggle]    checkbox: show joint numbers in the 3D view
- * @param {object}      [o.collision] { voxel, ignore } passed to createCollisionChecker
+ * @param {object}      [o.collision] { voxel, ignore, floor, floorMargin } passed to createCollisionChecker
  * @param {object}      [o.linkLabels] { urdfLinkName: 'plain name' } used in messages
+ * @param {object}      [o.home]      start pose { jointName: value }, also used by the Reset button (default: all 0)
+ * @param {boolean}     [o.meshColors] use the colors stored in the GLB meshes instead of the URDF material colors
+ * @param {string}      [o.floorName] what the floor is called in messages (default 'table')
  */
 export function createRobotViewer(o) {
   const setStatus = (text, isError = false) => {
@@ -128,14 +142,16 @@ export function createRobotViewer(o) {
   gltf.setMeshoptDecoder(MeshoptDecoder);
   const loader = new URDFLoader(manager);
   loader.parseCollision = false;
-  // Meshes are GLB (converted from the upstream STL files, see SOURCE.md).
+  // Meshes are GLB (converted from the upstream mesh files, see SOURCE.md).
   loader.loadMeshCb = (path, _manager, urdfMaterial, done) => {
     gltf.load(path, (res) => {
       // URDF colors are written as sRGB values; urdf-loader stores them as-is.
       const c = urdfMaterial ? urdfMaterial.color : new Color(0.8, 0.8, 0.8);
-      const color = new Color().setRGB(c.r, c.g, c.b, SRGBColorSpace);
+      const urdfColor = new Color().setRGB(c.r, c.g, c.b, SRGBColorSpace);
       res.scene.traverse((m) => {
         if (!m.isMesh) return;
+        // Models converted from MJCF keep one color per part inside the GLB (already linear).
+        const color = o.meshColors && m.material && m.material.color ? m.material.color.clone() : urdfColor;
         m.material = new MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05, flatShading: true });
         m.castShadow = true;
       });
@@ -162,11 +178,12 @@ export function createRobotViewer(o) {
   };
   manager.onLoad = () => {
     if (loadFailed || !robot) return;
-    frameRobot();
+    // Measure at the start pose, even if a slider was moved while the meshes were loading.
+    atStartPose(frameRobot);
     // Build the collision check after the first frame is on screen (it takes a moment on phones).
     setTimeout(() => {
       try {
-        checker = createCollisionChecker(robot, o.collision || {});
+        checker = atStartPose(() => createCollisionChecker(robot, o.collision || {}));
       } catch (err) {
         console.warn('Collision check is off: could not build it.', err);
         checker = null;
@@ -188,7 +205,22 @@ export function createRobotViewer(o) {
     setStatus('Could not load the robot model. Check your connection and reload the page.', true);
   });
 
-  // Fit the camera and floor to the robot, at the zero pose.
+  // Run fn with every joint at the start pose, then put the joints back where they were.
+  function atStartPose(fn) {
+    const was = new Map();
+    for (const [name, s] of sliders) {
+      was.set(name, s.joint.angle);
+      robot.setJointValue(name, homeValue(o, s.joint));
+    }
+    try {
+      return fn();
+    } finally {
+      for (const [name, v] of was) robot.setJointValue(name, v);
+      holder.updateMatrixWorld(true);
+    }
+  }
+
+  // Fit the camera and floor to the robot, at its start pose.
   let homeView = null;
   function frameRobot() {
     holder.updateMatrixWorld(true);
@@ -238,7 +270,8 @@ export function createRobotViewer(o) {
     // Tree order, from the base out to the tip.
     const list = [];
     robot.traverse((c) => {
-      if (c.isURDFJoint && c.jointType !== 'fixed' && !c.isURDFMimicJoint) list.push(c);
+      // A mimic joint (one that copies another joint, like the second Panda finger) gets no slider.
+      if (c.isURDFJoint && c.jointType !== 'fixed' && !c.isURDFMimicJoint && !c.mimicJoint) list.push(c);
     });
     return list;
   }
@@ -279,7 +312,7 @@ export function createRobotViewer(o) {
       const [a, b] = hit.pairs[0];
       return `Stopped here: the ${label(b)} would hit the ${label(a)}.`;
     }
-    if (hit.floor.length) return `Stopped here: the ${label(hit.floor[0])} would go into the table.`;
+    if (hit.floor.length) return `Stopped here: the ${label(hit.floor[0])} would go into the ${o.floorName || 'table'}.`;
     return '';
   }
 
@@ -329,8 +362,8 @@ export function createRobotViewer(o) {
     const s = sliders.get(name);
     const v = s.joint.angle;
     s.input.value = String(v);
-    s.output.textContent = fmtDeg(v);
-    s.input.setAttribute('aria-valuetext', `${(v * DEG).toFixed(1)} degrees`);
+    s.output.textContent = fmtJoint(s.joint, v);
+    s.input.setAttribute('aria-valuetext', isSliding(s.joint) ? `${(v * 1000).toFixed(1)} millimeters` : `${(v * DEG).toFixed(1)} degrees`);
   }
 
   function setJoint(name, rad) {
@@ -388,11 +421,21 @@ export function createRobotViewer(o) {
 
   function buildSliders() {
     o.sliders.textContent = '';
+    let group = null;
     for (const joint of movableJoints()) {
       const name = joint.name;
       const info = (o.joints && o.joints[name]) || {};
       const lo = joint.limit.lower, hi = joint.limit.upper;
       const id = `joint-${name}`;
+      // Optional headings for long joint lists (legs, arms, fingers).
+      if (!info.group) group = null;
+      else if (info.group !== group) {
+        group = info.group;
+        const h = document.createElement('h3');
+        h.className = 'joint-group';
+        h.textContent = group;
+        o.sliders.appendChild(h);
+      }
 
       const row = document.createElement('div');
       row.className = 'joint';
@@ -400,31 +443,31 @@ export function createRobotViewer(o) {
       row.innerHTML = `
         <div class="joint-top">
           <label for="${id}"><span class="joint-num" aria-label="Joint ${num}">J${num}</span> <span class="joint-label"></span> <code class="joint-name"></code></label>
-          <output for="${id}" class="joint-value">0.0°</output>
+          <output for="${id}" class="joint-value"></output>
         </div>
         <input type="range" id="${id}" step="any">
         <div class="joint-limits" aria-hidden="true"><span></span><span></span></div>`;
       row.querySelector('.joint-label').textContent = info.label || name;
       row.querySelector('.joint-name').textContent = name;
       const [loEl, hiEl] = row.querySelectorAll('.joint-limits span');
-      loEl.textContent = fmtDeg(lo);
-      hiEl.textContent = fmtDeg(hi);
+      loEl.textContent = fmtJoint(joint, lo);
+      hiEl.textContent = fmtJoint(joint, hi);
 
       const input = row.querySelector('input');
       // Exact URDF limits, in radians. Degrees are for display only.
       input.min = String(lo);
       input.max = String(hi);
-      input.value = String(Math.min(hi, Math.max(lo, 0)));
+      input.value = String(homeValue(o, joint));
       input.dataset.joint = name;
       if (info.help) input.title = info.help;
       const output = row.querySelector('output');
       sliders.set(name, { joint, input, output });
 
       input.addEventListener('input', () => { stopTween(); setJoint(name, parseFloat(input.value)); });
-      // step="any" keeps the exact limits; give the keyboard 1° and 10° steps.
+      // step="any" keeps the exact limits; give the keyboard 1° and 10° steps (1 and 10 mm when sliding).
       input.addEventListener('keydown', (e) => {
         const cur = parseFloat(input.value);
-        const one = 1 / DEG, ten = 10 / DEG;
+        const one = isSliding(joint) ? 0.001 : 1 / DEG, ten = isSliding(joint) ? 0.01 : 10 / DEG;
         const map = { ArrowRight: one, ArrowUp: one, ArrowLeft: -one, ArrowDown: -one, PageUp: ten, PageDown: -ten };
         let next = null;
         if (e.key in map) next = cur + map[e.key];
@@ -485,23 +528,48 @@ export function createRobotViewer(o) {
     if (tween.start === null) tween.start = now;
     const t = Math.min(1, (now - tween.start) / tween.ms);
     const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    const [a, b] = tween.legs[tween.leg];
     const values = {};
-    for (const [name, [a, b]] of tween.pairs) values[name] = a + (b - a) * e;
-    if (!setPose(values) || t >= 1) tween = null;
+    for (const name of Object.keys(a)) values[name] = a[name] + (b[name] - a[name]) * e;
+    if (!setPose(values)) { tween = null; return; }
+    if (t >= 1) {
+      tween.leg += 1;
+      tween.start = null;
+      if (tween.leg >= tween.legs.length) tween = null;
+    }
+  }
+  // Does the straight move from pose a to pose b stay clear of collisions?
+  // Leaves the robot at pose a. 12 steps is enough for the presets and keeps phones quick.
+  function pathFree(a, b, steps = 12) {
+    let free = true;
+    for (let i = 1; i <= steps && free; i++) {
+      const t = i / steps;
+      for (const name of sliders.keys()) robot.setJointValue(name, a[name] + (b[name] - a[name]) * t);
+      free = !checker.collides();
+    }
+    for (const name of sliders.keys()) robot.setJointValue(name, a[name]);
+    return free;
   }
   function goTo(values) {
-    const pairs = new Map();
+    const from = {}, to = {}, home = {};
     for (const [name, s] of sliders) {
-      const target = name in values ? values[name] : 0;
-      pairs.set(name, [parseFloat(s.input.value), target]);
+      const lo = s.joint.limit.lower, hi = s.joint.limit.upper;
+      from[name] = s.joint.angle;
+      home[name] = homeValue(o, s.joint);
+      to[name] = Math.min(hi, Math.max(lo, name in values ? values[name] : home[name]));
     }
     if (reducedMotion()) {
-      const values = {};
-      for (const [name, [, b]] of pairs) values[name] = b;
-      setPose(values);
+      setPose(to);
       return;
     }
-    tween = { pairs, ms: 700, start: null };
+    // If the straight move would make the robot hit itself (for example a finger
+    // passing through the thumb), go through the start pose instead when that way is clear.
+    let legs = [[from, to]];
+    if (blocking() && !checker.collides() && !pathFree(from, to) && pathFree(from, home) && pathFree(home, to)) {
+      legs = [[from, home], [home, to]];
+    }
+    for (const name of sliders.keys()) robot.setJointValue(name, from[name]);
+    tween = { legs, leg: 0, ms: legs.length > 1 ? 550 : 700, start: null };
     requestRender();
   }
   function buildPresets() {
@@ -517,6 +585,7 @@ export function createRobotViewer(o) {
       o.presetBar.appendChild(b);
     }
   }
+  // Reset: back to the start pose (o.home, or all joints at 0).
   if (o.resetButton) o.resetButton.addEventListener('click', () => goTo({}));
   if (o.resetView) o.resetView.addEventListener('click', resetView);
 
