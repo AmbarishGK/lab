@@ -3,6 +3,8 @@
 export default {
   urdf: '../../assets/robots/shadow_hand/shadow_hand.urdf',
   meshColors: true,
+  // 24 joints, but the top two joints of each finger share one motor in the real hand.
+  dofText: '24 joints, 20 DOF',
   viewDir: [0.35, 0.25, 1],
   joints: {
     rh_WRJ2: { group: 'Wrist', label: 'Wrist (side)', help: 'Bends the hand toward the thumb or the little finger.' },

@@ -41,6 +41,8 @@ const isDark = () => document.documentElement.getAttribute('data-theme') === 'da
  * @param {number[]}    o.viewDir     camera direction from the robot, in three.js (Y-up) axes
  * @param {HTMLElement} [o.note]      message shown in the 3D view when a move is stopped
  * @param {HTMLElement} [o.dofCount]  element that shows how many joints (DOF) the robot has
+ * @param {string} [o.dofText]  text for that element, when the plain joint count would mislead
+ *   (for example '7 DOF + gripper', since an arm's DOF usually leaves out the gripper)
  * @param {HTMLInputElement} [o.collisionToggle]  checkbox: stop moves that make the robot hit itself or the floor
  * @param {HTMLInputElement} [o.numbersToggle]    checkbox: show joint numbers in the 3D view
  * @param {object}      [o.collision] { voxel, ignore, floor, floorMargin } passed to createCollisionChecker
@@ -488,7 +490,7 @@ export function createRobotViewer(o) {
       setJoint(name, parseFloat(input.value));
       addTag(name, num, info.label || name);
     }
-    if (o.dofCount) o.dofCount.textContent = `${sliders.size} DOF`;
+    if (o.dofCount) o.dofCount.textContent = o.dofText || `${sliders.size} DOF`;
     buildPresets();
   }
 

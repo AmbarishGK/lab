@@ -2,6 +2,8 @@
 export default {
   urdf: '../../assets/robots/panda/panda.urdf',
   meshColors: true,
+  // Franka sells the Panda as a 7 DOF arm. The gripper is counted on its own.
+  dofText: '7 DOF + gripper',
   viewDir: [0.9, 0.45, 1],
   // The "home" pose from the MuJoCo Menagerie model. J4 cannot reach 0, so all zeros is not a valid pose.
   home: { joint1: 0, joint2: 0, joint3: 0, joint4: -1.57079, joint5: 0, joint6: 1.57079, joint7: -0.7853, finger_joint1: 0.04 },

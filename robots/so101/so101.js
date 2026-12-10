@@ -10,6 +10,7 @@ const viewer = createRobotViewer({
   resetView: document.getElementById('resetView'),
   note: document.getElementById('viewerNote'),
   dofCount: document.getElementById('dofCount'),
+  dofText: '5 DOF + gripper',
   collisionToggle: document.getElementById('blockCollisions'),
   numbersToggle: document.getElementById('showNumbers'),
   urdf: '../../assets/robots/so101/so101_new_calib.urdf',
