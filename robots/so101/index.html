@@ -58,6 +58,7 @@
       <div class="card viewer" id="viewport">
         <div class="viewer-status" id="status" role="status" aria-live="polite">Loading model…</div>
         <noscript><div class="viewer-status">The 3D view needs JavaScript.</div></noscript>
+        <div class="viewer-note" id="viewerNote" role="status" aria-live="polite" hidden></div>
         <div class="viewer-bar">
           <span class="viewer-hint">Drag to turn · Pinch or scroll to zoom · Two fingers or right-drag to pan</span>
           <button type="button" class="button-outline" id="resetView">Reset view</button>
@@ -65,8 +66,13 @@
       </div>
 
       <section class="card controls" aria-labelledby="joints-title">
-        <h2 id="joints-title">Joints</h2>
+        <h2 id="joints-title">Joints <span class="dof-badge" id="dofCount">6 DOF</span></h2>
+        <p class="dof-note">5 joints move the arm and 1 opens the gripper. Each joint is one degree of freedom (DOF). J1 is at the base, J6 is the gripper.</p>
         <div id="sliders"></div>
+        <div class="view-options">
+          <label class="check"><input type="checkbox" id="blockCollisions" checked> Stop before the arm hits itself or the table</label>
+          <label class="check"><input type="checkbox" id="showNumbers" checked> Show joint numbers on the arm</label>
+        </div>
         <div class="pose-actions">
           <span class="label">Poses</span>
           <button type="button" class="button" id="resetPose">Reset</button>
@@ -81,6 +87,7 @@
         <p>This is the SO-101, a low-cost robot arm that people build at home from 3D printed parts. It is used with Hugging Face LeRobot to teach robots new tasks from examples.</p>
         <p>The yellow parts are 3D printed. The dark boxes are the servo motors, one in each joint. The model is loaded from a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
         <p>The slider limits come straight from that file, so the arm here can only move as far as the URDF allows.</p>
+        <p>The URDF limits treat each joint on its own, so some mixes of angles would push one part of the arm through another. The page checks the real shape of every part as you move. When a move would make two parts touch, or push the arm into the table, the arm stops just before that point and the parts flash red.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -88,7 +95,8 @@
         <ul>
           <li>Move <strong>shoulder_pan</strong>. Everything above it turns too. Each joint carries all the joints after it. This is called a kinematic chain.</li>
           <li>Move <strong>shoulder_lift</strong> and <strong>elbow_flex</strong> together to reach forward or down to the table.</li>
-          <li>Push any slider to its end. It stops at the joint limit from the URDF.</li>
+          <li>Push any slider to its end. It stops at the joint limit from the URDF, or earlier if the arm would hit itself or the table.</li>
+          <li>Press <strong>Rest</strong>, then push <strong>elbow_flex</strong> all the way up. The lower arm stops before it runs into the shoulder.</li>
           <li>Open the gripper, then turn <strong>wrist_roll</strong>. The jaw turns with the wrist.</li>
           <li>Pick a pose, then try to make it again by hand.</li>
         </ul>
@@ -96,14 +104,15 @@
 
       <section class="card span-2" aria-labelledby="each-joint">
         <h2 id="each-joint">What each joint does</h2>
+        <p>The SO-101 has 6 degrees of freedom (6 DOF): five joints for the arm and one for the gripper. They are numbered from the base out to the tip.</p>
         <table class="joint-table">
           <tbody>
-            <tr><th scope="row">shoulder_pan</th><td>Base rotation. Turns the whole arm left and right around the vertical axis.</td></tr>
-            <tr><th scope="row">shoulder_lift</th><td>Shoulder. Swings the upper arm forward and back, which raises or lowers the arm.</td></tr>
-            <tr><th scope="row">elbow_flex</th><td>Elbow. Bends the lower arm relative to the upper arm.</td></tr>
-            <tr><th scope="row">wrist_flex</th><td>Wrist pitch. Tilts the gripper up and down.</td></tr>
-            <tr><th scope="row">wrist_roll</th><td>Wrist roll. Spins the gripper around its own long axis.</td></tr>
-            <tr><th scope="row">gripper</th><td>Gripper. Swings the moving jaw open and closed against the fixed jaw.</td></tr>
+            <tr><th scope="row">J1 shoulder_pan</th><td>Base rotation. Turns the whole arm left and right around the vertical axis.</td></tr>
+            <tr><th scope="row">J2 shoulder_lift</th><td>Shoulder. Swings the upper arm forward and back, which raises or lowers the arm.</td></tr>
+            <tr><th scope="row">J3 elbow_flex</th><td>Elbow. Bends the lower arm relative to the upper arm.</td></tr>
+            <tr><th scope="row">J4 wrist_flex</th><td>Wrist pitch. Tilts the gripper up and down.</td></tr>
+            <tr><th scope="row">J5 wrist_roll</th><td>Wrist roll. Spins the gripper around its own long axis.</td></tr>
+            <tr><th scope="row">J6 gripper</th><td>Gripper. Swings the moving jaw open and closed against the fixed jaw.</td></tr>
           </tbody>
         </table>
       </section>
