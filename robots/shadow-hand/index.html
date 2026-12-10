@@ -67,8 +67,8 @@
       </div>
 
       <section class="card controls" aria-labelledby="joints-title">
-        <h2 id="joints-title">Joints <span class="dof-badge" id="dofCount">24 DOF</span></h2>
-        <p class="dof-note">2 joints in the wrist, 4 in each finger, 5 in the little finger and 5 in the thumb: 24 degrees of freedom (DOF). The forearm is held still.</p>
+        <h2 id="joints-title">Joints <span class="dof-badge" id="dofCount">24 joints, 20 DOF</span></h2>
+        <p class="dof-note">2 joints in the wrist, 4 in each finger, 5 in the little finger and 5 in the thumb: 24 joints. In the real hand, the top two joints of each finger share one motor, so it has 20 degrees of freedom (DOF). Here every joint has its own slider. The forearm is held still.</p>
         <div class="pose-actions is-top">
           <span class="label">Poses</span>
           <button type="button" class="button" id="resetPose">Reset</button>
@@ -103,7 +103,7 @@
 
       <section class="card span-2" aria-labelledby="each-joint">
         <h2 id="each-joint">What each joint does</h2>
-        <p>The Shadow Hand has 24 degrees of freedom (24 DOF): two in the wrist, four in each of the first three fingers, five in the little finger and five in the thumb.</p>
+        <p>The Shadow Hand has 24 joints: two in the wrist, four in each of the first three fingers, five in the little finger and five in the thumb. The top two joints of each finger (not the thumb) move together in the real hand, so Shadow counts 20 degrees of freedom (20 DOF).</p>
         <table class="joint-table">
           <tbody>
             <tr><th scope="rowgroup" colspan="2">Wrist</th></tr>

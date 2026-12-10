@@ -66,8 +66,8 @@
       </div>
 
       <section class="card controls" aria-labelledby="joints-title">
-        <h2 id="joints-title">Joints <span class="dof-badge" id="dofCount">6 DOF</span></h2>
-        <p class="dof-note">5 joints move the arm and 1 opens the gripper. Each joint is one degree of freedom (DOF). J1 is at the base, J6 is the gripper.</p>
+        <h2 id="joints-title">Joints <span class="dof-badge" id="dofCount">5 DOF + gripper</span></h2>
+        <p class="dof-note">5 joints move the arm, so the arm has 5 degrees of freedom (DOF). 1 more joint opens the gripper. J1 is at the base, J6 is the gripper.</p>
         <div id="sliders"></div>
         <div class="view-options">
           <label class="check"><input type="checkbox" id="blockCollisions" checked> Stop before the arm hits itself or the table</label>
@@ -104,7 +104,7 @@
 
       <section class="card span-2" aria-labelledby="each-joint">
         <h2 id="each-joint">What each joint does</h2>
-        <p>The SO-101 has 6 degrees of freedom (6 DOF): five joints for the arm and one for the gripper. They are numbered from the base out to the tip.</p>
+        <p>The SO-101 arm has 5 degrees of freedom (5 DOF), and the gripper adds one more joint, so there are 6 sliders here. Some pages call it a 6 DOF arm because they count the gripper too. The joints are numbered from the base out to the tip.</p>
         <table class="joint-table">
           <tbody>
             <tr><th scope="row">J1 shoulder_pan</th><td>Base rotation. Turns the whole arm left and right around the vertical axis.</td></tr>

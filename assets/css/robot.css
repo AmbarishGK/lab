@@ -31,7 +31,7 @@
 .viewer-bar button { pointer-events: auto; background: var(--card); }
 
 .controls h2 { font-size: 1.1rem; margin: .2rem 0 .4rem; display: flex; align-items: center; gap: .5rem; }
-.dof-badge { font-size: .78rem; font-weight: 700; color: #fff; background: #3c58a6; padding: .1rem .5rem; border-radius: 999px; }
+.dof-badge { white-space: nowrap; font-size: .78rem; font-weight: 700; color: #fff; background: #3c58a6; padding: .1rem .5rem; border-radius: 999px; }
 :root[data-theme="dark"] .dof-badge { color: #12141a; background: #8bb8ff; }
 .dof-note { font-size: .82rem; color: var(--muted); margin: 0 0 .7rem; }
 .joint-num { display: inline-block; min-width: 1.9em; text-align: center; font-size: .74rem; font-weight: 700; color: #3c58a6; border: 1.5px solid currentColor; border-radius: 6px; padding: 0 .2rem; margin-right: .15rem; }
