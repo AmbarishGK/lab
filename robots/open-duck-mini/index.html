@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open Duck Mini v2 walking robot | Robot Lab</title>
+  <meta name="description" content="Move the 16 joints of the open-source Open Duck Mini v2 walking robot in your browser: legs, neck, head and antennas.">
+  <link rel="canonical" href="https://ambarishgk.me/lab/robots/open-duck-mini/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Open Duck Mini v2 walking robot | Robot Lab">
+  <meta property="og:description" content="Move the 16 joints of the open-source Open Duck Mini v2 walking robot in your browser: legs, neck, head and antennas.">
+  <meta property="og:url" content="https://ambarishgk.me/lab/robots/open-duck-mini/">
+  <meta property="og:image" content="https://ambarishgk.me/lab/assets/img/open-duck-mini-card.png">
+  <meta name="theme-color" content="#f5f6fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <script>
+    (function () {
+      var s = null;
+      try { s = localStorage.getItem('theme'); } catch (_) { }
+      if (s === 'dark' || (!s && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="preload" href="../../vendor/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <link rel="stylesheet" href="../../assets/css/robot.css">
+  <link rel="modulepreload" href="../../vendor/lab-vendor.min.js">
+  <link rel="modulepreload" href="../../assets/js/robot-viewer.js">
+  <link rel="modulepreload" href="../../assets/js/robot-page.js">
+  <script src="../../assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <a class="logo" href="../../">AGK<span>Lab</span></a>
+    <nav class="site-nav" id="nav" aria-label="Main">
+      <a href="../../">Robots</a>
+      <a href="../../about.html">About</a>
+      <a href="https://ambarishgk.me/">Portfolio ↗</a>
+    </nav>
+    <div class="right-ctas">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Current theme: Light. Switch to dark">🌞</button>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main id="content">
+    <p class="crumbs"><a href="../../">Robots</a> / <a href="../../#bipeds">Bipeds</a> / Open Duck Mini v2</p>
+    <div class="robot-head">
+      <h1>Open Duck Mini v2 walking robot</h1>
+      <p>A small open-source robot that walks on two legs, with a moving neck, head and antennas. Move each joint with the sliders and watch it respond.</p>
+    </div>
+
+    <div class="robot-layout">
+      <div class="card viewer" id="viewport">
+        <div class="viewer-status" id="status" role="status" aria-live="polite">Loading model…</div>
+        <noscript><div class="viewer-status">The 3D view needs JavaScript.</div></noscript>
+        <div class="viewer-note" id="viewerNote" role="status" aria-live="polite" hidden></div>
+        <div class="viewer-bar">
+          <span class="viewer-hint">Drag to turn · Pinch or scroll to zoom · Two fingers or right-drag to pan</span>
+          <button type="button" class="button-outline" id="resetView">Reset view</button>
+        </div>
+      </div>
+
+      <section class="card controls" aria-labelledby="joints-title">
+        <h2 id="joints-title">Joints <span class="dof-badge" id="dofCount">16 DOF</span></h2>
+        <p class="dof-note">5 joints in each leg, 4 in the neck and head, and 2 antennas: 16 degrees of freedom (DOF). The body is held still in the air.</p>
+        <div class="pose-actions is-top">
+          <span class="label">Poses</span>
+          <button type="button" class="button" id="resetPose">Reset</button>
+          <div class="preset-bar" id="presets"></div>
+        </div>
+        <div id="sliders"></div>
+        <div class="view-options">
+          <label class="check"><input type="checkbox" id="blockCollisions" checked> Stop before a part hits another part or the floor</label>
+          <label class="check"><input type="checkbox" id="showNumbers" checked> Show joint numbers on the robot</label>
+        </div>
+      </section>
+    </div>
+
+    <div class="info-grid">
+      <section class="card" aria-labelledby="seeing">
+        <h2 id="seeing">What you are seeing</h2>
+        <p>This is Open Duck Mini v2, a small walking robot about 42 cm tall that people build at home from 3D printed parts and hobby servo motors. Each leg has three joints at the hip, one at the knee and one at the ankle. A long neck carries the head, and two small servos move the antennas.</p>
+        <p>The model comes from the Open Duck Mini project on GitHub, where it is used to train the robot to walk in the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+        <p>The real robot has to balance on its feet. Here the body is fixed in the air (a fixed base), so you can move any joint without the robot falling. The page checks the real shape of every part. When a move would make two parts touch, or push a foot into the floor, the robot stops just before that point and the parts flash red.</p>
+      </section>
+
+      <section class="card" aria-labelledby="try">
+        <h2 id="try">Try this</h2>
+        <ul>
+          <li>Press <strong>Take a step</strong>. One leg swings forward and the other back, the way the robot walks.</li>
+          <li>Move <strong>Head turn</strong>. The head turns on top of the neck, but the body stays still.</li>
+          <li>Press <strong>Curious</strong>. The neck leans forward and the head tilts, using four joints together.</li>
+          <li>Push a <strong>Knee</strong> slider to its end. The leg stops before the foot goes into the floor.</li>
+          <li>Pick a pose, then try to make it again by hand.</li>
+        </ul>
+      </section>
+
+      <section class="card span-2" aria-labelledby="each-joint">
+        <h2 id="each-joint">What each joint does</h2>
+        <p>Open Duck Mini v2 has 16 degrees of freedom (16 DOF), numbered from the left leg, then the right leg, the neck and head, and the antennas.</p>
+        <table class="joint-table">
+          <tbody>
+            <tr><th scope="rowgroup" colspan="2">Left leg</th></tr>
+            <tr><th scope="row">J1 left_hip_yaw</th><td>Hip twist. Turns the leg around its own length, so the foot points in or out.</td></tr>
+            <tr><th scope="row">J2 left_hip_roll</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+            <tr><th scope="row">J3 left_hip_pitch</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+            <tr><th scope="row">J4 left_knee</th><td>Knee. Bends the knee.</td></tr>
+            <tr><th scope="row">J5 left_ankle</th><td>Ankle. Tips the foot up and down.</td></tr>
+            <tr><th scope="rowgroup" colspan="2">Right leg</th></tr>
+            <tr><th scope="row">J6 right_hip_yaw</th><td>Hip twist. Turns the leg around its own length, so the foot points in or out.</td></tr>
+            <tr><th scope="row">J7 right_hip_roll</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+            <tr><th scope="row">J8 right_hip_pitch</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+            <tr><th scope="row">J9 right_knee</th><td>Knee. Bends the knee.</td></tr>
+            <tr><th scope="row">J10 right_ankle</th><td>Ankle. Tips the foot up and down.</td></tr>
+            <tr><th scope="rowgroup" colspan="2">Neck and head</th></tr>
+            <tr><th scope="row">J11 neck_pitch</th><td>Neck (forward/back). Leans the whole neck forward and back.</td></tr>
+            <tr><th scope="row">J12 head_pitch</th><td>Head nod. Tips the head up and down.</td></tr>
+            <tr><th scope="row">J13 head_yaw</th><td>Head turn. Turns the head left and right.</td></tr>
+            <tr><th scope="row">J14 head_roll</th><td>Head tilt. Tilts the head to the side.</td></tr>
+            <tr><th scope="row">J15 left_antenna</th><td>Left antenna. Swings the left antenna. A small hobby servo moves it.</td></tr>
+            <tr><th scope="row">J16 right_antenna</th><td>Right antenna. Swings the right antenna. A small hobby servo moves it.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card credit span-2" aria-labelledby="credits">
+        <h2 id="credits">Credits</h2>
+        <dl>
+          <dt>Project</dt>
+          <dd>Open Duck Mini v2, an open-source robot project on GitHub</dd>
+          <dt>Source</dt>
+          <dd><a href="https://github.com/apirrone/Open_Duck_Mini">github.com/apirrone/Open_Duck_Mini</a> (folder <code>mini_bdx/robots/open_duck_mini_v2</code>)</dd>
+          <dt>License</dt>
+          <dd>Apache License 2.0. Copyright the Open Duck Mini authors (<a href="../../assets/robots/open_duck_mini/LICENSE.txt">full text</a>)</dd>
+          <dt>Files used</dt>
+          <dd><code>open_duck_mini_v2/robot.xml</code> and its meshes</dd>
+          <dt>Changes</dt>
+          <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. The body stays fixed. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/open_duck_mini/SOURCE.md">Details</a></dd>
+          <dt>Note</dt>
+          <dd>Project names are used only to say what the model is. This site is not made by or connected to the Open Duck Mini project.</dd>
+          <dt>Viewer</dt>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+        </dl>
+      </section>
+    </div>
+  </main>
+  <script type="module">
+    import config from './config.js';
+    import { startRobotPage } from '../../assets/js/robot-page.js';
+    startRobotPage(config);
+  </script>
+
+  <footer class="site-footer">
+    <p>The robot models on this site are shared under open licenses. Each robot page credits the original project and its license.</p>
+    <p>&copy; <span id="year">2026</span> Ambarish G K · <a href="https://ambarishgk.me/">ambarishgk.me</a></p>
+  </footer>
+</body>
+</html>
