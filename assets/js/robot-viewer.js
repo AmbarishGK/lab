@@ -6,6 +6,7 @@ import {
   MeshStandardMaterial, LoadingManager, PCFShadowMap, SRGBColorSpace,
   OrbitControls, GLTFLoader, MeshoptDecoder, URDFLoader
 } from '../../vendor/lab-vendor.min.js';
+import { createCollisionChecker } from './collision.js';
 
 const DEG = 180 / Math.PI;
 const fmtDeg = (rad) => {
@@ -27,6 +28,12 @@ const isDark = () => document.documentElement.getAttribute('data-theme') === 'da
  * @param {HTMLElement} o.resetButton button that returns every joint to 0
  * @param {HTMLElement} o.resetView   button that returns the camera to the start view
  * @param {number[]}    o.viewDir     camera direction from the robot, in three.js (Y-up) axes
+ * @param {HTMLElement} [o.note]      message shown in the 3D view when a move is stopped
+ * @param {HTMLElement} [o.dofCount]  element that shows how many joints (DOF) the robot has
+ * @param {HTMLInputElement} [o.collisionToggle]  checkbox: stop moves that make the robot hit itself or the floor
+ * @param {HTMLInputElement} [o.numbersToggle]    checkbox: show joint numbers in the 3D view
+ * @param {object}      [o.collision] { voxel, ignore } passed to createCollisionChecker
+ * @param {object}      [o.linkLabels] { urdfLinkName: 'plain name' } used in messages
  */
 export function createRobotViewer(o) {
   const setStatus = (text, isError = false) => {
@@ -87,6 +94,7 @@ export function createRobotViewer(o) {
     if (tween) stepTween(now);
     const moving = controls.update();
     renderer.render(scene, camera);
+    updateTags();
     if (moving || tween) requestRender();
   }
   controls.addEventListener('change', requestRender);
@@ -136,6 +144,7 @@ export function createRobotViewer(o) {
   };
 
   let robot = null;
+  let checker = null;
   let loadFailed = false;
   const holder = new Group();
   holder.rotation.x = -Math.PI / 2; // URDF is Z-up, three.js is Y-up
@@ -154,6 +163,16 @@ export function createRobotViewer(o) {
   manager.onLoad = () => {
     if (loadFailed || !robot) return;
     frameRobot();
+    // Build the collision check after the first frame is on screen (it takes a moment on phones).
+    setTimeout(() => {
+      try {
+        checker = createCollisionChecker(robot, o.collision || {});
+      } catch (err) {
+        console.warn('Collision check is off: could not build it.', err);
+        checker = null;
+        if (o.collisionToggle) o.collisionToggle.disabled = true;
+      }
+    }, 60);
     setStatus('');
     o.viewport.classList.add('is-ready');
     requestRender();
@@ -238,25 +257,133 @@ export function createRobotViewer(o) {
     return out;
   }
 
+  let activeJoint = null;
   function highlight(name, on) {
     // Meshes may still be loading on the first touch, so collect lazily.
     let list = jointMeshes.get(name);
     if (!list || !list.length) { list = collectLinkMeshes(robot.joints[name]); jointMeshes.set(name, list); }
     const em = isDark() ? 0x6f8fe0 : 0x3c58a6;
     list.forEach((m) => { m.material.emissive.setHex(on ? em : 0x000000); m.material.emissiveIntensity = on ? 0.35 : 0; });
+    activeJoint = on ? name : (activeJoint === name ? null : activeJoint);
+    const tag = tags.get(name);
+    if (tag) tag.classList.toggle('is-active', on);
     requestRender();
   }
 
-  function setJoint(name, rad, fromSlider = false) {
+  // ---------- collision: stop a move before the robot hits itself or the floor ----------
+  const blocking = () => !!checker && (!o.collisionToggle || o.collisionToggle.checked);
+  const label = (link) => (o.linkLabels && o.linkLabels[link]) || link.replace(/_link$/, '').replace(/_/g, ' ');
+
+  function describe(hit) {
+    if (hit.pairs.length) {
+      const [a, b] = hit.pairs[0];
+      return `Stopped here: the ${label(b)} would hit the ${label(a)}.`;
+    }
+    if (hit.floor.length) return `Stopped here: the ${label(hit.floor[0])} would go into the table.`;
+    return '';
+  }
+
+  let noteTimer = 0;
+  function showNote(text) {
+    if (!o.note) return;
+    o.note.textContent = text;
+    o.note.hidden = !text;
+    clearTimeout(noteTimer);
+    if (text) noteTimer = setTimeout(() => { o.note.hidden = true; }, 3000);
+  }
+
+  let flashTimer = 0;
+  let flashed = [];
+  function flashLinks(names) {
+    const meshes = [];
+    for (const n of names) {
+      const link = robot.links[n];
+      if (!link) continue;
+      const walk = (node) => { for (const ch of node.children) { if (ch.isURDFJoint) continue; if (ch.isMesh) meshes.push(ch); walk(ch); } };
+      walk(link);
+    }
+    clearFlash();
+    flashed = meshes;
+    meshes.forEach((m) => { m.material.emissive.setHex(0xd32f2f); m.material.emissiveIntensity = 0.55; });
+    requestRender();
+    flashTimer = setTimeout(clearFlash, 900);
+  }
+  function clearFlash() {
+    clearTimeout(flashTimer);
+    flashed.forEach((m) => { m.material.emissive.setHex(0x000000); m.material.emissiveIntensity = 0; });
+    flashed = [];
+    if (activeJoint) highlight(activeJoint, true);
+    requestRender();
+  }
+
+  function reportHit(hit) {
+    showNote(describe(hit));
+    const names = new Set();
+    hit.pairs.slice(0, 1).forEach(([a, b]) => { names.add(a); names.add(b); });
+    if (!hit.pairs.length) hit.floor.forEach((n) => names.add(n));
+    flashLinks([...names]);
+  }
+
+  // Keep the slider, the angle text and the screen-reader text in step with the joint.
+  function syncSlider(name) {
+    const s = sliders.get(name);
+    const v = s.joint.angle;
+    s.input.value = String(v);
+    s.output.textContent = fmtDeg(v);
+    s.input.setAttribute('aria-valuetext', `${(v * DEG).toFixed(1)} degrees`);
+  }
+
+  function setJoint(name, rad) {
     const s = sliders.get(name);
     if (!s) return;
     const lo = s.joint.limit.lower, hi = s.joint.limit.upper;
-    const v = Math.min(hi, Math.max(lo, rad));
+    let v = Math.min(hi, Math.max(lo, rad));
+    const prev = s.joint.angle;
     robot.setJointValue(name, v);
-    if (!fromSlider) s.input.value = String(v);
-    s.output.textContent = fmtDeg(v);
-    s.input.setAttribute('aria-valuetext', `${(v * DEG).toFixed(1)} degrees`);
+    if (blocking() && v !== prev && checker.collides()) {
+      // Was the robot already touching before this move? Then do not trap it there.
+      robot.setJointValue(name, prev);
+      const wasFree = !checker.collides();
+      if (wasFree) {
+        // Find the last free angle between prev and v.
+        let free = prev, bad = v;
+        for (let i = 0; i < 14; i++) {
+          const mid = (free + bad) / 2;
+          robot.setJointValue(name, mid);
+          if (checker.collides()) bad = mid; else free = mid;
+        }
+        // Name the parts that touch first, just past the stop.
+        robot.setJointValue(name, bad);
+        const hit = checker.check();
+        robot.setJointValue(name, free);
+        reportHit(hit);
+      } else {
+        robot.setJointValue(name, v);
+      }
+    }
+    syncSlider(name);
     requestRender();
+  }
+
+  // Move several joints at once (used by presets). Returns false if the move was stopped.
+  function setPose(values) {
+    const prev = new Map();
+    for (const [name, s] of sliders) prev.set(name, s.joint.angle);
+    const wasFree = !blocking() || !checker.collides();
+    for (const [name, v] of Object.entries(values)) {
+      const s = sliders.get(name);
+      if (s) robot.setJointValue(name, Math.min(s.joint.limit.upper, Math.max(s.joint.limit.lower, v)));
+    }
+    let ok = true;
+    if (blocking() && wasFree && checker.collides()) {
+      const hit = checker.check({ stopAtFirst: true });
+      for (const [name, v] of prev) robot.setJointValue(name, v);
+      reportHit(hit);
+      ok = false;
+    }
+    for (const name of sliders.keys()) syncSlider(name);
+    requestRender();
+    return ok;
   }
 
   function buildSliders() {
@@ -269,9 +396,10 @@ export function createRobotViewer(o) {
 
       const row = document.createElement('div');
       row.className = 'joint';
+      const num = sliders.size + 1;
       row.innerHTML = `
         <div class="joint-top">
-          <label for="${id}"><span class="joint-label"></span> <code class="joint-name"></code></label>
+          <label for="${id}"><span class="joint-num" aria-label="Joint ${num}">J${num}</span> <span class="joint-label"></span> <code class="joint-name"></code></label>
           <output for="${id}" class="joint-value">0.0°</output>
         </div>
         <input type="range" id="${id}" step="any">
@@ -292,7 +420,7 @@ export function createRobotViewer(o) {
       const output = row.querySelector('output');
       sliders.set(name, { joint, input, output });
 
-      input.addEventListener('input', () => { stopTween(); setJoint(name, parseFloat(input.value), true); });
+      input.addEventListener('input', () => { stopTween(); setJoint(name, parseFloat(input.value)); });
       // step="any" keeps the exact limits; give the keyboard 1° and 10° steps.
       input.addEventListener('keydown', (e) => {
         const cur = parseFloat(input.value);
@@ -315,9 +443,41 @@ export function createRobotViewer(o) {
 
       o.sliders.appendChild(row);
       setJoint(name, parseFloat(input.value));
+      addTag(name, num, info.label || name);
     }
+    if (o.dofCount) o.dofCount.textContent = `${sliders.size} DOF`;
     buildPresets();
   }
+
+  // ---------- joint numbers in the 3D view ----------
+  const tags = new Map(); // joint name -> element
+  const tagLayer = document.createElement('div');
+  tagLayer.className = 'joint-tags';
+  tagLayer.setAttribute('aria-hidden', 'true'); // the same numbers are on the sliders
+  o.viewport.appendChild(tagLayer);
+  const tagPos = new Vector3();
+  function addTag(name, num, text) {
+    const el = document.createElement('span');
+    el.className = 'joint-tag';
+    el.textContent = String(num);
+    el.title = `J${num} ${text}`;
+    tagLayer.appendChild(el);
+    tags.set(name, el);
+  }
+  const showTags = () => !o.numbersToggle || o.numbersToggle.checked;
+  function updateTags() {
+    tagLayer.hidden = !showTags() || !o.viewport.classList.contains('is-ready');
+    if (tagLayer.hidden || !robot) return;
+    const w = o.viewport.clientWidth, h = o.viewport.clientHeight;
+    for (const [name, el] of tags) {
+      robot.joints[name].getWorldPosition(tagPos).project(camera);
+      const behind = tagPos.z > 1;
+      el.hidden = behind;
+      if (!behind) el.style.transform = `translate(${((tagPos.x + 1) / 2 * w).toFixed(1)}px, ${((1 - tagPos.y) / 2 * h).toFixed(1)}px)`;
+    }
+  }
+  if (o.numbersToggle) o.numbersToggle.addEventListener('change', requestRender);
+  if (o.collisionToggle) o.collisionToggle.addEventListener('change', () => showNote(''));
 
   // ---------- presets and reset ----------
   function stopTween() { tween = null; }
@@ -325,8 +485,9 @@ export function createRobotViewer(o) {
     if (tween.start === null) tween.start = now;
     const t = Math.min(1, (now - tween.start) / tween.ms);
     const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-    for (const [name, [a, b]] of tween.pairs) setJoint(name, a + (b - a) * e);
-    if (t >= 1) tween = null;
+    const values = {};
+    for (const [name, [a, b]] of tween.pairs) values[name] = a + (b - a) * e;
+    if (!setPose(values) || t >= 1) tween = null;
   }
   function goTo(values) {
     const pairs = new Map();
@@ -335,7 +496,9 @@ export function createRobotViewer(o) {
       pairs.set(name, [parseFloat(s.input.value), target]);
     }
     if (reducedMotion()) {
-      for (const [name, [, b]] of pairs) setJoint(name, b);
+      const values = {};
+      for (const [name, [, b]] of pairs) values[name] = b;
+      setPose(values);
       return;
     }
     tween = { pairs, ms: 700, start: null };
@@ -359,7 +522,8 @@ export function createRobotViewer(o) {
 
   const api = {
     get robot() { return robot; },
-    setJoint, goTo, resetView,
+    setJoint, setPose, goTo, resetView,
+    get collision() { return checker; },
     jointNames: () => [...sliders.keys()],
     // Hide the floor grid and shadow, for clean images of the robot.
     showStage: (on) => { if (grid) grid.visible = on; ground.visible = on; requestRender(); },

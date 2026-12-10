@@ -23,6 +23,9 @@ Each robot folder in `assets/robots/` has the upstream license and a
 - Static site: HTML, CSS and plain JavaScript. No build step for the site,
   no server, no cookies, no tracking, no requests to other domains.
 - 3D: three.js and urdf-loader, vendored in `vendor/` with their licenses.
+- Self-collision: `assets/js/collision.js` samples each link's mesh surface into
+  4 mm cubes when the model loads. A slider move that would make two links touch,
+  or push the arm into the table, stops just before that point.
 - Font: Inter, self-hosted in `vendor/inter/`.
 - All links are relative, so the site works under `/lab/` on GitHub Pages.
 
