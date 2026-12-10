@@ -1,19 +1,28 @@
 # lab
 
-Open-source robots you can explore in the browser.
+Real robot models you can explore in the browser: arms, robot dogs,
+humanoids and hands.
 Live at https://ambarishgk.me/lab/
 
 Open a robot, turn it around, and move each joint with a slider. The models
-are real URDF files from open-source robot projects.
+are real robot descriptions shared under open licenses.
 
 ## Robots
 
-| Robot | Status | Source | License |
-| --- | --- | --- | --- |
-| SO-101 robot arm | Available | [TheRobotStudio/SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100) | Apache-2.0 |
-| Open Duck Mini | Coming soon | | |
-| LeKiwi | Coming soon | | |
-| Unitree G1 | Coming soon | | |
+| Robot | Type | Page | Source | License |
+| --- | --- | --- | --- | --- |
+| SO-101 robot arm | Arm | `robots/so101/` | [TheRobotStudio/SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100) | Apache-2.0 |
+| Franka Panda | Arm | `robots/panda/` | [MuJoCo Menagerie `franka_emika_panda`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/franka_emika_panda) | Apache-2.0 |
+| Unitree Go2 | Quadruped | `robots/go2/` | [MuJoCo Menagerie `unitree_go2`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_go2) | BSD-3-Clause |
+| Unitree G1 (29 joints) | Humanoid | `robots/g1/` | [MuJoCo Menagerie `unitree_g1`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_g1) | BSD-3-Clause |
+| LEAP Hand (right) | Hand | `robots/leap-hand/` | [MuJoCo Menagerie `leap_hand`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/leap_hand) | MIT |
+| Allegro Hand v3 (right) | Hand | `robots/allegro-hand/` | [MuJoCo Menagerie `wonik_allegro`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/wonik_allegro) | BSD-2-Clause |
+| Shadow Dexterous Hand E3M5 (right) | Hand | `robots/shadow-hand/` | [MuJoCo Menagerie `shadow_hand`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/shadow_hand) | Apache-2.0 |
+| Open Duck Mini | Legged | | Coming soon | |
+| LeKiwi | Mobile arm | | Coming soon | |
+
+Robot and company names are used only to say what each model is. This site
+is not made by or connected to the companies that make these robots.
 
 Each robot folder in `assets/robots/` has the upstream license and a
 `SOURCE.md` that lists where the files came from and what was changed.
@@ -24,19 +33,23 @@ Each robot folder in `assets/robots/` has the upstream license and a
   no server, no cookies, no tracking, no requests to other domains.
 - 3D: three.js and urdf-loader, vendored in `vendor/` with their licenses.
 - Self-collision: `assets/js/collision.js` samples each link's mesh surface into
-  4 mm cubes when the model loads. A slider move that would make two links touch,
-  or push the arm into the table, stops just before that point.
+  small cubes (2 to 5 mm) when the model loads. A slider move that would make two
+  links touch, or push the robot into the floor, stops just before that point.
+  A preset whose straight path would hit goes through the start pose instead.
+- Legged robots and hands have a fixed base: the body, pelvis or palm is held
+  still, so moving a joint never makes the robot fall.
 - Font: Inter, self-hosted in `vendor/inter/`.
 - All links are relative, so the site works under `/lab/` on GitHub Pages.
 
 ```
-index.html              home: robot cards
+index.html              home: robot cards, grouped by type
 about.html
-robots/so101/           SO-101 page and its config (joint text, presets)
-assets/css, assets/js   shared styles, theme toggle, robot viewer
-assets/robots/so101/    URDF, GLB meshes, LICENSE.txt, SOURCE.md
+robots/so101/           SO-101 page and its script (joint text, presets)
+robots/<name>/          other robot pages: index.html + config.js (joint text, presets, collision settings)
+assets/css, assets/js   shared styles, theme toggle, robot viewer, robot-page.js
+assets/robots/<name>/   URDF, GLB meshes, LICENSE.txt, SOURCE.md
 vendor/                 third-party code and font, with licenses
-tools/                  scripts to rebuild vendor/ and convert meshes (not served to users)
+tools/                  scripts to rebuild vendor/ and convert models (not served to users)
 ```
 
 ## Run locally
@@ -49,11 +62,17 @@ python3 -m http.server 8000 --directory /tmp/site
 
 ## Adding a robot
 
-1. Check the license allows redistribution. Copy the URDF and meshes into
+1. Check the license allows redistribution. Put the model in
    `assets/robots/<name>/` with the license and a `SOURCE.md`.
-2. Convert meshes to GLB: `cd tools && npm install && node convert-meshes.mjs <stlDir> <outDir>`.
-3. Copy `robots/so101/` to `robots/<name>/` and edit the joint text and presets.
-4. Add a card to `index.html`.
+   - From a URDF with STL meshes: `cd tools && npm install && node convert-meshes.mjs <stlDir> <outDir>`.
+   - From a MuJoCo (MJCF) model: `pip install mujoco`, then
+     `python3 tools/mjcf_to_urdf.py model.xml <outDir> <name>` and
+     `node tools/compress-glb.mjs <outDir>/meshes`.
+     `tools/build-menagerie-robots.sh` rebuilds all the MuJoCo Menagerie robots.
+2. Copy one of `robots/<name>/` (for example `robots/panda/`) and edit
+   `config.js` (joint text, start pose, presets, collision settings) and the
+   text in `index.html`.
+3. Add a card to `index.html` under the right type.
 
 ## License
 

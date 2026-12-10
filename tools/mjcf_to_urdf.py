@@ -1,0 +1,249 @@
+"""Turn a MuJoCo (MJCF) robot model into a URDF + raw GLB meshes for the viewer.
+
+The site viewer reads URDF (urdf-loader). The models from MuJoCo Menagerie are MJCF,
+so this script loads the MJCF with the `mujoco` Python package and writes:
+
+  <out>/<name>.urdf          links, joints, axes and limits
+  <out>/meshes/<link>.glb    one mesh file per link: all visual geoms of that link,
+                             in the link frame, one primitive per color
+
+MuJoCo compiles the model first, so mesh scale, defaults and classes are already applied.
+Only visual geoms are used: mesh geoms in groups 0 to 2, the groups MuJoCo shows by default. A body without its own joint is
+merged into its parent link, the way MuJoCo treats a welded body. Free joints are dropped:
+every robot here has a fixed base.
+
+Run tools/compress-glb.mjs on <out>/meshes afterwards to weld, simplify and compress.
+
+Usage:
+  pip install mujoco
+  python3 mjcf_to_urdf.py MODEL.xml OUT_DIR NAME [--mount-rpy R P Y] [--mimic CHILD=PARENT ...]
+"""
+import argparse
+import json
+import math
+import os
+import struct
+
+import mujoco
+import numpy as np
+
+HINGE, SLIDE = int(mujoco.mjtJoint.mjJNT_HINGE), int(mujoco.mjtJoint.mjJNT_SLIDE)
+GEOM_MESH = int(mujoco.mjtGeom.mjGEOM_MESH)
+
+
+def rpy_from_matrix(r):
+    """URDF rpy (fixed X, then Y, then Z): R = Rz(yaw) Ry(pitch) Rx(roll)."""
+    cp = math.hypot(r[0, 0], r[1, 0])
+    pitch = math.atan2(-r[2, 0], cp)
+    if cp > 1e-9:
+        roll = math.atan2(r[2, 1], r[2, 2])
+        yaw = math.atan2(r[1, 0], r[0, 0])
+    else:  # gimbal lock: put everything into yaw
+        roll = 0.0
+        yaw = math.atan2(-r[0, 1], r[1, 1])
+    return roll, pitch, yaw
+
+
+def matrix_from_rpy(roll, pitch, yaw):
+    cr, sr = math.cos(roll), math.sin(roll)
+    cp, sp = math.cos(pitch), math.sin(pitch)
+    cy, sy = math.cos(yaw), math.sin(yaw)
+    rx = np.array([[1, 0, 0], [0, cr, -sr], [0, sr, cr]])
+    ry = np.array([[cp, 0, sp], [0, 1, 0], [-sp, 0, cp]])
+    rz = np.array([[cy, -sy, 0], [sy, cy, 0], [0, 0, 1]])
+    return rz @ ry @ rx
+
+
+def fmt(v):
+    s = f'{v:.6f}'.rstrip('0').rstrip('.')
+    return '0' if s in ('-0', '') else s
+
+
+def srgb_to_linear(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def write_glb(path, prims):
+    """prims: list of (positions float32 (n,3), indices uint32 (m,), rgba). Minimal glTF 2.0 binary."""
+    bin_chunks, views, accessors, materials, primitives = [], [], [], [], []
+    offset = 0
+
+    def add_view(data, target):
+        nonlocal offset
+        raw = data.tobytes()
+        pad = (-len(raw)) % 4
+        bin_chunks.append(raw + b'\0' * pad)
+        views.append({'buffer': 0, 'byteOffset': offset, 'byteLength': len(raw), 'target': target})
+        offset += len(raw) + pad
+        return len(views) - 1
+
+    for pos, idx, rgba in prims:
+        pv = add_view(pos.astype('<f4'), 34962)
+        accessors.append({'bufferView': pv, 'componentType': 5126, 'count': len(pos), 'type': 'VEC3',
+                          'min': pos.min(0).tolist(), 'max': pos.max(0).tolist()})
+        pa = len(accessors) - 1
+        iv = add_view(idx.astype('<u4'), 34963)
+        accessors.append({'bufferView': iv, 'componentType': 5125, 'count': len(idx), 'type': 'SCALAR'})
+        ia = len(accessors) - 1
+        # glTF colors are linear; MJCF rgba values are treated as sRGB, like URDF colors in the viewer.
+        materials.append({'pbrMetallicRoughness': {
+            'baseColorFactor': [srgb_to_linear(float(c)) for c in rgba[:3]] + [float(rgba[3])],
+            'metallicFactor': 0.05, 'roughnessFactor': 0.55}})
+        primitives.append({'attributes': {'POSITION': pa}, 'indices': ia, 'material': len(materials) - 1})
+
+    gltf = {'asset': {'version': '2.0', 'generator': 'lab/tools/mjcf_to_urdf.py'},
+            'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'mesh': 0}],
+            'meshes': [{'primitives': primitives}], 'materials': materials,
+            'buffers': [{'byteLength': offset}], 'bufferViews': views, 'accessors': accessors}
+    js = json.dumps(gltf, separators=(',', ':')).encode()
+    js += b' ' * ((-len(js)) % 4)
+    binary = b''.join(bin_chunks)
+    total = 12 + 8 + len(js) + 8 + len(binary)
+    with open(path, 'wb') as f:
+        f.write(struct.pack('<III', 0x46546C67, 2, total))
+        f.write(struct.pack('<II', len(js), 0x4E4F534A) + js)
+        f.write(struct.pack('<II', len(binary), 0x004E4942) + binary)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('model')
+    ap.add_argument('out')
+    ap.add_argument('name')
+    ap.add_argument('--mount-rpy', nargs=3, type=float, default=None,
+                    help='turn the whole model by these angles (radians, URDF rpy, applied in the world frame)')
+    ap.add_argument('--mimic', nargs='*', default=[], help='CHILD=PARENT joint pairs (multiplier 1)')
+    ap.add_argument('--source', default='', help='text for the header comment')
+    a = ap.parse_args()
+
+    m = mujoco.MjModel.from_xml_path(a.model)
+    d = mujoco.MjData(m)
+    d.qpos[:] = m.qpos0
+    for j in range(m.njnt):
+        if int(m.jnt_type[j]) in (HINGE, SLIDE):
+            assert abs(m.qpos0[m.jnt_qposadr[j]]) < 1e-12, 'joint ref must be 0'
+    mujoco.mj_kinematics(m, d)
+    name = lambda kind, i: mujoco.mj_id2name(m, kind, i)
+
+    # ---------- links ----------
+    owner, joint_of = {}, {}
+    roots = []
+    for b in range(1, m.nbody):
+        js = [j for j in range(m.body_jntadr[b], m.body_jntadr[b] + m.body_jntnum[b])
+              if int(m.jnt_type[j]) in (HINGE, SLIDE)]
+        assert len(js) <= 1, f'body {name(1, b)} has {len(js)} joints'
+        if m.body_parentid[b] == 0:
+            owner[b] = b
+            roots.append(b)
+        elif js:
+            owner[b] = b
+            joint_of[b] = js[0]
+        else:
+            owner[b] = owner[m.body_parentid[b]]
+    assert len(roots) == 1, 'expected one root body'
+    links = [b for b in range(1, m.nbody) if owner[b] == b]
+
+    frame = {}
+    for b in links:
+        p = d.xanchor[joint_of[b]].copy() if b in joint_of else d.xpos[b].copy()
+        frame[b] = (p, d.xmat[b].reshape(3, 3).copy())
+
+    # ---------- meshes ----------
+    os.makedirs(os.path.join(a.out, 'meshes'), exist_ok=True)
+    per_link = {b: {} for b in links}
+    tri_total = 0
+    for g in range(m.ngeom):
+        # Visual geoms: meshes in the groups MuJoCo shows by default (0, 1, 2).
+        # Collision shapes sit in group 3 in these models.
+        if int(m.geom_type[g]) != GEOM_MESH or m.geom_group[g] > 2:
+            continue
+        mid = m.geom_dataid[g]
+        va, vn = m.mesh_vertadr[mid], m.mesh_vertnum[mid]
+        fa, fn = m.mesh_faceadr[mid], m.mesh_facenum[mid]
+        verts = m.mesh_vert[va:va + vn].astype(np.float64)
+        faces = m.mesh_face[fa:fa + fn].astype(np.uint32)
+        R = d.geom_xmat[g].reshape(3, 3)
+        world = verts @ R.T + d.geom_xpos[g]
+        L = owner[m.geom_bodyid[g]]
+        lp, lr = frame[L]
+        local = (world - lp) @ lr
+        rgba = m.mat_rgba[m.geom_matid[g]] if m.geom_matid[g] >= 0 else m.geom_rgba[g]
+        if rgba[3] <= 0:
+            continue
+        key = tuple(np.round(rgba, 4))
+        bucket = per_link[L].setdefault(key, ([], [], 0))
+        bucket[0].append(local)
+        bucket[1].append(faces + bucket[2])
+        per_link[L][key] = (bucket[0], bucket[1], bucket[2] + len(local))
+        tri_total += fn
+
+    has_mesh = set()
+    for b in links:
+        if not per_link[b]:
+            continue
+        prims = [(np.concatenate(v[0]).astype(np.float32), np.concatenate(v[1]).ravel(), np.array(k))
+                 for k, v in per_link[b].items()]
+        write_glb(os.path.join(a.out, 'meshes', f'{name(1, b)}.glb'), prims)
+        has_mesh.add(b)
+
+    # ---------- URDF ----------
+    mimic = dict(s.split('=') for s in a.mimic)
+    out = ['<?xml version="1.0"?>',
+           f'<!-- Generated by tools/mjcf_to_urdf.py from {a.source or os.path.basename(a.model)}. -->',
+           '<!-- Joint names, axes and limits are taken unchanged from the MJCF. -->',
+           f'<robot name="{a.name}">']
+    # The URDF root link sits at the origin with no rotation. Keep the MJCF root body's
+    # orientation (and the optional extra turn) with a fixed "mount" link above it.
+    root_rot = matrix_from_rpy(*(a.mount_rpy or (0, 0, 0))) @ frame[roots[0]][1]
+    mount = not np.allclose(root_rot, np.eye(3), atol=1e-9)
+    if mount:
+        out.append('  <link name="mount"/>')
+    for b in links:
+        n = name(1, b)
+        if b in has_mesh:
+            out += [f'  <link name="{n}">', '    <visual>', '      <origin xyz="0 0 0" rpy="0 0 0"/>',
+                    f'      <geometry><mesh filename="meshes/{n}.glb"/></geometry>', '    </visual>', '  </link>']
+        else:
+            out.append(f'  <link name="{n}"/>')
+    if mount:
+        out += ['  <joint name="mount_joint" type="fixed">', '    <parent link="mount"/>',
+                f'    <child link="{name(1, roots[0])}"/>',
+                '    <origin xyz="0 0 0" rpy="{}"/>'.format(' '.join(fmt(v) for v in rpy_from_matrix(root_rot))), '  </joint>']
+    for b in links:
+        if b not in joint_of:
+            continue
+        j = joint_of[b]
+        P = owner[m.body_parentid[b]]
+        pp, pr = frame[P]
+        cp, cr = frame[b]
+        xyz = pr.T @ (cp - pp)
+        rpy = rpy_from_matrix(pr.T @ cr)
+        assert np.allclose(matrix_from_rpy(*rpy), pr.T @ cr, atol=1e-6)
+        axis = cr.T @ d.xaxis[j]
+        axis /= np.linalg.norm(axis)
+        jt = 'revolute' if int(m.jnt_type[j]) == HINGE else 'prismatic'
+        lo, hi = m.jnt_range[j] if m.jnt_limited[j] else (-math.pi, math.pi)
+        jn = name(3, j)
+        out += [f'  <joint name="{jn}" type="{jt}">', f'    <parent link="{name(1, P)}"/>',
+                f'    <child link="{name(1, b)}"/>',
+                '    <origin xyz="{}" rpy="{}"/>'.format(' '.join(fmt(v) for v in xyz), ' '.join(fmt(v) for v in rpy)),
+                '    <axis xyz="{}"/>'.format(' '.join(fmt(v) for v in axis)),
+                f'    <limit lower="{fmt(lo)}" upper="{fmt(hi)}" effort="0" velocity="0"/>']
+        if jn in mimic:
+            out.append(f'    <mimic joint="{mimic[jn]}" multiplier="1" offset="0"/>')
+        out.append('  </joint>')
+    out.append('</robot>')
+    with open(os.path.join(a.out, f'{a.name}.urdf'), 'w') as f:
+        f.write('\n'.join(out) + '\n')
+
+    njoints = len(joint_of) - len(mimic)
+    print(f'{a.name}: {len(links)} links, {njoints} movable joints, {len(has_mesh)} mesh files, {tri_total} triangles')
+    # Keyframes, for presets: joint name -> value
+    for k in range(m.nkey):
+        vals = {name(3, j): round(float(m.key_qpos[k][m.jnt_qposadr[j]]), 5)
+                for j in range(m.njnt) if int(m.jnt_type[j]) in (HINGE, SLIDE)}
+        print('  key', name(8, k), json.dumps(vals))
+
+
+if __name__ == '__main__':
+    main()

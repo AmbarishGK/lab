@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Robot Lab | Ambarish G K</title>
-  <meta name="description" content="Open-source robots you can explore in the browser. Move each joint and see how the robot works.">
+  <meta name="description" content="Real robot models you can explore in the browser: arms, robot dogs, humanoids and hands. Move each joint and see how the robot works.">
   <link rel="canonical" href="https://ambarishgk.me/lab/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Robot Lab | Ambarish G K">
-  <meta property="og:description" content="Open-source robots you can explore in the browser. Move each joint and see how the robot works.">
+  <meta property="og:description" content="Real robot models you can explore in the browser: arms, robot dogs, humanoids and hands. Move each joint and see how the robot works.">
   <meta property="og:url" content="https://ambarishgk.me/lab/">
   <meta property="og:image" content="https://ambarishgk.me/lab/assets/img/so101-card.png">
   <meta name="theme-color" content="#f5f6fa" media="(prefers-color-scheme: light)">
@@ -48,17 +48,84 @@
     <section class="page-intro">
       <h1>Robot Lab</h1>
       <p>Open real robot models in your browser. Move each joint with a slider and see how the robot works.</p>
+      <ul class="robot-group-nav" aria-label="Robot types">
+        <li><a href="#arms">Arms</a></li>
+        <li><a href="#quadrupeds">Quadrupeds</a></li>
+        <li><a href="#humanoids">Humanoids</a></li>
+        <li><a href="#hands">Hands</a></li>
+      </ul>
     </section>
 
-    <section class="section" aria-labelledby="robots-title">
-      <h2 id="robots-title" class="visually-hidden">Robots</h2>
-      <ul class="robot-grid" role="list" style="list-style:none;padding:0;margin:0">
+    <section class="section robot-group" id="arms" aria-labelledby="arms-title">
+      <h2 id="arms-title">Arms</h2>
+      <p class="group-intro">Robot arms reach, turn and grip. Each joint carries the joints after it.</p>
+      <ul class="robot-grid" role="list">
         <li class="card robot-card is-available">
           <div class="card-media"><img src="assets/img/so101-card.webp" width="800" height="600" alt="SO-101 robot arm, yellow 3D printed parts and dark servo motors"></div>
           <h3><a class="stretched" href="robots/so101/">SO-101 robot arm</a></h3>
           <p>Open-source arm with five joints and a gripper, used with Hugging Face LeRobot.</p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">6 joints</span></div>
         </li>
+        <li class="card robot-card is-available">
+          <div class="card-media"><img src="assets/img/panda-card.webp" width="800" height="600" loading="lazy" alt="White Franka Panda robot arm reaching forward with its gripper open"></div>
+          <h3><a class="stretched" href="robots/panda/">Franka Panda robot arm</a></h3>
+          <p>Research arm with seven joints and a two finger gripper.</p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">8 joints</span></div>
+        </li>
+      </ul>
+    </section>
+    <section class="section robot-group" id="quadrupeds" aria-labelledby="quadrupeds-title">
+      <h2 id="quadrupeds-title">Quadrupeds</h2>
+      <p class="group-intro">Four legged robots. The body is held still here so you can move each leg.</p>
+      <ul class="robot-grid" role="list">
+        <li class="card robot-card is-available">
+          <div class="card-media"><img src="assets/img/go2-card.webp" width="800" height="600" loading="lazy" alt="Grey Unitree Go2 four legged robot standing"></div>
+          <h3><a class="stretched" href="robots/go2/">Unitree Go2 robot dog</a></h3>
+          <p>Small four legged robot with three joints in each leg.</p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">12 joints</span></div>
+        </li>
+      </ul>
+    </section>
+    <section class="section robot-group" id="humanoids" aria-labelledby="humanoids-title">
+      <h2 id="humanoids-title">Humanoids</h2>
+      <p class="group-intro">Robots with a human shape: legs, a waist and arms.</p>
+      <ul class="robot-grid" role="list">
+        <li class="card robot-card is-available">
+          <div class="card-media"><img src="assets/img/g1-card.webp" width="800" height="600" loading="lazy" alt="Grey Unitree G1 humanoid robot waving with its right hand"></div>
+          <h3><a class="stretched" href="robots/g1/">Unitree G1 humanoid robot</a></h3>
+          <p>Human sized robot with legs, a waist and two arms.</p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">29 joints</span></div>
+        </li>
+      </ul>
+    </section>
+    <section class="section robot-group" id="hands" aria-labelledby="hands-title">
+      <h2 id="hands-title">Hands</h2>
+      <p class="group-intro">Robot hands with fingers and a thumb. The page stops a finger before it runs into another one.</p>
+      <ul class="robot-grid" role="list">
+        <li class="card robot-card is-available">
+          <div class="card-media"><img src="assets/img/leap-hand-card.webp" width="800" height="600" loading="lazy" alt="Black LEAP Hand robot hand making a pinch with the thumb and index finger"></div>
+          <h3><a class="stretched" href="robots/leap-hand/">LEAP Hand</a></h3>
+          <p>Low-cost, open-source hand with three fingers and a thumb.</p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">16 joints</span></div>
+        </li>
+        <li class="card robot-card is-available">
+          <div class="card-media"><img src="assets/img/allegro-hand-card.webp" width="800" height="600" loading="lazy" alt="Black Allegro Hand robot hand with fingers spread"></div>
+          <h3><a class="stretched" href="robots/allegro-hand/">Allegro Hand</a></h3>
+          <p>Research hand with three fingers and a thumb.</p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">16 joints</span></div>
+        </li>
+        <li class="card robot-card is-available">
+          <div class="card-media"><img src="assets/img/shadow-hand-card.webp" width="800" height="600" loading="lazy" alt="Black Shadow Dexterous Hand pointing with its index finger"></div>
+          <h3><a class="stretched" href="robots/shadow-hand/">Shadow Dexterous Hand</a></h3>
+          <p>Hand made close to a human hand, with a wrist and five fingers.</p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">24 joints</span></div>
+        </li>
+      </ul>
+    </section>
+    <section class="section robot-group" id="coming-soon" aria-labelledby="coming-soon-title">
+      <h2 id="coming-soon-title">Coming soon</h2>
+      <p class="group-intro">More robots on the way.</p>
+      <ul class="robot-grid" role="list">
         <li class="card robot-card is-soon">
           <div class="card-media" aria-hidden="true"><span class="placeholder">ODM</span></div>
           <h3>Open Duck Mini</h3>
@@ -71,18 +138,12 @@
           <p>Mobile robot: an SO-101 arm on a three-wheel base.</p>
           <div class="card-foot"><span class="badge badge-soon">Coming soon</span></div>
         </li>
-        <li class="card robot-card is-soon">
-          <div class="card-media" aria-hidden="true"><span class="placeholder">G1</span></div>
-          <h3>Unitree G1</h3>
-          <p>Humanoid robot by Unitree Robotics.</p>
-          <div class="card-foot"><span class="badge badge-soon">Coming soon</span></div>
-        </li>
       </ul>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>The robots on this site come from open-source projects. Each robot page credits the original project and its license.</p>
+    <p>The robot models on this site are shared under open licenses. Each robot page credits the original project and its license.</p>
     <p>&copy; <span id="year">2026</span> Ambarish G K · <a href="https://ambarishgk.me/">ambarishgk.me</a></p>
   </footer>
 </body>

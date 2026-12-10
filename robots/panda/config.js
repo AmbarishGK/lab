@@ -1,0 +1,30 @@
+// Franka Emika Panda: joint text, start pose and preset poses. Values are radians (meters for the fingers).
+export default {
+  urdf: '../../assets/robots/panda/panda.urdf',
+  meshColors: true,
+  viewDir: [0.9, 0.45, 1],
+  // The "home" pose from the MuJoCo Menagerie model. J4 cannot reach 0, so all zeros is not a valid pose.
+  home: { joint1: 0, joint2: 0, joint3: 0, joint4: -1.57079, joint5: 0, joint6: 1.57079, joint7: -0.7853, finger_joint1: 0.04 },
+  joints: {
+    joint1: { label: 'Base rotation', help: 'Turns the whole arm around the vertical axis.' },
+    joint2: { label: 'Shoulder', help: 'Tilts the arm forward and back.' },
+    joint3: { label: 'Upper arm twist', help: 'Spins the upper arm around its own length.' },
+    joint4: { label: 'Elbow', help: 'Bends the elbow.' },
+    joint5: { label: 'Forearm twist', help: 'Spins the forearm around its own length.' },
+    joint6: { label: 'Wrist', help: 'Bends the wrist.' },
+    joint7: { label: 'Flange twist', help: 'Spins the gripper around its long axis.' },
+    finger_joint1: { label: 'Gripper', help: 'Slides both fingers open and closed.' },
+  },
+  linkLabels: {
+    link0: 'base', link1: 'shoulder', link2: 'upper arm', link3: 'upper arm', link4: 'elbow',
+    link5: 'forearm', link6: 'wrist', link7: 'gripper', left_finger: 'left finger', right_finger: 'right finger',
+  },
+  // The two fingers close onto each other by design, so that pair is not checked.
+  collision: { voxel: 0.004, ignore: [['left_finger', 'right_finger']] },
+  presets: [
+    { id: 'reach', label: 'Reach forward', values: { joint1: 0, joint2: 0.9, joint3: 0, joint4: -1.3, joint5: 0, joint6: 2.2, joint7: 0.785, finger_joint1: 0.04 } },
+    { id: 'pick', label: 'Pick ready', values: { joint1: 0, joint2: 0.55, joint3: 0, joint4: -2.2, joint5: 0, joint6: 2.75, joint7: 0.785, finger_joint1: 0.04 } },
+    { id: 'tall', label: 'Stand tall', values: { joint1: 0, joint2: 0, joint3: 0, joint4: -0.07, joint5: 0, joint6: 0.07, joint7: 0.785, finger_joint1: 0 } },
+    { id: 'side', label: 'Turn and grip', values: { joint1: 1.3, joint2: 0.4, joint3: 0, joint4: -1.9, joint5: 0, joint6: 2.3, joint7: 0.785, finger_joint1: 0 } },
+  ],
+};

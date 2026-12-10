@@ -7,7 +7,9 @@
 //
 // A parent and child link always touch at the joint between them, so those pairs
 // are skipped. Other pairs that touch by design can be listed in `ignore`.
-// The floor is the plane under the lowest point of the root link.
+// The floor is the plane under the lowest point of the root link. With floor: 'start'
+// it is the plane under the lowest point of the whole robot when the check is built
+// (for legged robots, whose feet stand on the floor and whose body is held still).
 import { Matrix4, Vector3 } from '../../vendor/lab-vendor.min.js';
 
 // Cell index -> one number. Each axis gets 11 bits, so a link may span
@@ -20,7 +22,9 @@ const keyOf = (x, y, z) => ((x + OFF) * SPAN + (y + OFF)) * SPAN + (z + OFF);
  * @param {object} [opt]
  * @param {number} [opt.voxel=0.004]   voxel size in meters (URDF units)
  * @param {string[][]} [opt.ignore]    extra link pairs to skip, e.g. [['base_link', 'shoulder_link']]
- * @param {boolean} [opt.floor=true]   also report links that go below the floor
+ * @param {boolean|string} [opt.floor=true]  also report links that go below the floor;
+ *                                     'start' puts the floor under the robot's lowest point at build time
+ * @param {number} [opt.floorMargin=0] how far (meters) a link may dip under the floor before it counts
  */
 export function createCollisionChecker(robot, opt = {}) {
   const voxel = opt.voxel || 0.004;
@@ -107,13 +111,14 @@ export function createCollisionChecker(robot, opt = {}) {
 
   const rootLink = links.find((l) => l.link === robot) || links[0];
   rootLink.link.updateMatrixWorld(true);
-  // Floor height in the root frame: lowest point of the root link (URDF is Z-up).
+  // Floor height in the root frame (URDF is Z-up): lowest point of the root link,
+  // or of every link when floor is 'start'.
   let floorZ = Infinity;
-  {
-    const m = new Matrix4().multiplyMatrices(rootInv, rootLink.link.matrixWorld);
+  for (const L of (opt.floor === 'start' ? links : [rootLink])) {
+    const m = new Matrix4().multiplyMatrices(rootInv, L.link.matrixWorld);
     const v = new Vector3();
-    for (let i = 0; i < rootLink.pts.length; i += 3) {
-      v.set(rootLink.pts[i], rootLink.pts[i + 1], rootLink.pts[i + 2]).applyMatrix4(m);
+    for (let i = 0; i < L.pts.length; i += 3) {
+      v.set(L.pts[i], L.pts[i + 1], L.pts[i + 2]).applyMatrix4(m);
       if (v.z < floorZ) floorZ = v.z;
     }
   }
@@ -166,7 +171,7 @@ export function createCollisionChecker(robot, opt = {}) {
     const e = L.toRoot.elements;
     const P = L.pts;
     // A voxel center more than one voxel under the floor means the link is in the table.
-    const limit = floorZ - voxel;
+    const limit = floorZ - voxel - (opt.floorMargin || 0);
     for (let i = 0; i < P.length; i += 3) {
       const z = e[2] * P[i] + e[6] * P[i + 1] + e[10] * P[i + 2] + e[14];
       if (z < limit) return true;
