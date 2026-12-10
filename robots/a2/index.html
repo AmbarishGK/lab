@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unitree A2 robot dog | Robot Lab</title>
+  <meta name="description" content="Move the 12 leg joints of the Unitree A2 four legged robot in your browser and see how a large robot dog moves its legs.">
+  <link rel="canonical" href="https://ambarishgk.me/lab/robots/a2/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Unitree A2 robot dog | Robot Lab">
+  <meta property="og:description" content="Move the 12 leg joints of the Unitree A2 four legged robot in your browser and see how a large robot dog moves its legs.">
+  <meta property="og:url" content="https://ambarishgk.me/lab/robots/a2/">
+  <meta property="og:image" content="https://ambarishgk.me/lab/assets/img/a2-card.png">
+  <meta name="theme-color" content="#f5f6fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <script>
+    (function () {
+      var s = null;
+      try { s = localStorage.getItem('theme'); } catch (_) { }
+      if (s === 'dark' || (!s && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="preload" href="../../vendor/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <link rel="stylesheet" href="../../assets/css/robot.css">
+  <link rel="modulepreload" href="../../vendor/lab-vendor.min.js">
+  <link rel="modulepreload" href="../../assets/js/robot-viewer.js">
+  <link rel="modulepreload" href="../../assets/js/robot-page.js">
+  <script src="../../assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <a class="logo" href="../../">AGK<span>Lab</span></a>
+    <nav class="site-nav" id="nav" aria-label="Main">
+      <a href="../../">Robots</a>
+      <a href="../../about.html">About</a>
+      <a href="https://ambarishgk.me/">Portfolio ↗</a>
+    </nav>
+    <div class="right-ctas">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Current theme: Light. Switch to dark">🌞</button>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main id="content">
+    <p class="crumbs"><a href="../../">Robots</a> / <a href="../../#quadrupeds">Quadrupeds</a> / Unitree A2</p>
+    <div class="robot-head">
+      <h1>Unitree A2 robot dog</h1>
+      <p>A large four legged robot with three joints in each leg. Move each joint with the sliders and watch the legs respond.</p>
+    </div>
+
+    <div class="robot-layout">
+      <div class="card viewer" id="viewport">
+        <div class="viewer-status" id="status" role="status" aria-live="polite">Loading model…</div>
+        <noscript><div class="viewer-status">The 3D view needs JavaScript.</div></noscript>
+        <div class="viewer-note" id="viewerNote" role="status" aria-live="polite" hidden></div>
+        <div class="viewer-bar">
+          <span class="viewer-hint">Drag to turn · Pinch or scroll to zoom · Two fingers or right-drag to pan</span>
+          <button type="button" class="button-outline" id="resetView">Reset view</button>
+        </div>
+      </div>
+
+      <section class="card controls" aria-labelledby="joints-title">
+        <h2 id="joints-title">Joints <span class="dof-badge" id="dofCount">12 DOF</span></h2>
+        <p class="dof-note">Each leg has 3 joints: 2 at the hip and 1 at the knee. 4 legs × 3 = 12 degrees of freedom (DOF). The body is held still in the air so you can move the legs freely.</p>
+        <div class="pose-actions is-top">
+          <span class="label">Poses</span>
+          <button type="button" class="button" id="resetPose">Reset</button>
+          <div class="preset-bar" id="presets"></div>
+        </div>
+        <div id="sliders"></div>
+        <div class="view-options">
+          <label class="check"><input type="checkbox" id="blockCollisions" checked> Stop before a leg hits the body, another leg or the floor</label>
+          <label class="check"><input type="checkbox" id="showNumbers" checked> Show joint numbers on the robot</label>
+        </div>
+      </section>
+    </div>
+
+    <div class="info-grid">
+      <section class="card" aria-labelledby="seeing">
+        <h2 id="seeing">What you are seeing</h2>
+        <p>This is the A2, a four legged robot from Unitree. It is bigger than the Go2: in this model the body and legs are about 91 cm long, against about 73 cm for the Go2. Each leg has a hip that swings out to the side, a hip that swings forward and back, and a knee.</p>
+        <p>The model comes from unitree_ros, the robot models that Unitree shares on GitHub. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+        <p>A real A2 stands on its feet and balances. Here the body is fixed in the air (a fixed base), so moving a leg never makes the robot fall. The page checks the real shape of every part. When a move would make two parts touch, or push a foot into the floor, the robot stops just before that point and the parts flash red.</p>
+      </section>
+
+      <section class="card" aria-labelledby="try">
+        <h2 id="try">Try this</h2>
+        <ul>
+          <li>Press <strong>Fold legs</strong>. This is close to how the robot lies down: thighs back and knees fully bent.</li>
+          <li>Press <strong>Trot step</strong>. In a trot, legs on opposite corners (front left and rear right) move together.</li>
+          <li>Move a <strong>Hip (side)</strong> slider. The whole leg swings out, like a dog stepping sideways.</li>
+          <li>Push a <strong>Knee</strong> slider to its end. It stops at the joint limit, or earlier if the foot would go into the floor.</li>
+          <li>Open the <a href="../go2/">Go2</a> in another tab and compare the two dogs.</li>
+        </ul>
+      </section>
+
+      <section class="card span-2" aria-labelledby="each-joint">
+        <h2 id="each-joint">What each joint does</h2>
+        <p>The A2 has 12 degrees of freedom (12 DOF): three joints in each of its four legs.</p>
+        <table class="joint-table">
+          <tbody>
+            <tr><th scope="rowgroup" colspan="2">Front left leg</th></tr>
+            <tr><th scope="row">J1 FL_hip_joint</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+            <tr><th scope="row">J2 FL_thigh_joint</th><td>Hip (forward/back). Swings the thigh forward and back.</td></tr>
+            <tr><th scope="row">J3 FL_calf_joint</th><td>Knee. Bends the knee.</td></tr>
+            <tr><th scope="rowgroup" colspan="2">Front right leg</th></tr>
+            <tr><th scope="row">J4 FR_hip_joint</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+            <tr><th scope="row">J5 FR_thigh_joint</th><td>Hip (forward/back). Swings the thigh forward and back.</td></tr>
+            <tr><th scope="row">J6 FR_calf_joint</th><td>Knee. Bends the knee.</td></tr>
+            <tr><th scope="rowgroup" colspan="2">Rear left leg</th></tr>
+            <tr><th scope="row">J7 RL_hip_joint</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+            <tr><th scope="row">J8 RL_thigh_joint</th><td>Hip (forward/back). Swings the thigh forward and back.</td></tr>
+            <tr><th scope="row">J9 RL_calf_joint</th><td>Knee. Bends the knee.</td></tr>
+            <tr><th scope="rowgroup" colspan="2">Rear right leg</th></tr>
+            <tr><th scope="row">J10 RR_hip_joint</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+            <tr><th scope="row">J11 RR_thigh_joint</th><td>Hip (forward/back). Swings the thigh forward and back.</td></tr>
+            <tr><th scope="row">J12 RR_calf_joint</th><td>Knee. Bends the knee.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card credit span-2" aria-labelledby="credits">
+        <h2 id="credits">Credits</h2>
+        <dl>
+          <dt>Project</dt>
+          <dd>Unitree A2 model from unitree_ros by Unitree Robotics</dd>
+          <dt>Source</dt>
+          <dd><a href="https://github.com/unitreerobotics/unitree_ros/tree/master/robots/a2_description">github.com/unitreerobotics/unitree_ros</a> (folder <code>robots/a2_description</code>)</dd>
+          <dt>License</dt>
+          <dd>BSD 3-Clause License. Copyright (c) 2016-2022 HangZhou YuShu TECHNOLOGY CO.,LTD. ("Unitree Robotics") (<a href="../../assets/robots/a2/LICENSE.txt">full text</a>)</dd>
+          <dt>Files used</dt>
+          <dd><code>a2_description/a2.xml</code> and its meshes</dd>
+          <dt>Changes</dt>
+          <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. The body stays fixed. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/a2/SOURCE.md">Details</a></dd>
+          <dt>Note</dt>
+          <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+          <dt>Viewer</dt>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+        </dl>
+      </section>
+    </div>
+  </main>
+  <script type="module">
+    import config from './config.js';
+    import { startRobotPage } from '../../assets/js/robot-page.js';
+    startRobotPage(config);
+  </script>
+
+  <footer class="site-footer">
+    <p>The robot models on this site are shared under open licenses. Each robot page credits the original project and its license.</p>
+    <p>&copy; <span id="year">2026</span> Ambarish G K · <a href="https://ambarishgk.me/">ambarishgk.me</a></p>
+  </footer>
+</body>
+</html>

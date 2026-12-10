@@ -1,0 +1,238 @@
+"""Turn a URDF robot (STL or COLLADA meshes) into a URDF + raw GLB meshes for the viewer.
+
+Used for the Unitree models from unitreerobotics/unitree_ros, which come as URDF, not MJCF.
+It writes the same kind of files as mjcf_to_urdf.py:
+
+  <out>/<name>.urdf          links, joints, axes and limits (no collision, no inertia)
+  <out>/meshes/<link>.glb    one mesh file per link: all visual meshes of that link,
+                             in the link frame, one primitive per color
+
+Colors: when a visual mesh is .stl and a .dae file with the same name sits next to it, the .dae is
+used instead, because it keeps the colors of each part (the .stl has one color per link).
+The .dae is read with a small built-in reader (node transforms, units, triangles and polylists).
+Its size is checked against the .stl; if they do not match, the .stl is used.
+Pure black parts are made dark gray so their shape is still visible.
+
+Run tools/compress-glb.mjs on <out>/meshes afterwards to weld, simplify and compress.
+
+Usage:
+  python3 urdf_to_web.py ROBOT.urdf OUT_DIR NAME [--source TEXT] [--no-dae]
+"""
+import argparse
+import math
+import os
+import re
+import struct
+import xml.etree.ElementTree as ET
+
+import numpy as np
+
+from mjcf_to_urdf import fmt, matrix_from_rpy, write_glb
+
+BLACK = (0.13, 0.13, 0.14)
+
+
+def read_stl(path):
+    data = open(path, 'rb').read()
+    if data[:5].lower() == b'solid' and b'facet' in data[:400]:
+        v = np.array(re.findall(rb'vertex\s+(\S+)\s+(\S+)\s+(\S+)', data), float)
+        return v.reshape(-1, 3, 3)
+    n = struct.unpack('<I', data[80:84])[0]
+    rec = np.frombuffer(data[84:84 + n * 50], dtype=np.dtype([('n', '<3f4'), ('v', '<9f4'), ('a', '<u2')]))
+    return rec['v'].reshape(-1, 3, 3).astype(float)
+
+
+def _axis_angle(axis, deg):
+    x, y, z = np.asarray(axis, float) / np.linalg.norm(axis)
+    a = math.radians(deg)
+    c, s = math.cos(a), math.sin(a)
+    m = np.eye(4)
+    m[:3, :3] = [[c + x * x * (1 - c), x * y * (1 - c) - z * s, x * z * (1 - c) + y * s],
+                 [y * x * (1 - c) + z * s, c + y * y * (1 - c), y * z * (1 - c) - x * s],
+                 [z * x * (1 - c) - y * s, z * y * (1 - c) + x * s, c + z * z * (1 - c)]]
+    return m
+
+
+def read_dae(path):
+    """Return a list of (triangles (n,3,3), rgba) from a COLLADA file, in meters."""
+    root = ET.parse(path).getroot()
+    ns = root.tag[:root.tag.index('}') + 1]
+    unit = root.find(f'{ns}asset/{ns}unit')
+    scale = float(unit.get('meter')) if unit is not None and unit.get('meter') else 1.0
+    effects = {}
+    for e in root.iter(f'{ns}effect'):
+        c = e.find(f'.//{ns}diffuse/{ns}color')
+        effects[e.get('id')] = [float(x) for x in c.text.split()] if c is not None else [0.7, 0.7, 0.7, 1]
+    materials = {m.get('id'): effects.get(m.find(f'{ns}instance_effect').get('url')[1:], [0.7, 0.7, 0.7, 1])
+                 for m in root.iter(f'{ns}material')}
+    geoms = {g.get('id'): g for g in root.iter(f'{ns}geometry')}
+    out = []
+
+    def node_matrix(node):
+        m = np.eye(4)
+        for c in node:
+            tag = c.tag[len(ns):]
+            v = [float(x) for x in (c.text or '').split()]
+            if tag == 'translate':
+                t = np.eye(4)
+                t[:3, 3] = v
+                m = m @ t
+            elif tag == 'rotate':
+                m = m @ _axis_angle(v[:3], v[3])
+            elif tag == 'scale':
+                m = m @ np.diag(v + [1])
+            elif tag == 'matrix':
+                m = m @ np.array(v).reshape(4, 4)
+        return m
+
+    def walk(node, parent):
+        m = parent @ node_matrix(node)
+        for ig in node.findall(f'{ns}instance_geometry'):
+            bound = {im.get('symbol'): materials.get(im.get('target')[1:], [0.7, 0.7, 0.7, 1])
+                     for im in ig.iter(f'{ns}instance_material')}
+            mesh = geoms[ig.get('url')[1:]].find(f'{ns}mesh')
+            sources = {}
+            for s in mesh.findall(f'{ns}source'):
+                stride = int(s.find(f'.//{ns}accessor').get('stride'))
+                sources[s.get('id')] = np.array(s.find(f'{ns}float_array').text.split(), float).reshape(-1, stride)
+            pos_src = mesh.find(f'{ns}vertices/{ns}input[@semantic="POSITION"]').get('source')[1:]
+            for prim in mesh:
+                kind = prim.tag[len(ns):]
+                if kind not in ('triangles', 'polylist'):
+                    continue
+                if kind == 'polylist':
+                    vc = prim.find(f'{ns}vcount')
+                    if vc is not None and set(vc.text.split()) - {'3'}:
+                        raise ValueError(f'{path}: polygons with more than 3 corners')
+                inputs = prim.findall(f'{ns}input')
+                stride = max(int(i.get('offset')) for i in inputs) + 1
+                off = next(int(i.get('offset')) for i in inputs if i.get('semantic') == 'VERTEX')
+                idx = np.array(prim.find(f'{ns}p').text.split(), int).reshape(-1, stride)[:, off]
+                p = sources[pos_src][idx][:, :3]
+                p = (np.c_[p, np.ones(len(p))] @ m.T)[:, :3] * scale
+                out.append((p.reshape(-1, 3, 3), bound.get(prim.get('material'), [0.7, 0.7, 0.7, 1])))
+        for child in node.findall(f'{ns}node'):
+            walk(child, m)
+
+    for node in root.find(f'.//{ns}visual_scene').findall(f'{ns}node'):
+        walk(node, np.eye(4))
+    return out
+
+
+def mesh_parts(path, rgba, use_dae):
+    """Triangles and colors for one visual mesh file."""
+    stem, ext = os.path.splitext(path)
+    dae = stem + '.dae'
+    if ext.lower() == '.dae' or (use_dae and os.path.exists(dae)):
+        parts = read_dae(dae)
+        if ext.lower() == '.dae':
+            return parts, 'dae'
+        stl = read_stl(path).reshape(-1, 3)
+        pts = np.concatenate([t for t, _ in parts]).reshape(-1, 3)
+        if np.abs(stl.min(0) - pts.min(0)).max() < 0.012 and np.abs(stl.max(0) - pts.max(0)).max() < 0.012:
+            return parts, 'dae'
+        print(f'  {os.path.basename(dae)}: size does not match the .stl, using the .stl')
+    return [(read_stl(path), rgba)], 'stl'
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('urdf')
+    ap.add_argument('out')
+    ap.add_argument('name')
+    ap.add_argument('--source', default='')
+    ap.add_argument('--no-dae', action='store_true', help='always use the .stl files')
+    a = ap.parse_args()
+
+    base = os.path.dirname(os.path.abspath(a.urdf))
+    robot = ET.parse(a.urdf).getroot()
+    colors = {}
+    for mat in robot.findall('material'):
+        c = mat.find('color')
+        if c is not None:
+            colors[mat.get('name')] = [float(x) for x in c.get('rgba').split()]
+    os.makedirs(os.path.join(a.out, 'meshes'), exist_ok=True)
+
+    lines = ['<?xml version="1.0"?>',
+             f'<!-- Made by lab/tools/urdf_to_web.py from {a.source or os.path.basename(a.urdf)}. -->',
+             f'<robot name="{a.name}">']
+    n_tri = n_files = 0
+    used = {'dae': 0, 'stl': 0}
+    for link in robot.findall('link'):
+        lname = link.get('name')
+        prims = []
+        for vis in link.findall('visual'):
+            mesh = vis.find('geometry/mesh')
+            if mesh is None:
+                continue
+            fn = mesh.get('filename')
+            fn = re.sub(r'^package://[^/]+/', '', fn)
+            path = os.path.join(base, fn)
+            if mesh.get('scale') and any(abs(float(x) - 1) > 1e-9 for x in mesh.get('scale').split()):
+                raise ValueError(f'{lname}: mesh scale is not supported')
+            m = vis.find('material')
+            rgba = [0.7, 0.7, 0.7, 1]
+            if m is not None:
+                c = m.find('color')
+                rgba = [float(x) for x in c.get('rgba').split()] if c is not None else colors.get(m.get('name'), rgba)
+            o = vis.find('origin')
+            xyz = [float(x) for x in (o.get('xyz', '0 0 0') if o is not None else '0 0 0').split()]
+            rpy = [float(x) for x in (o.get('rpy', '0 0 0') if o is not None else '0 0 0').split()]
+            r = matrix_from_rpy(*rpy)
+            parts, kind = mesh_parts(path, rgba, not a.no_dae)
+            used[kind] += 1
+            for tris, col in parts:
+                p = tris.reshape(-1, 3) @ r.T + xyz
+                prims.append((p, list(col)))
+        lines.append(f'  <link name="{lname}">')
+        if prims:
+            by_color = {}
+            for p, col in prims:
+                col = [*BLACK, col[3]] if max(col[:3]) < 0.06 else col
+                by_color.setdefault(tuple(round(c, 4) for c in col), []).append(p)
+            out = []
+            for col, ps in by_color.items():
+                pos = np.concatenate(ps).astype(np.float32)
+                out.append((pos, np.arange(len(pos), dtype=np.uint32), col))
+                n_tri += len(pos) // 3
+            write_glb(os.path.join(a.out, 'meshes', f'{lname}.glb'), out)
+            n_files += 1
+            lines.append(f'    <visual><geometry><mesh filename="meshes/{lname}.glb"/></geometry></visual>')
+        lines.append('  </link>')
+
+    n_move = 0
+    for j in robot.findall('joint'):
+        jt = j.get('type')
+        if jt == 'floating':
+            continue
+        lines.append(f'  <joint name="{j.get("name")}" type="{jt}">')
+        o = j.find('origin')
+        if o is not None:
+            xyz = ' '.join(fmt(float(x)) for x in o.get('xyz', '0 0 0').split())
+            rpy = ' '.join(fmt(float(x)) for x in o.get('rpy', '0 0 0').split())
+            lines.append(f'    <origin xyz="{xyz}" rpy="{rpy}"/>')
+        lines.append(f'    <parent link="{j.find("parent").get("link")}"/>')
+        lines.append(f'    <child link="{j.find("child").get("link")}"/>')
+        if jt != 'fixed':
+            n_move += 1
+            ax = j.find('axis')
+            axis = ' '.join(fmt(float(x)) for x in (ax.get('xyz') if ax is not None else '1 0 0').split())
+            lines.append(f'    <axis xyz="{axis}"/>')
+            lim = j.find('limit')
+            if lim is not None and jt != 'continuous':
+                lines.append(f'    <limit lower="{fmt(float(lim.get("lower")))}" upper="{fmt(float(lim.get("upper")))}" '
+                             f'effort="0" velocity="0"/>')
+            mim = j.find('mimic')
+            if mim is not None:
+                lines.append(f'    <mimic joint="{mim.get("joint")}" multiplier="{mim.get("multiplier", "1")}" '
+                             f'offset="{mim.get("offset", "0")}"/>')
+        lines.append('  </joint>')
+    lines.append('</robot>')
+    with open(os.path.join(a.out, f'{a.name}.urdf'), 'w') as f:
+        f.write('\n'.join(lines) + '\n')
+    print(f'{a.name}: {len(robot.findall("link"))} links, {n_move} movable joints, {n_files} mesh files, '
+          f'{n_tri} triangles ({used["dae"]} meshes from .dae, {used["stl"]} from .stl)')
+
+
+if __name__ == '__main__':
+    main()

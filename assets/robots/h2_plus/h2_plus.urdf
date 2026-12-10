@@ -1,0 +1,923 @@
+<?xml version="1.0"?>
+<!-- Made by lab/tools/urdf_to_web.py from unitree_ros/robots/h2_plus/H2_Plus.urdf. -->
+<robot name="h2_plus">
+  <link name="pelvis">
+    <visual><geometry><mesh filename="meshes/pelvis.glb"/></geometry></visual>
+  </link>
+  <link name="left_hip_pitch_link">
+    <visual><geometry><mesh filename="meshes/left_hip_pitch_link.glb"/></geometry></visual>
+  </link>
+  <link name="left_hip_roll_link">
+    <visual><geometry><mesh filename="meshes/left_hip_roll_link.glb"/></geometry></visual>
+  </link>
+  <link name="left_hip_yaw_link">
+    <visual><geometry><mesh filename="meshes/left_hip_yaw_link.glb"/></geometry></visual>
+  </link>
+  <link name="left_knee_link">
+    <visual><geometry><mesh filename="meshes/left_knee_link.glb"/></geometry></visual>
+  </link>
+  <link name="left_ankle_roll_link">
+    <visual><geometry><mesh filename="meshes/left_ankle_roll_link.glb"/></geometry></visual>
+  </link>
+  <link name="left_ankle_pitch_link">
+    <visual><geometry><mesh filename="meshes/left_ankle_pitch_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_hip_pitch_link">
+    <visual><geometry><mesh filename="meshes/right_hip_pitch_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_hip_roll_link">
+    <visual><geometry><mesh filename="meshes/right_hip_roll_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_hip_yaw_link">
+    <visual><geometry><mesh filename="meshes/right_hip_yaw_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_knee_link">
+    <visual><geometry><mesh filename="meshes/right_knee_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_ankle_roll_link">
+    <visual><geometry><mesh filename="meshes/right_ankle_roll_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_ankle_pitch_link">
+    <visual><geometry><mesh filename="meshes/right_ankle_pitch_link.glb"/></geometry></visual>
+  </link>
+  <link name="waist_yaw_link">
+    <visual><geometry><mesh filename="meshes/waist_yaw_link.glb"/></geometry></visual>
+  </link>
+  <link name="waist_roll_link">
+    <visual><geometry><mesh filename="meshes/waist_roll_link.glb"/></geometry></visual>
+  </link>
+  <link name="torso_link">
+    <visual><geometry><mesh filename="meshes/torso_link.glb"/></geometry></visual>
+  </link>
+  <link name="head_pitch_link">
+    <visual><geometry><mesh filename="meshes/head_pitch_link.glb"/></geometry></visual>
+  </link>
+  <link name="head_yaw_link">
+    <visual><geometry><mesh filename="meshes/head_yaw_link.glb"/></geometry></visual>
+  </link>
+  <link name="left_shoulder_pitch_link">
+    <visual><geometry><mesh filename="meshes/left_shoulder_pitch_link.glb"/></geometry></visual>
+  </link>
+  <link name="left_shoulder_roll_link">
+    <visual><geometry><mesh filename="meshes/left_shoulder_roll_link.glb"/></geometry></visual>
+  </link>
+  <link name="left_shoulder_yaw_link">
+    <visual><geometry><mesh filename="meshes/left_shoulder_yaw_link.glb"/></geometry></visual>
+  </link>
+  <link name="left_elbow_link">
+    <visual><geometry><mesh filename="meshes/left_elbow_link.glb"/></geometry></visual>
+  </link>
+  <link name="left_wrist_roll_link">
+    <visual><geometry><mesh filename="meshes/left_wrist_roll_link.glb"/></geometry></visual>
+  </link>
+  <link name="left_wrist_pitch_link">
+    <visual><geometry><mesh filename="meshes/left_wrist_pitch_link.glb"/></geometry></visual>
+  </link>
+  <link name="left_wrist_yaw_link">
+    <visual><geometry><mesh filename="meshes/left_wrist_yaw_link.glb"/></geometry></visual>
+  </link>
+  <link name="left_hand_C_MC">
+    <visual><geometry><mesh filename="meshes/left_hand_C_MC.glb"/></geometry></visual>
+  </link>
+  <link name="left_thumb_CMC_VL">
+    <visual><geometry><mesh filename="meshes/left_thumb_CMC_VL.glb"/></geometry></visual>
+  </link>
+  <link name="left_thumb_MC">
+    <visual><geometry><mesh filename="meshes/left_thumb_MC.glb"/></geometry></visual>
+  </link>
+  <link name="left_thumb_MCP_VL">
+    <visual><geometry><mesh filename="meshes/left_thumb_MCP_VL.glb"/></geometry></visual>
+  </link>
+  <link name="left_thumb_PP">
+    <visual><geometry><mesh filename="meshes/left_thumb_PP.glb"/></geometry></visual>
+  </link>
+  <link name="left_thumb_DP">
+    <visual><geometry><mesh filename="meshes/left_thumb_DP.glb"/></geometry></visual>
+  </link>
+  <link name="left_thumb_elastomer">
+    <visual><geometry><mesh filename="meshes/left_thumb_elastomer.glb"/></geometry></visual>
+  </link>
+  <link name="left_thumb_fingertip">
+  </link>
+  <link name="left_index_MCP_VL">
+    <visual><geometry><mesh filename="meshes/left_index_MCP_VL.glb"/></geometry></visual>
+  </link>
+  <link name="left_index_PP">
+    <visual><geometry><mesh filename="meshes/left_index_PP.glb"/></geometry></visual>
+  </link>
+  <link name="left_index_MP">
+    <visual><geometry><mesh filename="meshes/left_index_MP.glb"/></geometry></visual>
+  </link>
+  <link name="left_index_DP">
+    <visual><geometry><mesh filename="meshes/left_index_DP.glb"/></geometry></visual>
+  </link>
+  <link name="left_index_elastomer">
+    <visual><geometry><mesh filename="meshes/left_index_elastomer.glb"/></geometry></visual>
+  </link>
+  <link name="left_index_fingertip">
+  </link>
+  <link name="left_middle_MCP_VL">
+    <visual><geometry><mesh filename="meshes/left_middle_MCP_VL.glb"/></geometry></visual>
+  </link>
+  <link name="left_middle_PP">
+    <visual><geometry><mesh filename="meshes/left_middle_PP.glb"/></geometry></visual>
+  </link>
+  <link name="left_middle_MP">
+    <visual><geometry><mesh filename="meshes/left_middle_MP.glb"/></geometry></visual>
+  </link>
+  <link name="left_middle_DP">
+    <visual><geometry><mesh filename="meshes/left_middle_DP.glb"/></geometry></visual>
+  </link>
+  <link name="left_middle_elastomer">
+    <visual><geometry><mesh filename="meshes/left_middle_elastomer.glb"/></geometry></visual>
+  </link>
+  <link name="left_middle_fingertip">
+  </link>
+  <link name="left_ring_MCP_VL">
+    <visual><geometry><mesh filename="meshes/left_ring_MCP_VL.glb"/></geometry></visual>
+  </link>
+  <link name="left_ring_PP">
+    <visual><geometry><mesh filename="meshes/left_ring_PP.glb"/></geometry></visual>
+  </link>
+  <link name="left_ring_MP">
+    <visual><geometry><mesh filename="meshes/left_ring_MP.glb"/></geometry></visual>
+  </link>
+  <link name="left_ring_DP">
+    <visual><geometry><mesh filename="meshes/left_ring_DP.glb"/></geometry></visual>
+  </link>
+  <link name="left_ring_elastomer">
+    <visual><geometry><mesh filename="meshes/left_ring_elastomer.glb"/></geometry></visual>
+  </link>
+  <link name="left_ring_fingertip">
+  </link>
+  <link name="left_pinky_MC">
+    <visual><geometry><mesh filename="meshes/left_pinky_MC.glb"/></geometry></visual>
+  </link>
+  <link name="left_pinky_MCP_VL">
+    <visual><geometry><mesh filename="meshes/left_pinky_MCP_VL.glb"/></geometry></visual>
+  </link>
+  <link name="left_pinky_PP">
+    <visual><geometry><mesh filename="meshes/left_pinky_PP.glb"/></geometry></visual>
+  </link>
+  <link name="left_pinky_MP">
+    <visual><geometry><mesh filename="meshes/left_pinky_MP.glb"/></geometry></visual>
+  </link>
+  <link name="left_pinky_DP">
+    <visual><geometry><mesh filename="meshes/left_pinky_DP.glb"/></geometry></visual>
+  </link>
+  <link name="left_pinky_elastomer">
+    <visual><geometry><mesh filename="meshes/left_pinky_elastomer.glb"/></geometry></visual>
+  </link>
+  <link name="left_pinky_fingertip">
+  </link>
+  <link name="right_shoulder_pitch_link">
+    <visual><geometry><mesh filename="meshes/right_shoulder_pitch_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_shoulder_roll_link">
+    <visual><geometry><mesh filename="meshes/right_shoulder_roll_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_shoulder_yaw_link">
+    <visual><geometry><mesh filename="meshes/right_shoulder_yaw_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_elbow_link">
+    <visual><geometry><mesh filename="meshes/right_elbow_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_wrist_roll_link">
+    <visual><geometry><mesh filename="meshes/right_wrist_roll_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_wrist_pitch_link">
+    <visual><geometry><mesh filename="meshes/right_wrist_pitch_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_wrist_yaw_link">
+    <visual><geometry><mesh filename="meshes/right_wrist_yaw_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_hand_C_MC">
+    <visual><geometry><mesh filename="meshes/right_hand_C_MC.glb"/></geometry></visual>
+  </link>
+  <link name="right_thumb_CMC_VL">
+    <visual><geometry><mesh filename="meshes/right_thumb_CMC_VL.glb"/></geometry></visual>
+  </link>
+  <link name="right_thumb_MC">
+    <visual><geometry><mesh filename="meshes/right_thumb_MC.glb"/></geometry></visual>
+  </link>
+  <link name="right_thumb_MCP_VL">
+    <visual><geometry><mesh filename="meshes/right_thumb_MCP_VL.glb"/></geometry></visual>
+  </link>
+  <link name="right_thumb_PP">
+    <visual><geometry><mesh filename="meshes/right_thumb_PP.glb"/></geometry></visual>
+  </link>
+  <link name="right_thumb_DP">
+    <visual><geometry><mesh filename="meshes/right_thumb_DP.glb"/></geometry></visual>
+  </link>
+  <link name="right_thumb_elastomer">
+    <visual><geometry><mesh filename="meshes/right_thumb_elastomer.glb"/></geometry></visual>
+  </link>
+  <link name="right_thumb_fingertip">
+  </link>
+  <link name="right_index_MCP_VL">
+    <visual><geometry><mesh filename="meshes/right_index_MCP_VL.glb"/></geometry></visual>
+  </link>
+  <link name="right_index_PP">
+    <visual><geometry><mesh filename="meshes/right_index_PP.glb"/></geometry></visual>
+  </link>
+  <link name="right_index_MP">
+    <visual><geometry><mesh filename="meshes/right_index_MP.glb"/></geometry></visual>
+  </link>
+  <link name="right_index_DP">
+    <visual><geometry><mesh filename="meshes/right_index_DP.glb"/></geometry></visual>
+  </link>
+  <link name="right_index_elastomer">
+    <visual><geometry><mesh filename="meshes/right_index_elastomer.glb"/></geometry></visual>
+  </link>
+  <link name="right_index_fingertip">
+  </link>
+  <link name="right_middle_MCP_VL">
+    <visual><geometry><mesh filename="meshes/right_middle_MCP_VL.glb"/></geometry></visual>
+  </link>
+  <link name="right_middle_PP">
+    <visual><geometry><mesh filename="meshes/right_middle_PP.glb"/></geometry></visual>
+  </link>
+  <link name="right_middle_MP">
+    <visual><geometry><mesh filename="meshes/right_middle_MP.glb"/></geometry></visual>
+  </link>
+  <link name="right_middle_DP">
+    <visual><geometry><mesh filename="meshes/right_middle_DP.glb"/></geometry></visual>
+  </link>
+  <link name="right_middle_elastomer">
+    <visual><geometry><mesh filename="meshes/right_middle_elastomer.glb"/></geometry></visual>
+  </link>
+  <link name="right_middle_fingertip">
+  </link>
+  <link name="right_ring_MCP_VL">
+    <visual><geometry><mesh filename="meshes/right_ring_MCP_VL.glb"/></geometry></visual>
+  </link>
+  <link name="right_ring_PP">
+    <visual><geometry><mesh filename="meshes/right_ring_PP.glb"/></geometry></visual>
+  </link>
+  <link name="right_ring_MP">
+    <visual><geometry><mesh filename="meshes/right_ring_MP.glb"/></geometry></visual>
+  </link>
+  <link name="right_ring_DP">
+    <visual><geometry><mesh filename="meshes/right_ring_DP.glb"/></geometry></visual>
+  </link>
+  <link name="right_ring_elastomer">
+    <visual><geometry><mesh filename="meshes/right_ring_elastomer.glb"/></geometry></visual>
+  </link>
+  <link name="right_ring_fingertip">
+  </link>
+  <link name="right_pinky_MC">
+    <visual><geometry><mesh filename="meshes/right_pinky_MC.glb"/></geometry></visual>
+  </link>
+  <link name="right_pinky_MCP_VL">
+    <visual><geometry><mesh filename="meshes/right_pinky_MCP_VL.glb"/></geometry></visual>
+  </link>
+  <link name="right_pinky_PP">
+    <visual><geometry><mesh filename="meshes/right_pinky_PP.glb"/></geometry></visual>
+  </link>
+  <link name="right_pinky_MP">
+    <visual><geometry><mesh filename="meshes/right_pinky_MP.glb"/></geometry></visual>
+  </link>
+  <link name="right_pinky_DP">
+    <visual><geometry><mesh filename="meshes/right_pinky_DP.glb"/></geometry></visual>
+  </link>
+  <link name="right_pinky_elastomer">
+    <visual><geometry><mesh filename="meshes/right_pinky_elastomer.glb"/></geometry></visual>
+  </link>
+  <link name="right_pinky_fingertip">
+  </link>
+  <joint name="left_hip_pitch_joint" type="revolute">
+    <origin xyz="0 0.08038 -0.046407" rpy="-0.5236 0 0"/>
+    <parent link="pelvis"/>
+    <child link="left_hip_pitch_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.452597" upper="2.775422" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_hip_roll_joint" type="revolute">
+    <origin xyz="0.041774 0.0635 -0.019" rpy="0.5236 0 0"/>
+    <parent link="left_hip_pitch_link"/>
+    <child link="left_hip_roll_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.467441" upper="2.168861" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_hip_yaw_joint" type="revolute">
+    <origin xyz="-0.028187 -0.0095 -0.0737" rpy="0 0 0"/>
+    <parent link="left_hip_roll_link"/>
+    <child link="left_hip_yaw_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.827" upper="2.827" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_knee_joint" type="revolute">
+    <origin xyz="-0.010308 0.022549 -0.31959" rpy="0 0 0"/>
+    <parent link="left_hip_yaw_link"/>
+    <child link="left_knee_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.08725" upper="2.53025" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_ankle_roll_joint" type="revolute">
+    <origin xyz="0.032719 -0.023002 -0.49662" rpy="0 0 0"/>
+    <parent link="left_knee_link"/>
+    <child link="left_ankle_roll_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.349066" upper="0.296706" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_ankle_pitch_joint" type="revolute">
+    <origin xyz="-0.014516 -0.0373 0" rpy="0 0 0"/>
+    <parent link="left_ankle_roll_link"/>
+    <child link="left_ankle_pitch_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.134464" upper="0.610865" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_hip_pitch_joint" type="revolute">
+    <origin xyz="0 -0.08038 -0.046407" rpy="0.5236 0 0"/>
+    <parent link="pelvis"/>
+    <child link="right_hip_pitch_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.452597" upper="2.775422" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_hip_roll_joint" type="revolute">
+    <origin xyz="0.041774 -0.0635 -0.019" rpy="-0.5236 0 0"/>
+    <parent link="right_hip_pitch_link"/>
+    <child link="right_hip_roll_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-2.168861" upper="0.467441" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_hip_yaw_joint" type="revolute">
+    <origin xyz="-0.028187 0.0095 -0.0737" rpy="0 0 0"/>
+    <parent link="right_hip_roll_link"/>
+    <child link="right_hip_yaw_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.827" upper="2.827" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_knee_joint" type="revolute">
+    <origin xyz="-0.010308 -0.022549 -0.31959" rpy="0 0 0"/>
+    <parent link="right_hip_yaw_link"/>
+    <child link="right_knee_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.08725" upper="2.53025" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_ankle_roll_joint" type="revolute">
+    <origin xyz="0.032719 0.023002 -0.49662" rpy="0 0 0"/>
+    <parent link="right_knee_link"/>
+    <child link="right_ankle_roll_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.296706" upper="0.349066" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_ankle_pitch_joint" type="revolute">
+    <origin xyz="-0.014516 0.0373 0" rpy="0 0 0"/>
+    <parent link="right_ankle_roll_link"/>
+    <child link="right_ankle_pitch_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.134464" upper="0.610865" effort="0" velocity="0"/>
+  </joint>
+  <joint name="waist_yaw_joint" type="revolute">
+    <origin xyz="0 0 0.090537" rpy="0 0 0"/>
+    <parent link="pelvis"/>
+    <child link="waist_yaw_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.7453" upper="1.7453" effort="0" velocity="0"/>
+  </joint>
+  <joint name="waist_roll_joint" type="revolute">
+    <origin xyz="0 0 0.0325" rpy="0 0 0"/>
+    <parent link="waist_yaw_link"/>
+    <child link="waist_roll_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.5236" upper="0.5236" effort="0" velocity="0"/>
+  </joint>
+  <joint name="waist_pitch_joint" type="revolute">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="waist_roll_link"/>
+    <child link="torso_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.43633" upper="0.5236" effort="0" velocity="0"/>
+  </joint>
+  <joint name="head_pitch_joint" type="revolute">
+    <origin xyz="-0.000115 -0.0189 0.4218" rpy="0 0 0"/>
+    <parent link="torso_link"/>
+    <child link="head_pitch_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.5236" upper="0.83775" effort="0" velocity="0"/>
+  </joint>
+  <joint name="head_yaw_joint" type="revolute">
+    <origin xyz="0 0.0189 0.1335" rpy="0 0 0"/>
+    <parent link="head_pitch_link"/>
+    <child link="head_yaw_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.7453" upper="1.7453" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_shoulder_pitch_joint" type="revolute">
+    <origin xyz="0.003085 0.11 0.36008" rpy="0.26914 0 0"/>
+    <parent link="torso_link"/>
+    <child link="left_shoulder_pitch_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.618" upper="1.833" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_shoulder_roll_joint" type="revolute">
+    <origin xyz="-0.003207 0.059938 -0.039865" rpy="-0.26914 0 0"/>
+    <parent link="left_shoulder_pitch_link"/>
+    <child link="left_shoulder_roll_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.517" upper="2.494" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_shoulder_yaw_joint" type="revolute">
+    <origin xyz="-0.00256 0.003675 -0.10421" rpy="0 0 0"/>
+    <parent link="left_shoulder_roll_link"/>
+    <child link="left_shoulder_yaw_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.618" upper="2.618" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_elbow_joint" type="revolute">
+    <origin xyz="0.016655 0.02211 -0.12792" rpy="0 0 0"/>
+    <parent link="left_shoulder_yaw_link"/>
+    <child link="left_elbow_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.986" upper="3.071" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_wrist_roll_joint" type="revolute">
+    <origin xyz="0.13119 -0.021497 -0.013769" rpy="0 0 0"/>
+    <parent link="left_elbow_link"/>
+    <child link="left_wrist_roll_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-2.618" upper="2.618" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_wrist_pitch_joint" type="revolute">
+    <origin xyz="0.079007 0.031144 0.001451" rpy="0 0 0"/>
+    <parent link="left_wrist_roll_link"/>
+    <child link="left_wrist_pitch_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.576" upper="0.576" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_wrist_yaw_joint" type="revolute">
+    <origin xyz="0.02827 -0.031045 -0.001625" rpy="0 0 0"/>
+    <parent link="left_wrist_pitch_link"/>
+    <child link="left_wrist_yaw_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.22" upper="1.22" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_hand_joint" type="fixed">
+    <origin xyz="0.057715 0 -0.000149" rpy="1.57 3.1416 1.57"/>
+    <parent link="left_wrist_yaw_link"/>
+    <child link="left_hand_C_MC"/>
+  </joint>
+  <joint name="left_thumb_CMC_FE" type="revolute">
+    <origin xyz="0.01 -0.026 0.0214" rpy="0 0 -1.5708"/>
+    <parent link="left_hand_C_MC"/>
+    <child link="left_thumb_CMC_VL"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.1745" upper="1.9199" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_thumb_CMC_AA" type="revolute">
+    <origin xyz="0 -0.005 0" rpy="1.5708 -0.7854 0"/>
+    <parent link="left_thumb_CMC_VL"/>
+    <child link="left_thumb_MC"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.3491" upper="0.3491" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_thumb_MCP_FE" type="revolute">
+    <origin xyz="0.065 -0.006 -0.010392" rpy="-0.5236 0 0"/>
+    <parent link="left_thumb_MC"/>
+    <child link="left_thumb_MCP_VL"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.5236" upper="1.3963" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_thumb_MCP_AA" type="revolute">
+    <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+    <parent link="left_thumb_MCP_VL"/>
+    <child link="left_thumb_PP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.3491" upper="0.3491" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_thumb_IP" type="revolute">
+    <origin xyz="0.039 0 0" rpy="-1.5708 0 0"/>
+    <parent link="left_thumb_PP"/>
+    <child link="left_thumb_DP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.7453" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_thumb_elastomer_fix_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="1.570796 -1.570796 0"/>
+    <parent link="left_thumb_DP"/>
+    <child link="left_thumb_elastomer"/>
+  </joint>
+  <joint name="left_thumb_fingertip_fix_joint" type="fixed">
+    <origin xyz="0 -0.027611 0" rpy="1.570796 1.570796 0"/>
+    <parent link="left_thumb_elastomer"/>
+    <child link="left_thumb_fingertip"/>
+  </joint>
+  <joint name="left_index_MCP_FE" type="revolute">
+    <origin xyz="0.001 -0.0303 0.0959" rpy="0 -1.5708 -1.5708"/>
+    <parent link="left_hand_C_MC"/>
+    <child link="left_index_MCP_VL"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.174533" upper="1.5708" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_index_MCP_AA" type="revolute">
+    <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+    <parent link="left_index_MCP_VL"/>
+    <child link="left_index_PP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.3491" upper="0.3491" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_index_PIP" type="revolute">
+    <origin xyz="0.047 0 0" rpy="-1.5708 0 0"/>
+    <parent link="left_index_PP"/>
+    <child link="left_index_MP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.7453" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_index_DIP" type="revolute">
+    <origin xyz="0.0315 0 0" rpy="0 0 0"/>
+    <parent link="left_index_MP"/>
+    <child link="left_index_DP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.3963" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_index_elastomer_fix_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="1.570796 -1.570796 0"/>
+    <parent link="left_index_DP"/>
+    <child link="left_index_elastomer"/>
+  </joint>
+  <joint name="left_index_fingertip_fix_joint" type="fixed">
+    <origin xyz="0 -0.026009 0" rpy="1.570796 1.570796 0"/>
+    <parent link="left_index_elastomer"/>
+    <child link="left_index_fingertip"/>
+  </joint>
+  <joint name="left_middle_MCP_FE" type="revolute">
+    <origin xyz="0 -0.01 0.0989" rpy="0 -1.5708 -1.5708"/>
+    <parent link="left_hand_C_MC"/>
+    <child link="left_middle_MCP_VL"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.174533" upper="1.5708" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_middle_MCP_AA" type="revolute">
+    <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+    <parent link="left_middle_MCP_VL"/>
+    <child link="left_middle_PP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.3491" upper="0.3491" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_middle_PIP" type="revolute">
+    <origin xyz="0.047 0 0" rpy="-1.5708 0 0"/>
+    <parent link="left_middle_PP"/>
+    <child link="left_middle_MP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.7453" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_middle_DIP" type="revolute">
+    <origin xyz="0.0315 0 0" rpy="0 0 0"/>
+    <parent link="left_middle_MP"/>
+    <child link="left_middle_DP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.3963" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_middle_elastomer_fix_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="1.570796 -1.570796 0"/>
+    <parent link="left_middle_DP"/>
+    <child link="left_middle_elastomer"/>
+  </joint>
+  <joint name="left_middle_fingertip_fix_joint" type="fixed">
+    <origin xyz="0 -0.026009 0" rpy="1.570796 1.570796 0"/>
+    <parent link="left_middle_elastomer"/>
+    <child link="left_middle_fingertip"/>
+  </joint>
+  <joint name="left_ring_MCP_FE" type="revolute">
+    <origin xyz="0.0015 0.0103 0.0929" rpy="0 -1.5708 -1.5708"/>
+    <parent link="left_hand_C_MC"/>
+    <child link="left_ring_MCP_VL"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.174533" upper="1.5708" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_ring_MCP_AA" type="revolute">
+    <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+    <parent link="left_ring_MCP_VL"/>
+    <child link="left_ring_PP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.3491" upper="0.3491" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_ring_PIP" type="revolute">
+    <origin xyz="0.047 0 0" rpy="-1.5708 0 0"/>
+    <parent link="left_ring_PP"/>
+    <child link="left_ring_MP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.7453" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_ring_DIP" type="revolute">
+    <origin xyz="0.0315 0 0" rpy="0 0 0"/>
+    <parent link="left_ring_MP"/>
+    <child link="left_ring_DP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.3963" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_ring_elastomer_fix_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="1.5708 -1.5708 0"/>
+    <parent link="left_ring_DP"/>
+    <child link="left_ring_elastomer"/>
+  </joint>
+  <joint name="left_ring_fingertip_fix_joint" type="fixed">
+    <origin xyz="0 -0.026009 0" rpy="1.570796 1.570796 0"/>
+    <parent link="left_ring_elastomer"/>
+    <child link="left_ring_fingertip"/>
+  </joint>
+  <joint name="left_pinky_CMC" type="revolute">
+    <origin xyz="0.01136 0.0263 0.0869" rpy="-3.1416 0 3.1416"/>
+    <parent link="left_hand_C_MC"/>
+    <child link="left_pinky_MC"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="0.2618" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_pinky_MCP_FE" type="revolute">
+    <origin xyz="0.00836 0.0048 0" rpy="-1.5708 1.5708 0"/>
+    <parent link="left_pinky_MC"/>
+    <child link="left_pinky_MCP_VL"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.174533" upper="1.5708" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_pinky_MCP_AA" type="revolute">
+    <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+    <parent link="left_pinky_MCP_VL"/>
+    <child link="left_pinky_PP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.3491" upper="0.3491" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_pinky_PIP" type="revolute">
+    <origin xyz="0.047 0 0" rpy="-1.5708 0 0"/>
+    <parent link="left_pinky_PP"/>
+    <child link="left_pinky_MP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.7453" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_pinky_DIP" type="revolute">
+    <origin xyz="0.0315 0 0" rpy="0 0 0"/>
+    <parent link="left_pinky_MP"/>
+    <child link="left_pinky_DP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.3963" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_pinky_elastomer_fix_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="1.570796 -1.570796 0"/>
+    <parent link="left_pinky_DP"/>
+    <child link="left_pinky_elastomer"/>
+  </joint>
+  <joint name="left_pinky_fingertip_fix_joint" type="fixed">
+    <origin xyz="0 -0.026009 0" rpy="1.570796 1.570796 0"/>
+    <parent link="left_pinky_elastomer"/>
+    <child link="left_pinky_fingertip"/>
+  </joint>
+  <joint name="right_shoulder_pitch_joint" type="revolute">
+    <origin xyz="0.003085 -0.11 0.36008" rpy="-0.26914 0 0"/>
+    <parent link="torso_link"/>
+    <child link="right_shoulder_pitch_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.618" upper="1.833" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_shoulder_roll_joint" type="revolute">
+    <origin xyz="-0.003207 -0.059938 -0.039865" rpy="0.26914 0 0"/>
+    <parent link="right_shoulder_pitch_link"/>
+    <child link="right_shoulder_roll_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-2.494" upper="0.517" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_shoulder_yaw_joint" type="revolute">
+    <origin xyz="-0.00256 -0.003675 -0.10421" rpy="0 0 0"/>
+    <parent link="right_shoulder_roll_link"/>
+    <child link="right_shoulder_yaw_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.618" upper="2.618" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_elbow_joint" type="revolute">
+    <origin xyz="0.016655 -0.02211 -0.12792" rpy="0 0 0"/>
+    <parent link="right_shoulder_yaw_link"/>
+    <child link="right_elbow_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.986" upper="3.071" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_wrist_roll_joint" type="revolute">
+    <origin xyz="0.13119 0.021497 -0.013769" rpy="0 0 0"/>
+    <parent link="right_elbow_link"/>
+    <child link="right_wrist_roll_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-2.618" upper="2.618" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_wrist_pitch_joint" type="revolute">
+    <origin xyz="0.079007 -0.031144 0.001451" rpy="0 0 0"/>
+    <parent link="right_wrist_roll_link"/>
+    <child link="right_wrist_pitch_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.576" upper="0.576" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_wrist_yaw_joint" type="revolute">
+    <origin xyz="0.02827 0.031045 -0.001625" rpy="0 0 0"/>
+    <parent link="right_wrist_pitch_link"/>
+    <child link="right_wrist_yaw_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.22" upper="1.22" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_hand_joint" type="fixed">
+    <origin xyz="0.058241 0 -0.000172" rpy="1.57 0 1.57"/>
+    <parent link="right_wrist_yaw_link"/>
+    <child link="right_hand_C_MC"/>
+  </joint>
+  <joint name="right_thumb_CMC_FE" type="revolute">
+    <origin xyz="0.01 0.026 0.0214" rpy="3.1416 0 1.5708"/>
+    <parent link="right_hand_C_MC"/>
+    <child link="right_thumb_CMC_VL"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.1745" upper="1.9199" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_thumb_CMC_AA" type="revolute">
+    <origin xyz="0 -0.005 0" rpy="-1.5708 0.7854 0"/>
+    <parent link="right_thumb_CMC_VL"/>
+    <child link="right_thumb_MC"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.3491" upper="0.3491" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_thumb_MCP_FE" type="revolute">
+    <origin xyz="0.065 -0.006 0.010392" rpy="0.5236 0 0"/>
+    <parent link="right_thumb_MC"/>
+    <child link="right_thumb_MCP_VL"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.5236" upper="1.3963" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_thumb_MCP_AA" type="revolute">
+    <origin xyz="0 0 0" rpy="-1.5708 0 0"/>
+    <parent link="right_thumb_MCP_VL"/>
+    <child link="right_thumb_PP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.3491" upper="0.3491" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_thumb_IP" type="revolute">
+    <origin xyz="0.039 0 0" rpy="1.5708 0 0"/>
+    <parent link="right_thumb_PP"/>
+    <child link="right_thumb_DP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.7453" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_thumb_elastomer_fix_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="1.5708 -1.5708 0"/>
+    <parent link="right_thumb_DP"/>
+    <child link="right_thumb_elastomer"/>
+  </joint>
+  <joint name="right_thumb_fingertip_fix_joint" type="fixed">
+    <origin xyz="0 -0.027611 0" rpy="1.5708 1.5708 0"/>
+    <parent link="right_thumb_elastomer"/>
+    <child link="right_thumb_fingertip"/>
+  </joint>
+  <joint name="right_index_MCP_FE" type="revolute">
+    <origin xyz="0.001 0.0303 0.0959" rpy="0 -1.5708 -1.5708"/>
+    <parent link="right_hand_C_MC"/>
+    <child link="right_index_MCP_VL"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.174533" upper="1.5708" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_index_MCP_AA" type="revolute">
+    <origin xyz="0 0 0" rpy="-1.5708 0 0"/>
+    <parent link="right_index_MCP_VL"/>
+    <child link="right_index_PP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.3491" upper="0.3491" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_index_PIP" type="revolute">
+    <origin xyz="0.047 0 0" rpy="1.5708 0 0"/>
+    <parent link="right_index_PP"/>
+    <child link="right_index_MP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.7453" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_index_DIP" type="revolute">
+    <origin xyz="0.0315 0 0" rpy="0 0 0"/>
+    <parent link="right_index_MP"/>
+    <child link="right_index_DP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.3963" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_index_elastomer_fix_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="1.5708 -1.5708 0"/>
+    <parent link="right_index_DP"/>
+    <child link="right_index_elastomer"/>
+  </joint>
+  <joint name="right_index_fingertip_fix_joint" type="fixed">
+    <origin xyz="0 -0.026009 0" rpy="1.5708 1.5708 0"/>
+    <parent link="right_index_elastomer"/>
+    <child link="right_index_fingertip"/>
+  </joint>
+  <joint name="right_middle_MCP_FE" type="revolute">
+    <origin xyz="0 0.01 0.0989" rpy="0 -1.5708 -1.5708"/>
+    <parent link="right_hand_C_MC"/>
+    <child link="right_middle_MCP_VL"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.174533" upper="1.5708" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_middle_MCP_AA" type="revolute">
+    <origin xyz="0 0 0" rpy="-1.5708 0 0"/>
+    <parent link="right_middle_MCP_VL"/>
+    <child link="right_middle_PP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.3491" upper="0.3491" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_middle_PIP" type="revolute">
+    <origin xyz="0.047 0 0" rpy="1.5708 0 0"/>
+    <parent link="right_middle_PP"/>
+    <child link="right_middle_MP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.7453" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_middle_DIP" type="revolute">
+    <origin xyz="0.0315 0 0" rpy="0 0 0"/>
+    <parent link="right_middle_MP"/>
+    <child link="right_middle_DP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.3963" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_middle_elastomer_fix_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="1.570796 -1.570796 0"/>
+    <parent link="right_middle_DP"/>
+    <child link="right_middle_elastomer"/>
+  </joint>
+  <joint name="right_middle_fingertip_fix_joint" type="fixed">
+    <origin xyz="0 -0.026009 0" rpy="1.570796 1.570796 0"/>
+    <parent link="right_middle_elastomer"/>
+    <child link="right_middle_fingertip"/>
+  </joint>
+  <joint name="right_ring_MCP_FE" type="revolute">
+    <origin xyz="0.0015 -0.0103 0.0929" rpy="0 -1.5708 -1.5708"/>
+    <parent link="right_hand_C_MC"/>
+    <child link="right_ring_MCP_VL"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.174533" upper="1.5708" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_ring_MCP_AA" type="revolute">
+    <origin xyz="0 0 0" rpy="-1.5708 0 0"/>
+    <parent link="right_ring_MCP_VL"/>
+    <child link="right_ring_PP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.3491" upper="0.3491" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_ring_PIP" type="revolute">
+    <origin xyz="0.047 0 0" rpy="1.5708 0 0"/>
+    <parent link="right_ring_PP"/>
+    <child link="right_ring_MP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.7453" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_ring_DIP" type="revolute">
+    <origin xyz="0.0315 0 0" rpy="0 0 0"/>
+    <parent link="right_ring_MP"/>
+    <child link="right_ring_DP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.3963" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_ring_elastomer_fix_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="1.5708 -1.5708 0"/>
+    <parent link="right_ring_DP"/>
+    <child link="right_ring_elastomer"/>
+  </joint>
+  <joint name="right_ring_fingertip_fix_joint" type="fixed">
+    <origin xyz="0 -0.026009 0" rpy="1.570796 1.570796 0"/>
+    <parent link="right_ring_elastomer"/>
+    <child link="right_ring_fingertip"/>
+  </joint>
+  <joint name="right_pinky_CMC" type="revolute">
+    <origin xyz="0.01136 -0.0263 0.0869" rpy="0 0 3.1416"/>
+    <parent link="right_hand_C_MC"/>
+    <child link="right_pinky_MC"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="0.2618" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_pinky_MCP_FE" type="revolute">
+    <origin xyz="0.00836 0.0048 0" rpy="1.5708 -1.5708 0"/>
+    <parent link="right_pinky_MC"/>
+    <child link="right_pinky_MCP_VL"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.174533" upper="1.5708" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_pinky_MCP_AA" type="revolute">
+    <origin xyz="0 0 0" rpy="-1.5708 0 0"/>
+    <parent link="right_pinky_MCP_VL"/>
+    <child link="right_pinky_PP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.3491" upper="0.3491" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_pinky_PIP" type="revolute">
+    <origin xyz="0.047 0 0" rpy="1.5708 0 0"/>
+    <parent link="right_pinky_PP"/>
+    <child link="right_pinky_MP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.7453" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_pinky_DIP" type="revolute">
+    <origin xyz="0.0315 0 0" rpy="0 0 0"/>
+    <parent link="right_pinky_MP"/>
+    <child link="right_pinky_DP"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.3963" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_pinky_elastomer_fix_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="1.5708 -1.5708 0"/>
+    <parent link="right_pinky_DP"/>
+    <child link="right_pinky_elastomer"/>
+  </joint>
+  <joint name="right_pinky_fingertip_fix_joint" type="fixed">
+    <origin xyz="0 -0.026009 0" rpy="1.5708 1.5708 0"/>
+    <parent link="right_pinky_elastomer"/>
+    <child link="right_pinky_fingertip"/>
+  </joint>
+</robot>
