@@ -7,6 +7,7 @@ import {
   OrbitControls, GLTFLoader, MeshoptDecoder, URDFLoader
 } from '../../vendor/lab-vendor.min.js';
 import { createCollisionChecker } from './collision.js';
+import { motionSteps } from './motion.js';
 
 const DEG = 180 / Math.PI;
 const fmtDeg = (rad) => {
@@ -141,14 +142,16 @@ export function createRobotViewer(o) {
   // ---------- render on demand (keeps phones cool and smooth) ----------
   let frameReq = 0;
   let tween = null;
+  let motion = null; // the Play motion loop: { i, holdUntil }
   const requestRender = () => { if (!frameReq) frameReq = requestAnimationFrame(frame); };
   function frame(now) {
     frameReq = 0;
     if (tween) stepTween(now);
+    else if (motion) stepMotion(now);
     const moving = controls.update();
     renderer.render(scene, camera);
     updateTags();
-    if (moving || tween) requestRender();
+    if (moving || tween || motion) requestRender();
   }
   controls.addEventListener('change', requestRender);
 
@@ -512,7 +515,7 @@ export function createRobotViewer(o) {
       const output = row.querySelector('output');
       sliders.set(name, { joint, input, output });
 
-      input.addEventListener('input', () => { stopTween(); setJoint(name, parseFloat(input.value)); });
+      input.addEventListener('input', () => { stopAll(); setJoint(name, parseFloat(input.value)); });
       // step="any" keeps the exact limits; give the keyboard 1° and 10° steps (1 and 10 mm when sliding).
       input.addEventListener('keydown', (e) => {
         const cur = parseFloat(input.value);
@@ -524,7 +527,7 @@ export function createRobotViewer(o) {
         else if (e.key === 'End') next = hi;
         if (next === null) return;
         e.preventDefault();
-        stopTween();
+        stopAll();
         setJoint(name, next);
       });
       const on = () => highlight(name, true), off = () => highlight(name, false);
@@ -612,7 +615,7 @@ export function createRobotViewer(o) {
     for (const name of sliders.keys()) robot.setJointValue(name, a[name]);
     return free;
   }
-  function goTo(values) {
+  function goTo(values, ms = 700) {
     const from = {}, to = {}, home = {};
     for (const [name, s] of sliders) {
       const lo = s.joint.limit.lower, hi = s.joint.limit.upper;
@@ -631,7 +634,7 @@ export function createRobotViewer(o) {
       legs = [[from, home], [home, to]];
     }
     for (const name of sliders.keys()) robot.setJointValue(name, from[name]);
-    tween = { legs, leg: 0, ms: legs.length > 1 ? 550 : 700, start: null };
+    tween = { legs, leg: 0, ms: legs.length > 1 ? Math.round(ms * 0.8) : ms, start: null };
     requestRender();
   }
   function buildPresets() {
@@ -643,12 +646,51 @@ export function createRobotViewer(o) {
       b.className = 'button-outline';
       b.textContent = p.label;
       b.dataset.preset = p.id;
-      b.addEventListener('click', () => goTo(p.values));
+      b.addEventListener('click', () => { stopMotion(); goTo(p.values); });
       o.presetBar.appendChild(b);
     }
   }
   // Reset: back to the start pose (o.home, or all joints at 0).
-  if (o.resetButton) o.resetButton.addEventListener('click', () => goTo({}));
+  if (o.resetButton) o.resetButton.addEventListener('click', () => { stopMotion(); goTo({}); });
+
+  // ---------- Play motion ----------
+  // The robot moves through its poses in a loop until you press Stop, move a slider,
+  // or pick a pose. Turning the camera does not stop it.
+  const steps = motionSteps(o);
+  const playButton = o.playButton;
+  function syncPlayButton() {
+    if (!playButton) return;
+    playButton.setAttribute('aria-pressed', motion ? 'true' : 'false');
+    playButton.textContent = motion ? '■ Stop motion' : '▶ Play motion';
+  }
+  function play() {
+    if (!steps.length || !robot) return;
+    showNote('');
+    motion = { i: 0, holdUntil: null };
+    goTo(steps[0].values, steps[0].ms);
+    syncPlayButton();
+    requestRender();
+  }
+  function stopMotion() {
+    if (!motion) return;
+    motion = null;
+    syncPlayButton();
+  }
+  function stopAll() { stopTween(); stopMotion(); }
+  function stepMotion(now) {
+    const step = steps[motion.i];
+    // With "reduce motion" on, the robot jumps between poses, so it stays longer at each one.
+    if (motion.holdUntil === null) { motion.holdUntil = now + (reducedMotion() ? Math.max(step.hold, 1500) : step.hold); return; }
+    if (now < motion.holdUntil) return;
+    motion.i = (motion.i + 1) % steps.length;
+    motion.holdUntil = null;
+    goTo(steps[motion.i].values, steps[motion.i].ms);
+  }
+  if (playButton && steps.length) {
+    playButton.hidden = false;
+    syncPlayButton();
+    playButton.addEventListener('click', () => (motion ? stopMotion() : play()));
+  }
   if (o.resetView) o.resetView.addEventListener('click', resetView);
 
   // Named camera views. URDF x points to the robot's front and y to its left;
@@ -672,6 +714,9 @@ export function createRobotViewer(o) {
   const api = {
     get robot() { return robot; },
     setJoint, setPose, goTo, resetView,
+    // Play motion: start, stop, and whether it is playing.
+    play, stop: stopMotion,
+    get playing() { return !!motion; },
     get collision() { return checker; },
     jointNames: () => [...sliders.keys()],
     // Current pose and start pose, { jointName: value }.

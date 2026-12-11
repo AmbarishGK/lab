@@ -1,9 +1,13 @@
 // Unitree G1 (29 joints, the version in MuJoCo Menagerie): joint text, start pose and presets.
 // Values are radians. The pelvis is held still in the air (a fixed base); the legs and the upper body move.
+import { repeat } from '../../assets/js/motion.js';
+
 const stand = {
   left_shoulder_pitch_joint: 0.2, left_shoulder_roll_joint: 0.2, left_elbow_joint: 1.28,
   right_shoulder_pitch_joint: 0.2, right_shoulder_roll_joint: -0.2, right_elbow_joint: 1.28,
 };
+
+const wave = { ...stand, right_shoulder_pitch_joint: 0, right_shoulder_roll_joint: -1.4, right_shoulder_yaw_joint: -1.5, right_elbow_joint: 0 };
 
 export default {
   urdf: '../../assets/robots/g1/g1.urdf',
@@ -64,9 +68,12 @@ export default {
   },
   floorName: 'floor',
   presets: [
-    { id: 'wave', label: 'Wave', values: { ...stand, right_shoulder_pitch_joint: 0, right_shoulder_roll_joint: -1.4, right_shoulder_yaw_joint: -1.5, right_elbow_joint: 0 } },
+    { id: 'wave', label: 'Wave', values: wave },
     { id: 'tpose', label: 'Arms out', values: { left_shoulder_roll_joint: 1.5, right_shoulder_roll_joint: -1.5, left_elbow_joint: 1.5, right_elbow_joint: 1.5 } },
     { id: 'reach', label: 'Reach forward', values: { left_shoulder_pitch_joint: -1.4, right_shoulder_pitch_joint: -1.4, left_shoulder_roll_joint: 0.25, right_shoulder_roll_joint: -0.25, left_elbow_joint: 1.5, right_elbow_joint: 1.5, waist_pitch_joint: 0.3 } },
     { id: 'kick', label: 'Knee up', values: { ...stand, left_hip_pitch_joint: -1.0, left_knee_joint: 1.5, left_ankle_pitch_joint: -0.2, waist_yaw_joint: 0.3 } },
   ],
+  // Play motion: wave hello (the forearm swings side to side), then the other poses.
+  motion: ['wave', ...repeat([{ ...wave, right_elbow_joint: -0.3 }, { ...wave, right_elbow_joint: 0.4 }], 3), 'wave',
+    'home', 'tpose', 'home', 'reach', 'home', 'kick', 'home'],
 };

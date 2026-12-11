@@ -54,6 +54,12 @@ Each robot folder in `assets/robots/` has the upstream license and a
   the camera and the view options after `#`, for example
   `robots/h2/#pose=24:-1.4&view=1.5,1.2,1.5,0,0.8,0&floor=1`. `pose` lists only
   the joints that are not at the start pose, as joint number and value.
+- Play motion: the button under the 3D view moves the robot through its poses
+  in a loop (`assets/js/motion.js`). A robot's `config.js` can set its own
+  `motion` (for example the humanoids wave, the robot dogs trot on the spot);
+  without one, the robot goes through every preset and back to the start pose.
+  Moving a slider, picking a pose or pressing Stop ends it. `play=1` after `#`
+  in a shared link starts it when the page opens.
 - Embed: add `?embed=1` to a robot page to show only the 3D view, for an
   `<iframe>` on another site ("Embed code" on the page writes it for you).
   `?theme=dark` or `?theme=light` picks the colors.
@@ -98,7 +104,7 @@ python3 -m http.server 8000 --directory /tmp/site
      and `node tools/compress-glb.mjs <outDir>/meshes`. `tools/build-unitree-robots.sh` rebuilds A2, H2, H2 Plus and the Unitree and Inspire hands.
      `tools/build-hand-robots.sh` rebuilds the hands that come from their makers' own repositories.
 2. Copy one of `robots/<name>/` (for example `robots/panda/`) and edit
-   `config.js` (joint text, start pose, presets, collision settings) and the
+   `config.js` (joint text, start pose, presets, collision settings, and an optional `motion`) and the
    text in `index.html`.
 3. Add a card to `index.html` under the right type.
 
