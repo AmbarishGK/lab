@@ -146,15 +146,40 @@ export function createRobotViewer(o) {
   const requestRender = () => { if (!frameReq) frameReq = requestAnimationFrame(frame); };
   function frame(now) {
     frameReq = 0;
-    if (tween) stepTween(now);
+    if (!inView()) { /* paused: draw, but do not move */ }
+    else if (tween) stepTween(now);
     else if (motion) stepMotion(now);
     const moving = controls.update();
     renderer.render(scene, camera);
     updateTags();
     // While the robot holds a pose in Play motion, a timer wakes the loop instead of drawing every frame.
-    if (moving || tween || (motion && motion.holdUntil === null)) requestRender();
+    // A move pauses while the 3D view is off screen or the tab is hidden, and goes on when it is back.
+    if (moving || ((tween || (motion && motion.holdUntil === null)) && inView())) requestRender();
   }
   controls.addEventListener('change', requestRender);
+
+  // ---------- pause while the 3D view is not seen (saves battery on phones) ----------
+  let onScreen = true;
+  let pausedAt = null;
+  const inView = () => onScreen && !document.hidden;
+  function syncPause() {
+    const now = performance.now();
+    if (!inView()) { if (pausedAt === null) pausedAt = now; return; }
+    if (pausedAt === null) return;
+    // Shift the clocks by the paused time, so a move goes on from where it stopped.
+    const gap = now - pausedAt;
+    pausedAt = null;
+    if (tween && tween.start !== null) tween.start += gap;
+    if (motion && motion.holdUntil !== null) motion.holdUntil += gap;
+    requestRender();
+  }
+  if (typeof IntersectionObserver === 'function') {
+    new IntersectionObserver((entries) => {
+      onScreen = entries[entries.length - 1].isIntersecting;
+      syncPause();
+    }).observe(o.viewport);
+  }
+  document.addEventListener('visibilitychange', syncPause);
 
   const resize = () => {
     const w = o.viewport.clientWidth, h = o.viewport.clientHeight;

@@ -34,6 +34,14 @@
 .viewer-bar button { pointer-events: auto; background: var(--card); }
 .viewer-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
 .viewer-actions [hidden] { display: none; }
+.viewer-hint .hint-short { display: none; }
+/* Phones: a short hint at the top left, so the buttons fit in one row at the bottom. */
+@media (max-width: 600px) {
+  .viewer-bar { top: .6rem; flex-direction: column; justify-content: space-between; align-items: flex-start; }
+  .viewer-actions { align-self: flex-end; flex-wrap: nowrap; }
+  .viewer-hint .hint-long { display: none; }
+  .viewer-hint .hint-short { display: inline; }
+}
 #playMotion.is-playing { color: #fff; background: #3c58a6; border-color: #3c58a6; }
 :root[data-theme="dark"] #playMotion.is-playing { color: #12141a; background: #8bb8ff; border-color: #8bb8ff; }
 
