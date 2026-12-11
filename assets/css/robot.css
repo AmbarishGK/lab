@@ -13,7 +13,9 @@
   background: radial-gradient(120% 90% at 50% 25%, #ffffff 0%, #eef1f8 55%, #e3e8f3 100%);
 }
 :root[data-theme="dark"] .viewer { background: radial-gradient(120% 90% at 50% 25%, #3a3f4c 0%, #2a2e38 55%, #1f222a 100%); }
-@media (min-width: 861px) { .viewer { position: sticky; top: 4.6rem; } }
+/* The view options sit in a bar above the 3D view, so people see them first */
+.viewer-col { display: grid; gap: .6rem; min-width: 0; }
+@media (min-width: 861px) { .viewer-col { position: sticky; top: 4.6rem; } .viewer { height: min(calc(72vh - 3.4rem), 620px); } }
 @media (max-width: 860px) { .viewer { height: 56vh; min-height: 300px; } }
 .viewer canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .viewer canvas:active { cursor: grabbing; }
@@ -36,7 +38,7 @@
 .dof-note { font-size: .82rem; color: var(--muted); margin: 0 0 .7rem; }
 .joint-num { display: inline-block; min-width: 1.9em; text-align: center; font-size: .74rem; font-weight: 700; color: #3c58a6; border: 1.5px solid currentColor; border-radius: 6px; padding: 0 .2rem; margin-right: .15rem; }
 :root[data-theme="dark"] .joint-num { color: #8bb8ff; }
-.view-options { display: grid; gap: .35rem; margin-top: .6rem; padding-top: .7rem; border-top: 1px solid var(--line); }
+.view-options { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; align-items: center; padding: .6rem .9rem; }
 .check { display: flex; align-items: center; gap: .45rem; font-size: .86rem; cursor: pointer; }
 .check input { width: 1.05rem; height: 1.05rem; accent-color: #3c58a6; margin: 0; }
 :root[data-theme="dark"] .check input { accent-color: #8bb8ff; }
