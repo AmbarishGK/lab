@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tesollo DG-5F robot hand | Robot Lab</title>
+  <meta name="description" content="Move the 20 finger joints of the Tesollo DG-5F robot hand in your browser.">
+  <link rel="canonical" href="https://ambarishgk.me/lab/robots/tesollo-dg5f/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tesollo DG-5F robot hand | Robot Lab">
+  <meta property="og:description" content="Move the 20 finger joints of the Tesollo DG-5F robot hand in your browser.">
+  <meta property="og:url" content="https://ambarishgk.me/lab/robots/tesollo-dg5f/">
+  <meta property="og:image" content="https://ambarishgk.me/lab/assets/img/tesollo-dg5f-card.png">
+  <meta name="theme-color" content="#f5f6fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <script>
+    (function () {
+      var s = null;
+      try { s = localStorage.getItem('theme'); } catch (_) { }
+      if (s === 'dark' || (!s && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+      // ?embed=1 shows only the 3D view (for an iframe), ?theme= picks the colors.
+      try {
+        var q = new URLSearchParams(location.search);
+        if (q.get('embed') === '1') document.documentElement.classList.add('is-embed');
+        var t = q.get('theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch (_) { }
+    })();
+  </script>
+  <link rel="preload" href="../../vendor/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <link rel="stylesheet" href="../../assets/css/robot.css">
+  <link rel="modulepreload" href="../../vendor/lab-vendor.min.js">
+  <link rel="modulepreload" href="../../assets/js/robot-viewer.js">
+  <link rel="modulepreload" href="../../assets/js/share.js">
+  <link rel="modulepreload" href="../../assets/js/robot-page.js">
+  <script src="../../assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <a class="logo" href="../../">AGK<span>Lab</span></a>
+    <nav class="site-nav" id="nav" aria-label="Main">
+      <a href="../../">Robots</a>
+      <a href="../../about.html">About</a>
+      <a href="https://ambarishgk.me/">Portfolio ↗</a>
+    </nav>
+    <div class="right-ctas">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Current theme: Light. Switch to dark">🌞</button>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main id="content">
+    <p class="crumbs"><a href="../../">Robots</a> / <a href="../../#hands">Hands</a> / Tesollo DG-5F</p>
+    <div class="robot-head">
+      <h1>Tesollo DG-5F robot hand</h1>
+      <p>A robot hand with five fingers and four joints in each one. Move each joint with the sliders and watch the hand respond.</p>
+    </div>
+
+    <div class="robot-layout">
+      <div class="viewer-col">
+        <div class="card view-options">
+          <div class="opt-row" role="group" aria-label="View options">
+            <label class="check"><input type="checkbox" id="blockCollisions" checked> Stop before a finger hits the palm or another finger</label>
+            <label class="check"><input type="checkbox" id="showNumbers" checked> Show joint numbers on the robot</label>
+            <label class="check"><input type="checkbox" id="showFloor"> Show a solid floor</label>
+          </div>
+          <div class="opt-row opt-actions">
+            <div class="opt-group" id="viewButtons" role="group" aria-label="Camera view">
+              <span class="opt-label">View</span>
+              <button type="button" class="button-outline is-small" data-view="front">Front</button>
+              <button type="button" class="button-outline is-small" data-view="side">Side</button>
+              <button type="button" class="button-outline is-small" data-view="top">Top</button>
+              <button type="button" class="button-outline is-small" data-view="under" id="viewUnder">Under</button>
+            </div>
+            <div class="opt-group" role="group" aria-label="Share">
+              <span class="opt-label">Share</span>
+              <button type="button" class="button-outline is-small" id="copyLink">Copy link</button>
+              <button type="button" class="button-outline is-small" id="showEmbed" aria-expanded="false" aria-controls="embedPanel">Embed code</button>
+            </div>
+            <span class="share-status" id="shareStatus" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="card share-panel" id="embedPanel" hidden>
+          <label for="embedCode">Paste this code into a web page to show this robot, in this pose, on your own site.</label>
+          <textarea id="embedCode" rows="3" readonly spellcheck="false"></textarea>
+          <button type="button" class="button is-small" id="copyEmbed">Copy code</button>
+        </div>
+        <div class="card viewer" id="viewport">
+          <div class="viewer-status" id="status" role="status" aria-live="polite">Loading model…</div>
+          <noscript><div class="viewer-status">The 3D view needs JavaScript.</div></noscript>
+          <div class="viewer-note" id="viewerNote" role="status" aria-live="polite" hidden></div>
+          <div class="viewer-bar">
+            <span class="viewer-hint">Drag to turn · Pinch or scroll to zoom · Two fingers or right-drag to pan</span>
+            <button type="button" class="button-outline" id="resetView">Reset view</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="card controls" aria-labelledby="joints-title">
+        <h2 id="joints-title">Joints <span class="dof-badge" id="dofCount">20 DOF</span></h2>
+        <p class="dof-note">Each finger has 4 joints, and so does the thumb: 20 degrees of freedom (DOF). The palm is held still.</p>
+        <div class="pose-actions is-top">
+          <span class="label">Poses</span>
+          <button type="button" class="button" id="resetPose">Reset</button>
+          <div class="preset-bar" id="presets"></div>
+        </div>
+        <div id="sliders"></div>
+        <p class="scroll-hint" id="slidersHint" hidden>Scroll the list to see every joint.</p>
+      </section>
+    </div>
+
+    <div class="info-grid">
+      <section class="card" aria-labelledby="seeing">
+        <h2 id="seeing">What you are seeing</h2>
+        <p>This is the DG-5F from Tesollo. Every finger has four joints. The little finger has one more trick: its first joint folds the side of the palm, so the little finger can come toward the thumb, like a human hand cupping.</p>
+        <p>The model is the right hand that Tesollo shares on GitHub. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+        <p>The page checks the real shape of every part as you move. When a move would make two parts touch, the finger stops just before that point and the parts flash red. Turn off the check to let fingers pass through each other.</p>
+      </section>
+
+      <section class="card" aria-labelledby="try">
+        <h2 id="try">Try this</h2>
+        <ul>
+          <li>Move the little finger <strong>Palm fold</strong> slider and watch the side of the palm fold in.</li>
+          <li>Press <strong>Fist</strong>, then drag the view to turn the hand and see how the fingers fold.</li>
+          <li>Press <strong>Pinch</strong>, then move <strong>Thumb tip</strong> or the index <strong>Tip joint</strong> to bring the tips together. The page stops them just before they touch.</li>
+          <li>Press <strong>Spread</strong>. The <strong>Knuckle side</strong> joints move the fingers apart.</li>
+        </ul>
+      </section>
+
+      <section class="card span-2" aria-labelledby="each-joint">
+        <h2 id="each-joint">What each joint does</h2>
+        <p>The DG-5F has 20 degrees of freedom (20 DOF): four joints in each finger and four in the thumb.</p>
+        <table class="joint-table">
+          <tbody>
+            <tr><th scope="rowgroup" colspan="2">Thumb</th></tr>
+            <tr><th scope="row">J1 joint_1_1</th><td>Thumb base (up/down). Raises the thumb along the side of the palm.</td></tr>
+            <tr><th scope="row">J2 joint_1_2</th><td>Thumb base (in/out). Swings the thumb across the palm, toward the fingers.</td></tr>
+            <tr><th scope="row">J3 joint_1_3</th><td>Thumb knuckle. Bends the thumb at its knuckle.</td></tr>
+            <tr><th scope="row">J4 joint_1_4</th><td>Thumb tip. Bends the thumb tip.</td></tr>
+            <tr><th scope="rowgroup" colspan="2">Index finger</th></tr>
+            <tr><th scope="row">J5 joint_2_1</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
+            <tr><th scope="row">J6 joint_2_2</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+            <tr><th scope="row">J7 joint_2_3</th><td>Middle joint. Bends the middle joint.</td></tr>
+            <tr><th scope="row">J8 joint_2_4</th><td>Tip joint. Bends the fingertip.</td></tr>
+            <tr><th scope="rowgroup" colspan="2">Middle finger</th></tr>
+            <tr><th scope="row">J9 joint_3_1</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
+            <tr><th scope="row">J10 joint_3_2</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+            <tr><th scope="row">J11 joint_3_3</th><td>Middle joint. Bends the middle joint.</td></tr>
+            <tr><th scope="row">J12 joint_3_4</th><td>Tip joint. Bends the fingertip.</td></tr>
+            <tr><th scope="rowgroup" colspan="2">Ring finger</th></tr>
+            <tr><th scope="row">J13 joint_4_1</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
+            <tr><th scope="row">J14 joint_4_2</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+            <tr><th scope="row">J15 joint_4_3</th><td>Middle joint. Bends the middle joint.</td></tr>
+            <tr><th scope="row">J16 joint_4_4</th><td>Tip joint. Bends the fingertip.</td></tr>
+            <tr><th scope="rowgroup" colspan="2">Little finger</th></tr>
+            <tr><th scope="row">J17 joint_5_1</th><td>Palm fold. Folds the side of the palm, so the little finger can come toward the thumb.</td></tr>
+            <tr><th scope="row">J18 joint_5_2</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
+            <tr><th scope="row">J19 joint_5_3</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+            <tr><th scope="row">J20 joint_5_4</th><td>Middle and tip. Bends the middle joint and the tip.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card credit span-2" aria-labelledby="credits">
+        <h2 id="credits">Credits</h2>
+        <dl>
+          <dt>Project</dt>
+          <dd>Tesollo DG-5F, right hand model by Tesollo</dd>
+          <dt>Source</dt>
+          <dd><a href="https://github.com/tesollodelto/tesollo_model/tree/main/dg5f">github.com/tesollodelto/tesollo_model</a> (folder <code>dg5f</code>)</dd>
+          <dt>License</dt>
+          <dd>BSD 3-Clause License. Copyright (c) 2026, Tesollo (<a href="../../assets/robots/tesollo_dg5f/LICENSE.txt">full text</a>)</dd>
+          <dt>Files used</dt>
+          <dd><code>dg5f/dg5f_right.urdf</code> and its meshes</dd>
+          <dt>Changes</dt>
+          <dd>Collision shapes and inertias are left out. All visual meshes of a link are baked into one GLB file. The hand is turned so the fingers point up. Meshes simplified and compressed. Joint names, limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/tesollo_dg5f/SOURCE.md">Details</a></dd>
+          <dt>Note</dt>
+          <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+          <dt>Viewer</dt>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+        </dl>
+      </section>
+    </div>
+  </main>
+  <script type="module">
+    import config from './config.js';
+    import { startRobotPage } from '../../assets/js/robot-page.js';
+    startRobotPage(config);
+  </script>
+
+  <footer class="site-footer">
+    <p>The robot models on this site are shared under open licenses. Each robot page credits the original project and its license.</p>
+    <p>&copy; <span id="year">2026</span> Ambarish G K · <a href="https://ambarishgk.me/">ambarishgk.me</a></p>
+  </footer>
+</body>
+</html>

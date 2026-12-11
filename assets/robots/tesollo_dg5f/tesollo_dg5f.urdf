@@ -1,0 +1,269 @@
+<?xml version="1.0"?>
+<!-- Made by lab/tools/urdf_to_web.py from tesollo_model/dg5f/dg5f_right.urdf. -->
+<robot name="tesollo_dg5f">
+  <link name="link_mount">
+    <visual><geometry><mesh filename="meshes/link_mount.glb"/></geometry></visual>
+  </link>
+  <link name="link_base">
+    <visual><geometry><mesh filename="meshes/link_base.glb"/></geometry></visual>
+  </link>
+  <link name="link_palm">
+    <visual><geometry><mesh filename="meshes/link_palm.glb"/></geometry></visual>
+  </link>
+  <link name="link_1_1">
+    <visual><geometry><mesh filename="meshes/link_1_1.glb"/></geometry></visual>
+  </link>
+  <link name="link_1_2">
+    <visual><geometry><mesh filename="meshes/link_1_2.glb"/></geometry></visual>
+  </link>
+  <link name="link_1_3">
+    <visual><geometry><mesh filename="meshes/link_1_3.glb"/></geometry></visual>
+  </link>
+  <link name="link_1_4">
+    <visual><geometry><mesh filename="meshes/link_1_4.glb"/></geometry></visual>
+  </link>
+  <link name="link_1_tip">
+    <visual><geometry><mesh filename="meshes/link_1_tip.glb"/></geometry></visual>
+  </link>
+  <link name="link_2_1">
+    <visual><geometry><mesh filename="meshes/link_2_1.glb"/></geometry></visual>
+  </link>
+  <link name="link_2_2">
+    <visual><geometry><mesh filename="meshes/link_2_2.glb"/></geometry></visual>
+  </link>
+  <link name="link_2_3">
+    <visual><geometry><mesh filename="meshes/link_2_3.glb"/></geometry></visual>
+  </link>
+  <link name="link_2_4">
+    <visual><geometry><mesh filename="meshes/link_2_4.glb"/></geometry></visual>
+  </link>
+  <link name="link_2_tip">
+    <visual><geometry><mesh filename="meshes/link_2_tip.glb"/></geometry></visual>
+  </link>
+  <link name="link_3_1">
+    <visual><geometry><mesh filename="meshes/link_3_1.glb"/></geometry></visual>
+  </link>
+  <link name="link_3_2">
+    <visual><geometry><mesh filename="meshes/link_3_2.glb"/></geometry></visual>
+  </link>
+  <link name="link_3_3">
+    <visual><geometry><mesh filename="meshes/link_3_3.glb"/></geometry></visual>
+  </link>
+  <link name="link_3_4">
+    <visual><geometry><mesh filename="meshes/link_3_4.glb"/></geometry></visual>
+  </link>
+  <link name="link_3_tip">
+    <visual><geometry><mesh filename="meshes/link_3_tip.glb"/></geometry></visual>
+  </link>
+  <link name="link_4_1">
+    <visual><geometry><mesh filename="meshes/link_4_1.glb"/></geometry></visual>
+  </link>
+  <link name="link_4_2">
+    <visual><geometry><mesh filename="meshes/link_4_2.glb"/></geometry></visual>
+  </link>
+  <link name="link_4_3">
+    <visual><geometry><mesh filename="meshes/link_4_3.glb"/></geometry></visual>
+  </link>
+  <link name="link_4_4">
+    <visual><geometry><mesh filename="meshes/link_4_4.glb"/></geometry></visual>
+  </link>
+  <link name="link_4_tip">
+    <visual><geometry><mesh filename="meshes/link_4_tip.glb"/></geometry></visual>
+  </link>
+  <link name="link_5_1">
+    <visual><geometry><mesh filename="meshes/link_5_1.glb"/></geometry></visual>
+  </link>
+  <link name="link_5_2">
+    <visual><geometry><mesh filename="meshes/link_5_2.glb"/></geometry></visual>
+  </link>
+  <link name="link_5_3">
+    <visual><geometry><mesh filename="meshes/link_5_3.glb"/></geometry></visual>
+  </link>
+  <link name="link_5_4">
+    <visual><geometry><mesh filename="meshes/link_5_4.glb"/></geometry></visual>
+  </link>
+  <link name="link_5_tip">
+    <visual><geometry><mesh filename="meshes/link_5_tip.glb"/></geometry></visual>
+  </link>
+  <link name="mount"/>
+  <joint name="mount_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 -1.570796"/>
+    <parent link="mount"/>
+    <child link="link_mount"/>
+  </joint>
+  <joint name="joint_base" type="fixed">
+    <origin xyz="0 0 0.004" rpy="0 0 0"/>
+    <parent link="link_mount"/>
+    <child link="link_base"/>
+  </joint>
+  <joint name="joint_palm" type="fixed">
+    <origin xyz="0 0 0.0698" rpy="0 0 0"/>
+    <parent link="link_base"/>
+    <child link="link_palm"/>
+  </joint>
+  <joint name="joint_1_1" type="revolute">
+    <origin xyz="-0.0162 0.019 0.0128" rpy="0 0 0"/>
+    <parent link="link_palm"/>
+    <child link="link_1_1"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.383972" upper="1.343904" effort="0" velocity="0"/>
+  </joint>
+  <joint name="joint_1_2" type="revolute">
+    <origin xyz="0.04195 0 0" rpy="0 0 0"/>
+    <parent link="link_1_1"/>
+    <child link="link_1_2"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.70526" upper="0" effort="0" velocity="0"/>
+  </joint>
+  <joint name="joint_1_3" type="revolute">
+    <origin xyz="0 0.031 0" rpy="0 0 0"/>
+    <parent link="link_1_2"/>
+    <child link="link_1_3"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.570796" upper="1.570796" effort="0" velocity="0"/>
+  </joint>
+  <joint name="joint_1_4" type="revolute">
+    <origin xyz="0 0.0388 0" rpy="0 0 0"/>
+    <parent link="link_1_3"/>
+    <child link="link_1_4"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.570796" upper="1.570796" effort="0" velocity="0"/>
+  </joint>
+  <joint name="joint_1_tip" type="fixed">
+    <origin xyz="0 0.0363 0" rpy="0 0 0"/>
+    <parent link="link_1_4"/>
+    <child link="link_1_tip"/>
+  </joint>
+  <joint name="joint_2_1" type="revolute">
+    <origin xyz="-0.0071 0.027 0.0661" rpy="0 0 0"/>
+    <parent link="link_palm"/>
+    <child link="link_2_1"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.541052" upper="0.349066" effort="0" velocity="0"/>
+  </joint>
+  <joint name="joint_2_2" type="revolute">
+    <origin xyz="0.01765 0 0.0265" rpy="0 0 0"/>
+    <parent link="link_2_1"/>
+    <child link="link_2_2"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="2.007129" effort="0" velocity="0"/>
+  </joint>
+  <joint name="joint_2_3" type="revolute">
+    <origin xyz="0 0 0.0388" rpy="0 0 0"/>
+    <parent link="link_2_2"/>
+    <child link="link_2_3"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.570796" upper="1.570796" effort="0" velocity="0"/>
+  </joint>
+  <joint name="joint_2_4" type="revolute">
+    <origin xyz="0 0 0.0388" rpy="0 0 0"/>
+    <parent link="link_2_3"/>
+    <child link="link_2_4"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.570796" upper="1.570796" effort="0" velocity="0"/>
+  </joint>
+  <joint name="joint_2_tip" type="fixed">
+    <origin xyz="0 0 0.0255" rpy="0 0 0"/>
+    <parent link="link_2_4"/>
+    <child link="link_2_tip"/>
+  </joint>
+  <joint name="joint_3_1" type="revolute">
+    <origin xyz="-0.0071 0.0025 0.0701" rpy="0 0 0"/>
+    <parent link="link_palm"/>
+    <child link="link_3_1"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.436332" upper="0.436332" effort="0" velocity="0"/>
+  </joint>
+  <joint name="joint_3_2" type="revolute">
+    <origin xyz="0.01765 0 0.0265" rpy="0 0 0"/>
+    <parent link="link_3_1"/>
+    <child link="link_3_2"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="2.007129" effort="0" velocity="0"/>
+  </joint>
+  <joint name="joint_3_3" type="revolute">
+    <origin xyz="0 0 0.0388" rpy="0 0 0"/>
+    <parent link="link_3_2"/>
+    <child link="link_3_3"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.570796" upper="1.570796" effort="0" velocity="0"/>
+  </joint>
+  <joint name="joint_3_4" type="revolute">
+    <origin xyz="0 0 0.0388" rpy="0 0 0"/>
+    <parent link="link_3_3"/>
+    <child link="link_3_4"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.570796" upper="1.570796" effort="0" velocity="0"/>
+  </joint>
+  <joint name="joint_3_tip" type="fixed">
+    <origin xyz="0 0 0.0255" rpy="0 0 0"/>
+    <parent link="link_3_4"/>
+    <child link="link_3_tip"/>
+  </joint>
+  <joint name="joint_4_1" type="revolute">
+    <origin xyz="-0.0071 -0.022 0.0621" rpy="0 0 0"/>
+    <parent link="link_palm"/>
+    <child link="link_4_1"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.261799" upper="0.558505" effort="0" velocity="0"/>
+  </joint>
+  <joint name="joint_4_2" type="revolute">
+    <origin xyz="0.01765 0 0.0265" rpy="0 0 0"/>
+    <parent link="link_4_1"/>
+    <child link="link_4_2"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="1.919862" effort="0" velocity="0"/>
+  </joint>
+  <joint name="joint_4_3" type="revolute">
+    <origin xyz="0 0 0.0388" rpy="0 0 0"/>
+    <parent link="link_4_2"/>
+    <child link="link_4_3"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.570796" upper="1.570796" effort="0" velocity="0"/>
+  </joint>
+  <joint name="joint_4_4" type="revolute">
+    <origin xyz="0 0 0.0388" rpy="0 0 0"/>
+    <parent link="link_4_3"/>
+    <child link="link_4_4"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.570796" upper="1.570796" effort="0" velocity="0"/>
+  </joint>
+  <joint name="joint_4_tip" type="fixed">
+    <origin xyz="0 0 0.0255" rpy="0 0 0"/>
+    <parent link="link_4_4"/>
+    <child link="link_4_tip"/>
+  </joint>
+  <joint name="joint_5_1" type="revolute">
+    <origin xyz="0.0103 -0.0195 0.0182" rpy="0 0 0"/>
+    <parent link="link_palm"/>
+    <child link="link_5_1"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.047198" effort="0" velocity="0"/>
+  </joint>
+  <joint name="joint_5_2" type="revolute">
+    <origin xyz="0 -0.028 0.0381" rpy="0 0 0"/>
+    <parent link="link_5_1"/>
+    <child link="link_5_2"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.261799" upper="1.570796" effort="0" velocity="0"/>
+  </joint>
+  <joint name="joint_5_3" type="revolute">
+    <origin xyz="0 0 0.031" rpy="0 0 0"/>
+    <parent link="link_5_2"/>
+    <child link="link_5_3"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.570796" upper="1.570796" effort="0" velocity="0"/>
+  </joint>
+  <joint name="joint_5_4" type="revolute">
+    <origin xyz="0 0 0.0388" rpy="0 0 0"/>
+    <parent link="link_5_3"/>
+    <child link="link_5_4"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.570796" upper="1.570796" effort="0" velocity="0"/>
+  </joint>
+  <joint name="joint_5_tip" type="fixed">
+    <origin xyz="0 0 0.0363" rpy="0 0 0"/>
+    <parent link="link_5_4"/>
+    <child link="link_5_tip"/>
+  </joint>
+</robot>

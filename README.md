@@ -21,6 +21,15 @@ are real robot descriptions shared under open licenses.
 | LEAP Hand (right) | Hand | `robots/leap-hand/` | [MuJoCo Menagerie `leap_hand`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/leap_hand) | MIT |
 | Allegro Hand v3 (right) | Hand | `robots/allegro-hand/` | [MuJoCo Menagerie `wonik_allegro`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/wonik_allegro) | BSD-2-Clause |
 | Shadow Dexterous Hand E3M5 (right) | Hand | `robots/shadow-hand/` | [MuJoCo Menagerie `shadow_hand`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/shadow_hand) | Apache-2.0 |
+| BrainCo Revo2 (right) | Hand | `robots/brainco-revo2/` | [BrainCoTech/revo2_description](https://github.com/BrainCoTech/revo2_description) | Apache-2.0 |
+| Inspire RH56DFQ (right) | Hand | `robots/inspire-hand/` | [unitree_ros `robots/g1_description/inspire_hand`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/g1_description/inspire_hand) | BSD-3-Clause |
+| PSYONIC Ability Hand (right, large) | Hand | `robots/psyonic-ability-hand/` | [psyonicinc/ability-hand-api `URDF`](https://github.com/psyonicinc/ability-hand-api/tree/master/URDF) | MIT |
+| Wuji Hand (right) | Hand | `robots/wuji-hand/` | [wuji-technology/wuji-hand-description](https://github.com/wuji-technology/wuji-hand-description) | MIT |
+| LinkerHand L20 (right) | Hand | `robots/linkerhand-l20/` | [linker-bot/linkerhand-urdf `L20`](https://github.com/linker-bot/linkerhand-urdf/tree/main/L20) | Apache-2.0 |
+| Tesollo DG-5F (right) | Hand | `robots/tesollo-dg5f/` | [tesollodelto/tesollo_model `dg5f`](https://github.com/tesollodelto/tesollo_model/tree/main/dg5f) | BSD-3-Clause |
+| Rysen Apex Hand (right) | Hand | `robots/apex-hand/` | [RysenRobotics/apex-hand-urdf](https://github.com/RysenRobotics/apex-hand-urdf) | BSD-3-Clause |
+| Unitree Dex3-1 (right) | Hand | `robots/unitree-dex3/` | [unitree_ros `robots/dexterous_hand_description/dex3_1`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/dexterous_hand_description/dex3_1) | BSD-3-Clause |
+| Unitree Dex5-1 (right) | Hand | `robots/unitree-dex5/` | [unitree_ros `robots/dexterous_hand_description/dex5_1`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/dexterous_hand_description/dex5_1) | BSD-3-Clause |
 | Open Duck Mini v2 | Biped | `robots/open-duck-mini/` | [Open_Duck_Mini `mini_bdx/robots/open_duck_mini_v2`](https://github.com/apirrone/Open_Duck_Mini/tree/main/mini_bdx/robots/open_duck_mini_v2) | Apache-2.0 |
 | LeKiwi | Mobile arm | | Coming soon | |
 
@@ -81,7 +90,8 @@ python3 -m http.server 8000 --directory /tmp/site
      `tools/build-menagerie-robots.sh` rebuilds all the MuJoCo Menagerie robots, and
      `tools/build-open-duck-mini.sh` rebuilds Open Duck Mini v2.
    - From a URDF with .stl or .dae meshes (the Unitree models): `python3 tools/urdf_to_web.py robot.urdf <outDir> <name>`
-     and `node tools/compress-glb.mjs <outDir>/meshes`. `tools/build-unitree-robots.sh` rebuilds A2, H2 and H2 Plus.
+     and `node tools/compress-glb.mjs <outDir>/meshes`. `tools/build-unitree-robots.sh` rebuilds A2, H2, H2 Plus and the Unitree and Inspire hands.
+     `tools/build-hand-robots.sh` rebuilds the hands that come from their makers' own repositories.
 2. Copy one of `robots/<name>/` (for example `robots/panda/`) and edit
    `config.js` (joint text, start pose, presets, collision settings) and the
    text in `index.html`.
