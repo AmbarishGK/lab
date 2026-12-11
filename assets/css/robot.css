@@ -34,8 +34,16 @@
 .viewer-bar button { pointer-events: auto; background: var(--card); }
 .viewer-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
 .viewer-actions [hidden] { display: none; }
-#playMotion[aria-pressed="true"] { color: #fff; background: #3c58a6; border-color: #3c58a6; }
-:root[data-theme="dark"] #playMotion[aria-pressed="true"] { color: #12141a; background: #8bb8ff; border-color: #8bb8ff; }
+.viewer-hint .hint-short { display: none; }
+/* Phones: a short hint at the top left, so the buttons fit in one row at the bottom. */
+@media (max-width: 600px) {
+  .viewer-bar { top: .6rem; flex-direction: column; justify-content: space-between; align-items: flex-start; }
+  .viewer-actions { align-self: flex-end; flex-wrap: nowrap; }
+  .viewer-hint .hint-long { display: none; }
+  .viewer-hint .hint-short { display: inline; }
+}
+#playMotion.is-playing { color: #fff; background: #3c58a6; border-color: #3c58a6; }
+:root[data-theme="dark"] #playMotion.is-playing { color: #12141a; background: #8bb8ff; border-color: #8bb8ff; }
 
 .controls h2 { font-size: 1.1rem; margin: .2rem 0 .4rem; display: flex; align-items: center; gap: .5rem; }
 .dof-badge { white-space: nowrap; font-size: .78rem; font-weight: 700; color: #fff; background: #3c58a6; padding: .1rem .5rem; border-radius: 999px; }
