@@ -13,6 +13,7 @@ const viewer = createRobotViewer({
   dofText: '5 DOF + gripper',
   collisionToggle: document.getElementById('blockCollisions'),
   numbersToggle: document.getElementById('showNumbers'),
+  floorToggle: document.getElementById('showFloor'),
   sliderHint: document.getElementById('slidersHint'),
   urdf: '../../assets/robots/so101/so101_new_calib.urdf',
   viewDir: [0.7, 0.5, 1],

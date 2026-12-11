@@ -15,6 +15,7 @@ export function startRobotPage(config) {
     dofCount: $('dofCount'),
     collisionToggle: $('blockCollisions'),
     numbersToggle: $('showNumbers'),
+    floorToggle: $('showFloor'),
     sliderHint: $('slidersHint'),
     ...config,
   });

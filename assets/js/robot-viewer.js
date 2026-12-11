@@ -2,7 +2,7 @@
 // Plain ES module, no build step. Third-party code lives in vendor/.
 import {
   Scene, PerspectiveCamera, WebGLRenderer, Color, Group, Box3, Vector3,
-  HemisphereLight, DirectionalLight, Mesh, PlaneGeometry, ShadowMaterial, GridHelper,
+  HemisphereLight, DirectionalLight, Mesh, PlaneGeometry, CircleGeometry, ShadowMaterial, GridHelper,
   MeshStandardMaterial, LoadingManager, PCFShadowMap, SRGBColorSpace,
   OrbitControls, GLTFLoader, MeshoptDecoder, URDFLoader
 } from '../../vendor/lab-vendor.min.js';
@@ -45,6 +45,7 @@ const isDark = () => document.documentElement.getAttribute('data-theme') === 'da
  *   (for example '7 DOF + gripper', since an arm's DOF usually leaves out the gripper)
  * @param {HTMLInputElement} [o.collisionToggle]  checkbox: stop moves that make the robot hit itself or the floor
  * @param {HTMLInputElement} [o.numbersToggle]    checkbox: show joint numbers in the 3D view
+ * @param {HTMLInputElement} [o.floorToggle]      checkbox: show a solid floor under the robot (remembered in this browser)
  * @param {HTMLElement} [o.sliderHint]   line under the sliders, shown while more joints are below
  * @param {object}      [o.collision] { voxel, ignore, floor, floorMargin } passed to createCollisionChecker
  * @param {object}      [o.linkLabels] { urdfLinkName: 'plain name' } used in messages
@@ -96,6 +97,31 @@ export function createRobotViewer(o) {
   scene.add(ground);
   let grid = null;
 
+  // Optional solid floor (the "Show a solid floor" check box). When it is on,
+  // it takes the shadows and the see-through shadow plane is hidden.
+  const floorMat = new MeshStandardMaterial({ color: 0xdde1e9, roughness: 0.95, metalness: 0 });
+  const solidFloor = new Mesh(new CircleGeometry(1, 96), floorMat);
+  solidFloor.rotation.x = -Math.PI / 2;
+  solidFloor.receiveShadow = true;
+  solidFloor.visible = false;
+  scene.add(solidFloor);
+  let stageOn = true;
+  const solidOn = () => !!o.floorToggle && o.floorToggle.checked;
+  function updateStage() {
+    solidFloor.visible = stageOn && solidOn();
+    ground.visible = stageOn && !solidOn();
+    if (grid) grid.visible = stageOn;
+    requestRender();
+  }
+  const FLOOR_KEY = 'lab-solid-floor';
+  if (o.floorToggle) {
+    try { const v = localStorage.getItem(FLOOR_KEY); if (v !== null) o.floorToggle.checked = v === '1'; } catch { /* no storage */ }
+    o.floorToggle.addEventListener('change', () => {
+      try { localStorage.setItem(FLOOR_KEY, o.floorToggle.checked ? '1' : '0'); } catch { /* no storage */ }
+      updateStage();
+    });
+  }
+
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.12;
@@ -131,6 +157,7 @@ export function createRobotViewer(o) {
     const dark = isDark();
     shadowMat.opacity = dark ? 0.4 : 0.18;
     hemi.groundColor.set(dark ? 0x4a4f5c : 0x8a8f9c);
+    floorMat.color.set(dark ? 0x3a3f4a : 0xdde1e9);
     if (grid) {
       grid.material.color = new Color(dark ? 0x4a5062 : 0xc9cfdc);
       grid.material.opacity = dark ? 0.5 : 0.6;
@@ -238,8 +265,11 @@ export function createRobotViewer(o) {
     grid = new GridHelper(radius * 4, 16);
     grid.material.transparent = true;
     grid.material.depthWrite = false;
+    grid.position.y = radius * 0.001; // just above the solid floor, so the lines stay sharp
     scene.add(grid);
     ground.scale.setScalar(radius * 2);
+    solidFloor.scale.setScalar(radius * 2);
+    updateStage();
 
     key.position.set(radius * 1.5, radius * 3, radius * 2);
     key.target.position.set(center.x, 0, center.z);
@@ -610,8 +640,8 @@ export function createRobotViewer(o) {
     setJoint, setPose, goTo, resetView,
     get collision() { return checker; },
     jointNames: () => [...sliders.keys()],
-    // Hide the floor grid and shadow, for clean images of the robot.
-    showStage: (on) => { if (grid) grid.visible = on; ground.visible = on; requestRender(); },
+    // Hide the floor grid, shadow and solid floor, for clean images of the robot.
+    showStage: (on) => { stageOn = on; updateStage(); },
     render: () => renderer.render(scene, camera),
   };
   return api;
