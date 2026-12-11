@@ -16,7 +16,14 @@ Pure black parts are made dark gray so their shape is still visible.
 Run tools/compress-glb.mjs on <out>/meshes afterwards to weld, simplify and compress.
 
 Usage:
-  python3 urdf_to_web.py ROBOT.urdf OUT_DIR NAME [--source TEXT] [--no-dae]
+  python3 urdf_to_web.py ROBOT.urdf OUT_DIR NAME [--source TEXT] [--no-dae] [--package-dir DIR] [--mesh-base DIR]
+                      [--mount-rpy R P Y]
+
+Mesh paths are read relative to the URDF's folder. A `package://NAME/` prefix is dropped first.
+With --package-dir, `package://NAME/rest` is read as DIR/rest instead (for repos whose URDF
+sits in a subfolder, or whose package name is the mesh folder). With --mesh-base, plain relative
+paths are read from DIR instead of the URDF's folder. With --mount-rpy, a fixed `mount` link is added
+above the root link and turned by these angles (radians), so a hand can face the default camera.
 """
 import argparse
 import math
@@ -142,9 +149,12 @@ def main():
     ap.add_argument('name')
     ap.add_argument('--source', default='')
     ap.add_argument('--no-dae', action='store_true', help='always use the .stl files')
+    ap.add_argument('--package-dir', default=None, help='folder that package:// paths point into')
+    ap.add_argument('--mesh-base', default=None, help='folder that plain relative mesh paths start from')
+    ap.add_argument('--mount-rpy', nargs=3, type=float, default=None, help='turn the model with a fixed mount link')
     a = ap.parse_args()
 
-    base = os.path.dirname(os.path.abspath(a.urdf))
+    base = a.mesh_base or os.path.dirname(os.path.abspath(a.urdf))
     robot = ET.parse(a.urdf).getroot()
     colors = {}
     for mat in robot.findall('material'):
@@ -166,8 +176,9 @@ def main():
             if mesh is None:
                 continue
             fn = mesh.get('filename')
+            pkg = fn.startswith('package://')
             fn = re.sub(r'^package://[^/]+/', '', fn)
-            path = os.path.join(base, fn)
+            path = os.path.join(a.package_dir if pkg and a.package_dir else base, fn)
             if mesh.get('scale') and any(abs(float(x) - 1) > 1e-9 for x in mesh.get('scale').split()):
                 raise ValueError(f'{lname}: mesh scale is not supported')
             m = vis.find('material')
@@ -200,6 +211,12 @@ def main():
             lines.append(f'    <visual><geometry><mesh filename="meshes/{lname}.glb"/></geometry></visual>')
         lines.append('  </link>')
 
+    if a.mount_rpy:
+        children = {j.find('child').get('link') for j in robot.findall('joint')}
+        root_link = next(l.get('name') for l in robot.findall('link') if l.get('name') not in children)
+        lines += ['  <link name="mount"/>', '  <joint name="mount_joint" type="fixed">',
+                  '    <origin xyz="0 0 0" rpy="{}"/>'.format(' '.join(fmt(v) for v in a.mount_rpy)),
+                  '    <parent link="mount"/>', f'    <child link="{root_link}"/>', '  </joint>']
     n_move = 0
     for j in robot.findall('joint'):
         jt = j.get('type')

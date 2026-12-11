@@ -1,0 +1,362 @@
+<?xml version="1.0"?>
+<!-- Made by lab/tools/urdf_to_web.py from ability-hand-api/URDF/ability_hand_right_large.urdf. -->
+<robot name="psyonic_hand">
+  <link name="base">
+    <visual><geometry><mesh filename="meshes/base.glb"/></geometry></visual>
+  </link>
+  <link name="index_L1">
+    <visual><geometry><mesh filename="meshes/index_L1.glb"/></geometry></visual>
+  </link>
+  <link name="index_L2">
+    <visual><geometry><mesh filename="meshes/index_L2.glb"/></geometry></visual>
+  </link>
+  <link name="index_anchor">
+  </link>
+  <link name="fsr0">
+  </link>
+  <link name="fsr1">
+  </link>
+  <link name="fsr2">
+  </link>
+  <link name="fsr3">
+  </link>
+  <link name="fsr4">
+  </link>
+  <link name="fsr5">
+  </link>
+  <link name="middle_L1">
+    <visual><geometry><mesh filename="meshes/middle_L1.glb"/></geometry></visual>
+  </link>
+  <link name="middle_L2">
+    <visual><geometry><mesh filename="meshes/middle_L2.glb"/></geometry></visual>
+  </link>
+  <link name="middle_anchor">
+  </link>
+  <link name="fsr6">
+  </link>
+  <link name="fsr7">
+  </link>
+  <link name="fsr8">
+  </link>
+  <link name="fsr9">
+  </link>
+  <link name="fsr10">
+  </link>
+  <link name="fsr11">
+  </link>
+  <link name="ring_L1">
+    <visual><geometry><mesh filename="meshes/ring_L1.glb"/></geometry></visual>
+  </link>
+  <link name="ring_L2">
+    <visual><geometry><mesh filename="meshes/ring_L2.glb"/></geometry></visual>
+  </link>
+  <link name="ring_anchor">
+  </link>
+  <link name="fsr12">
+  </link>
+  <link name="fsr13">
+  </link>
+  <link name="fsr14">
+  </link>
+  <link name="fsr15">
+  </link>
+  <link name="fsr16">
+  </link>
+  <link name="fsr17">
+  </link>
+  <link name="pinky_L1">
+    <visual><geometry><mesh filename="meshes/pinky_L1.glb"/></geometry></visual>
+  </link>
+  <link name="pinky_L2">
+    <visual><geometry><mesh filename="meshes/pinky_L2.glb"/></geometry></visual>
+  </link>
+  <link name="pinky_anchor">
+  </link>
+  <link name="fsr18">
+  </link>
+  <link name="fsr19">
+  </link>
+  <link name="fsr20">
+  </link>
+  <link name="fsr21">
+  </link>
+  <link name="fsr22">
+  </link>
+  <link name="fsr23">
+  </link>
+  <link name="thumb_L1">
+    <visual><geometry><mesh filename="meshes/thumb_L1.glb"/></geometry></visual>
+  </link>
+  <link name="thumb_L2">
+    <visual><geometry><mesh filename="meshes/thumb_L2.glb"/></geometry></visual>
+  </link>
+  <link name="thumb_anchor">
+  </link>
+  <link name="fsr24">
+  </link>
+  <link name="fsr25">
+  </link>
+  <link name="fsr26">
+  </link>
+  <link name="fsr27">
+  </link>
+  <link name="fsr28">
+  </link>
+  <link name="fsr29">
+  </link>
+  <link name="mount"/>
+  <joint name="mount_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 3.141593"/>
+    <parent link="mount"/>
+    <child link="base"/>
+  </joint>
+  <joint name="index_q1" type="revolute">
+    <origin xyz="-0.028 -0.009 0.096" rpy="1.672 -1.317 -1.79"/>
+    <parent link="base"/>
+    <child link="index_L1"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.74" effort="0" velocity="0"/>
+  </joint>
+  <joint name="index_q2" type="revolute">
+    <origin xyz="0.038473 0.003258 0" rpy="0 0 0.766"/>
+    <parent link="index_L1"/>
+    <child link="index_L2"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.844" effort="0" velocity="0"/>
+    <mimic joint="index_q1" multiplier="1.05851325" offset="0"/>
+  </joint>
+  <joint name="idx_anchor" type="fixed">
+    <origin xyz="0.031554 -0.01044 0.00014" rpy="0 0 0"/>
+    <parent link="index_L2"/>
+    <child link="index_anchor"/>
+  </joint>
+  <joint name="fsr0" type="fixed">
+    <origin xyz="0.02936 -0.01697 -0.00435" rpy="3.14 0 -0.1848"/>
+    <parent link="index_L2"/>
+    <child link="fsr0"/>
+  </joint>
+  <joint name="fsr1" type="fixed">
+    <origin xyz="0.02961 -0.01394 0" rpy="-1.5708 0 -0.2316"/>
+    <parent link="index_L2"/>
+    <child link="fsr1"/>
+  </joint>
+  <joint name="fsr2" type="fixed">
+    <origin xyz="0.02936 -0.01697 0.00435" rpy="0 0 -0.184804"/>
+    <parent link="index_L2"/>
+    <child link="fsr2"/>
+  </joint>
+  <joint name="fsr3" type="fixed">
+    <origin xyz="0.01472 -0.011 -0.00435" rpy="3.14159 0 -0.57092"/>
+    <parent link="index_L2"/>
+    <child link="fsr3"/>
+  </joint>
+  <joint name="fsr4" type="fixed">
+    <origin xyz="0.01472 -0.01099 0.00435" rpy="0 0 -0.57199"/>
+    <parent link="index_L2"/>
+    <child link="fsr4"/>
+  </joint>
+  <joint name="fsr5" type="fixed">
+    <origin xyz="0.03704 -0.01785 0" rpy="-2.66907 -1.5708 0"/>
+    <parent link="index_L2"/>
+    <child link="fsr5"/>
+  </joint>
+  <joint name="middle_q1" type="revolute">
+    <origin xyz="-0.008 -0.012 0.099" rpy="1.513 -1.322 -1.558"/>
+    <parent link="base"/>
+    <child link="middle_L1"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.74" effort="0" velocity="0"/>
+  </joint>
+  <joint name="middle_q2" type="revolute">
+    <origin xyz="0.038473 0.003258 0" rpy="0 0 0.766"/>
+    <parent link="middle_L1"/>
+    <child link="middle_L2"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.844" effort="0" velocity="0"/>
+    <mimic joint="middle_q1" multiplier="1.05851325" offset="0"/>
+  </joint>
+  <joint name="mid_anchor" type="fixed">
+    <origin xyz="0.031554 -0.01044 0.00014" rpy="0 0 0"/>
+    <parent link="middle_L2"/>
+    <child link="middle_anchor"/>
+  </joint>
+  <joint name="fsr6" type="fixed">
+    <origin xyz="0.02936 -0.01697 -0.00435" rpy="3.14 0 -0.1848"/>
+    <parent link="middle_L2"/>
+    <child link="fsr6"/>
+  </joint>
+  <joint name="fsr7" type="fixed">
+    <origin xyz="0.02961 -0.01394 0" rpy="-1.5708 0 -0.2316"/>
+    <parent link="middle_L2"/>
+    <child link="fsr7"/>
+  </joint>
+  <joint name="fsr8" type="fixed">
+    <origin xyz="0.02936 -0.01697 0.00435" rpy="0 0 -0.184804"/>
+    <parent link="middle_L2"/>
+    <child link="fsr8"/>
+  </joint>
+  <joint name="fsr9" type="fixed">
+    <origin xyz="0.01472 -0.011 -0.00435" rpy="3.14159 0 -0.57092"/>
+    <parent link="middle_L2"/>
+    <child link="fsr9"/>
+  </joint>
+  <joint name="fsr10" type="fixed">
+    <origin xyz="0.01472 -0.01099 0.00435" rpy="0 0 -0.57199"/>
+    <parent link="middle_L2"/>
+    <child link="fsr10"/>
+  </joint>
+  <joint name="fsr11" type="fixed">
+    <origin xyz="0.03704 -0.01785 0" rpy="-2.66907 -1.5708 0"/>
+    <parent link="middle_L2"/>
+    <child link="fsr11"/>
+  </joint>
+  <joint name="ring_q1" type="revolute">
+    <origin xyz="0.012 -0.01 0.097" rpy="1.361 -1.315 -1.33"/>
+    <parent link="base"/>
+    <child link="ring_L1"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.74" effort="0" velocity="0"/>
+  </joint>
+  <joint name="ring_q2" type="revolute">
+    <origin xyz="0.038473 0.003258 0" rpy="0 0 0.766"/>
+    <parent link="ring_L1"/>
+    <child link="ring_L2"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.844" effort="0" velocity="0"/>
+    <mimic joint="ring_q1" multiplier="1.05851325" offset="0"/>
+  </joint>
+  <joint name="rng_anchor" type="fixed">
+    <origin xyz="0.031554 -0.01044 0.00014" rpy="0 0 0"/>
+    <parent link="ring_L2"/>
+    <child link="ring_anchor"/>
+  </joint>
+  <joint name="fsr12" type="fixed">
+    <origin xyz="0.02936 -0.01697 -0.00435" rpy="3.14 0 -0.1848"/>
+    <parent link="ring_L2"/>
+    <child link="fsr12"/>
+  </joint>
+  <joint name="fsr13" type="fixed">
+    <origin xyz="0.02961 -0.01394 0" rpy="-1.5708 0 -0.2316"/>
+    <parent link="ring_L2"/>
+    <child link="fsr13"/>
+  </joint>
+  <joint name="fsr14" type="fixed">
+    <origin xyz="0.02936 -0.01697 0.00435" rpy="0 0 -0.184804"/>
+    <parent link="ring_L2"/>
+    <child link="fsr14"/>
+  </joint>
+  <joint name="fsr15" type="fixed">
+    <origin xyz="0.01472 -0.011 -0.00435" rpy="3.14159 0 -0.57092"/>
+    <parent link="ring_L2"/>
+    <child link="fsr15"/>
+  </joint>
+  <joint name="fsr16" type="fixed">
+    <origin xyz="0.01472 -0.01099 0.00435" rpy="0 0 -0.57199"/>
+    <parent link="ring_L2"/>
+    <child link="fsr16"/>
+  </joint>
+  <joint name="fsr17" type="fixed">
+    <origin xyz="0.03704 -0.01785 0" rpy="-2.66907 -1.5708 0"/>
+    <parent link="ring_L2"/>
+    <child link="fsr17"/>
+  </joint>
+  <joint name="pinky_q1" type="revolute">
+    <origin xyz="0.031 -0.007 0.091" rpy="1.41 -1.315 -1.313"/>
+    <parent link="base"/>
+    <child link="pinky_L1"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.74" effort="0" velocity="0"/>
+  </joint>
+  <joint name="pinky_q2" type="revolute">
+    <origin xyz="0.038473 0.003258 0" rpy="0 0 0.766"/>
+    <parent link="pinky_L1"/>
+    <child link="pinky_L2"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.844" effort="0" velocity="0"/>
+    <mimic joint="pinky_q1" multiplier="1.05851325" offset="0"/>
+  </joint>
+  <joint name="pnky_anchor" type="fixed">
+    <origin xyz="0.031554 -0.01044 0.00014" rpy="0 0 0"/>
+    <parent link="pinky_L2"/>
+    <child link="pinky_anchor"/>
+  </joint>
+  <joint name="fsr18" type="fixed">
+    <origin xyz="0.02556 -0.01391 -0.00435" rpy="3.14 0 -0.1848"/>
+    <parent link="pinky_L2"/>
+    <child link="fsr18"/>
+  </joint>
+  <joint name="fsr19" type="fixed">
+    <origin xyz="0.02517 -0.0111 0" rpy="-1.5708 0 -0.2316"/>
+    <parent link="pinky_L2"/>
+    <child link="fsr19"/>
+  </joint>
+  <joint name="fsr20" type="fixed">
+    <origin xyz="0.02556 -0.01391 0.00435" rpy="0 0 -0.184804"/>
+    <parent link="pinky_L2"/>
+    <child link="fsr20"/>
+  </joint>
+  <joint name="fsr21" type="fixed">
+    <origin xyz="0.0131 -0.00943 -0.00435" rpy="3.14159 0 -0.57092"/>
+    <parent link="pinky_L2"/>
+    <child link="fsr21"/>
+  </joint>
+  <joint name="fsr22" type="fixed">
+    <origin xyz="0.0131 -0.00943 0.00435" rpy="0 0 -0.57199"/>
+    <parent link="pinky_L2"/>
+    <child link="fsr22"/>
+  </joint>
+  <joint name="fsr23" type="fixed">
+    <origin xyz="0.03142 -0.01438 0" rpy="-2.66907 -1.5708 0"/>
+    <parent link="pinky_L2"/>
+    <child link="fsr23"/>
+  </joint>
+  <joint name="thumb_q1" type="revolute">
+    <origin xyz="-0.024048 0.003781 0.03233" rpy="-0.01676 -0.086891 -2.950798"/>
+    <parent link="base"/>
+    <child link="thumb_L1"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.74" upper="0" effort="0" velocity="0"/>
+  </joint>
+  <joint name="thumb_q2" type="revolute">
+    <origin xyz="0.027828 0 0.014751" rpy="1.832596 0 0"/>
+    <parent link="thumb_L1"/>
+    <child link="thumb_L2"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="1.74" effort="0" velocity="0"/>
+  </joint>
+  <joint name="thmb_anchor" type="fixed">
+    <origin xyz="0.052001 0.028009 0.006985" rpy="0 0 0"/>
+    <parent link="thumb_L2"/>
+    <child link="thumb_anchor"/>
+  </joint>
+  <joint name="fsr24" type="fixed">
+    <origin xyz="0.04747 0.01988 -0.001239" rpy="-2.29074 0.00001 0.41769"/>
+    <parent link="thumb_L2"/>
+    <child link="fsr24"/>
+  </joint>
+  <joint name="fsr25" type="fixed">
+    <origin xyz="0.04721 0.02124 0.006439" rpy="-1.30899 0.00001 0.41769"/>
+    <parent link="thumb_L2"/>
+    <child link="fsr25"/>
+  </joint>
+  <joint name="fsr26" type="fixed">
+    <origin xyz="0.04896 0.01654 0.01241" rpy="-0.32726 0.00001 0.41769"/>
+    <parent link="thumb_L2"/>
+    <child link="fsr26"/>
+  </joint>
+  <joint name="fsr27" type="fixed">
+    <origin xyz="0.03739 0.01536 -0.001289" rpy="-2.29074 0.00001 0.41769"/>
+    <parent link="thumb_L2"/>
+    <child link="fsr27"/>
+  </joint>
+  <joint name="fsr28" type="fixed">
+    <origin xyz="0.03888 0.012 0.01244" rpy="-0.32726 0.00001 0.41769"/>
+    <parent link="thumb_L2"/>
+    <child link="fsr28"/>
+  </joint>
+  <joint name="fsr29" type="fixed">
+    <origin xyz="0.05591 0.0216 0.00558" rpy="0 0 0"/>
+    <parent link="thumb_L2"/>
+    <child link="fsr29"/>
+  </joint>
+</robot>

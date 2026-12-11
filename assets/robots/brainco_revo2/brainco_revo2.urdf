@@ -1,0 +1,203 @@
+<?xml version="1.0"?>
+<!-- Made by lab/tools/urdf_to_web.py from revo2_description/urdf/revo2_right_hand.urdf. -->
+<robot name="brainco_revo2">
+  <link name="right_base_link">
+    <visual><geometry><mesh filename="meshes/right_base_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_thumb_metacarpal_link">
+    <visual><geometry><mesh filename="meshes/right_thumb_metacarpal_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_thumb_proximal_link">
+    <visual><geometry><mesh filename="meshes/right_thumb_proximal_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_thumb_distal_link">
+    <visual><geometry><mesh filename="meshes/right_thumb_distal_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_thumb_tip_link">
+  </link>
+  <link name="right_thumb_touch_link">
+    <visual><geometry><mesh filename="meshes/right_thumb_touch_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_index_proximal_link">
+    <visual><geometry><mesh filename="meshes/right_index_proximal_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_index_distal_link">
+    <visual><geometry><mesh filename="meshes/right_index_distal_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_index_tip_link">
+  </link>
+  <link name="right_index_touch_link">
+    <visual><geometry><mesh filename="meshes/right_index_touch_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_middle_proximal_link">
+    <visual><geometry><mesh filename="meshes/right_middle_proximal_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_middle_distal_link">
+    <visual><geometry><mesh filename="meshes/right_middle_distal_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_middle_tip_link">
+  </link>
+  <link name="right_middle_touch_link">
+    <visual><geometry><mesh filename="meshes/right_middle_touch_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_ring_proximal_link">
+    <visual><geometry><mesh filename="meshes/right_ring_proximal_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_ring_distal_link">
+    <visual><geometry><mesh filename="meshes/right_ring_distal_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_ring_tip_link">
+  </link>
+  <link name="right_ring_touch_link">
+    <visual><geometry><mesh filename="meshes/right_ring_touch_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_pinky_proximal_link">
+    <visual><geometry><mesh filename="meshes/right_pinky_proximal_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_pinky_distal_link">
+    <visual><geometry><mesh filename="meshes/right_pinky_distal_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_pinky_tip_link">
+  </link>
+  <link name="right_pinky_touch_link">
+    <visual><geometry><mesh filename="meshes/right_pinky_touch_link.glb"/></geometry></visual>
+  </link>
+  <link name="mount"/>
+  <joint name="mount_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 -1.570796"/>
+    <parent link="mount"/>
+    <child link="right_base_link"/>
+  </joint>
+  <joint name="right_thumb_metacarpal_joint" type="revolute">
+    <origin xyz="0.005619 0.019867 0.027825" rpy="0 0 -0.22023"/>
+    <parent link="right_base_link"/>
+    <child link="right_thumb_metacarpal_link"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="0" upper="1.55334" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_thumb_proximal_joint" type="revolute">
+    <origin xyz="0 0.014227 0" rpy="0.33153 0.23736 0.16787"/>
+    <parent link="right_thumb_metacarpal_link"/>
+    <child link="right_thumb_proximal_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="0" upper="1.0472" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_thumb_distal_joint" type="revolute">
+    <origin xyz="0 0.052 0" rpy="-0.10472 0 0"/>
+    <parent link="right_thumb_proximal_link"/>
+    <child link="right_thumb_distal_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="0" upper="1.15192" effort="0" velocity="0"/>
+    <mimic joint="right_thumb_proximal_joint" multiplier="1.0945" offset="0"/>
+  </joint>
+  <joint name="right_thumb_tip_joint" type="fixed">
+    <origin xyz="0 0.026529 -0.001773" rpy="-0.06675 0 0"/>
+    <parent link="right_thumb_distal_link"/>
+    <child link="right_thumb_tip_link"/>
+  </joint>
+  <joint name="right_thumb_touch_joint" type="fixed">
+    <origin xyz="0 0.013793 0.007677" rpy="-0.06675 0 0"/>
+    <parent link="right_thumb_distal_link"/>
+    <child link="right_thumb_touch_link"/>
+  </joint>
+  <joint name="right_index_proximal_joint" type="revolute">
+    <origin xyz="-0.002118 0.029568 0.080876" rpy="-0.11819 0.14743 -0.17422"/>
+    <parent link="right_base_link"/>
+    <child link="right_index_proximal_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="1.41" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_index_distal_joint" type="revolute">
+    <origin xyz="0 0 0.032" rpy="0 0 0"/>
+    <parent link="right_index_proximal_link"/>
+    <child link="right_index_distal_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="1.69297" effort="0" velocity="0"/>
+    <mimic joint="right_index_proximal_joint" multiplier="1.131" offset="0"/>
+  </joint>
+  <joint name="right_index_tip_joint" type="fixed">
+    <origin xyz="0.011097 0 0.035739" rpy="0 0.4756 0"/>
+    <parent link="right_index_distal_link"/>
+    <child link="right_index_tip_link"/>
+  </joint>
+  <joint name="right_index_touch_joint" type="fixed">
+    <origin xyz="0.014497 0 0.023303" rpy="1.7145 0.4756 0"/>
+    <parent link="right_index_distal_link"/>
+    <child link="right_index_touch_link"/>
+  </joint>
+  <joint name="right_middle_proximal_joint" type="revolute">
+    <origin xyz="-0.004577 0.010051 0.084993" rpy="-0.039468 0.1483 -0.057975"/>
+    <parent link="right_base_link"/>
+    <child link="right_middle_proximal_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="1.41" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_middle_distal_joint" type="revolute">
+    <origin xyz="0 0 0.037" rpy="0 0 0"/>
+    <parent link="right_middle_proximal_link"/>
+    <child link="right_middle_distal_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="1.69297" effort="0" velocity="0"/>
+    <mimic joint="right_middle_proximal_joint" multiplier="1.267" offset="0"/>
+  </joint>
+  <joint name="right_middle_tip_joint" type="fixed">
+    <origin xyz="0.012558 0 0.040442" rpy="0 0.4756 0"/>
+    <parent link="right_middle_distal_link"/>
+    <child link="right_middle_tip_link"/>
+  </joint>
+  <joint name="right_middle_touch_joint" type="fixed">
+    <origin xyz="0.015976 0 0.026589" rpy="0 0.475602 0"/>
+    <parent link="right_middle_distal_link"/>
+    <child link="right_middle_touch_link"/>
+  </joint>
+  <joint name="right_ring_proximal_joint" type="revolute">
+    <origin xyz="-0.004671 -0.010037 0.083982" rpy="0.039462 0.14721 0.057932"/>
+    <parent link="right_base_link"/>
+    <child link="right_ring_proximal_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="1.41" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_ring_distal_joint" type="revolute">
+    <origin xyz="0 0 0.035" rpy="0 0 0"/>
+    <parent link="right_ring_proximal_link"/>
+    <child link="right_ring_distal_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="1.69297" effort="0" velocity="0"/>
+    <mimic joint="right_ring_proximal_joint" multiplier="1.252" offset="0"/>
+  </joint>
+  <joint name="right_ring_tip_joint" type="fixed">
+    <origin xyz="0.012266 0 0.039501" rpy="0 0.4756 0"/>
+    <parent link="right_ring_distal_link"/>
+    <child link="right_ring_tip_link"/>
+  </joint>
+  <joint name="right_ring_touch_joint" type="fixed">
+    <origin xyz="0.015439 0 0.026056" rpy="0 0.475602 0"/>
+    <parent link="right_ring_distal_link"/>
+    <child link="right_ring_touch_link"/>
+  </joint>
+  <joint name="right_pinky_proximal_joint" type="revolute">
+    <origin xyz="-0.002357 -0.029366 0.078694" rpy="0.11815 0.14491 0.17392"/>
+    <parent link="right_base_link"/>
+    <child link="right_pinky_proximal_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="1.41" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_pinky_distal_joint" type="revolute">
+    <origin xyz="0 0 0.029" rpy="0 0 0"/>
+    <parent link="right_pinky_proximal_link"/>
+    <child link="right_pinky_distal_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="1.69297" effort="0" velocity="0"/>
+    <mimic joint="right_pinky_proximal_joint" multiplier="1.271" offset="0"/>
+  </joint>
+  <joint name="right_pinky_tip_joint" type="fixed">
+    <origin xyz="0.010221 0 0.032918" rpy="0 0.4756 0"/>
+    <parent link="right_pinky_distal_link"/>
+    <child link="right_pinky_tip_link"/>
+  </joint>
+  <joint name="right_pinky_touch_joint" type="fixed">
+    <origin xyz="0.01401 0 0.021124" rpy="0 0.4756 0"/>
+    <parent link="right_pinky_distal_link"/>
+    <child link="right_pinky_touch_link"/>
+  </joint>
+</robot>
