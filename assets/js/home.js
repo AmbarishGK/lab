@@ -53,13 +53,13 @@
 
     function apply(updateUrl) {
       var terms = norm(input.value).split(/\s+/).filter(Boolean);
-      var shown = 0, shownReady = 0;
+      var shown = 0, shownReady = 0, shownSoon = 0;
       cards.forEach(function (c) {
         var ok = (type === "all" || c.group === type) && terms.every(function (t) {
           return c.text.indexOf(t) !== -1 || (squash(t) && c.flat.indexOf(squash(t)) !== -1);
         });
         c.el.hidden = !ok;
-        if (ok) { shown++; if (!c.soon) shownReady++; }
+        if (ok) { shown++; if (c.soon) shownSoon++; else shownReady++; }
       });
       groups.forEach(function (sec) {
         sec.hidden = !sec.querySelector(".robot-card:not([hidden])");
@@ -68,7 +68,10 @@
         b.setAttribute("aria-pressed", b.getAttribute("data-type") === type ? "true" : "false");
       });
       var filtered = type !== "all" || terms.length > 0;
-      count.textContent = filtered ? "Showing " + shownReady + " of " + ready.length + " robots" : ready.length + " robots";
+      var text = filtered ? "Showing " + shownReady + " of " + ready.length + " robots" : ready.length + " robots";
+      // A "coming soon" card that matches is shown but not counted, so say why it is there.
+      if (filtered && shownSoon) text += ", plus " + shownSoon + " coming soon";
+      count.textContent = text;
       empty.hidden = shown > 0;
       if (updateUrl) {
         var p = new URLSearchParams(location.search);
@@ -88,7 +91,8 @@
     input.addEventListener("input", function () { apply(true); });
     input.addEventListener("keydown", function (e) {
       // Enter closes the phone keyboard; the list is already filtered.
-      if (e.key === "Enter") input.blur();
+      // On a computer the box keeps focus, so keyboard users stay where they are.
+      if (e.key === "Enter" && window.matchMedia && window.matchMedia("(pointer: coarse)").matches) input.blur();
       if (e.key === "Escape" && input.value) {
         e.preventDefault();
         input.value = "";
