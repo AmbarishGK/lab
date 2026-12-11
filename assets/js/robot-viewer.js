@@ -45,6 +45,7 @@ const isDark = () => document.documentElement.getAttribute('data-theme') === 'da
  *   (for example '7 DOF + gripper', since an arm's DOF usually leaves out the gripper)
  * @param {HTMLInputElement} [o.collisionToggle]  checkbox: stop moves that make the robot hit itself or the floor
  * @param {HTMLInputElement} [o.numbersToggle]    checkbox: show joint numbers in the 3D view
+ * @param {HTMLElement} [o.sliderHint]   line under the sliders, shown while more joints are below
  * @param {object}      [o.collision] { voxel, ignore, floor, floorMargin } passed to createCollisionChecker
  * @param {object}      [o.linkLabels] { urdfLinkName: 'plain name' } used in messages
  * @param {object}      [o.home]      start pose { jointName: value }, also used by the Reset button (default: all 0)
@@ -492,6 +493,19 @@ export function createRobotViewer(o) {
     }
     if (o.dofCount) o.dofCount.textContent = o.dofText || `${sliders.size} DOF`;
     buildPresets();
+    updateHint();
+  }
+
+  // The slider list scrolls inside its own box. While more joints are below,
+  // show a short line that says so; hide it once the list is at its end.
+  function updateHint() {
+    if (!o.sliderHint) return;
+    const s = o.sliders;
+    o.sliderHint.hidden = s.scrollHeight - s.clientHeight - s.scrollTop < 4;
+  }
+  if (o.sliderHint) {
+    o.sliders.addEventListener('scroll', updateHint, { passive: true });
+    new ResizeObserver(updateHint).observe(o.sliders);
   }
 
   // ---------- joint numbers in the 3D view ----------

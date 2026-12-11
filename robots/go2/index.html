@@ -56,13 +56,19 @@
     </div>
 
     <div class="robot-layout">
-      <div class="card viewer" id="viewport">
-        <div class="viewer-status" id="status" role="status" aria-live="polite">Loading model…</div>
-        <noscript><div class="viewer-status">The 3D view needs JavaScript.</div></noscript>
-        <div class="viewer-note" id="viewerNote" role="status" aria-live="polite" hidden></div>
-        <div class="viewer-bar">
-          <span class="viewer-hint">Drag to turn · Pinch or scroll to zoom · Two fingers or right-drag to pan</span>
-          <button type="button" class="button-outline" id="resetView">Reset view</button>
+      <div class="viewer-col">
+        <div class="card view-options" role="group" aria-label="View options">
+          <label class="check"><input type="checkbox" id="blockCollisions" checked> Stop before a leg hits the body, another leg or the floor</label>
+          <label class="check"><input type="checkbox" id="showNumbers" checked> Show joint numbers on the robot</label>
+        </div>
+        <div class="card viewer" id="viewport">
+          <div class="viewer-status" id="status" role="status" aria-live="polite">Loading model…</div>
+          <noscript><div class="viewer-status">The 3D view needs JavaScript.</div></noscript>
+          <div class="viewer-note" id="viewerNote" role="status" aria-live="polite" hidden></div>
+          <div class="viewer-bar">
+            <span class="viewer-hint">Drag to turn · Pinch or scroll to zoom · Two fingers or right-drag to pan</span>
+            <button type="button" class="button-outline" id="resetView">Reset view</button>
+          </div>
         </div>
       </div>
 
@@ -75,10 +81,7 @@
           <div class="preset-bar" id="presets"></div>
         </div>
         <div id="sliders"></div>
-        <div class="view-options">
-          <label class="check"><input type="checkbox" id="blockCollisions" checked> Stop before a leg hits the body, another leg or the floor</label>
-          <label class="check"><input type="checkbox" id="showNumbers" checked> Show joint numbers on the robot</label>
-        </div>
+        <p class="scroll-hint" id="slidersHint" hidden>Scroll the list to see every joint.</p>
       </section>
     </div>
 
