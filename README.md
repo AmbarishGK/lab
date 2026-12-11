@@ -57,6 +57,11 @@ Each robot folder in `assets/robots/` has the upstream license and a
 - Embed: add `?embed=1` to a robot page to show only the 3D view, for an
   `<iframe>` on another site ("Embed code" on the page writes it for you).
   `?theme=dark` or `?theme=light` picks the colors.
+- Home page search: a search box and type buttons filter the robot cards
+  (`assets/js/home.js`). The search looks at the name, the short text, the
+  DOF and a few extra words in `data-tags` (for example the maker). The
+  filter is kept in the address, for example `?type=hands&q=unitree`.
+  Without JavaScript every robot shows and the type links jump to each group.
 - Font: Inter, self-hosted in `vendor/inter/`.
 - All links are relative, so the site works under `/lab/` on GitHub Pages.
 
