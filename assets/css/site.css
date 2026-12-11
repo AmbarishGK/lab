@@ -226,8 +226,11 @@ h1, h2 { line-height: 1.25; }
 .robot-group-nav a { display: inline-block; padding: .3rem .8rem; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; font-size: .9rem; font-weight: 600; }
 
 /* Search and type filters on the home page */
-.robot-finder { margin: 1.2rem auto 0; max-width: 620px; }
-.robot-finder[hidden], .finder-empty[hidden], .robot-group[hidden], .robot-card[hidden], .robot-group-nav[hidden] { display: none; }
+/* Without JavaScript only the type links show. With it, the search box takes their place from the first paint. */
+.robot-finder { display: none; margin: 1.2rem auto 0; max-width: 620px; }
+.js .robot-finder { display: block; }
+.js .robot-group-nav { display: none; }
+.finder-empty[hidden], .robot-group[hidden], .robot-card[hidden] { display: none; }
 .robot-search {
   width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; color: var(--text);
   background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .6rem .9rem;
@@ -237,7 +240,7 @@ h1, h2 { line-height: 1.25; }
 .type-filters { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: .8rem 0 0; }
 .type-filter {
   cursor: pointer; font: inherit; font-size: .9rem; font-weight: 600; color: var(--brand);
-  background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: .3rem .8rem;
+  background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: .4rem .85rem;
 }
 .type-filter:hover { background: var(--soft); border-color: var(--brand); }
 .type-filter[aria-pressed="true"] { background: var(--nav-active-bg); border-color: var(--brand); }

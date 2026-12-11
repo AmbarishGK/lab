@@ -1,5 +1,6 @@
 // Home page: search box and type filters for the robot cards.
-// Without JavaScript the page shows every robot and the type links jump to each group.
+// Without JavaScript the page shows every robot and the type links jump to each group
+// (the "js" class set in the page head swaps the links for the search box).
 // State is kept in the address as ?type=hands&q=unitree, so a filtered list can be shared.
 (function () {
   // Lower case, accents removed. The second form also drops spaces and dashes, so "so101" finds "SO-101".
@@ -16,7 +17,6 @@
     var count = document.getElementById("finderCount");
     var empty = document.getElementById("finderEmpty");
     var clear = document.getElementById("finderClear");
-    var jump = document.getElementById("groupNav");
     if (!finder || !input) return;
 
     var groups = Array.prototype.slice.call(document.querySelectorAll("section.robot-group"));
@@ -28,15 +28,17 @@
         var parts = [groupName, card.getAttribute("data-tags") || ""];
         Array.prototype.forEach.call(card.querySelectorAll("h3, p, .meta"), function (el) { parts.push(el.textContent); });
         var text = norm(parts.join(" "));
-        cards.push({ el: card, group: sec.id, text: text, flat: squash(text) });
+        // "Coming soon" cards can be found, but only robots you can open are counted.
+        cards.push({ el: card, group: sec.id, text: text, flat: squash(text), soon: card.classList.contains("is-soon") });
       });
     });
 
+    var ready = cards.filter(function (c) { return !c.soon; });
     // Type buttons: one per group, with the number of robots in it.
     var buttons = Array.prototype.slice.call(finder.querySelectorAll("[data-type]"));
     buttons.forEach(function (b) {
       var t = b.getAttribute("data-type");
-      var n = t === "all" ? cards.length : cards.filter(function (c) { return c.group === t; }).length;
+      var n = t === "all" ? ready.length : ready.filter(function (c) { return c.group === t; }).length;
       var num = document.createElement("span");
       num.className = "type-count";
       num.textContent = String(n);
@@ -51,13 +53,13 @@
 
     function apply(updateUrl) {
       var terms = norm(input.value).split(/\s+/).filter(Boolean);
-      var shown = 0;
+      var shown = 0, shownReady = 0;
       cards.forEach(function (c) {
         var ok = (type === "all" || c.group === type) && terms.every(function (t) {
           return c.text.indexOf(t) !== -1 || (squash(t) && c.flat.indexOf(squash(t)) !== -1);
         });
         c.el.hidden = !ok;
-        if (ok) shown++;
+        if (ok) { shown++; if (!c.soon) shownReady++; }
       });
       groups.forEach(function (sec) {
         sec.hidden = !sec.querySelector(".robot-card:not([hidden])");
@@ -66,7 +68,7 @@
         b.setAttribute("aria-pressed", b.getAttribute("data-type") === type ? "true" : "false");
       });
       var filtered = type !== "all" || terms.length > 0;
-      count.textContent = filtered ? "Showing " + shown + " of " + cards.length + " robots" : cards.length + " robots";
+      count.textContent = filtered ? "Showing " + shownReady + " of " + ready.length + " robots" : ready.length + " robots";
       empty.hidden = shown > 0;
       if (updateUrl) {
         var p = new URLSearchParams(location.search);
@@ -85,6 +87,8 @@
     });
     input.addEventListener("input", function () { apply(true); });
     input.addEventListener("keydown", function (e) {
+      // Enter closes the phone keyboard; the list is already filtered.
+      if (e.key === "Enter") input.blur();
       if (e.key === "Escape" && input.value) {
         e.preventDefault();
         input.value = "";
@@ -107,8 +111,6 @@
       }
     });
 
-    finder.hidden = false;
-    if (jump) jump.hidden = true;
     apply(false);
   }
 

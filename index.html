@@ -23,6 +23,8 @@
       } else {
         document.documentElement.setAttribute('data-theme', 'light');
       }
+      // Lets the CSS show the search box in place of the type links before the page script runs.
+      document.documentElement.classList.add('js');
     })();
   </script>
   <link rel="preload" href="vendor/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -56,7 +58,7 @@
         <li><a href="#bipeds">Bipeds</a></li>
         <li><a href="#hands">Hands</a></li>
       </ul>
-      <div class="robot-finder" id="finder" hidden>
+      <div class="robot-finder" id="finder">
         <label class="visually-hidden" for="robotSearch">Search robots</label>
         <input class="robot-search" type="search" id="robotSearch" placeholder="Search by name, maker or type" autocomplete="off" spellcheck="false" enterkeyhint="search">
         <div class="type-filters" role="group" aria-label="Show one robot type">
