@@ -41,6 +41,13 @@ Each robot folder in `assets/robots/` has the upstream license and a
   A preset whose straight path would hit goes through the start pose instead.
 - Legged robots and hands have a fixed base: the body, pelvis or palm is held
   still, so moving a joint never makes the robot fall.
+- Share links: "Copy link" on a robot page gives a link that keeps the pose,
+  the camera and the view options after `#`, for example
+  `robots/h2/#pose=24:-1.4&view=1.5,1.2,1.5,0,0.8,0&floor=1`. `pose` lists only
+  the joints that are not at the start pose, as joint number and value.
+- Embed: add `?embed=1` to a robot page to show only the 3D view, for an
+  `<iframe>` on another site ("Embed code" on the page writes it for you).
+  `?theme=dark` or `?theme=light` picks the colors.
 - Font: Inter, self-hosted in `vendor/inter/`.
 - All links are relative, so the site works under `/lab/` on GitHub Pages.
 

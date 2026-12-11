@@ -23,6 +23,13 @@
       } else {
         document.documentElement.setAttribute('data-theme', 'light');
       }
+      // ?embed=1 shows only the 3D view (for an iframe), ?theme= picks the colors.
+      try {
+        var q = new URLSearchParams(location.search);
+        if (q.get('embed') === '1') document.documentElement.classList.add('is-embed');
+        var t = q.get('theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch (_) { }
     })();
   </script>
   <link rel="preload" href="../../vendor/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -30,6 +37,7 @@
   <link rel="stylesheet" href="../../assets/css/robot.css">
   <link rel="modulepreload" href="../../vendor/lab-vendor.min.js">
   <link rel="modulepreload" href="../../assets/js/robot-viewer.js">
+  <link rel="modulepreload" href="../../assets/js/share.js">
   <link rel="modulepreload" href="../../assets/js/robot-page.js">
   <script src="../../assets/js/site.js" defer></script>
 </head>
@@ -57,10 +65,32 @@
 
     <div class="robot-layout">
       <div class="viewer-col">
-        <div class="card view-options" role="group" aria-label="View options">
-          <label class="check"><input type="checkbox" id="blockCollisions" checked> Stop before a leg hits the body, another leg or the floor</label>
-          <label class="check"><input type="checkbox" id="showNumbers" checked> Show joint numbers on the robot</label>
-          <label class="check"><input type="checkbox" id="showFloor"> Show a solid floor</label>
+        <div class="card view-options">
+          <div class="opt-row" role="group" aria-label="View options">
+            <label class="check"><input type="checkbox" id="blockCollisions" checked> Stop before a leg hits the body, another leg or the floor</label>
+            <label class="check"><input type="checkbox" id="showNumbers" checked> Show joint numbers on the robot</label>
+            <label class="check"><input type="checkbox" id="showFloor"> Show a solid floor</label>
+          </div>
+          <div class="opt-row opt-actions">
+            <div class="opt-group" id="viewButtons" role="group" aria-label="Camera view">
+              <span class="opt-label">View</span>
+              <button type="button" class="button-outline is-small" data-view="front">Front</button>
+              <button type="button" class="button-outline is-small" data-view="side">Side</button>
+              <button type="button" class="button-outline is-small" data-view="top">Top</button>
+              <button type="button" class="button-outline is-small" data-view="under" id="viewUnder">Under</button>
+            </div>
+            <div class="opt-group" role="group" aria-label="Share">
+              <span class="opt-label">Share</span>
+              <button type="button" class="button-outline is-small" id="copyLink">Copy link</button>
+              <button type="button" class="button-outline is-small" id="showEmbed" aria-expanded="false" aria-controls="embedPanel">Embed code</button>
+            </div>
+            <span class="share-status" id="shareStatus" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="card share-panel" id="embedPanel" hidden>
+          <label for="embedCode">Paste this code into a web page to show this robot, in this pose, on your own site.</label>
+          <textarea id="embedCode" rows="3" readonly spellcheck="false"></textarea>
+          <button type="button" class="button is-small" id="copyEmbed">Copy code</button>
         </div>
         <div class="card viewer" id="viewport">
           <div class="viewer-status" id="status" role="status" aria-live="polite">Loading model…</div>

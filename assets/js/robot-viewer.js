@@ -46,6 +46,8 @@ const isDark = () => document.documentElement.getAttribute('data-theme') === 'da
  * @param {HTMLInputElement} [o.collisionToggle]  checkbox: stop moves that make the robot hit itself or the floor
  * @param {HTMLInputElement} [o.numbersToggle]    checkbox: show joint numbers in the 3D view
  * @param {HTMLInputElement} [o.floorToggle]      checkbox: show a solid floor under the robot (remembered in this browser)
+ * @param {HTMLElement} [o.viewButtons] buttons with data-view="front|side|top|under" that move the camera
+ * @param {HTMLButtonElement} [o.underButton] the "under" view button (turned off while the solid floor is on)
  * @param {HTMLElement} [o.sliderHint]   line under the sliders, shown while more joints are below
  * @param {object}      [o.collision] { voxel, ignore, floor, floorMargin } passed to createCollisionChecker
  * @param {object}      [o.linkLabels] { urdfLinkName: 'plain name' } used in messages
@@ -111,6 +113,12 @@ export function createRobotViewer(o) {
     solidFloor.visible = stageOn && solidOn();
     ground.visible = stageOn && !solidOn();
     if (grid) grid.visible = stageOn;
+    controls.maxPolarAngle = solidOn() ? ABOVE_FLOOR : ANY_ANGLE;
+    controls.update(); // moves the camera back above a solid floor if it was under it
+    if (o.underButton) {
+      o.underButton.disabled = solidOn();
+      o.underButton.title = solidOn() ? 'Turn off the solid floor to look from under the robot' : '';
+    }
     requestRender();
   }
   const FLOOR_KEY = 'lab-solid-floor';
@@ -126,7 +134,9 @@ export function createRobotViewer(o) {
   controls.enableDamping = true;
   controls.dampingFactor = 0.12;
   controls.screenSpacePanning = true;
-  controls.maxPolarAngle = Math.PI * 0.495; // do not go under the floor
+  // Stay above a solid floor. With the see-through floor you may look from under the robot.
+  const ABOVE_FLOOR = Math.PI * 0.495, ANY_ANGLE = Math.PI * 0.995;
+  controls.maxPolarAngle = ABOVE_FLOOR;
 
   // ---------- render on demand (keeps phones cool and smooth) ----------
   let frameReq = 0;
@@ -223,7 +233,13 @@ export function createRobotViewer(o) {
     setStatus('');
     o.viewport.classList.add('is-ready');
     requestRender();
+    isReady = true;
+    readyCallbacks.splice(0).forEach(runReady);
   };
+  let isReady = false;
+  const readyCallbacks = [];
+  // An error in a page's own code must not stop the robot from loading.
+  const runReady = (f) => { try { f(api); } catch (err) { console.error(err); } };
 
   setStatus('Loading model…');
   loader.load(o.urdf, (r) => {
@@ -635,11 +651,46 @@ export function createRobotViewer(o) {
   if (o.resetButton) o.resetButton.addEventListener('click', () => goTo({}));
   if (o.resetView) o.resetView.addEventListener('click', resetView);
 
+  // Named camera views. URDF x points to the robot's front and y to its left;
+  // in the 3D scene they are +x and -z (y is up).
+  const VIEW_DIRS = { front: [1, 0, 0], side: [0, 0, -1], top: [0.001, 1, 0], under: [0.001, -1, 0] };
+  function showView(name) {
+    if (!homeView || !VIEW_DIRS[name]) return;
+    if (name === 'under' && solidOn()) return;
+    const dist = homeView.pos.distanceTo(homeView.target);
+    const dir = new Vector3(...VIEW_DIRS[name]).normalize();
+    controls.target.copy(homeView.target);
+    camera.position.copy(homeView.target).addScaledVector(dir, dist);
+    controls.update();
+    requestRender();
+  }
+  if (o.viewButtons) {
+    o.viewButtons.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => showView(b.dataset.view)));
+  }
+  const round3 = (x) => Math.round(x * 1000) / 1000;
+
   const api = {
     get robot() { return robot; },
     setJoint, setPose, goTo, resetView,
     get collision() { return checker; },
     jointNames: () => [...sliders.keys()],
+    // Current pose and start pose, { jointName: value }.
+    pose: () => Object.fromEntries([...sliders].map(([n, sl]) => [n, sl.joint.angle])),
+    homePose: () => Object.fromEntries([...sliders].map(([n, sl]) => [n, homeValue(o, sl.joint)])),
+    // Camera as [x, y, z, targetX, targetY, targetZ], and back.
+    getView: () => [...camera.position.toArray(), ...controls.target.toArray()].map(round3),
+    setView: (v) => {
+      if (!Array.isArray(v) || v.length !== 6 || !v.every(Number.isFinite)) return;
+      camera.position.set(v[0], v[1], v[2]);
+      controls.target.set(v[3], v[4], v[5]);
+      controls.update();
+      requestRender();
+    },
+    showView,
+    // Turn the solid floor on or off without saving the choice (used for shared links).
+    setFloor: (on) => { if (o.floorToggle) { o.floorToggle.checked = !!on; updateStage(); } },
+    // Run f(api) once the model is loaded and framed (now, if it already is).
+    onReady: (f) => { if (isReady) runReady(f); else readyCallbacks.push(f); },
     // Hide the floor grid, shadow and solid floor, for clean images of the robot.
     showStage: (on) => { stageOn = on; updateStage(); },
     render: () => renderer.render(scene, camera),

@@ -1,0 +1,151 @@
+// Share and embed links for a robot page.
+//
+// A shared link keeps the pose, the camera and the view options in the part after "#":
+//   #pose=3:0.52,7:-1.2&view=1.2,0.9,1.4,0,0.5,0&floor=1&nums=0
+// "pose" lists only the joints that are not at the start pose, as joint number (J3 is 3)
+// and value. "?embed=1" shows only the 3D view, for an <iframe> on another site.
+// "?theme=dark" or "?theme=light" picks the colors (the page head reads both).
+
+const $ = (id) => document.getElementById(id);
+const fmt = (x) => String(Math.round(x * 1000) / 1000);
+
+/** Reads the part after "#" into { pose, view, floor, nums }. Unknown parts are ignored. */
+export function parseShareHash(hash) {
+  const out = {};
+  const q = new URLSearchParams(String(hash || '').replace(/^#/, ''));
+  const pose = q.get('pose');
+  if (pose) {
+    out.pose = {};
+    for (const part of pose.split(',')) {
+      const [i, v] = part.split(':');
+      const n = parseInt(i, 10), x = parseFloat(v);
+      if (Number.isInteger(n) && n > 0 && Number.isFinite(x)) out.pose[n] = x;
+    }
+  }
+  const view = q.get('view');
+  if (view) {
+    const v = view.split(',').map(Number);
+    if (v.length === 6 && v.every(Number.isFinite)) out.view = v;
+  }
+  if (q.has('floor')) out.floor = q.get('floor') === '1';
+  if (q.has('nums')) out.nums = q.get('nums') !== '0';
+  return out;
+}
+
+/** Builds the part after "#" for the viewer's current state. */
+export function shareHash(viewer, { floor, nums } = {}) {
+  const names = viewer.jointNames();
+  const now = viewer.pose(), home = viewer.homePose();
+  const pose = [];
+  names.forEach((name, i) => {
+    if (Math.abs(now[name] - home[name]) > 5e-4) pose.push(`${i + 1}:${fmt(now[name])}`);
+  });
+  const q = [];
+  if (pose.length) q.push(`pose=${pose.join(',')}`);
+  q.push(`view=${viewer.getView().map(fmt).join(',')}`);
+  if (floor) q.push('floor=1');
+  if (nums === false) q.push('nums=0');
+  return '#' + q.join('&');
+}
+
+/** Puts a shared state on the viewer: pose, camera and view options. */
+export function applyShareHash(viewer, hash, { numbersToggle } = {}) {
+  const s = parseShareHash(hash);
+  if (s.floor !== undefined) viewer.setFloor(s.floor);
+  if (s.nums !== undefined && numbersToggle) {
+    numbersToggle.checked = s.nums;
+    numbersToggle.dispatchEvent(new Event('change'));
+  }
+  if (s.pose) {
+    const names = viewer.jointNames();
+    const values = {};
+    for (const [n, x] of Object.entries(s.pose)) if (names[n - 1]) values[names[n - 1]] = x;
+    viewer.setPose(values);
+  }
+  if (s.view) viewer.setView(s.view);
+  return s;
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Wires the "Copy link" and "Embed code" buttons, applies a shared link when the
+ * page opens, and adds an "Open in Robot Lab" link when the page is embedded.
+ */
+export function setupShare(viewer) {
+  const linkButton = $('copyLink'), embedButton = $('showEmbed');
+  const panel = $('embedPanel'), code = $('embedCode'), copyCode = $('copyEmbed');
+  const status = $('shareStatus');
+  const floorToggle = $('showFloor'), numbersToggle = $('showNumbers');
+  const embedded = document.documentElement.classList.contains('is-embed');
+  const pageUrl = () => location.origin + location.pathname;
+  const title = (document.querySelector('.robot-head h1') || {}).textContent || document.title;
+
+  let statusTimer = 0;
+  const say = (text) => {
+    if (!status) return;
+    status.textContent = text;
+    clearTimeout(statusTimer);
+    if (text) statusTimer = setTimeout(() => { status.textContent = ''; }, 3000);
+  };
+  const currentHash = () => shareHash(viewer, {
+    floor: !!(floorToggle && floorToggle.checked),
+    nums: numbersToggle ? numbersToggle.checked : true,
+  });
+  const embedHtml = () => {
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? '&theme=dark' : '';
+    const src = `${pageUrl()}?embed=1${theme}${currentHash()}`.replace(/&/g, '&amp;');
+    const safeTitle = title.replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+    return `<iframe src="${src}" title="${safeTitle} (3D, Robot Lab)" width="100%" height="480" style="border:0;border-radius:12px;max-width:720px" loading="lazy" allow="fullscreen"></iframe>`;
+  };
+
+  if (linkButton) {
+    linkButton.addEventListener('click', async () => {
+      const url = pageUrl() + currentHash();
+      history.replaceState(null, '', currentHash());
+      if (await copyText(url)) say('Link copied. It opens this robot in this pose.');
+      else say('Copy the link from the address bar.');
+    });
+  }
+  if (embedButton && panel) {
+    embedButton.addEventListener('click', () => {
+      const open = panel.hidden;
+      panel.hidden = !open;
+      embedButton.setAttribute('aria-expanded', String(open));
+      if (open && code) { code.value = embedHtml(); code.focus(); if (code.select) code.select(); }
+    });
+  }
+  if (copyCode && code) {
+    copyCode.addEventListener('click', async () => {
+      code.value = embedHtml(); // the pose may have changed since the panel opened
+      if (await copyText(code.value)) say('Embed code copied. Paste it into your web page.');
+      else { code.focus(); if (code.select) code.select(); say('Press Ctrl+C (or ⌘+C) to copy the code.'); }
+    });
+  }
+
+  viewer.onReady(() => {
+    if (location.hash) applyShareHash(viewer, location.hash, { numbersToggle });
+  });
+
+  if (embedded) {
+    const viewport = $('viewport');
+    if (viewport) {
+      const a = document.createElement('a');
+      a.className = 'embed-open';
+      a.href = pageUrl();
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = 'Open in Robot Lab ↗';
+      // Keep the shared pose when the full page opens.
+      a.addEventListener('click', () => { a.href = pageUrl() + currentHash(); });
+      viewport.appendChild(a);
+    }
+  }
+}
