@@ -142,7 +142,7 @@ export function createRobotViewer(o) {
   // ---------- render on demand (keeps phones cool and smooth) ----------
   let frameReq = 0;
   let tween = null;
-  let motion = null; // the Play motion loop: { i, holdUntil }
+  let motion = null; // the Play motion loop, see "Play motion" below
   const requestRender = () => { if (!frameReq) frameReq = requestAnimationFrame(frame); };
   function frame(now) {
     frameReq = 0;
@@ -151,7 +151,8 @@ export function createRobotViewer(o) {
     const moving = controls.update();
     renderer.render(scene, camera);
     updateTags();
-    if (moving || tween || motion) requestRender();
+    // While the robot holds a pose in Play motion, a timer wakes the loop instead of drawing every frame.
+    if (moving || tween || (motion && motion.holdUntil === null)) requestRender();
   }
   controls.addEventListener('change', requestRender);
 
@@ -451,16 +452,18 @@ export function createRobotViewer(o) {
   }
 
   // Move several joints at once (used by presets). Returns false if the move was stopped.
-  function setPose(values) {
+  // check = false skips the collision check (for moves that are already known to be clear).
+  function setPose(values, check = true) {
+    const checking = check && blocking();
     const prev = new Map();
     for (const [name, s] of sliders) prev.set(name, s.joint.angle);
-    const wasFree = !blocking() || !checker.collides();
+    const wasFree = !checking || !checker.collides();
     for (const [name, v] of Object.entries(values)) {
       const s = sliders.get(name);
       if (s) robot.setJointValue(name, Math.min(s.joint.limit.upper, Math.max(s.joint.limit.lower, v)));
     }
     let ok = true;
-    if (blocking() && wasFree && checker.collides()) {
+    if (checking && wasFree && checker.collides()) {
       const hit = checker.check({ stopAtFirst: true });
       for (const [name, v] of prev) robot.setJointValue(name, v);
       reportHit(hit);
@@ -596,11 +599,11 @@ export function createRobotViewer(o) {
     const [a, b] = tween.legs[tween.leg];
     const values = {};
     for (const name of Object.keys(a)) values[name] = a[name] + (b[name] - a[name]) * e;
-    if (!setPose(values)) { tween = null; return; }
+    if (!setPose(values, tween.check)) { const done = tween.onEnd; tween = null; if (done) done(false); return; }
     if (t >= 1) {
       tween.leg += 1;
       tween.start = null;
-      if (tween.leg >= tween.legs.length) tween = null;
+      if (tween.leg >= tween.legs.length) { const done = tween.onEnd; tween = null; if (done) done(true); }
     }
   }
   // Does the straight move from pose a to pose b stay clear of collisions?
@@ -615,7 +618,11 @@ export function createRobotViewer(o) {
     for (const name of sliders.keys()) robot.setJointValue(name, a[name]);
     return free;
   }
-  function goTo(values, ms = 700) {
+  // opts.check: check for collisions on the way (default true).
+  // opts.detour: may go through the start pose when the straight way would hit (default true).
+  // opts.onEnd(ok): called when the move ends, ok is false if a collision stopped it.
+  function goTo(values, ms = 700, opts = {}) {
+    const { check = true, detour = true, onEnd = null } = opts;
     const from = {}, to = {}, home = {};
     for (const [name, s] of sliders) {
       const lo = s.joint.limit.lower, hi = s.joint.limit.upper;
@@ -624,17 +631,18 @@ export function createRobotViewer(o) {
       to[name] = Math.min(hi, Math.max(lo, name in values ? values[name] : home[name]));
     }
     if (reducedMotion()) {
-      setPose(to);
+      const ok = setPose(to, check);
+      if (onEnd) onEnd(ok);
       return;
     }
     // If the straight move would make the robot hit itself (for example a finger
     // passing through the thumb), go through the start pose instead when that way is clear.
     let legs = [[from, to]];
-    if (blocking() && !checker.collides() && !pathFree(from, to) && pathFree(from, home) && pathFree(home, to)) {
+    if (check && detour && blocking() && !checker.collides() && !pathFree(from, to) && pathFree(from, home) && pathFree(home, to)) {
       legs = [[from, home], [home, to]];
     }
     for (const name of sliders.keys()) robot.setJointValue(name, from[name]);
-    tween = { legs, leg: 0, ms: legs.length > 1 ? Math.round(ms * 0.8) : ms, start: null };
+    tween = { legs, leg: 0, ms: legs.length > 1 ? Math.round(ms * 0.8) : ms, start: null, check, onEnd };
     requestRender();
   }
   function buildPresets() {
@@ -656,40 +664,70 @@ export function createRobotViewer(o) {
   // ---------- Play motion ----------
   // The robot moves through its poses in a loop until you press Stop, move a slider,
   // or pick a pose. Turning the camera does not stop it.
+  // Each move in the loop is checked for collisions the first time it plays. Once it has
+  // played without a stop, later loops skip the check, so big robots (H2 Plus) move smoothly.
   const steps = motionSteps(o);
   const playButton = o.playButton;
   function syncPlayButton() {
     if (!playButton) return;
-    playButton.setAttribute('aria-pressed', motion ? 'true' : 'false');
-    playButton.textContent = motion ? '■ Stop motion' : '▶ Play motion';
+    // The label says what the button does next. The symbol is hidden from screen readers.
+    const icon = document.createElement('span');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = motion ? '■' : '▶';
+    playButton.replaceChildren(icon, document.createTextNode(motion ? ' Stop motion' : ' Play motion'));
+    playButton.classList.toggle('is-playing', !!motion);
+  }
+  function playStep(i, fromLastStep) {
+    const m = motion, step = steps[i];
+    // A move from the last step's pose is the same move every loop; the first move starts from wherever the robot is.
+    const known = fromLastStep && m.clean.has(i);
+    const checked = !known && blocking();
+    goTo(step.values, step.ms, {
+      check: !known,
+      detour: !fromLastStep,
+      onEnd: (ok) => {
+        if (motion !== m) return;
+        m.atStep = ok;
+        if (ok && fromLastStep && checked && blocking()) m.clean.add(i);
+      },
+    });
   }
   function play() {
     if (!steps.length || !robot) return;
     showNote('');
-    motion = { i: 0, holdUntil: null };
-    goTo(steps[0].values, steps[0].ms);
+    motion = { i: 0, holdUntil: null, timer: 0, atStep: false, clean: new Set() };
+    playStep(0, false);
     syncPlayButton();
     requestRender();
   }
   function stopMotion() {
     if (!motion) return;
+    clearTimeout(motion.timer);
     motion = null;
     syncPlayButton();
   }
   function stopAll() { stopTween(); stopMotion(); }
   function stepMotion(now) {
-    const step = steps[motion.i];
     // With "reduce motion" on, the robot jumps between poses, so it stays longer at each one.
-    if (motion.holdUntil === null) { motion.holdUntil = now + (reducedMotion() ? Math.max(step.hold, 1500) : step.hold); return; }
-    if (now < motion.holdUntil) return;
+    if (motion.holdUntil === null) {
+      const hold = steps[motion.i].hold;
+      motion.holdUntil = now + (reducedMotion() ? Math.max(hold, 1500) : hold);
+    }
+    if (now < motion.holdUntil) {
+      clearTimeout(motion.timer);
+      motion.timer = setTimeout(requestRender, motion.holdUntil - now);
+      return;
+    }
+    const fromLastStep = motion.atStep;
     motion.i = (motion.i + 1) % steps.length;
     motion.holdUntil = null;
-    goTo(steps[motion.i].values, steps[motion.i].ms);
+    motion.atStep = false;
+    playStep(motion.i, fromLastStep);
   }
   if (playButton && steps.length) {
-    playButton.hidden = false;
-    syncPlayButton();
     playButton.addEventListener('click', () => (motion ? stopMotion() : play()));
+    // Show the button once the robot has loaded.
+    readyCallbacks.push(() => { syncPlayButton(); playButton.hidden = false; });
   }
   if (o.resetView) o.resetView.addEventListener('click', resetView);
 
