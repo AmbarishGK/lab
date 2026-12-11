@@ -1,5 +1,12 @@
 // Open Duck Mini v2 (the MJCF model in the Open_Duck_Mini repository): joint text, start pose and presets.
 // Values are radians. The body is held still in the air (a fixed base); the legs, neck and head move.
+import { repeat } from '../../assets/js/motion.js';
+
+// Steps on the spot: the left foot lifts, then the right foot.
+const stepLeft = { left_hip_pitch: -1.1, left_knee: 1.2, left_ankle: -0.1, right_hip_pitch: 0.2, right_knee: 1.0, right_ankle: -0.75 };
+const stepRight = { right_hip_pitch: 1.1, right_knee: 1.2, right_ankle: -0.1, left_hip_pitch: -0.2, left_knee: 1.0, left_ankle: -0.75 };
+const curious = { neck_pitch: 0.5, head_pitch: -0.5, head_roll: 0.35, left_antenna: 0.8, right_antenna: 0.8 };
+
 export default {
   urdf: '../../assets/robots/open_duck_mini/open_duck_mini.urdf',
   meshColors: true,
@@ -45,10 +52,17 @@ export default {
     ],
   },
   presets: [
-    { id: 'step', label: 'Take a step', values: { left_hip_pitch: -1.1, left_knee: 1.2, left_ankle: -0.1, right_hip_pitch: 0.2, right_knee: 1.0, right_ankle: -0.75 } },
+    { id: 'step', label: 'Take a step', values: stepLeft },
     { id: 'tuck', label: 'Tuck legs', values: { left_hip_pitch: -1.22, left_knee: 1.57, left_ankle: -0.35, right_hip_pitch: 1.22, right_knee: 1.57, right_ankle: -0.35 } },
     { id: 'look', label: 'Look around', values: { head_yaw: 1.0, head_pitch: 0.3 } },
-    { id: 'curious', label: 'Curious', values: { neck_pitch: 0.5, head_pitch: -0.5, head_roll: 0.35, left_antenna: 0.8, right_antenna: 0.8 } },
+    { id: 'curious', label: 'Curious', values: curious },
     { id: 'antennas', label: 'Antennas', values: { left_antenna: 1.2, right_antenna: -1.2 } },
+  ],
+  // Play motion: step on the spot, look left and right, then tilt the head and wiggle the antennas.
+  motion: [
+    ...repeat([stepLeft, stepRight], 3, 450, 60), 'home',
+    ...repeat([{ head_yaw: 1.0 }, { head_yaw: -1.0 }], 1, 800, 300), 'home',
+    'curious', ...repeat([{ ...curious, left_antenna: 0.2, right_antenna: 1.2 }, { ...curious, left_antenna: 1.2, right_antenna: 0.2 }], 2), 'curious',
+    'home', 'tuck', 'home',
   ],
 };

@@ -1,6 +1,6 @@
 // Unitree H2 Plus (75 joints, the model in unitreerobotics/unitree_ros): the H2 body from ../h2/config.js
 // plus a Sharpa Wave hand on each arm (22 joints per hand). Values are radians.
-import { joints as bodyJoints, linkLabels as bodyLabels, ignore as bodyIgnore, armsDown, presets as bodyPresets } from '../h2/config.js';
+import { joints as bodyJoints, linkLabels as bodyLabels, ignore as bodyIgnore, armsDown, presets as bodyPresets, waveHello } from '../h2/config.js';
 
 const fingers = ['index', 'middle', 'ring', 'pinky'];
 const handJoints = {};
@@ -50,6 +50,12 @@ for (const s of ['left', 'right']) {
   ignore.push([`${s}_thumb_MC`, `${s}_thumb_PP`], [`${s}_pinky_MC`, `${s}_pinky_PP`]);
 }
 
+const presets = [
+  ...bodyPresets.filter((p) => p.id !== 'look').map((p) => (p.id === 'wave' ? { ...p, values: { ...p.values, ...spread('right') } } : p)),
+  { id: 'fists', label: 'Make fists', values: { ...armsDown, left_elbow_joint: 0.3, right_elbow_joint: 0.3, ...fist('left'), ...fist('right') } },
+  { id: 'point', label: 'Point', values: { ...armsDown, right_shoulder_pitch_joint: -1.5, right_elbow_joint: 1.45, ...point('right'), head_yaw_joint: -0.2 } },
+];
+
 export default {
   urdf: '../../assets/robots/h2_plus/h2_plus.urdf',
   meshColors: true,
@@ -60,9 +66,7 @@ export default {
   linkLabels: { ...bodyLabels, ...handLabels },
   collision: { voxel: 0.0025, floor: 'start', floorMargin: 0.03, ignore },
   floorName: 'floor',
-  presets: [
-    ...bodyPresets.filter((p) => p.id !== 'look').map((p) => (p.id === 'wave' ? { ...p, values: { ...p.values, ...spread('right') } } : p)),
-    { id: 'fists', label: 'Make fists', values: { ...armsDown, left_elbow_joint: 0.3, right_elbow_joint: 0.3, ...fist('left'), ...fist('right') } },
-    { id: 'point', label: 'Point', values: { ...armsDown, right_shoulder_pitch_joint: -1.5, right_elbow_joint: 1.45, ...point('right'), head_yaw_joint: -0.2 } },
-  ],
+  presets,
+  // Play motion: wave hello with an open hand, then the other poses.
+  motion: [...waveHello(presets[0].values), 'home', 'fists', 'home', 'point', 'home', 'tpose', 'home', 'reach', 'home', 'kick', 'home'],
 };

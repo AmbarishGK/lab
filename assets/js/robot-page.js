@@ -12,6 +12,7 @@ export function startRobotPage(config) {
     presetBar: $('presets'),
     resetButton: $('resetPose'),
     resetView: $('resetView'),
+    playButton: $('playMotion'),
     note: $('viewerNote'),
     dofCount: $('dofCount'),
     collisionToggle: $('blockCollisions'),

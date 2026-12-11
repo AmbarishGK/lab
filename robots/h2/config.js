@@ -2,6 +2,7 @@
 // Values are radians. The pelvis is held still in the air (a fixed base); the legs, waist, head and arms move.
 // In this model the elbow is already bent at 0, so the start pose straightens the arms a little.
 // The H2 Plus page uses this file too and adds the hands.
+import { repeat } from '../../assets/js/motion.js';
 
 export const joints = {};
 for (const s of ['left', 'right']) {
@@ -64,6 +65,12 @@ export const presets = [
   { id: 'look', label: 'Look around', values: { ...armsDown, head_yaw_joint: 0.9, head_pitch_joint: -0.3, waist_yaw_joint: 0.5 } },
 ];
 
+// Play motion: wave hello (the forearm swings side to side), then the other poses.
+export function waveHello(wave) {
+  return ['wave', ...repeat([{ ...wave, right_elbow_joint: -0.3 }, { ...wave, right_elbow_joint: 0.4 }], 3), 'wave'];
+}
+const waveValues = presets.find((p) => p.id === 'wave').values;
+
 export default {
   urdf: '../../assets/robots/h2/h2.urdf',
   meshColors: true,
@@ -75,4 +82,5 @@ export default {
   collision: { voxel: 0.005, floor: 'start', floorMargin: 0.03, ignore },
   floorName: 'floor',
   presets,
+  motion: [...waveHello(waveValues), 'home', 'tpose', 'home', 'reach', 'home', 'kick', 'home', 'look', 'home'],
 };

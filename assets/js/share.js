@@ -1,7 +1,8 @@
 // Share and embed links for a robot page.
 //
 // A shared link keeps the pose, the camera and the view options in the part after "#":
-//   #pose=3:0.52,7:-1.2&view=1.2,0.9,1.4,0,0.5,0&floor=1&nums=0
+//   #pose=3:0.52,7:-1.2&view=1.2,0.9,1.4,0,0.5,0&floor=1&nums=0&play=1
+// "play=1" starts Play motion when the page opens (not when the reader has asked for less motion).
 // "pose" lists only the joints that are not at the start pose, as joint number (J3 is 3)
 // and value. "?embed=1" shows only the 3D view, for an <iframe> on another site.
 // "?theme=dark" or "?theme=light" picks the colors (the page head reads both).
@@ -9,7 +10,7 @@
 const $ = (id) => document.getElementById(id);
 const fmt = (x) => String(Math.round(x * 1000) / 1000);
 
-/** Reads the part after "#" into { pose, view, floor, nums }. Unknown parts are ignored. */
+/** Reads the part after "#" into { pose, view, floor, nums, play }. Unknown parts are ignored. */
 export function parseShareHash(hash) {
   const out = {};
   const q = new URLSearchParams(String(hash || '').replace(/^#/, ''));
@@ -29,6 +30,7 @@ export function parseShareHash(hash) {
   }
   if (q.has('floor')) out.floor = q.get('floor') === '1';
   if (q.has('nums')) out.nums = q.get('nums') !== '0';
+  if (q.get('play') === '1') out.play = true;
   return out;
 }
 
@@ -45,6 +47,7 @@ export function shareHash(viewer, { floor, nums } = {}) {
   q.push(`view=${viewer.getView().map(fmt).join(',')}`);
   if (floor) q.push('floor=1');
   if (nums === false) q.push('nums=0');
+  if (viewer.playing) q.push('play=1');
   return '#' + q.join('&');
 }
 
@@ -63,6 +66,8 @@ export function applyShareHash(viewer, hash, { numbersToggle } = {}) {
     viewer.setPose(values);
   }
   if (s.view) viewer.setView(s.view);
+  const lessMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (s.play && viewer.play && !lessMotion) viewer.play();
   return s;
 }
 
@@ -110,7 +115,7 @@ export function setupShare(viewer) {
     linkButton.addEventListener('click', async () => {
       const url = pageUrl() + currentHash();
       history.replaceState(null, '', currentHash());
-      if (await copyText(url)) say('Link copied. It opens this robot in this pose.');
+      if (await copyText(url)) say(viewer.playing ? 'Link copied. It opens this robot with its motion playing.' : 'Link copied. It opens this robot in this pose.');
       else say('Copy the link from the address bar.');
     });
   }

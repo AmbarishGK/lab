@@ -9,6 +9,7 @@ const viewer = createRobotViewer({
   presetBar: document.getElementById('presets'),
   resetButton: document.getElementById('resetPose'),
   resetView: document.getElementById('resetView'),
+  playButton: document.getElementById('playMotion'),
   note: document.getElementById('viewerNote'),
   dofCount: document.getElementById('dofCount'),
   dofText: '5 DOF + gripper',

@@ -1,5 +1,13 @@
 // Unitree Go2: joint text, start pose and preset poses. Values are radians.
 // The body is held still in the air (a fixed base), so the legs move but the body does not.
+import { repeat } from '../../assets/js/motion.js';
+
+// Trot: two diagonal legs lift (front left and back right), then the other two.
+const stepA = { FL_hip_joint: 0, FL_thigh_joint: 0.55, FL_calf_joint: -2.3, FR_hip_joint: 0, FR_thigh_joint: 0.9, FR_calf_joint: -1.8, RL_hip_joint: 0, RL_thigh_joint: 0.9, RL_calf_joint: -1.8, RR_hip_joint: 0, RR_thigh_joint: 0.55, RR_calf_joint: -2.3 };
+const stepB = { FL_hip_joint: 0, FL_thigh_joint: 0.9, FL_calf_joint: -1.8, FR_hip_joint: 0, FR_thigh_joint: 0.55, FR_calf_joint: -2.3, RL_hip_joint: 0, RL_thigh_joint: 0.55, RL_calf_joint: -2.3, RR_hip_joint: 0, RR_thigh_joint: 0.9, RR_calf_joint: -1.8 };
+// Front left paw up.
+const paw = { FL_hip_joint: 0.2, FL_thigh_joint: -0.6, FL_calf_joint: -1.0, FR_hip_joint: 0, FR_thigh_joint: 0.9, FR_calf_joint: -1.8, RL_hip_joint: 0, RL_thigh_joint: 0.9, RL_calf_joint: -1.8, RR_hip_joint: 0, RR_thigh_joint: 0.9, RR_calf_joint: -1.8 };
+
 export default {
   urdf: '../../assets/robots/go2/go2.urdf',
   meshColors: true,
@@ -33,8 +41,15 @@ export default {
   floorName: 'floor',
   presets: [
     { id: 'fold', label: 'Fold legs', values: { FL_hip_joint: 0, FL_thigh_joint: 1.25, FL_calf_joint: -2.7, FR_hip_joint: 0, FR_thigh_joint: 1.25, FR_calf_joint: -2.7, RL_hip_joint: 0, RL_thigh_joint: 1.25, RL_calf_joint: -2.7, RR_hip_joint: 0, RR_thigh_joint: 1.25, RR_calf_joint: -2.7 } },
-    { id: 'step', label: 'Trot step', values: { FL_hip_joint: 0, FL_thigh_joint: 0.55, FL_calf_joint: -2.3, FR_hip_joint: 0, FR_thigh_joint: 0.9, FR_calf_joint: -1.8, RL_hip_joint: 0, RL_thigh_joint: 0.9, RL_calf_joint: -1.8, RR_hip_joint: 0, RR_thigh_joint: 0.55, RR_calf_joint: -2.3 } },
-    { id: 'wave', label: 'Raise a paw', values: { FL_hip_joint: 0.2, FL_thigh_joint: -0.6, FL_calf_joint: -1.0, FR_hip_joint: 0, FR_thigh_joint: 0.9, FR_calf_joint: -1.8, RL_hip_joint: 0, RL_thigh_joint: 0.9, RL_calf_joint: -1.8, RR_hip_joint: 0, RR_thigh_joint: 0.9, RR_calf_joint: -1.8 } },
+    { id: 'step', label: 'Trot step', values: stepA },
+    { id: 'wave', label: 'Raise a paw', values: paw },
     { id: 'wide', label: 'Wide stance', values: { FL_hip_joint: 0.35, FL_thigh_joint: 0.75, FL_calf_joint: -1.5, FR_hip_joint: -0.35, FR_thigh_joint: 0.75, FR_calf_joint: -1.5, RL_hip_joint: 0.35, RL_thigh_joint: 0.75, RL_calf_joint: -1.5, RR_hip_joint: -0.35, RR_thigh_joint: 0.75, RR_calf_joint: -1.5 } },
+  ],
+  // Play motion: trot on the spot, lie down, then raise a paw and wave it.
+  motion: [
+    ...repeat([stepA, stepB], 4, 320, 0), 'home',
+    'fold', 'home',
+    'wave', ...repeat([{ ...paw, FL_calf_joint: -1.6 }, { ...paw, FL_calf_joint: -0.9 }], 2), 'wave', 'home',
+    'wide', 'home',
   ],
 };
