@@ -23,11 +23,14 @@
       } else {
         document.documentElement.setAttribute('data-theme', 'light');
       }
+      // Lets the CSS show the search box in place of the type links before the page script runs.
+      document.documentElement.classList.add('js');
     })();
   </script>
   <link rel="preload" href="vendor/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/site.css">
   <script src="assets/js/site.js" defer></script>
+  <script src="assets/js/home.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
@@ -48,20 +51,38 @@
     <section class="page-intro">
       <h1>Robot Lab</h1>
       <p>Open real robot models in your browser. Move each joint with a slider and see how the robot works.</p>
-      <ul class="robot-group-nav" aria-label="Robot types">
+      <ul class="robot-group-nav" id="groupNav" aria-label="Robot types">
         <li><a href="#arms">Arms</a></li>
         <li><a href="#quadrupeds">Quadrupeds</a></li>
         <li><a href="#humanoids">Humanoids</a></li>
         <li><a href="#bipeds">Bipeds</a></li>
         <li><a href="#hands">Hands</a></li>
       </ul>
+      <div class="robot-finder" id="finder">
+        <label class="visually-hidden" for="robotSearch">Search robots</label>
+        <input class="robot-search" type="search" id="robotSearch" placeholder="Search by name, maker or type" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <div class="type-filters" role="group" aria-label="Show one robot type">
+          <button type="button" class="type-filter" data-type="all" aria-pressed="true">All</button>
+          <button type="button" class="type-filter" data-type="arms" aria-pressed="false">Arms</button>
+          <button type="button" class="type-filter" data-type="quadrupeds" aria-pressed="false">Quadrupeds</button>
+          <button type="button" class="type-filter" data-type="humanoids" aria-pressed="false">Humanoids</button>
+          <button type="button" class="type-filter" data-type="bipeds" aria-pressed="false">Bipeds</button>
+          <button type="button" class="type-filter" data-type="hands" aria-pressed="false">Hands</button>
+        </div>
+        <p class="finder-count" id="finderCount" aria-live="polite"></p>
+      </div>
     </section>
+
+    <div class="finder-empty" id="finderEmpty" hidden>
+      <p>No robots match your search.</p>
+      <button type="button" class="button-outline" id="finderClear">Show all robots</button>
+    </div>
 
     <section class="section robot-group" id="arms" aria-labelledby="arms-title">
       <h2 id="arms-title">Arms</h2>
       <p class="group-intro">Robot arms reach, turn and grip. Each joint carries the joints after it.</p>
       <ul class="robot-grid" role="list">
-        <li class="card robot-card is-available">
+        <li class="card robot-card is-available" data-tags="TheRobotStudio">
           <div class="card-media"><img src="assets/img/so101-card.webp" width="800" height="600" alt="SO-101 robot arm, yellow 3D printed parts and dark servo motors"></div>
           <h3><a class="stretched" href="robots/so101/">SO-101 robot arm</a></h3>
           <p>Open-source arm with five joints and a gripper, used with Hugging Face LeRobot.</p>
@@ -109,7 +130,7 @@
           <p>Full size robot with legs, a waist, a moving head and two arms.</p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">31 DOF</span></div>
         </li>
-        <li class="card robot-card is-available">
+        <li class="card robot-card is-available" data-tags="Sharpa Wave">
           <div class="card-media"><img src="assets/img/h2-plus-card.webp" width="800" height="600" loading="lazy" alt="Silver Unitree H2 Plus humanoid robot pointing with its right hand"></div>
           <h3><a class="stretched" href="robots/h2-plus/">Unitree H2 Plus with hands</a></h3>
           <p>The H2 with a moving hand on each arm, 22 joints in each hand.</p>
@@ -133,19 +154,19 @@
       <h2 id="hands-title">Hands</h2>
       <p class="group-intro">Robot hands with fingers and a thumb. The page stops a finger before it runs into another one.</p>
       <ul class="robot-grid" role="list">
-        <li class="card robot-card is-available">
+        <li class="card robot-card is-available" data-tags="Carnegie Mellon">
           <div class="card-media"><img src="assets/img/leap-hand-card.webp" width="800" height="600" loading="lazy" alt="Black LEAP Hand robot hand making a pinch with the thumb and index finger"></div>
           <h3><a class="stretched" href="robots/leap-hand/">LEAP Hand</a></h3>
           <p>Low-cost, open-source hand with three fingers and a thumb.</p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">16 DOF</span></div>
         </li>
-        <li class="card robot-card is-available">
+        <li class="card robot-card is-available" data-tags="Wonik Robotics">
           <div class="card-media"><img src="assets/img/allegro-hand-card.webp" width="800" height="600" loading="lazy" alt="Black Allegro Hand robot hand with fingers spread"></div>
           <h3><a class="stretched" href="robots/allegro-hand/">Allegro Hand</a></h3>
           <p>Research hand with three fingers and a thumb.</p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">16 DOF</span></div>
         </li>
-        <li class="card robot-card is-available">
+        <li class="card robot-card is-available" data-tags="Shadow Robot">
           <div class="card-media"><img src="assets/img/shadow-hand-card.webp" width="800" height="600" loading="lazy" alt="Black Shadow Dexterous Hand pointing with its index finger"></div>
           <h3><a class="stretched" href="robots/shadow-hand/">Shadow Dexterous Hand</a></h3>
           <p>Hand made close to a human hand, with a wrist and five fingers.</p>
