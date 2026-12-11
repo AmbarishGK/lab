@@ -102,3 +102,20 @@
 .joint-group + .joint { border-top: 0; padding-top: .1rem; }
 .controls .pose-actions.is-top { margin: 0 0 .7rem; padding: 0 0 .8rem; border-top: 0; border-bottom: 1px solid var(--line); }
 .joint-table th[scope="rowgroup"] { text-align: left; padding-top: .8rem; font-size: .82rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+
+/* The joint sliders scroll inside their own box, so the page stays short.
+   A soft shadow at the top or bottom shows that there are more joints. */
+#sliders {
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable;
+  margin: 0 -.5rem; padding: 0 .5rem;
+  background:
+    linear-gradient(var(--card) 30%, transparent) top / 100% 1.6rem no-repeat local,
+    linear-gradient(transparent, var(--card) 70%) bottom / 100% 1.6rem no-repeat local,
+    radial-gradient(farthest-side at 50% 0, rgba(0, 0, 0, .16), transparent) top / 100% .6rem no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, rgba(0, 0, 0, .16), transparent) bottom / 100% .6rem no-repeat scroll;
+}
+@media (min-width: 861px) {
+  .controls { position: sticky; top: 4.6rem; display: flex; flex-direction: column; max-height: calc(100vh - 5.6rem); }
+  #sliders { flex: 1 1 auto; min-height: 8rem; }
+}
+@media (max-width: 860px) { #sliders { max-height: 60vh; } }
