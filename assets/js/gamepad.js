@@ -18,7 +18,7 @@ export const SLOTS = [
   { id: 'ly', name: 'Left stick', how: '↑ ↓' },
   { id: 'rx', name: 'Right stick', how: '← →' },
   { id: 'ry', name: 'Right stick', how: '↑ ↓' },
-  { id: 'tr', name: 'Triggers', how: 'L2 back, R2 forward' },
+  { id: 'tr', name: 'L2 / R2', how: '' },
   { id: 'dp', name: 'D-pad', how: '← →' },
 ];
 // Standard Gamepad API button numbers.
@@ -84,7 +84,7 @@ function readPad() {
     const v = (i) => (p.buttons[i] ? p.buttons[i].value || (p.buttons[i].pressed ? 1 : 0) : 0);
     const buttons = {};
     for (let i = 0; i < p.buttons.length; i++) buttons[i] = v(i);
-    return { id: p.id, axes: [0, 1, 2, 3].map((i) => p.axes[i] || 0), buttons };
+    return { id: p.id, standard: p.mapping === 'standard', axes: [0, 1, 2, 3].map((i) => p.axes[i] || 0), buttons };
   }
   return null;
 }
@@ -197,8 +197,8 @@ export function openGamepad(viewer, panel, { teach } = {}) {
   note.textContent = 'Connect a game controller (PlayStation, Xbox or another) by cable or Bluetooth and press any button on it. Or use the controller below: drag a stick, or press a button. Each colored control moves the joint of the same color in the list.';
   const status = document.createElement('p'); status.className = 'panel-status'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
   const groupRow = document.createElement('div'); groupRow.className = 'panel-row pad-groups';
-  const prevB = document.createElement('button'); prevB.type = 'button'; prevB.className = 'button-outline is-small'; prevB.textContent = '◀ L1';
-  const nextB = document.createElement('button'); nextB.type = 'button'; nextB.className = 'button-outline is-small'; nextB.textContent = 'R1 ▶';
+  const prevB = document.createElement('button'); prevB.type = 'button'; prevB.className = 'button-outline is-small'; prevB.textContent = '◀ L1'; prevB.setAttribute('aria-label', 'Previous joint group (L1)');
+  const nextB = document.createElement('button'); nextB.type = 'button'; nextB.className = 'button-outline is-small'; nextB.textContent = 'R1 ▶'; nextB.setAttribute('aria-label', 'Next joint group (R1)');
   const groupName = document.createElement('strong'); groupName.className = 'pad-group-name';
   groupRow.append(prevB, groupName, nextB);
   const wrap = document.createElement('div'); wrap.className = 'pad-wrap';
@@ -258,7 +258,7 @@ export function openGamepad(viewer, panel, { teach } = {}) {
       const j = g.joints[i];
       const li = document.createElement('li');
       const sw = document.createElement('span'); sw.className = 'pad-swatch'; sw.style.background = j ? SLOT_COLORS[i] : 'transparent';
-      const what = document.createElement('span'); what.className = 'pad-what'; what.textContent = `${slot.name} ${slot.how}`;
+      const what = document.createElement('span'); what.className = 'pad-what'; what.textContent = slot.how ? `${slot.name} ${slot.how}` : slot.name;
       const who = document.createElement('span'); who.className = 'pad-who';
       who.textContent = j ? `J${j.num} ${j.label}` : 'not used in this group';
       if (!j) li.classList.add('is-unused');
@@ -329,13 +329,13 @@ export function openGamepad(viewer, panel, { teach } = {}) {
   }
 
   // ----- drive loop -----
-  let raf = 0, last = 0, open = true, padId = '';
+  let raf = 0, last = 0, open = true, padId = '', padStd = true, drawn = '';
   const prevBtn = {};
   const lit = new Set();
   function sayStatus() {
-    status.textContent = padId
-      ? `Controller connected: ${padId.replace(/\s*\(.*$/, '').slice(0, 60)}.`
-      : 'No controller found yet. Connect one and press any button on it, or use the one below.';
+    status.textContent = !padId
+      ? 'No controller found yet. Connect one and press any button on it, or use the one below.'
+      : `Controller connected: ${padId.replace(/\s*\(.*$/, '').slice(0, 60)}.` + (padStd ? '' : ' Your browser does not know its button layout, so some buttons may not match the picture.');
   }
   function wake() { if (open && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
   function pressed(b, real) { return Math.max(virt.buttons[b] || 0, real ? real.buttons[b] || 0 : 0) > 0.5; }
@@ -346,7 +346,7 @@ export function openGamepad(viewer, panel, { teach } = {}) {
     last = now;
     const real = readPad();
     const id = real ? real.id : '';
-    if (id !== padId) { padId = id; sayStatus(); }
+    if (id !== padId) { padId = id; padStd = !real || real.standard; sayStatus(); }
     const ax = [0, 1, 2, 3].map((i) => dz(Math.abs(virt.axes[i]) > Math.abs(real ? real.axes[i] : 0) ? virt.axes[i] : (real ? real.axes[i] : 0)));
     const trig = Math.max(virt.buttons[B.r2] || 0, real ? real.buttons[B.r2] || 0 : 0) - Math.max(virt.buttons[B.l2] || 0, real ? real.buttons[B.l2] || 0 : 0);
     const dpad = (pressed(B.dright, real) ? 1 : 0) - (pressed(B.dleft, real) ? 1 : 0);
@@ -386,7 +386,9 @@ export function openGamepad(viewer, panel, { teach } = {}) {
       else if (part.y !== undefined) part.obj.position.y = part.y - v * 0.2;
       else if (part.z !== undefined) part.obj.position.z = part.z - v * 0.2;
     }
-    draw();
+    // Draw the small 3D controller only when something on it moved.
+    const shown = ax.map((x) => x.toFixed(2)).join() + Object.keys(ctl.parts).map((k) => (k[0] === 'b' ? Math.max(virt.buttons[+k.slice(1)] || 0, real ? real.buttons[+k.slice(1)] || 0 : 0).toFixed(2) : '')).join();
+    if (shown !== drawn) { drawn = shown; draw(); }
     const active = real || held || moving.size;
     if (active) raf = requestAnimationFrame(tick);
   }

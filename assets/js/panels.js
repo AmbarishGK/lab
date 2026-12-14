@@ -51,8 +51,14 @@ export function setupPanels(viewer) {
     }
   }
 
-  if (teachB) teachB.addEventListener('click', () => showTeach(teachP.hidden));
-  if (padB) padB.addEventListener('click', () => showPad(padP.hidden));
+  // The panels open under the 3D view; scroll just enough to show the one that opened.
+  const reveal = (panel) => {
+    if (panel.hidden || !panel.scrollIntoView) return;
+    const less = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    requestAnimationFrame(() => panel.scrollIntoView({ block: 'nearest', behavior: less ? 'auto' : 'smooth' }));
+  };
+  if (teachB) teachB.addEventListener('click', async () => { await showTeach(teachP.hidden); reveal(teachP); });
+  if (padB) padB.addEventListener('click', async () => { await showPad(padP.hidden); reveal(padP); });
   // Load the controller code early when a real controller is plugged in.
   window.addEventListener('gamepadconnected', () => { if (padP && !padP.hidden) return; loadPad().catch(() => { padMod = null; }); }, { once: true });
 

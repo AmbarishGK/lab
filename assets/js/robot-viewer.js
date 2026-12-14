@@ -824,6 +824,7 @@ export function createRobotViewer(o) {
     e.stopPropagation(); // the view does not turn
     e.preventDefault();
     stopAll();
+    clearHover();
     drag = { ...hit, id: e.pointerId, x: e.clientX, y: e.clientY, local: hit.mesh.worldToLocal(hit.point.clone()) };
     o.viewport.setPointerCapture(e.pointerId);
     renderer.domElement.style.cursor = 'grabbing';
@@ -849,22 +850,36 @@ export function createRobotViewer(o) {
   };
   o.viewport.addEventListener('pointerup', endDrag);
   o.viewport.addEventListener('pointercancel', endDrag);
-  // Show a hand over parts that can be dragged (checked at most 10 times a second).
-  let hoverAt = 0;
+  o.viewport.addEventListener('lostpointercapture', endDrag);
+  // With a mouse, a part that can be dragged lights up and the pointer changes (checked at most 10 times a second).
+  let hoverAt = 0, hovered = null;
+  function clearHover() {
+    if (hovered && activeJoint === hovered) highlight(hovered, false);
+    hovered = null;
+    renderer.domElement.style.cursor = '';
+  }
   function hover(e) {
     const now = performance.now();
     if (now - hoverAt < 100) return;
     hoverAt = now;
-    renderer.domElement.style.cursor = pickPart(e) ? 'grab' : '';
+    const hit = pickPart(e);
+    const name = hit ? hit.name : null;
+    if (name === hovered) return;
+    clearHover();
+    if (name && !activeJoint) { hovered = name; highlight(name, true); }
+    renderer.domElement.style.cursor = name ? 'move' : '';
   }
+  renderer.domElement.addEventListener('pointerleave', () => { if (!drag) clearHover(); });
   // The hint under the view says what a drag does now.
-  const hintLong = o.viewport.querySelector('.hint-long');
-  const hintText = hintLong ? hintLong.textContent : '';
+  const hintLong = o.viewport.querySelector('.hint-long'), hintShort = o.viewport.querySelector('.hint-short');
+  const hintText = hintLong ? hintLong.textContent : '', hintShortText = hintShort ? hintShort.textContent : '';
   function syncDragHint() {
-    if (hintLong) hintLong.textContent = dragOn() && o.dragToggle ? 'Drag a part to move it · Drag empty space to turn · Scroll to zoom' : hintText;
+    const on = dragOn() && !!o.dragToggle;
+    if (hintLong) hintLong.textContent = on ? 'Drag a part to move it · Drag empty space to turn · Scroll to zoom' : hintText;
+    if (hintShort) hintShort.textContent = on ? 'Drag a part to move it · Drag around it to turn' : hintShortText;
   }
   syncDragHint();
-  if (o.dragToggle) o.dragToggle.addEventListener('change', () => { renderer.domElement.style.cursor = ''; syncDragHint(); });
+  if (o.dragToggle) o.dragToggle.addEventListener('change', () => { clearHover(); syncDragHint(); });
 
   // Named camera views. URDF x points to the robot's front and y to its left;
   // in the 3D scene they are +x and -z (y is up).
@@ -890,6 +905,8 @@ export function createRobotViewer(o) {
     // Play motion: start, stop, and whether it is playing.
     play, stop: stopMotion,
     get playing() { return !!motion; },
+    // True only for the robot's own motion (not a Teach mode list), for share links.
+    get playingOwn() { return !!motion && !motion.custom; },
     // f(playing) runs when Play motion starts or stops.
     onPlayChange: (f) => { playListeners.push(f); },
     // Joint list for other panels: [{ name, label, group, num, lower, upper, sliding }].

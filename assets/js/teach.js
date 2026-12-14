@@ -84,7 +84,7 @@ export function openTeach(viewer, panel, start = null) {
   function render() {
     list.textContent = '';
     poses.forEach((_, i) => {
-      const b = el('button', { type: 'button', class: 'teach-chip', title: `Go to pose ${i + 1}` }, String(i + 1));
+      const b = el('button', { type: 'button', class: 'teach-chip', title: `Go to pose ${i + 1}`, 'aria-label': `Go to saved pose ${i + 1}` }, String(i + 1));
       b.addEventListener('click', () => { viewer.stop(); viewer.goTo(poses[i]); });
       list.appendChild(b);
     });
