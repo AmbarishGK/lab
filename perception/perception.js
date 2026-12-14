@@ -1,0 +1,236 @@
+// Live perception page: reads the station's read-only live server and draws its latest scene.
+// Kept apart from the robot pages: it shares only the site styles and the bundled three.js.
+import * as THREE from '../vendor/lab-vendor.min.js';
+import { OrbitControls } from '../vendor/lab-vendor.min.js';
+
+// Local preview (python -m http.server + a proxy on the same origin) uses its own origin.
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+const API = LOCAL ? location.origin : 'https://live.ambarishgk.me';
+const POLL_MS = 1500, CLOUD_MS = 3000, OFFLINE_RETRY_MS = 15000;
+const COLORS = [0xe6194b, 0x3cb44b, 0xe6b800, 0x0082c8, 0xf58230, 0x911eb4, 0x26c6c6, 0xf032e6];
+
+const $ = s => document.querySelector(s);
+let source = 'live', kind = 'output', lastSeq = -1, lastCloudSeq = -1, lastCloudT = 0, online = null;
+
+// ---------- small helpers
+const cm = v => (v * 100).toFixed(1);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function getJSON(path) {
+  const r = await fetch(API + path, { cache: 'no-store' });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+function setPressed(bar, attr, value) {
+  bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr] === value)));
+}
+function setStatus(state, text) {
+  const s = $('#status');
+  s.dataset.state = state;
+  $('#statusText').textContent = text;
+}
+
+// ---------- 3D view
+const box = $('#view3d');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+box.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0d10);
+const camera = new THREE.PerspectiveCamera(50, 1, 0.01, 20);
+camera.up.set(0, 0, 1);  // robot frames are z-up
+camera.position.set(-0.45, 0.35, 0.75);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0.45, -0.2, -0.05);
+controls.update();
+scene.add(new THREE.AxesHelper(0.15));  // the arm base: x red, y green, z blue
+const dynamic = new THREE.Group(); scene.add(dynamic);
+let framedFor = null, needsRender = true;
+controls.addEventListener('change', () => { needsRender = true; });
+
+function resize() {
+  const w = box.clientWidth, h = box.clientHeight;
+  renderer.setSize(w, h); camera.aspect = w / Math.max(h, 1); camera.updateProjectionMatrix(); needsRender = true;
+}
+new ResizeObserver(resize).observe(box); resize();
+renderer.setAnimationLoop(() => { if (needsRender) { renderer.render(scene, camera); needsRender = false; } });
+
+function label(text, color) {
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = 256; c.height = 48; g.font = '600 26px Inter, system-ui, sans-serif'; g.fillStyle = color; g.fillText(text, 4, 32);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
+  s.scale.set(0.12, 0.0225, 1); return s;
+}
+function boxLines(size, color, dashed) {
+  const geo = new THREE.EdgesGeometry(new THREE.BoxGeometry(...size));
+  const mat = dashed ? new THREE.LineDashedMaterial({ color, dashSize: 0.008, gapSize: 0.006 })
+    : new THREE.LineBasicMaterial({ color });
+  const l = new THREE.LineSegments(geo, mat); if (dashed) l.computeLineDistances(); return l;
+}
+function cameraMarker(T, name) {
+  const m = new THREE.Matrix4().set(...T.flat()), s = 0.05, g = new THREE.Group();
+  const f = [[-s, -s * 0.6], [s, -s * 0.6], [s, s * 0.6], [-s, s * 0.6]].map(([x, y]) => [x, y, s * 1.5]);
+  const pts = f.flatMap(p => [[0, 0, 0], p]).concat(f.flatMap((p, i) => [p, f[(i + 1) % 4]]));
+  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(...p))),
+    new THREE.LineBasicMaterial({ color: 0x8a94a3 })));
+  g.applyMatrix4(m);
+  const l = label(name, '#8a94a3'); l.position.setFromMatrixPosition(m); l.position.z += 0.03;
+  return [g, l];
+}
+function disposeGroup(g) {
+  g.traverse(o => { o.geometry?.dispose(); if (o.material) { o.material.map?.dispose(); o.material.dispose(); } });
+  g.clear();
+}
+
+async function update3d(seq) {
+  const sc = await getJSON(`/latest/scene3d?source=${source}`);
+  const note = $('#v3note');
+  if (!sc.points) {
+    disposeGroup(dynamic); needsRender = true;
+    note.hidden = false;
+    note.textContent = source === 'live'
+      ? 'The last frames came without depth, so there is nothing to place in 3D. The camera images below are still live.'
+      : 'Waiting for the first scene…';
+    $('#v3info').textContent = '';
+    return;
+  }
+  const buf = await (await fetch(`${API}/latest/cloud.bin?source=${source}&s=${seq}`, { cache: 'no-store' })).arrayBuffer();
+  const n = Math.floor(buf.byteLength / 15);
+  const xyz = new Float32Array(buf, 0, n * 3), rgb = new Uint8Array(buf, n * 12, n * 3);
+  disposeGroup(dynamic);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(xyz, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(rgb, 3, true));
+  dynamic.add(new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.004, vertexColors: true })));
+  if (framedFor !== source) {  // first scene from this source: look at the objects from above the arm base
+    geo.computeBoundingBox();
+    const pts = sc.objects.length ? sc.objects.map(o => new THREE.Vector3(...o.pos_m)) : null;
+    const bb = pts ? new THREE.Box3().setFromPoints(pts) : geo.boundingBox;
+    const c = bb.getCenter(new THREE.Vector3()), size = bb.getSize(new THREE.Vector3());
+    const r = Math.max(size.x, size.y) + 0.35;
+    controls.target.copy(c);
+    camera.position.set(c.x - 0.9 * r, c.y + 0.35 * r, c.z + 0.9 * r);
+    controls.update(); framedFor = source;
+  }
+  sc.cameras.forEach(c => dynamic.add(...cameraMarker(c.T, c.name)));
+  sc.objects.forEach((o, i) => {
+    const col = COLORS[i % COLORS.length], b = boxLines(o.size_m, col, false);
+    b.position.set(...o.pos_m);
+    const [w, x, y, z] = o.quat_wxyz; b.quaternion.set(x, y, z, w);
+    dynamic.add(b);
+    if (o.pose6d) {
+      const ok = o.pose6d.check === 'ok', R = o.pose6d.R, p = o.pose6d.pos_m;
+      const f = boxLines(o.size_m, ok ? 0x22d3ee : 0x6b7280, !ok);
+      f.applyMatrix4(new THREE.Matrix4().set(R[0][0], R[0][1], R[0][2], p[0], R[1][0], R[1][1], R[1][2], p[1],
+        R[2][0], R[2][1], R[2][2], p[2], 0, 0, 0, 1));
+      dynamic.add(f);
+    }
+    const l = label(`${o.id} ${o.label}`, '#' + col.toString(16).padStart(6, '0'));
+    l.position.set(o.pos_m[0], o.pos_m[1], o.pos_m[2] + o.size_m[2] / 2 + 0.03); dynamic.add(l);
+  });
+  note.hidden = true;
+  $('#v3info').textContent = `${n.toLocaleString()} points from ${sc.cameras.map(c => c.name).join(', ')} · ${sc.objects.length} objects`;
+  needsRender = true;
+}
+
+// ---------- cameras, objects, stream monitor
+function renderCams(r, seq) {
+  const cams = $('#cams');
+  const order = { top: 0, left: 1, right: 2 };
+  const views = [...(r.views || [])].sort((a, b) => (order[a] ?? 9) - (order[b] ?? 9));
+  if (cams.dataset.views !== views.join()) {
+    cams.innerHTML = views.map(v => `<figure class="pp-cam card"><img alt="${esc(v)} camera, latest frame" data-cam="${esc(v)}" loading="lazy"><figcaption>${esc({ top: 'Top camera', left: 'Left wrist', right: 'Right wrist' }[v] || v)}<span class="meta" data-skip="${esc(v)}"></span></figcaption></figure>`).join('')
+      || '<p class="meta">No camera images in the last result.</p>';
+    cams.dataset.views = views.join();
+  }
+  cams.querySelectorAll('img').forEach(img => {
+    const want = `${API}/latest/${img.dataset.cam}/${kind}.jpg?source=${source}&s=${seq}`;
+    if (img.dataset.src !== want) { img.dataset.src = want; img.src = want; }
+  });
+  cams.querySelectorAll('[data-skip]').forEach(s => {
+    const why = (r.skipped || {})[s.dataset.skip];
+    s.textContent = why ? ' · image only, no depth right now' : '';
+  });
+}
+
+function renderObjects(r) {
+  const objs = r.objects || [];
+  $('#objects').innerHTML = objs.length ? objs.map((o, i) => {
+    const col = '#' + COLORS[i % COLORS.length].toString(16).padStart(6, '0');
+    const p6 = o.pose6d;
+    const fit = !p6 ? '<span class="meta">–</span>'
+      : p6.check === 'ok' ? `<span class="badge badge-ok">ok</span> <span class="meta">${p6.ms} ms</span>`
+        : `<span class="badge badge-soon">unsure</span>`;
+    return `<tr><td><span class="pp-swatch" style="background:${col}"></span>${o.id}</td><td>${esc(o.label)}</td>` +
+      `<td>${o.pos_m.map(cm).join(', ')}</td><td>${o.size_m.map(v => (v * 100).toFixed(1)).join(' × ')}</td>` +
+      `<td>${Math.round(o.yaw_deg)}°</td><td>${esc((o.seen_by || []).join(', '))}</td><td>${fit}</td></tr>`;
+  }).join('') : '<tr><td colspan="7" class="meta">No objects found in the last frames.</td></tr>';
+  const t = r.table;
+  $('#objInfo').textContent = (t ? `Table found at ${cm(t.height_m)} cm (flat to ${(t.fit_rms_m * 1000).toFixed(1)} mm). ` : '') +
+    'Positions are x forward, y left, z up from the left arm\'s base.' + (r.model ? ` Image model: ${r.model}.` : '');
+}
+
+function renderAI(s) {
+  const el = $('#ai');
+  if (!s) { el.innerHTML = '<p class="meta">The stream monitor has not reported yet.</p>'; return; }
+  const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
+  const tags = (s.data_tags || []).map(t => `<span class="pp-tag">${esc(t)}</span>`).join('');
+  const age = s.updated_at ? Math.max(0, Math.round(Date.now() / 1000 - s.updated_at)) : null;
+  el.innerHTML = `<p class="meta">${esc(s.model || '')}${s.phase ? ` · phase: ${esc(s.phase)}` : ''}${age !== null ? ` · ${age} s ago` : ''}</p>` +
+    `<dl class="pp-dl">${row('What is happening', s.summary)}${row('Arms and people', s.arms_and_human)}${row('Changes', s.changes)}` +
+    `${row('3D check', s.delta_3d)}${row('Limits', s.risks_or_limits)}${row('Next step', s.next_step)}</dl>` +
+    (tags ? `<div class="pp-tags">${tags}</div>` : '');
+}
+
+// ---------- polling
+let timer = null, busy = false;
+function schedule(ms) { clearTimeout(timer); timer = setTimeout(tick, ms); }
+async function tick() {
+  if (document.hidden) { schedule(POLL_MS); return; }  // nothing to fetch while the tab is not seen
+  if (busy) return;
+  busy = true;
+  try {
+    const d = await getJSON(`/public/latest?source=${source}`);
+    if (online !== true) { online = true; $('#offline').hidden = true; }
+    const r = d.result;
+    if (!r) {
+      setStatus('wait', source === 'live' ? 'Server on, no frames from the lab right now' : 'Server on, waiting for the test scene');
+    } else {
+      const age = r.cameras && Object.values(r.cameras)[0]?.captured_at;
+      const secs = age ? Math.round(Date.now() / 1000 - age) : null;
+      const stale = secs !== null && secs > 30;
+      setStatus(stale ? 'wait' : 'live', stale ? `Last frames ${secs < 120 ? secs + ' s' : Math.round(secs / 60) + ' min'} ago` : (source === 'live' ? 'Live' : 'Live · synthetic scene'));
+      if (d.seq !== lastSeq) {
+        lastSeq = d.seq;
+        renderCams(r, d.seq);
+        renderObjects(r);
+        renderAI(d.stream);
+      }
+      if (d.seq !== lastCloudSeq && performance.now() - lastCloudT > CLOUD_MS) {
+        lastCloudSeq = d.seq; lastCloudT = performance.now();
+        await update3d(d.seq);
+      }
+    }
+    schedule(POLL_MS);
+  } catch (e) {
+    if (online !== false) {
+      online = false; $('#offline').hidden = false;
+      setStatus('off', 'Offline');
+    }
+    schedule(OFFLINE_RETRY_MS);
+  } finally { busy = false; }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) schedule(0); });
+
+// ---------- controls
+document.querySelectorAll('[data-source]').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.source === source) return;
+  source = b.dataset.source; lastSeq = lastCloudSeq = -1; lastCloudT = 0;
+  setPressed(b.parentElement, 'source', source);
+  $('#cams').dataset.views = '';
+  schedule(0);
+}));
+$('#kindBar').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  kind = b.dataset.kind; setPressed($('#kindBar'), 'kind', kind);
+  lastSeq = -1; schedule(0);
+}));
+tick();
