@@ -12,7 +12,7 @@ const COLORS = [0xe6194b, 0x3cb44b, 0xe6b800, 0x0082c8, 0xf58230, 0x911eb4, 0x26
 const $ = s => document.querySelector(s);
 let source = 'live', kind = 'output', lastSeq = -1, lastCloudSeq = -1, lastCloudT = 0, online = null;
 // The visitor's own model choice: null means the station's current setting.
-let pick = { model: null, pose6d: null }, lastKey = '';
+let pick = { model: null, pose6d: null }, lastKey = '', notice = '';
 const MODEL_INFO = {
   depth: ['Depth only', 'no image model: anything standing up off the table'],
   'gdino-sam2': ['Grounding DINO + SAM 2', 'names from words like "cube", masks from SAM 2'],
@@ -105,7 +105,9 @@ async function update3d(seq) {
     $('#v3info').textContent = '';
     return;
   }
-  const buf = await (await fetch(`${API}/public/view/cloud.bin?${viewQuery()}&s=${seq}`, { cache: 'no-store' })).arrayBuffer();
+  const res = await fetch(`${API}/public/view/cloud.bin?${viewQuery()}&s=${seq}`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('cloud ' + res.status);  // not a reason to drop the visitor's choice
+  const buf = await res.arrayBuffer();
   const n = Math.floor(buf.byteLength / 15);
   const xyz = new Float32Array(buf, 0, n * 3), rgb = new Uint8Array(buf, n * 12, n * 3);
   disposeGroup(dynamic);
@@ -215,7 +217,7 @@ async function tick() {
   busy = true;
   try {
     const d = await getJSON(`/public/view?${viewQuery()}`);
-    renderChoices(d.choices, d.shared);
+    renderChoices(d.choices, d.shared, d.view_error);
     if (online !== true) { online = true; $('#offline').hidden = true; }
     const r = d.result;
     if (!r) {
@@ -239,6 +241,12 @@ async function tick() {
     }
     schedule(POLL_MS);
   } catch (e) {
+    if (e.message === '404' && (pick.model || pick.pose6d)) {
+      // the chosen model is no longer offered (unloaded, or 6D service down): back to the station's
+      pick = { model: null, pose6d: null }; lastKey = ''; lastCloudSeq = -1;
+      notice = 'That model is not available right now, so this shows the station\'s choice.';
+      schedule(0); return;
+    }
     if (online !== false) {
       online = false; $('#offline').hidden = false;
       setStatus('off', 'Offline');
@@ -249,7 +257,7 @@ async function tick() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) schedule(0); });
 
 // ---------- model choice
-function renderChoices(ch, shared) {
+function renderChoices(ch, shared, viewError) {
   if (!ch) return;
   const cur = { model: pick.model || ch.default.model, pose6d: pick.pose6d || ch.default.pose6d };
   const bar = (el, list, info, which) => {
@@ -259,7 +267,7 @@ function renderChoices(ch, shared) {
     el.innerHTML = list.map(n => `<button type="button" class="type-filter" data-${which}="${esc(n)}" aria-pressed="${n === cur[which]}" title="${esc((info[n] || [n, ''])[1])}">${esc((info[n] || [n])[0])}${n === ch.default[which] ? ' <span class="meta">(station)</span>' : ''}</button>`).join('');
     el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
       const v = b.dataset[which];
-      pick[which] = v === ch.default[which] ? null : v;
+      pick[which] = v === ch.default[which] ? null : v; notice = '';
       lastKey = ''; lastCloudSeq = -1;
       $('#tryNote').textContent = pick.model || pick.pose6d ? 'Running the latest frames through your choice…' : '';
       schedule(0);
@@ -269,8 +277,9 @@ function renderChoices(ch, shared) {
   bar($('#pose6dBar'), ch.pose6d, POSE_INFO, 'pose6d');
   if (pick.model || pick.pose6d) {
     const m = (MODEL_INFO[cur.model] || [cur.model, ''])[1], p = (POSE_INFO[cur.pose6d] || [cur.pose6d, ''])[1];
-    $('#tryNote').textContent = shared ? '' : `Showing your choice: ${m}; 6D: ${p}.`;
-  } else $('#tryNote').textContent = '';
+    $('#tryNote').textContent = viewError ? `That choice could not run on these frames (${viewError}); showing the station's result.`
+      : shared ? '' : `Showing your choice: ${m}; 6D: ${p}.`;
+  } else $('#tryNote').textContent = notice;
 }
 
 // ---------- controls
