@@ -11,6 +11,18 @@ const COLORS = [0xe6194b, 0x3cb44b, 0xe6b800, 0x0082c8, 0xf58230, 0x911eb4, 0x26
 
 const $ = s => document.querySelector(s);
 let source = 'live', kind = 'output', lastSeq = -1, lastCloudSeq = -1, lastCloudT = 0, online = null;
+// The visitor's own model choice: null means the station's current setting.
+let pick = { model: null, pose6d: null }, lastKey = '';
+const MODEL_INFO = {
+  depth: ['Depth only', 'no image model: anything standing up off the table'],
+  'gdino-sam2': ['Grounding DINO + SAM 2', 'names from words like "cube", masks from SAM 2'],
+  sam3: ['SAM 3', 'text prompts straight to masks'],
+};
+const POSE_INFO = { off: ['Off', 'position and turn from depth only'], refine: ['FoundationPose', 'full 6D rotation fit from image + depth'] };
+function viewQuery() {
+  return `source=${source}` + (pick.model ? `&model=${encodeURIComponent(pick.model)}` : '') +
+    (pick.pose6d ? `&pose6d_mode=${encodeURIComponent(pick.pose6d)}` : '');
+}
 
 // ---------- small helpers
 const cm = v => (v * 100).toFixed(1);
@@ -82,7 +94,7 @@ function disposeGroup(g) {
 }
 
 async function update3d(seq) {
-  const sc = await getJSON(`/latest/scene3d?source=${source}`);
+  const sc = await getJSON(`/public/view/scene3d?${viewQuery()}`);
   const note = $('#v3note');
   if (!sc.points) {
     disposeGroup(dynamic); needsRender = true;
@@ -93,7 +105,7 @@ async function update3d(seq) {
     $('#v3info').textContent = '';
     return;
   }
-  const buf = await (await fetch(`${API}/latest/cloud.bin?source=${source}&s=${seq}`, { cache: 'no-store' })).arrayBuffer();
+  const buf = await (await fetch(`${API}/public/view/cloud.bin?${viewQuery()}&s=${seq}`, { cache: 'no-store' })).arrayBuffer();
   const n = Math.floor(buf.byteLength / 15);
   const xyz = new Float32Array(buf, 0, n * 3), rgb = new Uint8Array(buf, n * 12, n * 3);
   disposeGroup(dynamic);
@@ -143,7 +155,7 @@ function renderCams(r, seq) {
     cams.dataset.views = views.join();
   }
   cams.querySelectorAll('img').forEach(img => {
-    const want = `${API}/latest/${img.dataset.cam}/${kind}.jpg?source=${source}&s=${seq}`;
+    const want = `${API}/public/view/${img.dataset.cam}/${kind}.jpg?${viewQuery()}&s=${seq}`;
     if (img.dataset.src !== want) { img.dataset.src = want; img.src = want; }
   });
   cams.querySelectorAll('[data-skip]').forEach(s => {
@@ -202,7 +214,8 @@ async function tick() {
   if (busy) return;
   busy = true;
   try {
-    const d = await getJSON(`/public/latest?source=${source}`);
+    const d = await getJSON(`/public/view?${viewQuery()}`);
+    renderChoices(d.choices, d.shared);
     if (online !== true) { online = true; $('#offline').hidden = true; }
     const r = d.result;
     if (!r) {
@@ -212,14 +225,15 @@ async function tick() {
       const secs = age ? Math.round(Date.now() / 1000 - age) : null;
       const stale = secs !== null && secs > 30;
       setStatus(stale ? 'wait' : 'live', stale ? `Last frames ${secs < 120 ? secs + ' s' : Math.round(secs / 60) + ' min'} ago` : (source === 'live' ? 'Live' : 'Live · synthetic scene'));
-      if (d.seq !== lastSeq) {
-        lastSeq = d.seq;
+      const key = d.seq + '|' + (d.result.model || '') + '|' + (d.result.pose6d_mode || '');
+      if (key !== lastKey) {
+        lastSeq = d.seq; lastKey = key;
         renderCams(r, d.seq);
         renderObjects(r);
         renderAI(d.stream);
       }
-      if (d.seq !== lastCloudSeq && performance.now() - lastCloudT > CLOUD_MS) {
-        lastCloudSeq = d.seq; lastCloudT = performance.now();
+      if (key !== lastCloudSeq && (performance.now() - lastCloudT > CLOUD_MS || lastCloudSeq === -1)) {
+        lastCloudSeq = key; lastCloudT = performance.now();
         await update3d(d.seq);
       }
     }
@@ -234,16 +248,41 @@ async function tick() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) schedule(0); });
 
+// ---------- model choice
+function renderChoices(ch, shared) {
+  if (!ch) return;
+  const cur = { model: pick.model || ch.default.model, pose6d: pick.pose6d || ch.default.pose6d };
+  const bar = (el, list, info, which) => {
+    const sig = list.join() + '|' + cur[which] + '|' + ch.default[which];
+    if (el.dataset.sig === sig) return;
+    el.dataset.sig = sig;
+    el.innerHTML = list.map(n => `<button type="button" class="type-filter" data-${which}="${esc(n)}" aria-pressed="${n === cur[which]}" title="${esc((info[n] || [n, ''])[1])}">${esc((info[n] || [n])[0])}${n === ch.default[which] ? ' <span class="meta">(station)</span>' : ''}</button>`).join('');
+    el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      const v = b.dataset[which];
+      pick[which] = v === ch.default[which] ? null : v;
+      lastKey = ''; lastCloudSeq = -1;
+      $('#tryNote').textContent = pick.model || pick.pose6d ? 'Running the latest frames through your choice…' : '';
+      schedule(0);
+    }));
+  };
+  bar($('#modelBar'), ch.model, MODEL_INFO, 'model');
+  bar($('#pose6dBar'), ch.pose6d, POSE_INFO, 'pose6d');
+  if (pick.model || pick.pose6d) {
+    const m = (MODEL_INFO[cur.model] || [cur.model, ''])[1], p = (POSE_INFO[cur.pose6d] || [cur.pose6d, ''])[1];
+    $('#tryNote').textContent = shared ? '' : `Showing your choice: ${m}; 6D: ${p}.`;
+  } else $('#tryNote').textContent = '';
+}
+
 // ---------- controls
 document.querySelectorAll('[data-source]').forEach(b => b.addEventListener('click', () => {
   if (b.dataset.source === source) return;
-  source = b.dataset.source; lastSeq = lastCloudSeq = -1; lastCloudT = 0;
+  source = b.dataset.source; lastSeq = lastCloudSeq = -1; lastCloudT = 0; lastKey = '';
   setPressed(b.parentElement, 'source', source);
   $('#cams').dataset.views = '';
   schedule(0);
 }));
 $('#kindBar').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
   kind = b.dataset.kind; setPressed($('#kindBar'), 'kind', kind);
-  lastSeq = -1; schedule(0);
+  lastSeq = -1; lastKey = ''; schedule(0);
 }));
 tick();

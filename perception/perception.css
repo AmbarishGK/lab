@@ -38,3 +38,11 @@
 @media (max-width: 600px) { .pp-dl { grid-template-columns: 1fr; } .pp-dl dd { margin-bottom: .4rem; } }
 .pp-tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .8rem; }
 .pp-tag { background: var(--chip-bg); border-radius: 999px; padding: .1rem .55rem; font-size: .78rem; }
+
+.pp-try { padding: 1rem 1.25rem; margin: 0 0 1.5rem; }
+.pp-try h2 { margin: 0 0 .3rem; font-size: 1.1rem; }
+.pp-try > .meta { margin: 0 0 .75rem; }
+.pp-try-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: .6rem; }
+.pp-try-label { min-width: 8.5rem; font-weight: 600; font-size: .9rem; }
+.pp-try .type-filters { margin: 0; }
+#tryNote { margin: .25rem 0 0; min-height: 1.2em; }
