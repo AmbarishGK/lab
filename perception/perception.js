@@ -169,9 +169,22 @@ function renderObjects(r) {
     'Positions are x forward, y left, z up from the left arm\'s base.' + (r.model ? ` Image model: ${r.model}.` : '');
 }
 
+// A reply the model cut off mid-JSON can arrive as raw text in "summary": keep its whole fields.
+function fromRawJSON(s) {
+  const t = (s.summary || '').trim();
+  if (!t.startsWith('{')) return s;
+  const out = { ...s, summary: '' };
+  for (const m of t.matchAll(/"(\w+)"\s*:\s*("(?:[^"\\]|\\.)*"|\[[^\]]*\])/g)) {
+    try { const v = JSON.parse(m[2]); if (out[m[1]] === undefined || out[m[1]] === '' || m[1] === 'summary') out[m[1]] = v; } catch (_) { }
+  }
+  if (typeof out.phase === 'string') out.phase = out.phase.split('|')[0];
+  return out;
+}
+
 function renderAI(s) {
   const el = $('#ai');
   if (!s) { el.innerHTML = '<p class="meta">The stream monitor has not reported yet.</p>'; return; }
+  s = fromRawJSON(s);
   const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
   const tags = (s.data_tags || []).map(t => `<span class="pp-tag">${esc(t)}</span>`).join('');
   const age = s.updated_at ? Math.max(0, Math.round(Date.now() / 1000 - s.updated_at)) : null;
