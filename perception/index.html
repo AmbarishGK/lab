@@ -58,6 +58,20 @@
       </div>
     </section>
 
+    <section class="pp-try card" aria-labelledby="tryTitle">
+      <h2 id="tryTitle">Try another model</h2>
+      <p class="meta">Swap the models and see the same frames through them. Your choice only changes what you see here; the station keeps running its own settings.</p>
+      <div class="pp-try-row">
+        <span class="pp-try-label">Find objects with</span>
+        <div class="type-filters" role="group" aria-label="Image model" id="modelBar"></div>
+      </div>
+      <div class="pp-try-row">
+        <span class="pp-try-label">6D pose</span>
+        <div class="type-filters" role="group" aria-label="6D pose" id="pose6dBar"></div>
+      </div>
+      <p class="meta" id="tryNote" aria-live="polite"></p>
+    </section>
+
     <div class="pp-offline card" id="offline" hidden>
       <h2>The station is offline right now</h2>
       <p>The GPU server only runs while the station is in use (it costs money by the hour), so the live view is not always on. The rest of this page explains what you would see; try again later.</p>
