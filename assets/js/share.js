@@ -47,7 +47,8 @@ export function shareHash(viewer, { floor, nums } = {}) {
   q.push(`view=${viewer.getView().map(fmt).join(',')}`);
   if (floor) q.push('floor=1');
   if (nums === false) q.push('nums=0');
-  if (viewer.playing) q.push('play=1');
+  // A Teach mode motion has its own link (Teach mode, Copy link), so only the robot's own motion counts here.
+  if (viewer.playingOwn ?? viewer.playing) q.push('play=1');
   return '#' + q.join('&');
 }
 
@@ -115,7 +116,7 @@ export function setupShare(viewer) {
     linkButton.addEventListener('click', async () => {
       const url = pageUrl() + currentHash();
       history.replaceState(null, '', currentHash());
-      if (await copyText(url)) say(viewer.playing ? 'Link copied. It opens this robot with its motion playing.' : 'Link copied. It opens this robot in this pose.');
+      if (await copyText(url)) say((viewer.playingOwn ?? viewer.playing) ? 'Link copied. It opens this robot with its motion playing.' : 'Link copied. It opens this robot in this pose.');
       else say('Copy the link from the address bar.');
     });
   }
