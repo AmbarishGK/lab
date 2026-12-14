@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live perception | Robot Lab</title>
+  <meta name="description" content="Live 3D object perception from three depth cameras on a two-arm robot station: object positions, 6D poses and a vision-language stream monitor.">
+  <link rel="canonical" href="https://ambarishgk.me/lab/perception/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Live perception | Robot Lab">
+  <meta property="og:description" content="Live 3D object perception from three depth cameras on a two-arm robot station.">
+  <meta property="og:url" content="https://ambarishgk.me/lab/perception/">
+  <meta name="theme-color" content="#f5f6fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <script>
+    (function () {
+      var s = null;
+      try { s = localStorage.getItem('theme'); } catch (_) { }
+      if (s === 'dark' || (!s && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="preload" href="../vendor/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <link rel="stylesheet" href="perception.css">
+  <script src="../assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <a class="logo" href="../">AGK<span>Lab</span></a>
+    <nav class="site-nav" id="nav" aria-label="Main">
+      <a href="../">Robots</a>
+      <a href="./" aria-current="page">Live perception</a>
+      <a href="../about.html">About</a>
+      <a href="https://ambarishgk.me/">Portfolio ↗</a>
+    </nav>
+    <div class="right-ctas">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Current theme: Light. Switch to dark">🌞</button>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main id="content">
+    <section class="page-intro">
+      <h1>Live perception</h1>
+      <p>A real two-arm robot station, seen by three depth cameras: one above the table and one on each wrist. A GPU server finds the objects, places them in 3D in the robot's own frame, and fits their full 6D pose. This page shows its latest result as it happens.</p>
+      <div class="pp-bar">
+        <span class="pp-status" id="status" aria-live="polite"><span class="pp-dot"></span><span id="statusText">Connecting…</span></span>
+        <div class="type-filters" role="group" aria-label="Which scene">
+          <button type="button" class="type-filter" data-source="live" aria-pressed="true">Real lab</button>
+          <button type="button" class="type-filter" data-source="replay" aria-pressed="false">Synthetic test scene</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="pp-offline card" id="offline" hidden>
+      <h2>The station is offline right now</h2>
+      <p>The GPU server only runs while the station is in use (it costs money by the hour), so the live view is not always on. The rest of this page explains what you would see; try again later.</p>
+    </div>
+
+    <section class="section" aria-labelledby="view3dTitle">
+      <h2 id="view3dTitle">3D scene</h2>
+      <p class="group-intro">The three cameras' depth, merged into one point cloud in the left arm's base frame. Boxes are the objects found: coloured is the position from depth, cyan is the 6D fit from FoundationPose (grey and dashed when it is unsure). Drag to turn, scroll to zoom.</p>
+      <div class="pp-3d card" id="view3d"><p class="pp-3d-note" id="v3note">Waiting for the first scene…</p></div>
+      <p class="meta" id="v3info"></p>
+    </section>
+
+    <section class="section" aria-labelledby="camsTitle">
+      <h2 id="camsTitle">Cameras</h2>
+      <p class="group-intro">What each camera sees, with the objects the image model found. Switch to the raw image or to depth (near is bright).</p>
+      <div class="type-filters" role="group" aria-label="Image type" id="kindBar">
+        <button type="button" class="type-filter" data-kind="output" aria-pressed="true">Found objects</button>
+        <button type="button" class="type-filter" data-kind="input" aria-pressed="false">Raw</button>
+        <button type="button" class="type-filter" data-kind="depth" aria-pressed="false">Depth</button>
+      </div>
+      <div class="pp-cams" id="cams"></div>
+    </section>
+
+    <section class="section" aria-labelledby="objTitle">
+      <h2 id="objTitle">Objects</h2>
+      <div class="pp-table-wrap card">
+        <table class="pp-table">
+          <thead><tr><th>#</th><th>Object</th><th>Position (cm)</th><th>Size (cm)</th><th>Turned</th><th>Seen by</th><th>6D fit</th></tr></thead>
+          <tbody id="objects"><tr><td colspan="7" class="meta">No objects yet.</td></tr></tbody>
+        </table>
+      </div>
+      <p class="meta" id="objInfo"></p>
+    </section>
+
+    <section class="section" aria-labelledby="aiTitle">
+      <h2 id="aiTitle">What the stream monitor says</h2>
+      <p class="group-intro">A vision-language model (NVIDIA Cosmos 3) watches the cameras every few seconds and describes the scene. Its words are its own guess; the 3D numbers above come from depth.</p>
+      <div class="pp-ai card" id="ai"><p class="meta">Nothing yet.</p></div>
+    </section>
+
+    <article class="section prose" aria-labelledby="howTitle">
+      <h2 id="howTitle">How it works</h2>
+      <ol>
+        <li><strong>Cameras to 3D.</strong> Each depth image becomes points, moved into the arm's base frame using the camera calibration. The wrist cameras move with the arms, so their position comes from the arm's joint angles (forward kinematics).</li>
+        <li><strong>Remove the robot.</strong> The arms are cut out of the cloud using their own joint angles, so they are not mistaken for objects.</li>
+        <li><strong>Find the table and the objects.</strong> The table is the flattest, most common height. Anything standing on it is grouped into objects; touching objects are split by the image model's masks.</li>
+        <li><strong>Name them.</strong> Grounding DINO finds boxes for words like "cube" or "screwdriver", and SAM 2 cuts out each one. Names come from images; positions come from depth.</li>
+        <li><strong>6D pose.</strong> NVIDIA FoundationPose refines each box-shaped object's full rotation from the image and depth.</li>
+        <li><strong>Plan.</strong> The same scene feeds a pick-and-place planner (not shown here) that checks paths against the table, other objects and the other arm. It plans only; nothing on this page moves the robot.</li>
+      </ol>
+      <p>The synthetic test scene is a rendered table with known object positions, used to measure accuracy: positions come out within about 1 to 2 mm. Code: <a href="https://github.com/AmbarishGK/Agentic-Robotics/tree/perception/perception">Agentic-Robotics/perception</a>.</p>
+      <p class="meta">This page reads from a separate live server at live.ambarishgk.me, which only allows viewing. Unlike the robot pages, it shows images from a real lab.</p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>Camera images on this page come from a real lab, shown live.</p>
+    <p>&copy; <span id="year">2026</span> Ambarish G K · <a href="https://ambarishgk.me/">ambarishgk.me</a></p>
+  </footer>
+  <script type="module" src="perception.js"></script>
+</body>
+</html>

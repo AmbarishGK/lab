@@ -7,6 +7,14 @@ Live at https://ambarishgk.me/lab/
 Open a robot, turn it around, and move each joint with a slider. The models
 are real robot descriptions shared under open licenses.
 
+## Live perception
+
+`perception/` is a separate page: a live view of a real two-arm robot station
+(3D objects from three depth cameras, 6D poses, a vision-language stream
+monitor). It reads from a read-only server at `live.ambarishgk.me`, which only
+runs while the station's GPU server is on; otherwise the page says it is
+offline. Code: [Agentic-Robotics/perception](https://github.com/AmbarishGK/Agentic-Robotics/tree/perception/perception).
+
 ## Robots
 
 | Robot | Type | Page | Source | License |
