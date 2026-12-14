@@ -21,10 +21,13 @@ section 4(b) of the Apache License 2.0.
 1. Meshes: converted from STL to GLB so the page stays small and fast.
    - Vertices welded, positions quantized to 14 bits, then compressed with
      meshoptimizer (`EXT_meshopt_compression`).
-   - No triangles removed. Normals dropped; the viewer uses flat shading.
-   - Size: 15.4 MB of STL became 1.0 MB of GLB.
+   - Simplified with a shape error limit of 0.05% of each part's size
+     (about 0.05 mm on a 10 cm part): 322,564 triangles became 44,446.
+     Normals dropped; the viewer uses flat shading.
+   - Size: 15.4 MB of STL became 0.17 MB of GLB.
+   - Scripts: `tools/convert-meshes.mjs`, then
+     `node tools/compress-glb.mjs assets/robots/so101/meshes 0 0.0005`.
    - The decoder is vendored in `vendor/lab-vendor.min.js` (meshoptimizer, MIT).
-   - Script: `tools/convert-meshes.mjs`.
 2. URDF: the only change is the mesh file paths,
    `assets/<name>.stl` became `meshes/<name>.glb` (34 lines).
    Joint names, axes, origins, limits, inertias and materials are unchanged.

@@ -7,12 +7,12 @@ import path from 'node:path';
 import { NodeIO } from '@gltf-transform/core';
 import { EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions';
 import { weld, simplify, quantize, meshopt, dedup, prune } from '@gltf-transform/functions';
-import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
+import { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer';
 
 const [dir, ratio = '1.0', error = '0'] = process.argv.slice(2);
-await MeshoptEncoder.ready; await MeshoptSimplifier.ready;
+await MeshoptEncoder.ready; await MeshoptDecoder.ready; await MeshoptSimplifier.ready;
 const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization])
-  .registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
+  .registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder }); // decoder: input may be compressed already
 
 const tris = (doc) => doc.getRoot().listMeshes().flatMap((m) => m.listPrimitives())
   .reduce((n, p) => n + p.getIndices().getCount() / 3, 0);

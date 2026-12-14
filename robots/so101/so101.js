@@ -1,6 +1,7 @@
 // SO-101 page: joint text and preset poses. Values are radians, inside the URDF limits.
 import { createRobotViewer } from '../../assets/js/robot-viewer.js';
 import { setupShare } from '../../assets/js/share.js';
+import { setupPanels } from '../../assets/js/panels.js';
 
 const viewer = createRobotViewer({
   viewport: document.getElementById('viewport'),
@@ -19,6 +20,7 @@ const viewer = createRobotViewer({
   viewButtons: document.getElementById('viewButtons'),
   underButton: document.getElementById('viewUnder'),
   sliderHint: document.getElementById('slidersHint'),
+  dragToggle: document.getElementById('dragParts'),
   urdf: '../../assets/robots/so101/so101_new_calib.urdf',
   viewDir: [0.7, 0.5, 1],
   joints: {
@@ -58,3 +60,4 @@ const viewer = createRobotViewer({
 // Small read-only handle for testing in the browser console.
 window.labViewer = viewer;
 setupShare(viewer);
+setupPanels(viewer);

@@ -2,6 +2,7 @@
 // and a config.js next to it with the URDF path, joint text, presets and collision settings.
 import { createRobotViewer } from './robot-viewer.js';
 import { setupShare } from './share.js';
+import { setupPanels } from './panels.js';
 
 export function startRobotPage(config) {
   const $ = (id) => document.getElementById(id);
@@ -21,10 +22,12 @@ export function startRobotPage(config) {
     viewButtons: $('viewButtons'),
     underButton: $('viewUnder'),
     sliderHint: $('slidersHint'),
+    dragToggle: $('dragParts'),
     ...config,
   });
   // Small read-only handle for testing in the browser console.
   window.labViewer = viewer;
   setupShare(viewer);
+  setupPanels(viewer);
   return viewer;
 }

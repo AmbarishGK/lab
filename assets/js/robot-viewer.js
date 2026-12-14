@@ -4,6 +4,7 @@ import {
   Scene, PerspectiveCamera, WebGLRenderer, Color, Group, Box3, Vector3,
   HemisphereLight, DirectionalLight, Mesh, PlaneGeometry, CircleGeometry, ShadowMaterial, GridHelper,
   MeshStandardMaterial, LoadingManager, PCFShadowMap, SRGBColorSpace,
+  Raycaster, Vector2,
   OrbitControls, GLTFLoader, MeshoptDecoder, URDFLoader
 } from '../../vendor/lab-vendor.min.js';
 import { createCollisionChecker } from './collision.js';
@@ -693,6 +694,8 @@ export function createRobotViewer(o) {
   // played without a stop, later loops skip the check, so big robots (H2 Plus) move smoothly.
   const steps = motionSteps(o);
   const playButton = o.playButton;
+  let playListeners = [];
+  const tellPlay = () => playListeners.forEach((f) => { try { f(!!motion); } catch (err) { console.error(err); } });
   function syncPlayButton() {
     if (!playButton) return;
     // The label says what the button does next. The symbol is hidden from screen readers.
@@ -702,8 +705,9 @@ export function createRobotViewer(o) {
     playButton.replaceChildren(icon, document.createTextNode(motion ? ' Stop motion' : ' Play motion'));
     playButton.classList.toggle('is-playing', !!motion);
   }
+  function syncPlay() { syncPlayButton(); tellPlay(); }
   function playStep(i, fromLastStep) {
-    const m = motion, step = steps[i];
+    const m = motion, step = m.steps[i];
     // A move from the last step's pose is the same move every loop; the first move starts from wherever the robot is.
     const known = fromLastStep && m.clean.has(i);
     const checked = !known && blocking();
@@ -717,25 +721,28 @@ export function createRobotViewer(o) {
       },
     });
   }
-  function play() {
-    if (!steps.length || !robot) return;
+  // play() runs the robot's own motion; play(list) runs a list of { values, ms, hold } (Teach mode).
+  function play(list) {
+    const own = Array.isArray(list) ? list.filter((st) => st && st.values) : steps;
+    if (own.length < 2 || !robot) return;
+    if (motion) stopMotion();
     showNote('');
-    motion = { i: 0, holdUntil: null, timer: 0, atStep: false, clean: new Set() };
+    motion = { steps: own.map((st) => ({ values: st.values, ms: st.ms ?? 900, hold: st.hold ?? 600 })), i: 0, holdUntil: null, timer: 0, atStep: false, clean: new Set(), custom: own !== steps };
     playStep(0, false);
-    syncPlayButton();
+    syncPlay();
     requestRender();
   }
   function stopMotion() {
     if (!motion) return;
     clearTimeout(motion.timer);
     motion = null;
-    syncPlayButton();
+    syncPlay();
   }
   function stopAll() { stopTween(); stopMotion(); }
   function stepMotion(now) {
     // With "reduce motion" on, the robot jumps between poses, so it stays longer at each one.
     if (motion.holdUntil === null) {
-      const hold = steps[motion.i].hold;
+      const hold = motion.steps[motion.i].hold;
       motion.holdUntil = now + (reducedMotion() ? Math.max(hold, 1500) : hold);
     }
     if (now < motion.holdUntil) {
@@ -744,7 +751,7 @@ export function createRobotViewer(o) {
       return;
     }
     const fromLastStep = motion.atStep;
-    motion.i = (motion.i + 1) % steps.length;
+    motion.i = (motion.i + 1) % motion.steps.length;
     motion.holdUntil = null;
     motion.atStep = false;
     playStep(motion.i, fromLastStep);
@@ -755,6 +762,109 @@ export function createRobotViewer(o) {
     readyCallbacks.push(() => { syncPlayButton(); playButton.hidden = false; });
   }
   if (o.resetView) o.resetView.addEventListener('click', resetView);
+
+  // ---------- drag a part to move its joint ----------
+  // Press on a part and drag: the joint that moves that part turns (or slides) with the pointer.
+  // Press on the base or on empty space to turn the view as before. A check box can turn this off;
+  // it starts off on touch screens, where one finger usually turns the view.
+  const raycaster = new Raycaster();
+  const ndc = new Vector2();
+  const tmpA = new Vector3(), tmpB = new Vector3(), tmpC = new Vector3();
+  let drag = null;
+  const dragOn = () => !o.dragToggle || o.dragToggle.checked;
+  if (o.dragToggle) o.dragToggle.checked = !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches);
+  function rayFrom(e) {
+    const r = renderer.domElement.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+  }
+  // The movable joint that moves the part under the pointer, or null (base, empty space).
+  function pickPart(e) {
+    if (!robot || !isReady) return null;
+    rayFrom(e);
+    const hit = raycaster.intersectObject(holder, true).find((h) => h.object.isMesh);
+    if (!hit) return null;
+    for (let n = hit.object; n && n !== holder; n = n.parent) {
+      if (!n.isURDFJoint) continue;
+      // via: the joint that moves this part; mult: how much it turns for one unit of the slider joint.
+      if (sliders.has(n.name)) return { name: n.name, via: n.name, mult: 1, mesh: hit.object, point: hit.point };
+      if (n.mimicJoint && sliders.has(n.mimicJoint)) return { name: n.mimicJoint, via: n.name, mult: n.multiplier ?? 1, mesh: hit.object, point: hit.point };
+    }
+    return null;
+  }
+  const toScreen = (v, out) => {
+    const r = renderer.domElement.getBoundingClientRect();
+    tmpC.copy(v).project(camera);
+    return out.set((tmpC.x + 1) / 2 * r.width, (1 - tmpC.y) / 2 * r.height);
+  };
+  const sA = new Vector2(), sB = new Vector2();
+  // How far, in pixels, the grabbed point moves on screen for one radian (or one meter) of the joint.
+  // For a part moved by a mimic joint (a finger joint that follows another), this is per unit of the slider joint.
+  function screenRate(d) {
+    const joint = robot.joints[d.via];
+    const axis = tmpA.copy(joint.axis).transformDirection(joint.matrixWorld);
+    const p = d.mesh.localToWorld(tmpB.copy(d.local));
+    toScreen(p, sA);
+    if (joint.jointType === 'prismatic') {
+      toScreen(p.addScaledVector(axis, 0.01), sB);
+      return sB.sub(sA).multiplyScalar(100 * d.mult);
+    }
+    const pivot = new Vector3().setFromMatrixPosition(joint.matrixWorld);
+    const r = p.clone().sub(pivot);
+    r.addScaledVector(axis, -r.dot(axis)); // part of the lever arm across the axis
+    const t = axis.clone().cross(r);       // way the point moves when the joint turns
+    toScreen(p.addScaledVector(t, 0.01), sB);
+    return sB.sub(sA).multiplyScalar(100 * d.mult);
+  }
+  o.viewport.addEventListener('pointerdown', (e) => {
+    if (drag) { e.stopPropagation(); return; } // a second finger while dragging does nothing
+    if (!dragOn() || e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey || e.target !== renderer.domElement) return;
+    const hit = pickPart(e);
+    if (!hit) return;
+    e.stopPropagation(); // the view does not turn
+    e.preventDefault();
+    stopAll();
+    drag = { ...hit, id: e.pointerId, x: e.clientX, y: e.clientY, local: hit.mesh.worldToLocal(hit.point.clone()) };
+    o.viewport.setPointerCapture(e.pointerId);
+    renderer.domElement.style.cursor = 'grabbing';
+    highlight(drag.name, true);
+  }, true);
+  o.viewport.addEventListener('pointermove', (e) => {
+    if (drag && e.pointerId === drag.id) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      drag.x = e.clientX; drag.y = e.clientY;
+      const rate = screenRate(drag);
+      const len2 = Math.max(rate.lengthSq(), 30 * 30); // stops wild jumps when the move is along the view line
+      const joint = robot.joints[drag.name];
+      setJoint(drag.name, joint.angle + (dx * rate.x + dy * rate.y) / len2);
+      return;
+    }
+    if (e.pointerType === 'mouse' && !e.buttons && dragOn()) hover(e);
+  });
+  const endDrag = (e) => {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    highlight(drag.name, false);
+    drag = null;
+    renderer.domElement.style.cursor = '';
+  };
+  o.viewport.addEventListener('pointerup', endDrag);
+  o.viewport.addEventListener('pointercancel', endDrag);
+  // Show a hand over parts that can be dragged (checked at most 10 times a second).
+  let hoverAt = 0;
+  function hover(e) {
+    const now = performance.now();
+    if (now - hoverAt < 100) return;
+    hoverAt = now;
+    renderer.domElement.style.cursor = pickPart(e) ? 'grab' : '';
+  }
+  // The hint under the view says what a drag does now.
+  const hintLong = o.viewport.querySelector('.hint-long');
+  const hintText = hintLong ? hintLong.textContent : '';
+  function syncDragHint() {
+    if (hintLong) hintLong.textContent = dragOn() && o.dragToggle ? 'Drag a part to move it · Drag empty space to turn · Scroll to zoom' : hintText;
+  }
+  syncDragHint();
+  if (o.dragToggle) o.dragToggle.addEventListener('change', () => { renderer.domElement.style.cursor = ''; syncDragHint(); });
 
   // Named camera views. URDF x points to the robot's front and y to its left;
   // in the 3D scene they are +x and -z (y is up).
@@ -780,6 +890,30 @@ export function createRobotViewer(o) {
     // Play motion: start, stop, and whether it is playing.
     play, stop: stopMotion,
     get playing() { return !!motion; },
+    // f(playing) runs when Play motion starts or stops.
+    onPlayChange: (f) => { playListeners.push(f); },
+    // Joint list for other panels: [{ name, label, group, num, lower, upper, sliding }].
+    joints: () => [...sliders].map(([name, sl], i) => {
+      const info = (o.joints && o.joints[name]) || {};
+      return { name, label: info.label || name, group: info.group || '', num: i + 1, lower: sl.joint.limit.lower, upper: sl.joint.limit.upper, sliding: isSliding(sl.joint) };
+    }),
+    // Move one joint by a small step (keeps the collision check). Returns the new value.
+    nudge: (name, delta) => {
+      const sl = sliders.get(name);
+      if (!sl || !delta) return sl ? sl.joint.angle : 0;
+      stopAll();
+      setJoint(name, sl.joint.angle + delta);
+      return sl.joint.angle;
+    },
+    highlight: (name, on) => { if (robot && sliders.has(name)) highlight(name, on); },
+    presets: () => (o.presets || []).map((p) => ({ id: p.id, label: p.label })),
+    // Go to a preset by id, or to the start pose with 'home'.
+    goToPreset: (id) => {
+      stopMotion();
+      if (id === 'home') { goTo({}); return; }
+      const p = (o.presets || []).find((x) => x.id === id);
+      if (p) goTo(p.values);
+    },
     get collision() { return checker; },
     jointNames: () => [...sliders.keys()],
     // Current pose and start pose, { jointName: value }.

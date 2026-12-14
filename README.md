@@ -60,6 +60,24 @@ Each robot folder in `assets/robots/` has the upstream license and a
   without one, the robot goes through every preset and back to the start pose.
   Moving a slider, picking a pose or pressing Stop ends it. `play=1` after `#`
   in a shared link starts it when the page opens.
+- Drag a part: with "Drag a part of the robot to move its joint" ticked, dragging
+  a part in the 3D view turns (or slides) the joint that moves it, with the
+  collision check on. It is on by default with a mouse and off on touch
+  screens, where one finger turns the view.
+- Teach mode (`assets/js/teach.js`): save poses one by one, then play them back
+  in a loop, the way many real robot arms are taught a job. "Copy link" keeps
+  the taught motion after `#`, as `#teach=3:0.52,7:-1.2~1:0.3~&tspeed=1`: one
+  pose per `~` part (joint number and value, only joints not at the start pose;
+  an empty part is the start pose), `tspeed` 0, 1 or 2 for slow, normal, fast.
+- Game controller (`assets/js/gamepad.js`): a 3D controller, built from simple
+  shapes in three.js, shows which stick, trigger or button moves which joint.
+  The joints are split into groups of up to 6; L1 and R1 change the group.
+  A real controller (PlayStation, Xbox or another) works through the browser
+  Gamepad API, and the 3D controller can be used with a mouse or a finger.
+- Loading: the page asks for the URDF and its meshes in the `<head>`, while the
+  JavaScript downloads, and shows a still picture of the robot until the 3D
+  view is ready. Teach mode and the game controller load only when opened.
+  `vendor/lab-vendor.min.js` holds only the three.js parts the site uses.
 - Embed: add `?embed=1` to a robot page to show only the 3D view, for an
   `<iframe>` on another site ("Embed code" on the page writes it for you).
   `?theme=dark` or `?theme=light` picks the colors.

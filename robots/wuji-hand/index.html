@@ -32,12 +32,34 @@
       } catch (_) { }
     })();
   </script>
+  <!-- Start the robot model download now, while the page code loads. -->
+  <link rel="preload" href="../../assets/robots/wuji_hand/wuji_hand.urdf" as="fetch" crossorigin id="urdfPreload">
+  <script>
+    (function () {
+      var l = document.getElementById('urdfPreload');
+      if (!l || !window.fetch) return;
+      fetch(l.href).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+        var seen = {}, re = /filename="([^"]+\.glb)"/g, m;
+        while ((m = re.exec(t))) {
+          var u = new URL(m[1], l.href).href;
+          if (seen[u]) continue;
+          seen[u] = 1;
+          var p = document.createElement('link');
+          p.rel = 'preload'; p.as = 'fetch'; p.crossOrigin = 'anonymous'; p.href = u;
+          document.head.appendChild(p);
+        }
+      }).catch(function () { });
+    })();
+  </script>
   <link rel="preload" href="../../vendor/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../assets/css/site.css">
   <link rel="stylesheet" href="../../assets/css/robot.css">
   <link rel="modulepreload" href="../../vendor/lab-vendor.min.js">
   <link rel="modulepreload" href="../../assets/js/robot-viewer.js">
+  <link rel="modulepreload" href="../../assets/js/collision.js">
+  <link rel="modulepreload" href="../../assets/js/motion.js">
   <link rel="modulepreload" href="../../assets/js/share.js">
+  <link rel="modulepreload" href="../../assets/js/panels.js">
   <link rel="modulepreload" href="../../assets/js/robot-page.js">
   <script src="../../assets/js/site.js" defer></script>
 </head>
@@ -70,6 +92,7 @@
             <label class="check"><input type="checkbox" id="blockCollisions" checked> Stop before a finger hits the palm or another finger</label>
             <label class="check"><input type="checkbox" id="showNumbers" checked> Show joint numbers on the robot</label>
             <label class="check"><input type="checkbox" id="showFloor"> Show a solid floor</label>
+            <label class="check"><input type="checkbox" id="dragParts"> Drag a part of the robot to move its joint</label>
           </div>
           <div class="opt-row opt-actions">
             <div class="opt-group" id="viewButtons" role="group" aria-label="Camera view">
@@ -84,6 +107,11 @@
               <button type="button" class="button-outline is-small" id="copyLink">Copy link</button>
               <button type="button" class="button-outline is-small" id="showEmbed" aria-expanded="false" aria-controls="embedPanel">Embed code</button>
             </div>
+            <div class="opt-group" role="group" aria-label="Try">
+              <span class="opt-label">Try</span>
+              <button type="button" class="button-outline is-small" id="showTeach" aria-expanded="false" aria-controls="teachPanel">Teach mode</button>
+              <button type="button" class="button-outline is-small" id="showPad" aria-expanded="false" aria-controls="padPanel">Game controller</button>
+            </div>
             <span class="share-status" id="shareStatus" role="status" aria-live="polite"></span>
           </div>
         </div>
@@ -93,6 +121,7 @@
           <button type="button" class="button is-small" id="copyEmbed">Copy code</button>
         </div>
         <div class="card viewer" id="viewport">
+          <img class="viewer-poster" src="../../assets/img/wuji-hand-card.webp" width="800" height="600" alt="" decoding="async">
           <div class="viewer-status" id="status" role="status" aria-live="polite">Loading model…</div>
           <noscript><div class="viewer-status">The 3D view needs JavaScript.</div></noscript>
           <div class="viewer-note" id="viewerNote" role="status" aria-live="polite" hidden></div>
@@ -104,6 +133,8 @@
             </span>
           </div>
         </div>
+        <div class="card tool-panel" id="teachPanel" hidden></div>
+        <div class="card tool-panel" id="padPanel" hidden></div>
       </div>
 
       <section class="card controls" aria-labelledby="joints-title">

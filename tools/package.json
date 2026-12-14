@@ -4,7 +4,7 @@
   "description": "Build tools for the lab site. Not loaded by the site.",
   "type": "module",
   "scripts": {
-    "vendor": "esbuild vendor-entry.js --bundle --minify --format=esm --legal-comments=eof --banner:js=\"$(cat vendor-banner.txt)\" --outfile=../vendor/lab-vendor.min.js",
+    "vendor": "node build-vendor.mjs",
     "meshes": "node convert-meshes.mjs"
   },
   "devDependencies": {
