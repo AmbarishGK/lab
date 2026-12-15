@@ -103,8 +103,7 @@ Each robot folder in `assets/robots/` has the upstream license and a
 ```
 index.html              home: robot cards, grouped by type
 about.html
-robots/so101/           SO-101 page and its script (joint text, presets)
-robots/<name>/          other robot pages: index.html + config.js (joint text, presets, collision settings)
+robots/<name>/          robot pages: index.html + config.js (joint text, presets, collision settings)
 assets/css, assets/js   shared styles, theme toggle, robot viewer, robot-page.js
 assets/robots/<name>/   URDF, GLB meshes, LICENSE.txt, SOURCE.md
 vendor/                 third-party code and font, with licenses
@@ -136,6 +135,8 @@ python3 -m http.server 8000 --directory /tmp/site
    `config.js` (joint text, start pose, presets, collision settings, and an optional `motion`) and the
    text in `index.html`.
 3. Add a card to `index.html` under the right type.
+4. Run `node tools/check-configs.mjs`. It checks that every joint, preset and Play motion step
+   in each `config.js` names something that is really in the robot's URDF.
 
 ## License
 

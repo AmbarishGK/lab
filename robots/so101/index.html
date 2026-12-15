@@ -60,6 +60,7 @@
   <link rel="modulepreload" href="../../assets/js/motion.js">
   <link rel="modulepreload" href="../../assets/js/share.js">
   <link rel="modulepreload" href="../../assets/js/panels.js">
+  <link rel="modulepreload" href="../../assets/js/robot-page.js">
   <script src="../../assets/js/site.js" defer></script>
 </head>
 <body>
@@ -204,7 +205,11 @@
       </section>
     </div>
   </main>
-  <script type="module" src="so101.js"></script>
+  <script type="module">
+    import config from './config.js';
+    import { startRobotPage } from '../../assets/js/robot-page.js';
+    startRobotPage(config);
+  </script>
 
   <footer class="site-footer">
     <p>The robot models on this site are shared under open licenses. Each robot page credits the original project and its license.</p>

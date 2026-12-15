@@ -7,22 +7,40 @@
 // and value. "?embed=1" shows only the 3D view, for an <iframe> on another site.
 // "?theme=dark" or "?theme=light" picks the colors (the page head reads both).
 
+import { prefersLessMotion } from './motion.js';
+
 const $ = (id) => document.getElementById(id);
-const fmt = (x) => String(Math.round(x * 1000) / 1000);
+/** A number with at most 3 decimals, as short as it can be (0.5, not 0.500). */
+export const fmt = (x) => String(Math.round(x * 1000) / 1000);
+
+/**
+ * Writes a pose as "3:0.52,7:-1.2": only the joints that are not at the start pose,
+ * as joint number (J3 is 3) and value. Share links and Teach mode links both use it.
+ */
+export function poseText(values, names, home) {
+  return names
+    .map((name, i) => (Math.abs(values[name] - home[name]) > 5e-4 ? `${i + 1}:${fmt(values[name])}` : null))
+    .filter(Boolean).join(',');
+}
+
+/** Reads "3:0.52,7:-1.2" into { 3: 0.52, 7: -1.2 }. Bad parts are skipped. */
+export function readPoseText(text) {
+  const out = {};
+  for (const part of String(text || '').split(',')) {
+    if (!part) continue;
+    const [i, v] = part.split(':');
+    const n = parseInt(i, 10), x = parseFloat(v);
+    if (Number.isInteger(n) && n > 0 && Number.isFinite(x)) out[n] = x;
+  }
+  return out;
+}
 
 /** Reads the part after "#" into { pose, view, floor, nums, play }. Unknown parts are ignored. */
 export function parseShareHash(hash) {
   const out = {};
   const q = new URLSearchParams(String(hash || '').replace(/^#/, ''));
   const pose = q.get('pose');
-  if (pose) {
-    out.pose = {};
-    for (const part of pose.split(',')) {
-      const [i, v] = part.split(':');
-      const n = parseInt(i, 10), x = parseFloat(v);
-      if (Number.isInteger(n) && n > 0 && Number.isFinite(x)) out.pose[n] = x;
-    }
-  }
+  if (pose) out.pose = readPoseText(pose);
   const view = q.get('view');
   if (view) {
     const v = view.split(',').map(Number);
@@ -36,14 +54,9 @@ export function parseShareHash(hash) {
 
 /** Builds the part after "#" for the viewer's current state. */
 export function shareHash(viewer, { floor, nums } = {}) {
-  const names = viewer.jointNames();
-  const now = viewer.pose(), home = viewer.homePose();
-  const pose = [];
-  names.forEach((name, i) => {
-    if (Math.abs(now[name] - home[name]) > 5e-4) pose.push(`${i + 1}:${fmt(now[name])}`);
-  });
+  const pose = poseText(viewer.pose(), viewer.jointNames(), viewer.homePose());
   const q = [];
-  if (pose.length) q.push(`pose=${pose.join(',')}`);
+  if (pose) q.push(`pose=${pose}`);
   q.push(`view=${viewer.getView().map(fmt).join(',')}`);
   if (floor) q.push('floor=1');
   if (nums === false) q.push('nums=0');
@@ -67,8 +80,7 @@ export function applyShareHash(viewer, hash, { numbersToggle } = {}) {
     viewer.setPose(values);
   }
   if (s.view) viewer.setView(s.view);
-  const lessMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (s.play && viewer.play && !lessMotion) viewer.play();
+  if (s.play && viewer.play && !prefersLessMotion()) viewer.play();
   return s;
 }
 

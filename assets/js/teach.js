@@ -8,19 +8,19 @@
 // pose as joint number (J3 is 3) and value. An empty part is the start pose.
 // Loaded only when the Teach mode panel opens, so it costs nothing on page load.
 
+import { fmt, poseText, readPoseText } from './share.js';
+import { prefersLessMotion } from './motion.js';
+
 const SPEEDS = [
   { label: 'Slow', ms: 1400, hold: 700 },
   { label: 'Normal', ms: 900, hold: 450 },
   { label: 'Fast', ms: 500, hold: 200 },
 ];
 export const MAX_POSES = 24;
-const fmt = (x) => String(Math.round(x * 1000) / 1000);
 
 /** Builds the "teach" text for a list of poses ({ jointName: value }). */
 export function encodeTeach(poses, names, home) {
-  return poses.map((p) => names
-    .map((name, i) => (Math.abs(p[name] - home[name]) > 5e-4 ? `${i + 1}:${fmt(p[name])}` : null))
-    .filter(Boolean).join(',')).join('~');
+  return poses.map((p) => poseText(p, names, home)).join('~');
 }
 
 /** Reads the "teach" text back into full poses. Bad parts are skipped. */
@@ -28,12 +28,7 @@ export function decodeTeach(text, names, home) {
   if (typeof text !== 'string' || !text) return [];
   return text.split('~').slice(0, MAX_POSES).map((part) => {
     const pose = { ...home };
-    for (const item of part.split(',')) {
-      if (!item) continue;
-      const [i, v] = item.split(':');
-      const n = parseInt(i, 10), x = parseFloat(v);
-      if (Number.isInteger(n) && names[n - 1] && Number.isFinite(x)) pose[names[n - 1]] = x;
-    }
+    for (const [n, x] of Object.entries(readPoseText(part))) if (names[n - 1]) pose[names[n - 1]] = x;
     return pose;
   });
 }
@@ -141,8 +136,7 @@ export function openTeach(viewer, panel, start = null) {
   [...speedS.querySelectorAll('option')].forEach((op, i) => { if (i === speed) op.setAttribute('selected', ''); else op.removeAttribute('selected'); });
   render();
   sayCount();
-  const lessMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (start && poses.length >= 2 && !lessMotion) play();
+  if (start && poses.length >= 2 && !prefersLessMotion()) play();
 
   panel.teach = { addPose, play, get count() { return poses.length; } };
   return panel.teach;
