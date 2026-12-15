@@ -1,0 +1,368 @@
+<?xml version="1.0"?>
+<!-- Made by lab/tools/urdf_to_web.py from unitree_ros/robots/r1d_description/r1d.urdf. -->
+<robot name="r1d">
+  <link name="base_link">
+    <visual><geometry><mesh filename="meshes/base_link.glb"/></geometry></visual>
+  </link>
+  <link name="Left_Wheel_link">
+    <visual><geometry><mesh filename="meshes/Left_Wheel_link.glb"/></geometry></visual>
+  </link>
+  <link name="Right_Wheel_link">
+    <visual><geometry><mesh filename="meshes/Right_Wheel_link.glb"/></geometry></visual>
+  </link>
+  <link name="lift_mount_link">
+    <visual><geometry><mesh filename="meshes/lift_mount_link.glb"/></geometry></visual>
+  </link>
+  <link name="lift_stage1_link">
+    <visual><geometry><mesh filename="meshes/lift_stage1_link.glb"/></geometry></visual>
+  </link>
+  <link name="lift_stage2_link">
+    <visual><geometry><mesh filename="meshes/lift_stage2_link.glb"/></geometry></visual>
+  </link>
+  <link name="front_left_caster_Yaw_link">
+    <visual><geometry><mesh filename="meshes/front_left_caster_Yaw_link.glb"/></geometry></visual>
+  </link>
+  <link name="front_left_caster_Roll_link">
+    <visual><geometry><mesh filename="meshes/front_left_caster_Roll_link.glb"/></geometry></visual>
+  </link>
+  <link name="front_right_caster_Yaw_link">
+    <visual><geometry><mesh filename="meshes/front_right_caster_Yaw_link.glb"/></geometry></visual>
+  </link>
+  <link name="front_right_caster_Roll_link">
+    <visual><geometry><mesh filename="meshes/front_right_caster_Roll_link.glb"/></geometry></visual>
+  </link>
+  <link name="rear_left_caster_Yaw_link">
+    <visual><geometry><mesh filename="meshes/rear_left_caster_Yaw_link.glb"/></geometry></visual>
+  </link>
+  <link name="rear_left_caster_Roll_link">
+    <visual><geometry><mesh filename="meshes/rear_left_caster_Roll_link.glb"/></geometry></visual>
+  </link>
+  <link name="rear_right_caster_Yaw_link">
+    <visual><geometry><mesh filename="meshes/rear_right_caster_Yaw_link.glb"/></geometry></visual>
+  </link>
+  <link name="rear_right_caster_Roll_link">
+    <visual><geometry><mesh filename="meshes/rear_right_caster_Roll_link.glb"/></geometry></visual>
+  </link>
+  <link name="pelvis_link">
+    <visual><geometry><mesh filename="meshes/pelvis_link.glb"/></geometry></visual>
+  </link>
+  <link name="waist_yaw_link">
+    <visual><geometry><mesh filename="meshes/waist_yaw_link.glb"/></geometry></visual>
+  </link>
+  <link name="left_shoulder_pitch_Link">
+    <visual><geometry><mesh filename="meshes/left_shoulder_pitch_Link.glb"/></geometry></visual>
+  </link>
+  <link name="left_shoulder_roll_link">
+    <visual><geometry><mesh filename="meshes/left_shoulder_roll_link.glb"/></geometry></visual>
+  </link>
+  <link name="left_shoulder_yaw_link">
+    <visual><geometry><mesh filename="meshes/left_shoulder_yaw_link.glb"/></geometry></visual>
+  </link>
+  <link name="left_elbow_link">
+    <visual><geometry><mesh filename="meshes/left_elbow_link.glb"/></geometry></visual>
+  </link>
+  <link name="left_wrist_roll_link">
+    <visual><geometry><mesh filename="meshes/left_wrist_roll_link.glb"/></geometry></visual>
+  </link>
+  <link name="left_wrist_pitch_link">
+    <visual><geometry><mesh filename="meshes/left_wrist_pitch_link.glb"/></geometry></visual>
+  </link>
+  <link name="left_wrist_yaw_link">
+    <visual><geometry><mesh filename="meshes/left_wrist_yaw_link.glb"/></geometry></visual>
+  </link>
+  <link name="left_dex1_base_link">
+    <visual><geometry><mesh filename="meshes/left_dex1_base_link.glb"/></geometry></visual>
+  </link>
+  <link name="left_dex1_finger_link_1">
+    <visual><geometry><mesh filename="meshes/left_dex1_finger_link_1.glb"/></geometry></visual>
+  </link>
+  <link name="left_dex1_finger_link_2">
+    <visual><geometry><mesh filename="meshes/left_dex1_finger_link_2.glb"/></geometry></visual>
+  </link>
+  <link name="left_dex1_camera_link">
+    <visual><geometry><mesh filename="meshes/left_dex1_camera_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_shoulder_pitch_Link">
+    <visual><geometry><mesh filename="meshes/right_shoulder_pitch_Link.glb"/></geometry></visual>
+  </link>
+  <link name="right_shoulder_roll_link">
+    <visual><geometry><mesh filename="meshes/right_shoulder_roll_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_shoulder_yaw_link">
+    <visual><geometry><mesh filename="meshes/right_shoulder_yaw_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_elbow_link">
+    <visual><geometry><mesh filename="meshes/right_elbow_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_wrist_roll_link">
+    <visual><geometry><mesh filename="meshes/right_wrist_roll_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_wrist_pitch_link">
+    <visual><geometry><mesh filename="meshes/right_wrist_pitch_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_wrist_yaw_link">
+    <visual><geometry><mesh filename="meshes/right_wrist_yaw_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_dex1_base_link">
+    <visual><geometry><mesh filename="meshes/right_dex1_base_link.glb"/></geometry></visual>
+  </link>
+  <link name="right_dex1_finger_link_1">
+    <visual><geometry><mesh filename="meshes/right_dex1_finger_link_1.glb"/></geometry></visual>
+  </link>
+  <link name="right_dex1_finger_link_2">
+    <visual><geometry><mesh filename="meshes/right_dex1_finger_link_2.glb"/></geometry></visual>
+  </link>
+  <link name="right_dex1_camera_link">
+    <visual><geometry><mesh filename="meshes/right_dex1_camera_link.glb"/></geometry></visual>
+  </link>
+  <link name="head_pitch_Link">
+    <visual><geometry><mesh filename="meshes/head_pitch_Link.glb"/></geometry></visual>
+  </link>
+  <link name="head_yaw_Link">
+    <visual><geometry><mesh filename="meshes/head_yaw_Link.glb"/></geometry></visual>
+  </link>
+  <joint name="Left_Wheel_joint" type="fixed">
+    <origin xyz="-0.037284 0.1968 -0.0925" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="Left_Wheel_link"/>
+  </joint>
+  <joint name="Right_Wheel_joint" type="fixed">
+    <origin xyz="-0.037284 -0.1968 -0.0925" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="Right_Wheel_link"/>
+  </joint>
+  <joint name="lift_mount_joint" type="fixed">
+    <origin xyz="-0.13328 0 0.3288" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="lift_mount_link"/>
+  </joint>
+  <joint name="lift_stage1_joint" type="prismatic">
+    <origin xyz="0.0523 0 0.0427" rpy="0 0 0"/>
+    <parent link="lift_mount_link"/>
+    <child link="lift_stage1_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="0.425" effort="0" velocity="0"/>
+  </joint>
+  <joint name="lift_stage2_joint" type="prismatic">
+    <origin xyz="0.1402 0 -0.2115" rpy="0 0 0"/>
+    <parent link="lift_stage1_link"/>
+    <child link="lift_stage2_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="0.425" effort="0" velocity="0"/>
+    <mimic joint="lift_stage1_joint" multiplier="1" offset="0"/>
+  </joint>
+  <joint name="front_left_caster_Yaw_joint" type="fixed">
+    <origin xyz="0.17272 0.13024 -0.0847" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="front_left_caster_Yaw_link"/>
+  </joint>
+  <joint name="front_left_caster_Roll_joint" type="fixed">
+    <origin xyz="0 0.013758 -0.0378" rpy="0 0 0"/>
+    <parent link="front_left_caster_Yaw_link"/>
+    <child link="front_left_caster_Roll_link"/>
+  </joint>
+  <joint name="front_right_caster_Yaw_joint" type="fixed">
+    <origin xyz="0.17272 -0.13024 -0.0847" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="front_right_caster_Yaw_link"/>
+  </joint>
+  <joint name="front_right_caster_Roll_joint" type="fixed">
+    <origin xyz="0 -0.013758 -0.0378" rpy="0 0 0"/>
+    <parent link="front_right_caster_Yaw_link"/>
+    <child link="front_right_caster_Roll_link"/>
+  </joint>
+  <joint name="rear_left_caster_Yaw_joint" type="fixed">
+    <origin xyz="-0.24953 0.1495 -0.0847" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="rear_left_caster_Yaw_link"/>
+  </joint>
+  <joint name="rear_left_caster_Roll_joint" type="fixed">
+    <origin xyz="-0.013758 0 -0.0378" rpy="0 0 0"/>
+    <parent link="rear_left_caster_Yaw_link"/>
+    <child link="rear_left_caster_Roll_link"/>
+  </joint>
+  <joint name="rear_right_caster_Yaw_joint" type="fixed">
+    <origin xyz="-0.24953 -0.1495 -0.0847" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="rear_right_caster_Yaw_link"/>
+  </joint>
+  <joint name="rear_right_caster_Roll_joint" type="fixed">
+    <origin xyz="-0.013758 0 -0.0378" rpy="0 0 0"/>
+    <parent link="rear_right_caster_Yaw_link"/>
+    <child link="rear_right_caster_Roll_link"/>
+  </joint>
+  <joint name="upper_body_mount_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="lift_stage2_link"/>
+    <child link="pelvis_link"/>
+  </joint>
+  <joint name="waist_yaw_joint" type="revolute">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="pelvis_link"/>
+    <child link="waist_yaw_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.618" upper="2.618" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_shoulder_pitch_joint" type="revolute">
+    <origin xyz="0 0.085688 0.19749" rpy="0.26187 0 0"/>
+    <parent link="waist_yaw_link"/>
+    <child link="left_shoulder_pitch_Link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.1416" upper="2.0944" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_shoulder_roll_joint" type="revolute">
+    <origin xyz="0.03445 0.047132 -0.025693" rpy="-0.26187 0 0"/>
+    <parent link="left_shoulder_pitch_Link"/>
+    <child link="left_shoulder_roll_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.22689" upper="2.4784" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_shoulder_yaw_joint" type="revolute">
+    <origin xyz="-0.03445 0.0043 -0.10835" rpy="0 0 0"/>
+    <parent link="left_shoulder_roll_link"/>
+    <child link="left_shoulder_yaw_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.9199" upper="1.9199" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_elbow_joint" type="revolute">
+    <origin xyz="0.016191 0.026461 -0.082858" rpy="0 0 0"/>
+    <parent link="left_shoulder_yaw_link"/>
+    <child link="left_elbow_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.97564" upper="2.1852" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_wrist_roll_joint" type="revolute">
+    <origin xyz="0.11218 -0.03002 -0.011702" rpy="0 0 0"/>
+    <parent link="left_elbow_link"/>
+    <child link="left_wrist_roll_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.9199" upper="1.9199" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_wrist_pitch_joint" type="revolute">
+    <origin xyz="0.1057 -0.028757 -0.003749" rpy="0 0 0"/>
+    <parent link="left_wrist_roll_link"/>
+    <child link="left_wrist_pitch_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.5236" upper="0.5236" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_wrist_yaw_joint" type="revolute">
+    <origin xyz="0.009848 0.031494 -0.017245" rpy="0 0 0"/>
+    <parent link="left_wrist_pitch_link"/>
+    <child link="left_wrist_yaw_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.5708" upper="1.5708" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_dex1_base_joint" type="fixed">
+    <origin xyz="0.0485 -0.003 0.02" rpy="0 0 0"/>
+    <parent link="left_wrist_yaw_link"/>
+    <child link="left_dex1_base_link"/>
+  </joint>
+  <joint name="left_dex1_finger_joint_1" type="prismatic">
+    <origin xyz="0.0633 0.024916 0.010658" rpy="0 0 0"/>
+    <parent link="left_dex1_base_link"/>
+    <child link="left_dex1_finger_link_1"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="0" upper="0.041" effort="0" velocity="0"/>
+  </joint>
+  <joint name="left_dex1_finger_joint_2" type="prismatic">
+    <origin xyz="0.0633 -0.024916 -0.010658" rpy="0 0 0"/>
+    <parent link="left_dex1_base_link"/>
+    <child link="left_dex1_finger_link_2"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="0.041" effort="0" velocity="0"/>
+    <mimic joint="left_dex1_finger_joint_1" multiplier="1" offset="0"/>
+  </joint>
+  <joint name="left_dex1_camera_joint" type="fixed">
+    <origin xyz="0.068743 0 0.047476" rpy="1.5708 0.5236 0"/>
+    <parent link="left_dex1_base_link"/>
+    <child link="left_dex1_camera_link"/>
+  </joint>
+  <joint name="right_shoulder_pitch_joint" type="revolute">
+    <origin xyz="0 -0.085688 0.19749" rpy="-0.26187 0 0"/>
+    <parent link="waist_yaw_link"/>
+    <child link="right_shoulder_pitch_Link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.1416" upper="2.0944" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_shoulder_roll_joint" type="revolute">
+    <origin xyz="0.03445 -0.047132 -0.025693" rpy="0.26187 0 0"/>
+    <parent link="right_shoulder_pitch_Link"/>
+    <child link="right_shoulder_roll_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-2.47849" upper="0.2268" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_shoulder_yaw_joint" type="revolute">
+    <origin xyz="-0.03445 -0.0043 -0.10835" rpy="0 0 0"/>
+    <parent link="right_shoulder_roll_link"/>
+    <child link="right_shoulder_yaw_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.9199" upper="1.9199" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_elbow_joint" type="revolute">
+    <origin xyz="0.016191 -0.026461 -0.082858" rpy="0 0 0"/>
+    <parent link="right_shoulder_yaw_link"/>
+    <child link="right_elbow_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.97564" upper="2.1852" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_wrist_roll_joint" type="revolute">
+    <origin xyz="0.11218 0.03002 -0.011702" rpy="0 0 0"/>
+    <parent link="right_elbow_link"/>
+    <child link="right_wrist_roll_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.9199" upper="1.9199" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_wrist_pitch_joint" type="revolute">
+    <origin xyz="0.1057 0.028757 -0.003749" rpy="0 0 0"/>
+    <parent link="right_wrist_roll_link"/>
+    <child link="right_wrist_pitch_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.5236" upper="0.5326" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_wrist_yaw_joint" type="revolute">
+    <origin xyz="0.009848 -0.031494 -0.017245" rpy="0 0 0"/>
+    <parent link="right_wrist_pitch_link"/>
+    <child link="right_wrist_yaw_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.5708" upper="1.5708" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_dex1_base_joint" type="fixed">
+    <origin xyz="0.0485 0.003 0.02" rpy="0 0 0"/>
+    <parent link="right_wrist_yaw_link"/>
+    <child link="right_dex1_base_link"/>
+  </joint>
+  <joint name="right_dex1_finger_joint_1" type="prismatic">
+    <origin xyz="0.0633 0.024916 0.010658" rpy="0 0 0"/>
+    <parent link="right_dex1_base_link"/>
+    <child link="right_dex1_finger_link_1"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="0" upper="0.041" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_dex1_finger_joint_2" type="prismatic">
+    <origin xyz="0.0633 -0.024916 -0.010658" rpy="0 0 0"/>
+    <parent link="right_dex1_base_link"/>
+    <child link="right_dex1_finger_link_2"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="0.041" effort="0" velocity="0"/>
+    <mimic joint="right_dex1_finger_joint_1" multiplier="1" offset="0"/>
+  </joint>
+  <joint name="right_dex1_camera_joint" type="fixed">
+    <origin xyz="0.068743 0 0.047476" rpy="1.5708 0.5236 0"/>
+    <parent link="right_dex1_base_link"/>
+    <child link="right_dex1_camera_link"/>
+  </joint>
+  <joint name="head_pitch_joint" type="revolute">
+    <origin xyz="-0.006 0.03155 0.255" rpy="0 0 0"/>
+    <parent link="waist_yaw_link"/>
+    <child link="head_pitch_Link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.62832" upper="0.62832" effort="0" velocity="0"/>
+  </joint>
+  <joint name="head_yaw_joint" type="revolute">
+    <origin xyz="0.001013 -0.03155 0.1165" rpy="0 0 0"/>
+    <parent link="head_pitch_Link"/>
+    <child link="head_yaw_Link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.0071" upper="2.0071" effort="0" velocity="0"/>
+  </joint>
+</robot>

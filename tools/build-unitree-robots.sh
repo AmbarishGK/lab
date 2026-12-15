@@ -37,6 +37,34 @@ if want h2_plus; then
     --source "unitree_ros/robots/h2_plus/H2_Plus.urdf"
   squeeze h2_plus 0.001
 fi
+# R1 and R1 Air come as URDF with .stl meshes only. Each ankle is driven by two rods. The rods are
+# left out (in this model they cannot follow the foot), and the red and blue parts that mark the two
+# ankle motors are shown dark gray like the rest of the leg.
+r1() {
+  name=$1; urdf=$2
+  want "$name" || return 0
+  start "$name"
+  python3 "$HERE/urdf_to_web.py" "$SRC/$urdf" "$ROBOTS/$name" "$name" --source "unitree_ros/$urdf" \
+    --drop-link left_ankle_A_rod_link left_ankle_B_rod_link right_ankle_A_rod_link right_ankle_B_rod_link \
+    --recolor "1 0 0 1=0.4 0.4 0.4 1" "0 0 1 1=0.4 0.4 0.4 1"
+  squeeze "$name" 0.001
+}
+r1 r1 robots/r1_description/R1.urdf
+r1 r1_air robots/r1_air_description/R1_AIR.urdf
+# R1-D (two arms on a lifting column and a wheeled base). The base stays still, so its wheels and
+# casters are fixed. The second finger of each gripper copies the first. The light purple of the
+# CAD export is shown light gray.
+if want r1d; then
+  start r1d
+  python3 "$HERE/urdf_to_web.py" "$SRC/robots/r1d_description/r1d.urdf" "$ROBOTS/r1d" r1d \
+    --source "unitree_ros/robots/r1d_description/r1d.urdf" \
+    --fix-joint Left_Wheel_joint Right_Wheel_joint front_left_caster_Yaw_joint front_left_caster_Roll_joint \
+      front_right_caster_Yaw_joint front_right_caster_Roll_joint rear_left_caster_Yaw_joint rear_left_caster_Roll_joint \
+      rear_right_caster_Yaw_joint rear_right_caster_Roll_joint \
+    --mimic left_dex1_finger_joint_2=left_dex1_finger_joint_1 right_dex1_finger_joint_2=right_dex1_finger_joint_1 \
+    --recolor "0.7922 0.8196 0.9333 1=0.86 0.86 0.87 1"
+  squeeze r1d 0.002
+fi
 # Hands: Dex3-1, Dex5-1 and the Inspire RH56DFQ hand (from the G1 folder), right hands.
 # Each gets a fixed mount turn so the fingers point up and the palm faces the camera.
 hand() {
