@@ -123,10 +123,16 @@ export function createCollisionChecker(robot, opt = {}) {
     }
   }
 
+  // Each pair keeps the last pose of B in A's frame and the answer for it. Moving one
+  // joint leaves most pairs where they were, so their answer is reused (a big win on
+  // robots with many links, like a humanoid with two hands).
   const pairs = [];
   for (let i = 0; i < links.length; i++) {
     for (let k = i + 1; k < links.length; k++) {
-      if (!skip.has(pairKey(links[i].name, links[k].name))) pairs.push([links[i], links[k]]);
+      if (skip.has(pairKey(links[i].name, links[k].name))) continue;
+      // Test the smaller set of voxels against the larger one.
+      const [A, B] = links[k].pts.length > links[i].pts.length ? [links[k], links[i]] : [links[i], links[k]];
+      pairs.push({ A, B, names: [links[i].name, links[k].name], last: new Float64Array(16).fill(NaN), hit: false });
     }
   }
 
@@ -148,13 +154,21 @@ export function createCollisionChecker(robot, opt = {}) {
       lo[2] <= A.max.z + pad && hi[2] >= A.min.z - pad;
   }
 
-  function touches(A, B) {
-    // Move B's voxels into A's frame and look them up in A's cells.
-    // Test the smaller set against the larger one.
-    if (B.pts.length > A.pts.length) [A, B] = [B, A];
+  function touches(pair) {
+    const { A, B, last } = pair;
     rel.multiplyMatrices(A.fromRoot, B.toRoot);
-    if (!boxesOverlap(A, B, rel)) return false;
     const e = rel.elements;
+    let same = true;
+    for (let n = 0; n < 16; n++) if (e[n] !== last[n]) { same = false; break; }
+    if (same) return pair.hit;
+    last.set(e);
+    pair.hit = touchesAt(A, B, e);
+    return pair.hit;
+  }
+
+  // Move B's voxels into A's frame (by rel, whose elements are e) and look them up in A's cells.
+  function touchesAt(A, B, e) {
+    if (!boxesOverlap(A, B, rel)) return false;
     const P = B.pts;
     for (let i = 0; i < P.length; i += 3) {
       const x = P[i], y = P[i + 1], z = P[i + 2];
@@ -191,9 +205,9 @@ export function createCollisionChecker(robot, opt = {}) {
       L.fromRoot.copy(L.toRoot).invert();
     }
     const out = { pairs: [], floor: [] };
-    for (const [A, B] of pairs) {
-      if (touches(A, B)) {
-        out.pairs.push([A.name, B.name]);
+    for (const pair of pairs) {
+      if (touches(pair)) {
+        out.pairs.push([...pair.names]);
         if (stopAtFirst) return out;
       }
     }
@@ -213,6 +227,6 @@ export function createCollisionChecker(robot, opt = {}) {
     collides: () => { const r = check({ stopAtFirst: true }); return r.pairs.length > 0 || r.floor.length > 0; },
     linkNames: () => links.map((l) => l.name),
     stats: () => links.map((l) => ({ name: l.name, voxels: l.pts.length / 3 })),
-    checkedPairs: () => pairs.map(([A, B]) => [A.name, B.name]),
+    checkedPairs: () => pairs.map((pair) => [...pair.names]),
   };
 }

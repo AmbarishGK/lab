@@ -69,7 +69,13 @@ Each robot folder in `assets/robots/` has the upstream license and a
 - Self-collision: `assets/js/collision.js` samples each link's mesh surface into
   small cubes (2 to 5 mm) when the model loads. A slider move that would make two
   links touch, or push the robot into the floor, stops just before that point.
-  A preset whose straight path would hit goes through the start pose instead.
+  A preset whose straight path would hit goes back to the start pose first.
+  The way back is checked too: if the straight way hits, joints go home one at a
+  time, the last moved first. Each link pair keeps its last answer, so a check
+  after moving one joint only tests the pairs that moved.
+- Reset always reaches the start pose, which is known to be clear. If no clear
+  way back is found within 150 ms (for example after clicking a slider track
+  sent an arm through the table), it moves straight back without the check.
 - Legged robots and hands have a fixed base: the body, pelvis or palm is held
   still, so moving a joint never makes the robot fall.
 - Share links: "Copy link" on a robot page gives a link that keeps the pose,

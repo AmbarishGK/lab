@@ -454,12 +454,16 @@ export function createRobotViewer(o) {
     s.input.setAttribute('aria-valuetext', isSliding(s.joint) ? `${(v * 1000).toFixed(1)} millimeters` : `${(v * DEG).toFixed(1)} degrees`);
   }
 
+  // Order in which joints were last moved by hand, so Reset can undo the latest first.
+  const lastMoved = new Map();
+  let moveCount = 0;
   function setJoint(name, rad) {
     const s = sliders.get(name);
     if (!s) return;
     const lo = s.joint.limit.lower, hi = s.joint.limit.upper;
     let v = Math.min(hi, Math.max(lo, rad));
     const prev = s.joint.angle;
+    if (v !== prev) lastMoved.set(name, ++moveCount);
     robot.setJointValue(name, v);
     if (blocking() && v !== prev && checker.collides()) {
       // Was the robot already touching before this move? Then do not trap it there.
@@ -653,11 +657,62 @@ export function createRobotViewer(o) {
     for (const name of sliders.keys()) robot.setJointValue(name, a[name]);
     return free;
   }
+  // A way back to the start pose that stays clear, as a list of poses (the first is
+  // `from`, the last is `home`), or null if none was found. Tries the straight move
+  // first. If that hits, it brings joints home one at a time, last moved first (like
+  // undoing your slider moves), and tries the rest together again after every step.
+  // Only joints away from home are tried. The straight way is always checked in full;
+  // the joint by joint search gives up after `ms` milliseconds so a big robot never
+  // freezes the page. Leaves the robot at `from`.
+  function wayHome(from, home, ms = 150) {
+    let deadline = Infinity;
+    const late = () => performance.now() > deadline;
+    const clear = (pose) => {
+      for (const name of sliders.keys()) robot.setJointValue(name, pose[name]);
+      return !checker.collides();
+    };
+    // Same as pathFree, but looks at the end pose first and stops when time is up.
+    const free = (a, b, steps = 12) => {
+      if (!clear(b)) return false;
+      for (let i = 1; i < steps; i++) {
+        if (late()) return false;
+        const t = i / steps, p = {};
+        for (const name of sliders.keys()) p[name] = a[name] + (b[name] - a[name]) * t;
+        if (!clear(p)) return false;
+      }
+      return true;
+    };
+    const way = [from];
+    let cur = from, found = false;
+    const away = () => [...sliders.keys()].filter((n) => Math.abs(cur[n] - home[n]) > 1e-9)
+      .sort((x, y) => (lastMoved.get(y) || 0) - (lastMoved.get(x) || 0));
+    for (let left = away(); !late(); left = away()) {
+      if (!left.length || free(cur, home)) { found = true; break; }
+      if (deadline === Infinity) deadline = performance.now() + ms;
+      let moved = false;
+      for (const name of left) {
+        if (late()) break;
+        const next = { ...cur, [name]: home[name] };
+        if (free(cur, next)) { way.push(next); cur = next; moved = true; break; }
+      }
+      if (!moved) break;
+    }
+    for (const name of sliders.keys()) robot.setJointValue(name, from[name]);
+    if (!found) return null;
+    way.push(home);
+    return way;
+  }
+  // Turn a list of poses into tween legs [[a, b], [b, c], ...].
+  const legsOf = (way) => way.slice(1).map((b, i) => [way[i], b]);
+
   // opts.check: check for collisions on the way (default true).
   // opts.detour: may go through the start pose when the straight way would hit (default true).
   // opts.onEnd(ok): called when the move ends, ok is false if a collision stopped it.
+  // opts.always: if no clear way is found, move straight there without the check
+  // (only for a pose that is known to be clear, like the start pose).
   function goTo(values, ms = 700, opts = {}) {
-    const { check = true, detour = true, onEnd = null } = opts;
+    const { detour = true, onEnd = null, always = false } = opts;
+    let { check = true } = opts;
     const from = {}, to = {}, home = {};
     for (const [name, s] of sliders) {
       const lo = s.joint.limit.lower, hi = s.joint.limit.upper;
@@ -671,14 +726,35 @@ export function createRobotViewer(o) {
       return;
     }
     // If the straight move would make the robot hit itself (for example a finger
-    // passing through the thumb), go through the start pose instead when that way is clear.
+    // passing through the thumb), go back through the start pose instead when that way is clear.
     let legs = [[from, to]];
-    if (check && detour && blocking() && !checker.collides() && !pathFree(from, to) && pathFree(from, home) && pathFree(home, to)) {
-      legs = [[from, home], [home, to]];
+    const toStart = Object.keys(to).every((n) => to[n] === home[n]);
+    if (check && detour && blocking() && !checker.collides() && (toStart || !pathFree(from, to))) {
+      // wayHome tries the straight way first, so going to the start pose needs no extra check.
+      const toHome = wayHome(from, home);
+      if (toHome && (toStart || pathFree(home, to))) {
+        legs = [...legsOf(toHome), [home, to]].filter(([a, b]) => Object.keys(a).some((n) => Math.abs(a[n] - b[n]) > 1e-9));
+        if (!legs.length) legs = [[from, to]];
+      } else if (always) {
+        check = false;
+      }
     }
     for (const name of sliders.keys()) robot.setJointValue(name, from[name]);
-    tween = { legs, leg: 0, ms: legs.length > 1 ? Math.round(ms * 0.8) : ms, start: null, check, onEnd };
+    // Keep the whole move about as long as one straight move, however many legs it has.
+    const legMs = legs.length > 1 ? Math.max(160, Math.round(ms * 1.4 / legs.length)) : ms;
+    tween = { legs, leg: 0, ms: legMs, start: null, check, onEnd };
     requestRender();
+  }
+  // Reset: back to the start pose (o.home, or all joints at 0), always.
+  // The start pose is clear, so Reset never stops part way: if no clear way back
+  // was found, it moves straight there without the collision check.
+  function resetPose() {
+    stopMotion();
+    stopTween();
+    if (!robot) return;
+    // The way was checked in steps, so a tiny touch between two steps can still stop
+    // the move. Then finish it without the check.
+    goTo({}, 700, { always: true, onEnd: (ok) => { if (!ok) { showNote(''); goTo({}, 300, { check: false }); } } });
   }
   function buildPresets() {
     if (!o.presetBar) return;
@@ -693,8 +769,7 @@ export function createRobotViewer(o) {
       o.presetBar.appendChild(b);
     }
   }
-  // Reset: back to the start pose (o.home, or all joints at 0).
-  if (o.resetButton) o.resetButton.addEventListener('click', () => { stopMotion(); goTo({}); });
+  if (o.resetButton) o.resetButton.addEventListener('click', resetPose);
 
   // ---------- Play motion ----------
   // The robot moves through its poses in a loop until you press Stop, move a slider,
@@ -936,7 +1011,7 @@ export function createRobotViewer(o) {
     // Go to a preset by id, or to the start pose with 'home'.
     goToPreset: (id) => {
       stopMotion();
-      if (id === 'home') { goTo({}); return; }
+      if (id === 'home') { resetPose(); return; }
       const p = (o.presets || []).find((x) => x.id === id);
       if (p) goTo(p.values);
     },
