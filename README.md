@@ -1,7 +1,7 @@
 # lab
 
 Real robot models you can explore in the browser: arms, robot dogs,
-humanoids and hands.
+humanoids, two legged walkers and hands.
 Live at https://ambarishgk.me/lab/
 
 Open a robot, turn it around, and move each joint with a slider. The models
@@ -21,6 +21,12 @@ offline. Code: [Agentic-Robotics/perception](https://github.com/AmbarishGK/Agent
 | --- | --- | --- | --- | --- |
 | SO-101 robot arm | Arm | `robots/so101/` | [TheRobotStudio/SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100) | Apache-2.0 |
 | Franka Panda | Arm | `robots/panda/` | [MuJoCo Menagerie `franka_emika_panda`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/franka_emika_panda) | Apache-2.0 |
+| I2RT YAM | Arm | `robots/yam/` | [MuJoCo Menagerie `i2rt_yam`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/i2rt_yam) | MIT |
+| UFACTORY xArm7 | Arm | `robots/xarm7/` | [MuJoCo Menagerie `ufactory_xarm7`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/ufactory_xarm7) | BSD-3-Clause |
+| Trossen WidowX 250 S | Arm | `robots/wx250s/` | [MuJoCo Menagerie `trossen_wx250s`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/trossen_wx250s) | BSD-3-Clause |
+| AgileX PiPER | Arm | `robots/piper/` | [MuJoCo Menagerie `agilex_piper`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/agilex_piper) | MIT |
+| KUKA LBR iiwa 14 | Arm | `robots/iiwa14/` | [MuJoCo Menagerie `kuka_iiwa_14`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/kuka_iiwa_14) | BSD-3-Clause |
+| Universal Robots UR5e | Arm | `robots/ur5e/` | [MuJoCo Menagerie `universal_robots_ur5e`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur5e) | BSD-3-Clause |
 | Unitree Go2 | Quadruped | `robots/go2/` | [MuJoCo Menagerie `unitree_go2`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_go2) | BSD-3-Clause |
 | Unitree A2 | Quadruped | `robots/a2/` | [unitree_ros `robots/a2_description`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/a2_description) | BSD-3-Clause |
 | Unitree G1 (29 joints) | Humanoid | `robots/g1/` | [MuJoCo Menagerie `unitree_g1`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_g1) | BSD-3-Clause |
@@ -29,6 +35,9 @@ offline. Code: [Agentic-Robotics/perception](https://github.com/AmbarishGK/Agent
 | Unitree R1 | Humanoid | `robots/r1/` | [unitree_ros `robots/r1_description`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/r1_description) | BSD-3-Clause |
 | Unitree R1 Air | Humanoid | `robots/r1-air/` | [unitree_ros `robots/r1_air_description`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/r1_air_description) | BSD-3-Clause |
 | Unitree R1-D (two arms on a wheeled base) | Humanoid | `robots/r1-d/` | [unitree_ros `robots/r1d_description`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/r1d_description) | BSD-3-Clause |
+| Unitree H1 | Humanoid | `robots/h1/` | [MuJoCo Menagerie `unitree_h1`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_h1) | BSD-3-Clause |
+| Booster T1 | Humanoid | `robots/booster-t1/` | [MuJoCo Menagerie `booster_t1`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/booster_t1) | Apache-2.0 |
+| ROBOTIS OP3 | Humanoid | `robots/op3/` | [MuJoCo Menagerie `robotis_op3`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/robotis_op3) | Apache-2.0 |
 | LEAP Hand (right) | Hand | `robots/leap-hand/` | [MuJoCo Menagerie `leap_hand`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/leap_hand) | MIT |
 | Allegro Hand v3 (right) | Hand | `robots/allegro-hand/` | [MuJoCo Menagerie `wonik_allegro`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/wonik_allegro) | BSD-2-Clause |
 | Shadow Dexterous Hand E3M5 (right) | Hand | `robots/shadow-hand/` | [MuJoCo Menagerie `shadow_hand`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/shadow_hand) | Apache-2.0 |
@@ -42,6 +51,8 @@ offline. Code: [Agentic-Robotics/perception](https://github.com/AmbarishGK/Agent
 | Unitree Dex3-1 (right) | Hand | `robots/unitree-dex3/` | [unitree_ros `robots/dexterous_hand_description/dex3_1`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/dexterous_hand_description/dex3_1) | BSD-3-Clause |
 | Unitree Dex5-1 (right) | Hand | `robots/unitree-dex5/` | [unitree_ros `robots/dexterous_hand_description/dex5_1`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/dexterous_hand_description/dex5_1) | BSD-3-Clause |
 | Open Duck Mini v2 | Biped | `robots/open-duck-mini/` | [Open_Duck_Mini `mini_bdx/robots/open_duck_mini_v2`](https://github.com/apirrone/Open_Duck_Mini/tree/main/mini_bdx/robots/open_duck_mini_v2) | Apache-2.0 |
+| Berkeley Humanoid (legs) | Biped | `robots/berkeley-humanoid/` | [MuJoCo Menagerie `berkeley_humanoid`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/berkeley_humanoid) | BSD-3-Clause |
+| Agility Robotics Cassie | Biped | `robots/cassie/` | [MuJoCo Menagerie `agility_cassie`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/agility_cassie) | MIT |
 | LeKiwi | Mobile arm | | Coming soon | |
 
 Robot and company names are used only to say what each model is. This site
@@ -126,6 +137,9 @@ python3 -m http.server 8000 --directory /tmp/site
    - From a MuJoCo (MJCF) model: `pip install mujoco`, then
      `python3 tools/mjcf_to_urdf.py model.xml <outDir> <name>` and
      `node tools/compress-glb.mjs <outDir>/meshes`.
+     Parts that MuJoCo ties together with an equality constraint (gripper fingers, a leg linkage)
+     become mimic joints with `--mimic CHILD=LEADER[:MULT[:OFFSET]]`. For a linkage,
+     `python3 tools/fit_mimic.py model.xml --leader <joint> --followers <joints...>` finds MULT and OFFSET.
      `tools/build-menagerie-robots.sh` rebuilds all the MuJoCo Menagerie robots, and
      `tools/build-open-duck-mini.sh` rebuilds Open Duck Mini v2.
    - From a URDF with .stl or .dae meshes (the Unitree models): `python3 tools/urdf_to_web.py robot.urdf <outDir> <name>`

@@ -1,0 +1,57 @@
+// Unitree H1: joint text, start pose and preset poses. Values are radians.
+// The pelvis is held still in the air (a fixed base); the legs, the torso and the arms move.
+import { repeat } from '../../assets/js/motion.js';
+
+// At 0 the elbow is bent at a right angle. Near 1.57 the arm hangs straight.
+const stand = { left_elbow: 1.2, right_elbow: 1.2, left_shoulder_roll: 0.1, right_shoulder_roll: -0.1 };
+const wave = { ...stand, right_shoulder_roll: -1.4, right_shoulder_yaw: -1.57, right_elbow: 0 };
+
+export default {
+  urdf: '../../assets/robots/h1/h1.urdf',
+  meshColors: true,
+  viewDir: [0.85, 0.35, 1],
+  home: stand,
+  joints: {
+    left_hip_yaw: { group: 'Left leg', label: 'Hip twist', help: 'Turns the leg around its own length.' },
+    left_hip_roll: { group: 'Left leg', label: 'Hip (side)', help: 'Swings the leg out to the side.' },
+    left_hip_pitch: { group: 'Left leg', label: 'Hip (forward/back)', help: 'Swings the leg forward and back.' },
+    left_knee: { group: 'Left leg', label: 'Knee', help: 'Bends the knee.' },
+    left_ankle: { group: 'Left leg', label: 'Ankle', help: 'Tips the toes up and down.' },
+    right_hip_yaw: { group: 'Right leg', label: 'Hip twist', help: 'Turns the leg around its own length.' },
+    right_hip_roll: { group: 'Right leg', label: 'Hip (side)', help: 'Swings the leg out to the side.' },
+    right_hip_pitch: { group: 'Right leg', label: 'Hip (forward/back)', help: 'Swings the leg forward and back.' },
+    right_knee: { group: 'Right leg', label: 'Knee', help: 'Bends the knee.' },
+    right_ankle: { group: 'Right leg', label: 'Ankle', help: 'Tips the toes up and down.' },
+    torso: { group: 'Torso', label: 'Torso twist', help: 'Turns the upper body left and right.' },
+    left_shoulder_pitch: { group: 'Left arm', label: 'Shoulder (forward/back)', help: 'Swings the arm forward and back.' },
+    left_shoulder_roll: { group: 'Left arm', label: 'Shoulder (side)', help: 'Lifts the arm out to the side.' },
+    left_shoulder_yaw: { group: 'Left arm', label: 'Upper arm twist', help: 'Turns the upper arm around its own length.' },
+    left_elbow: { group: 'Left arm', label: 'Elbow', help: 'Bends the elbow. At 0 it is bent at a right angle.' },
+    right_shoulder_pitch: { group: 'Right arm', label: 'Shoulder (forward/back)', help: 'Swings the arm forward and back.' },
+    right_shoulder_roll: { group: 'Right arm', label: 'Shoulder (side)', help: 'Lifts the arm out to the side.' },
+    right_shoulder_yaw: { group: 'Right arm', label: 'Upper arm twist', help: 'Turns the upper arm around its own length.' },
+    right_elbow: { group: 'Right arm', label: 'Elbow', help: 'Bends the elbow. At 0 it is bent at a right angle.' },
+  },
+  linkLabels: {
+    pelvis: 'pelvis', torso_link: 'torso',
+    left_hip_yaw_link: 'left hip', left_hip_roll_link: 'left hip', left_hip_pitch_link: 'left thigh',
+    left_knee_link: 'left shin', left_ankle_link: 'left foot',
+    right_hip_yaw_link: 'right hip', right_hip_roll_link: 'right hip', right_hip_pitch_link: 'right thigh',
+    right_knee_link: 'right shin', right_ankle_link: 'right foot',
+    left_shoulder_pitch_link: 'left shoulder', left_shoulder_roll_link: 'left shoulder',
+    left_shoulder_yaw_link: 'left upper arm', left_elbow_link: 'left forearm',
+    right_shoulder_pitch_link: 'right shoulder', right_shoulder_roll_link: 'right shoulder',
+    right_shoulder_yaw_link: 'right upper arm', right_elbow_link: 'right forearm',
+  },
+  collision: { voxel: 0.005, floor: 'start', floorMargin: 0.03 },
+  floorName: 'floor',
+  presets: [
+    { id: 'wave', label: 'Wave', values: wave },
+    { id: 'tpose', label: 'Arms out', values: { left_shoulder_roll: 1.5, right_shoulder_roll: -1.5, left_elbow: 1.57, right_elbow: 1.57 } },
+    { id: 'reach', label: 'Reach forward', values: { left_shoulder_pitch: -1.5, right_shoulder_pitch: -1.5, left_elbow: 1.57, right_elbow: 1.57 } },
+    { id: 'kick', label: 'Knee up', values: { ...stand, left_hip_pitch: -1.0, left_knee: 1.5, left_ankle: -0.3, torso: 0.3 } },
+  ],
+  // Play motion: wave hello (the forearm swings side to side), then the other poses.
+  motion: ['wave', ...repeat([{ ...wave, right_shoulder_yaw: -1.25 }, { ...wave, right_shoulder_yaw: -1.85 }], 3), 'wave',
+    'home', 'tpose', 'home', 'reach', 'home', 'kick', 'home'],
+};

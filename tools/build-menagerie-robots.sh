@@ -30,3 +30,27 @@ build g1           unitree_g1/g1.xml            0.001
 build leap_hand    leap_hand/right_hand.xml     0.002 --mount-rpy 0 -1.5707963 1.5707963
 build allegro_hand wonik_allegro/right_hand.xml 0.0008 --mount-rpy 0 -1.5707963 1.5707963
 build shadow_hand  shadow_hand/right_hand.xml   0.0008 --mount-rpy -1.5707963 -1.5057993 3.1141386
+
+# Added in the "community robots" round. Fingers that MuJoCo ties with an equality constraint are
+# written as mimic joints (CHILD=LEADER:MULT:OFFSET). For a linkage, tools/fit_mimic.py finds the
+# numbers: run it with the same leader and followers to check them.
+build yam          i2rt_yam/yam.xml             0.0008 --mimic right_finger=left_finger:-1
+build xarm7        ufactory_xarm7/xarm7.xml     0.0008 --mimic left_finger_joint=left_driver_joint \
+  left_inner_knuckle_joint=left_driver_joint right_driver_joint=left_driver_joint \
+  right_finger_joint=left_driver_joint right_inner_knuckle_joint=left_driver_joint
+build wx250s       trossen_wx250s/wx250s.xml    0.0008 --mimic right_finger=left_finger:-1
+build piper        agilex_piper/piper.xml       0.0008 --mimic joint8=joint7:-1
+build iiwa14       kuka_iiwa_14/iiwa14.xml      0.0008
+build ur5e         universal_robots_ur5e/ur5e.xml 0.0008
+build h1           unitree_h1/h1.xml            0.001
+build booster_t1   booster_t1/t1.xml            0.001
+build op3          robotis_op3/op3.xml          0.001
+build berkeley_humanoid berkeley_humanoid/berkeley_humanoid.xml 0.002
+# Cassie: the shin and heel springs stay at 0. The tarsus follows the knee and the foot crank and
+# plantar rod follow the foot (fit with fit_mimic.py, worst error under 0.005 rad). The Achilles rods
+# sit on ball joints, which a URDF cannot move, so they are left out.
+build cassie       agility_cassie/cassie.xml    0.001 --fix-joint left-shin right-shin left-heel-spring right-heel-spring \
+  --hide-body left-achilles-rod right-achilles-rod \
+  --mimic left-tarsus=left-knee:-0.9884:0.2366 right-tarsus=right-knee:-0.9884:0.2366 \
+  left-foot-crank=left-foot:1.0130:0.1297 right-foot-crank=right-foot:1.0130:0.1297 \
+  left-plantar-rod=left-foot:-1.0138:-0.1497 right-plantar-rod=right-foot:-1.0138:-0.1497
