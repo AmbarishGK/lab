@@ -17,13 +17,17 @@ Run tools/compress-glb.mjs on <out>/meshes afterwards to weld, simplify and comp
 
 Usage:
   python3 urdf_to_web.py ROBOT.urdf OUT_DIR NAME [--source TEXT] [--no-dae] [--package-dir DIR] [--mesh-base DIR]
-                      [--mount-rpy R P Y]
+                      [--mount-rpy R P Y] [--drop-link LINK ...] [--recolor "R G B A=R G B A" ...]
+                      [--fix-joint JOINT ...] [--mimic JOINT=LEADER ...]
 
 Mesh paths are read relative to the URDF's folder. A `package://NAME/` prefix is dropped first.
 With --package-dir, `package://NAME/rest` is read as DIR/rest instead (for repos whose URDF
 sits in a subfolder, or whose package name is the mesh folder). With --mesh-base, plain relative
 paths are read from DIR instead of the URDF's folder. With --mount-rpy, a fixed `mount` link is added
 above the root link and turned by these angles (radians), so a hand can face the default camera.
+With --drop-link, the named links and the joints that hold them are left out. With --recolor, a
+mesh color from the URDF is swapped for another one. With --fix-joint, the named joints are written
+as fixed joints. With --mimic JOINT=LEADER, JOINT copies LEADER.
 """
 import argparse
 import math
@@ -152,6 +156,12 @@ def main():
     ap.add_argument('--package-dir', default=None, help='folder that package:// paths point into')
     ap.add_argument('--mesh-base', default=None, help='folder that plain relative mesh paths start from')
     ap.add_argument('--mount-rpy', nargs=3, type=float, default=None, help='turn the model with a fixed mount link')
+    ap.add_argument('--drop-link', nargs='+', default=[], help='leave out these links (and the joints that hold them)')
+    ap.add_argument('--recolor', nargs='+', default=[], metavar='FROM=TO',
+                    help='change a mesh color, e.g. "1 0 0 1=0.3 0.3 0.3 1"')
+    ap.add_argument('--fix-joint', nargs='+', default=[], help='make these joints fixed (held at 0)')
+    ap.add_argument('--mimic', nargs='+', default=[], metavar='JOINT=LEADER',
+                    help='make JOINT copy LEADER (multiplier 1), e.g. for the second finger of a gripper')
     a = ap.parse_args()
 
     base = a.mesh_base or os.path.dirname(os.path.abspath(a.urdf))
@@ -161,6 +171,13 @@ def main():
         c = mat.find('color')
         if c is not None:
             colors[mat.get('name')] = [float(x) for x in c.get('rgba').split()]
+    recolor = {}
+    for pair in a.recolor:
+        src, dst = pair.split('=')
+        recolor[tuple(round(float(x), 4) for x in src.split())] = [float(x) for x in dst.split()]
+    drop = set(a.drop_link)
+    fix = set(a.fix_joint)
+    mimic = dict(pair.split('=') for pair in a.mimic)
     os.makedirs(os.path.join(a.out, 'meshes'), exist_ok=True)
 
     lines = ['<?xml version="1.0"?>',
@@ -170,6 +187,8 @@ def main():
     used = {'dae': 0, 'stl': 0}
     for link in robot.findall('link'):
         lname = link.get('name')
+        if lname in drop:
+            continue
         prims = []
         for vis in link.findall('visual'):
             mesh = vis.find('geometry/mesh')
@@ -186,6 +205,7 @@ def main():
             if m is not None:
                 c = m.find('color')
                 rgba = [float(x) for x in c.get('rgba').split()] if c is not None else colors.get(m.get('name'), rgba)
+            rgba = recolor.get(tuple(round(x, 4) for x in rgba), rgba)
             o = vis.find('origin')
             xyz = [float(x) for x in (o.get('xyz', '0 0 0') if o is not None else '0 0 0').split()]
             rpy = [float(x) for x in (o.get('rpy', '0 0 0') if o is not None else '0 0 0').split()]
@@ -219,8 +239,8 @@ def main():
                   '    <parent link="mount"/>', f'    <child link="{root_link}"/>', '  </joint>']
     n_move = 0
     for j in robot.findall('joint'):
-        jt = j.get('type')
-        if jt == 'floating':
+        jt = 'fixed' if j.get('name') in fix else j.get('type')
+        if jt == 'floating' or j.find('child').get('link') in drop:
             continue
         lines.append(f'  <joint name="{j.get("name")}" type="{jt}">')
         o = j.find('origin')
@@ -240,14 +260,16 @@ def main():
                 lines.append(f'    <limit lower="{fmt(float(lim.get("lower")))}" upper="{fmt(float(lim.get("upper")))}" '
                              f'effort="0" velocity="0"/>')
             mim = j.find('mimic')
-            if mim is not None:
+            if j.get('name') in mimic:
+                lines.append(f'    <mimic joint="{mimic[j.get("name")]}" multiplier="1" offset="0"/>')
+            elif mim is not None:
                 lines.append(f'    <mimic joint="{mim.get("joint")}" multiplier="{mim.get("multiplier", "1")}" '
                              f'offset="{mim.get("offset", "0")}"/>')
         lines.append('  </joint>')
     lines.append('</robot>')
     with open(os.path.join(a.out, f'{a.name}.urdf'), 'w') as f:
         f.write('\n'.join(lines) + '\n')
-    print(f'{a.name}: {len(robot.findall("link"))} links, {n_move} movable joints, {n_files} mesh files, '
+    print(f'{a.name}: {len(robot.findall("link")) - len(drop)} links, {n_move} movable joints, {n_files} mesh files, '
           f'{n_tri} triangles ({used["dae"]} meshes from .dae, {used["stl"]} from .stl)')
 
 

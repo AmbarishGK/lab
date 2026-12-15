@@ -26,6 +26,9 @@ offline. Code: [Agentic-Robotics/perception](https://github.com/AmbarishGK/Agent
 | Unitree G1 (29 joints) | Humanoid | `robots/g1/` | [MuJoCo Menagerie `unitree_g1`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_g1) | BSD-3-Clause |
 | Unitree H2 | Humanoid | `robots/h2/` | [unitree_ros `robots/h2_description`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/h2_description) | BSD-3-Clause |
 | Unitree H2 Plus (with Sharpa Wave hands) | Humanoid | `robots/h2-plus/` | [unitree_ros `robots/h2_plus`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/h2_plus) | BSD-3-Clause |
+| Unitree R1 | Humanoid | `robots/r1/` | [unitree_ros `robots/r1_description`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/r1_description) | BSD-3-Clause |
+| Unitree R1 Air | Humanoid | `robots/r1-air/` | [unitree_ros `robots/r1_air_description`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/r1_air_description) | BSD-3-Clause |
+| Unitree R1-D (two arms on a wheeled base) | Humanoid | `robots/r1-d/` | [unitree_ros `robots/r1d_description`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/r1d_description) | BSD-3-Clause |
 | LEAP Hand (right) | Hand | `robots/leap-hand/` | [MuJoCo Menagerie `leap_hand`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/leap_hand) | MIT |
 | Allegro Hand v3 (right) | Hand | `robots/allegro-hand/` | [MuJoCo Menagerie `wonik_allegro`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/wonik_allegro) | BSD-2-Clause |
 | Shadow Dexterous Hand E3M5 (right) | Hand | `robots/shadow-hand/` | [MuJoCo Menagerie `shadow_hand`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/shadow_hand) | Apache-2.0 |
@@ -127,7 +130,7 @@ python3 -m http.server 8000 --directory /tmp/site
      `tools/build-menagerie-robots.sh` rebuilds all the MuJoCo Menagerie robots, and
      `tools/build-open-duck-mini.sh` rebuilds Open Duck Mini v2.
    - From a URDF with .stl or .dae meshes (the Unitree models): `python3 tools/urdf_to_web.py robot.urdf <outDir> <name>`
-     and `node tools/compress-glb.mjs <outDir>/meshes`. `tools/build-unitree-robots.sh` rebuilds A2, H2, H2 Plus and the Unitree and Inspire hands.
+     and `node tools/compress-glb.mjs <outDir>/meshes`. `tools/build-unitree-robots.sh` rebuilds A2, H2, H2 Plus, R1, R1 Air, R1-D and the Unitree and Inspire hands.
      `tools/build-hand-robots.sh` rebuilds the hands that come from their makers' own repositories.
 2. Copy one of `robots/<name>/` (for example `robots/panda/`) and edit
    `config.js` (joint text, start pose, presets, collision settings, and an optional `motion`) and the
