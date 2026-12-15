@@ -8,6 +8,9 @@
 export const MOVE_MS = 900;
 export const HOLD_MS = 600;
 
+/** True when the reader asked their system for less motion. */
+export const prefersLessMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export function motionSteps(o) {
   const presets = o.presets || [];
   const byId = new Map(presets.map((p) => [p.id, p.values]));
@@ -17,7 +20,11 @@ export function motionSteps(o) {
     const step = typeof s === 'string' ? { pose: s } : s;
     if (!step || typeof step !== 'object') continue;
     const values = step.values || (step.pose === 'home' ? {} : byId.get(step.pose));
-    if (!values) continue;
+    if (!values) {
+      // A typo in a robot's config would otherwise drop the step without a word.
+      console.warn(`Play motion: no preset "${step.pose}", so this step is skipped.`);
+      continue;
+    }
     steps.push({ values, ms: step.ms ?? MOVE_MS, hold: step.hold ?? HOLD_MS });
   }
   return steps.length >= 2 ? steps : [];

@@ -1,26 +1,7 @@
 // SO-101 page: joint text and preset poses. Values are radians, inside the URDF limits.
-import { createRobotViewer } from '../../assets/js/robot-viewer.js';
-import { setupShare } from '../../assets/js/share.js';
-import { setupPanels } from '../../assets/js/panels.js';
-
-const viewer = createRobotViewer({
-  viewport: document.getElementById('viewport'),
-  sliders: document.getElementById('sliders'),
-  status: document.getElementById('status'),
-  presetBar: document.getElementById('presets'),
-  resetButton: document.getElementById('resetPose'),
-  resetView: document.getElementById('resetView'),
-  playButton: document.getElementById('playMotion'),
-  note: document.getElementById('viewerNote'),
-  dofCount: document.getElementById('dofCount'),
+// The page elements are wired up by startRobotPage (assets/js/robot-page.js), as on every robot page.
+export default {
   dofText: '5 DOF + gripper',
-  collisionToggle: document.getElementById('blockCollisions'),
-  numbersToggle: document.getElementById('showNumbers'),
-  floorToggle: document.getElementById('showFloor'),
-  viewButtons: document.getElementById('viewButtons'),
-  underButton: document.getElementById('viewUnder'),
-  sliderHint: document.getElementById('slidersHint'),
-  dragToggle: document.getElementById('dragParts'),
   urdf: '../../assets/robots/so101/so101_new_calib.urdf',
   viewDir: [0.7, 0.5, 1],
   joints: {
@@ -55,9 +36,4 @@ const viewer = createRobotViewer({
     // Gripper open and pointing straight down, about 5 cm above the table and 22 cm in front of the base.
     { id: 'pick',  label: 'Pick ready',    values: { shoulder_pan: 0, shoulder_lift: -0.125, elbow_flex: 0.325, wrist_flex: 1.3, wrist_roll: 0, gripper: 1.0 } },
   ],
-});
-
-// Small read-only handle for testing in the browser console.
-window.labViewer = viewer;
-setupShare(viewer);
-setupPanels(viewer);
+};

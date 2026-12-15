@@ -22,7 +22,7 @@
   --text: #1b1b1b;
   --muted: #555;
   --link: #1565c0;
-  --link-hover: #217ee7;
+  --link-hover: #0f5cb8;
   --brand: #3c58a6;
   --brand-hover: #4b6bc0;
   --card: #fff;
@@ -43,6 +43,8 @@
   --soon-bg: #eef0f5;
   --soon-text: #5a6070;
   --focus: #1565c0;
+  /* Borders of boxes you type in: at least 3:1 against the card, so the box is easy to see. */
+  --field-border: #868ea8;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -71,6 +73,7 @@
   --soon-bg: #282c36;
   --soon-text: #b0b4bc;
   --focus: #8bb8ff;
+  --field-border: #7a8399;
   color-scheme: dark;
 }
 
@@ -187,7 +190,7 @@ h1, h2 { line-height: 1.25; }
 .robot-card .placeholder { font-size: 2.4rem; font-weight: 800; color: var(--muted); opacity: .45; letter-spacing: 2px; }
 .robot-card .card-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .robot-card a.stretched::before { content: ""; position: absolute; inset: 0; border-radius: 14px; }
-.robot-card.is-soon { opacity: .85; }
+.robot-card.is-soon .card-media { opacity: .85; } /* only the picture: faded text would be hard to read */
 .badge { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 600; }
 .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
 .badge-soon { background: var(--soon-bg); color: var(--soon-text); }
@@ -233,7 +236,7 @@ h1, h2 { line-height: 1.25; }
 .finder-empty[hidden], .robot-group[hidden], .robot-card[hidden] { display: none; }
 .robot-search {
   width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; color: var(--text);
-  background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .6rem .9rem;
+  background: var(--card); border: 1px solid var(--field-border); border-radius: 10px; padding: .6rem .9rem;
 }
 .robot-search::placeholder { color: var(--muted); opacity: .85; }
 .robot-search:focus { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--brand); }
@@ -250,3 +253,13 @@ h1, h2 { line-height: 1.25; }
 .finder-empty p { margin: 0 0 .8rem; }
 
 .live-callout a { font-weight: 600; }
+
+/* Phones and tablets: buttons at least 44 px tall, so they are easy to tap. */
+@media (pointer: coarse) {
+  .button, .button-outline, .type-filter, .theme-toggle { min-height: 44px; }
+}
+/* People who ask their system for less motion: no sliding or lifting on hover. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
+  .robot-card.is-available:hover, .button:hover { transform: none; }
+}

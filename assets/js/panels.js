@@ -1,6 +1,7 @@
 // The "Try" buttons on a robot page: Teach mode and Game controller.
 // Each panel's code loads only when it opens, so the page itself stays small.
 // A shared Teach mode link ("#teach=...") opens Teach mode and plays the motion.
+import { prefersLessMotion } from './motion.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -54,8 +55,7 @@ export function setupPanels(viewer) {
   // The panels open under the 3D view; scroll just enough to show the one that opened.
   const reveal = (panel) => {
     if (panel.hidden || !panel.scrollIntoView) return;
-    const less = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    requestAnimationFrame(() => panel.scrollIntoView({ block: 'nearest', behavior: less ? 'auto' : 'smooth' }));
+    requestAnimationFrame(() => panel.scrollIntoView({ block: 'nearest', behavior: prefersLessMotion() ? 'auto' : 'smooth' }));
   };
   if (teachB) teachB.addEventListener('click', async () => { await showTeach(teachP.hidden); reveal(teachP); });
   if (padB) padB.addEventListener('click', async () => { await showPad(padP.hidden); reveal(padP); });

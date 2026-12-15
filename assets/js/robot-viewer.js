@@ -8,7 +8,7 @@ import {
   OrbitControls, GLTFLoader, MeshoptDecoder, URDFLoader
 } from '../../vendor/lab-vendor.min.js';
 import { createCollisionChecker } from './collision.js';
-import { motionSteps } from './motion.js';
+import { motionSteps, MOVE_MS, HOLD_MS, prefersLessMotion } from './motion.js';
 
 const DEG = 180 / Math.PI;
 const fmtDeg = (rad) => {
@@ -26,7 +26,6 @@ const homeValue = (o, joint) => {
   const v = o.home && joint.name in o.home ? o.home[joint.name] : 0;
   return Math.min(joint.limit.upper, Math.max(joint.limit.lower, v));
 };
-const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
 
 /**
@@ -80,6 +79,16 @@ export function createRobotViewer(o) {
   renderer.domElement.setAttribute('aria-label', '3D view of the robot. Drag to turn, pinch or scroll to zoom.');
   renderer.domElement.setAttribute('role', 'img');
   o.viewport.prepend(renderer.domElement);
+  // A phone can take the 3D graphics away from a page (for example when many tabs are open).
+  // Say so, instead of leaving an empty view, and draw again when the graphics come back.
+  renderer.domElement.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault(); // this lets the browser give the graphics back later
+    setStatus('The 3D view stopped because the browser needed the graphics memory. Wait a moment, or reload the page.', true);
+  });
+  renderer.domElement.addEventListener('webglcontextrestored', () => {
+    setStatus(isReady ? '' : 'Loading model…');
+    requestRender();
+  });
 
   // ---------- scene ----------
   const scene = new Scene();
@@ -523,7 +532,7 @@ export function createRobotViewer(o) {
       const num = sliders.size + 1;
       row.innerHTML = `
         <div class="joint-top">
-          <label for="${id}"><span class="joint-num" aria-label="Joint ${num}">J${num}</span> <span class="joint-label"></span> <code class="joint-name"></code></label>
+          <label for="${id}"><span class="joint-num" aria-hidden="true">J${num}</span><span class="visually-hidden">Joint ${num}:</span> <span class="joint-label"></span> <code class="joint-name"></code></label>
           <output for="${id}" class="joint-value"></output>
         </div>
         <input type="range" id="${id}" step="any">
@@ -656,7 +665,7 @@ export function createRobotViewer(o) {
       home[name] = homeValue(o, s.joint);
       to[name] = Math.min(hi, Math.max(lo, name in values ? values[name] : home[name]));
     }
-    if (reducedMotion()) {
+    if (prefersLessMotion()) {
       const ok = setPose(to, check);
       if (onEnd) onEnd(ok);
       return;
@@ -727,7 +736,7 @@ export function createRobotViewer(o) {
     if (own.length < 2 || !robot) return;
     if (motion) stopMotion();
     showNote('');
-    motion = { steps: own.map((st) => ({ values: st.values, ms: st.ms ?? 900, hold: st.hold ?? 600 })), i: 0, holdUntil: null, timer: 0, atStep: false, clean: new Set(), custom: own !== steps };
+    motion = { steps: own.map((st) => ({ values: st.values, ms: st.ms ?? MOVE_MS, hold: st.hold ?? HOLD_MS })), i: 0, holdUntil: null, timer: 0, atStep: false, clean: new Set(), custom: own !== steps };
     playStep(0, false);
     syncPlay();
     requestRender();
@@ -743,7 +752,7 @@ export function createRobotViewer(o) {
     // With "reduce motion" on, the robot jumps between poses, so it stays longer at each one.
     if (motion.holdUntil === null) {
       const hold = motion.steps[motion.i].hold;
-      motion.holdUntil = now + (reducedMotion() ? Math.max(hold, 1500) : hold);
+      motion.holdUntil = now + (prefersLessMotion() ? Math.max(hold, 1500) : hold);
     }
     if (now < motion.holdUntil) {
       clearTimeout(motion.timer);
