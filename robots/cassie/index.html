@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agility Robotics Cassie walking robot | Robot Lab</title>
+  <meta name="description" content="Move the joints of Cassie, the bird legged walking robot from Agility Robotics, in your browser and see how its leg linkage works.">
+  <link rel="canonical" href="https://ambarishgk.me/lab/robots/cassie/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Agility Robotics Cassie walking robot | Robot Lab">
+  <meta property="og:description" content="Move the joints of Cassie, the bird legged walking robot from Agility Robotics, in your browser and see how its leg linkage works.">
+  <meta property="og:url" content="https://ambarishgk.me/lab/robots/cassie/">
+  <meta property="og:image" content="https://ambarishgk.me/lab/assets/img/cassie-card.png">
+  <meta name="theme-color" content="#f5f6fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <script>
+    (function () {
+      var s = null;
+      try { s = localStorage.getItem('theme'); } catch (_) { }
+      if (s === 'dark' || (!s && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+      // ?embed=1 shows only the 3D view (for an iframe), ?theme= picks the colors.
+      try {
+        var q = new URLSearchParams(location.search);
+        if (q.get('embed') === '1') document.documentElement.classList.add('is-embed');
+        var t = q.get('theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch (_) { }
+    })();
+  </script>
+  <!-- Start the robot model download now, while the page code loads. -->
+  <link rel="preload" href="../../assets/robots/cassie/cassie.urdf" as="fetch" crossorigin id="urdfPreload">
+  <script>
+    (function () {
+      var l = document.getElementById('urdfPreload');
+      if (!l || !window.fetch) return;
+      fetch(l.href).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+        var seen = {}, re = /filename="([^"]+\.glb)"/g, m;
+        while ((m = re.exec(t))) {
+          var u = new URL(m[1], l.href).href;
+          if (seen[u]) continue;
+          seen[u] = 1;
+          var p = document.createElement('link');
+          p.rel = 'preload'; p.as = 'fetch'; p.crossOrigin = 'anonymous'; p.href = u;
+          document.head.appendChild(p);
+        }
+      }).catch(function () { });
+    })();
+  </script>
+  <link rel="preload" href="../../vendor/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <link rel="stylesheet" href="../../assets/css/robot.css">
+  <link rel="modulepreload" href="../../vendor/lab-vendor.min.js">
+  <link rel="modulepreload" href="../../assets/js/robot-viewer.js">
+  <link rel="modulepreload" href="../../assets/js/collision.js">
+  <link rel="modulepreload" href="../../assets/js/motion.js">
+  <link rel="modulepreload" href="../../assets/js/share.js">
+  <link rel="modulepreload" href="../../assets/js/panels.js">
+  <link rel="modulepreload" href="../../assets/js/robot-page.js">
+  <script src="../../assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <a class="logo" href="../../">AGK<span>Lab</span></a>
+    <nav class="site-nav" id="nav" aria-label="Main">
+      <a href="../../">Robots</a>
+      <a href="../../about.html">About</a>
+      <a href="https://ambarishgk.me/">Portfolio ↗</a>
+    </nav>
+    <div class="right-ctas">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Current theme: Light. Switch to dark">🌞</button>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main id="content">
+    <p class="crumbs"><a href="../../">Robots</a> / <a href="../../#bipeds">Bipeds</a> / Cassie</p>
+    <div class="robot-head">
+      <h1>Agility Robotics Cassie walking robot</h1>
+      <p>A two legged walking robot with legs shaped like a bird's. Each leg has five motors and a linkage of rods and springs. Move each joint with the sliders and watch the legs respond.</p>
+    </div>
+
+    <div class="robot-layout">
+      <div class="viewer-col">
+        <div class="card view-options">
+          <div class="opt-row" role="group" aria-label="View options">
+            <label class="check"><input type="checkbox" id="blockCollisions" checked> Stop before a part hits another part or the floor</label>
+            <label class="check"><input type="checkbox" id="showNumbers" checked> Show joint numbers on the robot</label>
+            <label class="check"><input type="checkbox" id="showFloor"> Show a solid floor</label>
+            <label class="check"><input type="checkbox" id="dragParts"> Drag a part of the robot to move its joint</label>
+          </div>
+          <div class="opt-row opt-actions">
+            <div class="opt-group" id="viewButtons" role="group" aria-label="Camera view">
+              <span class="opt-label">View</span>
+              <button type="button" class="button-outline is-small" data-view="front">Front</button>
+              <button type="button" class="button-outline is-small" data-view="side">Side</button>
+              <button type="button" class="button-outline is-small" data-view="top">Top</button>
+              <button type="button" class="button-outline is-small" data-view="under" id="viewUnder">Under</button>
+            </div>
+            <div class="opt-group" role="group" aria-label="Share">
+              <span class="opt-label">Share</span>
+              <button type="button" class="button-outline is-small" id="copyLink">Copy link</button>
+              <button type="button" class="button-outline is-small" id="showEmbed" aria-expanded="false" aria-controls="embedPanel">Embed code</button>
+            </div>
+            <div class="opt-group" role="group" aria-label="Try">
+              <span class="opt-label">Try</span>
+              <button type="button" class="button-outline is-small" id="showTeach" aria-expanded="false" aria-controls="teachPanel">Teach mode</button>
+              <button type="button" class="button-outline is-small" id="showPad" aria-expanded="false" aria-controls="padPanel">Game controller</button>
+            </div>
+            <span class="share-status" id="shareStatus" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="card share-panel" id="embedPanel" hidden>
+          <label for="embedCode">Paste this code into a web page to show this robot, in this pose, on your own site.</label>
+          <textarea id="embedCode" rows="3" readonly spellcheck="false"></textarea>
+          <button type="button" class="button is-small" id="copyEmbed">Copy code</button>
+        </div>
+        <div class="card viewer" id="viewport">
+          <img class="viewer-poster" src="../../assets/img/cassie-card.webp" width="800" height="600" alt="" decoding="async">
+          <div class="viewer-status" id="status" role="status" aria-live="polite">Loading model…</div>
+          <noscript><div class="viewer-status">The 3D view needs JavaScript.</div></noscript>
+          <div class="viewer-note" id="viewerNote" role="status" aria-live="polite" hidden></div>
+          <div class="viewer-bar">
+            <span class="viewer-hint"><span class="hint-long">Drag to turn · Pinch or scroll to zoom · Two fingers or right-drag to pan</span><span class="hint-short">Drag to turn · Pinch to zoom</span></span>
+            <span class="viewer-actions">
+              <button type="button" class="button-outline" id="playMotion" hidden><span aria-hidden="true">▶</span> Play motion</button>
+              <button type="button" class="button-outline" id="resetView">Reset view</button>
+            </span>
+          </div>
+        </div>
+        <div class="card tool-panel" id="teachPanel" hidden></div>
+        <div class="card tool-panel" id="padPanel" hidden></div>
+      </div>
+
+      <section class="card controls" aria-labelledby="joints-title">
+        <h2 id="joints-title">Joints <span class="dof-badge" id="dofCount">10 DOF</span></h2>
+        <p class="dof-note">5 motors in each leg: 10 degrees of freedom (DOF). The shin, lower leg and foot rods follow the knee and foot through a linkage. The pelvis is held still in the air.</p>
+        <div class="pose-actions is-top">
+          <span class="label">Poses</span>
+          <button type="button" class="button" id="resetPose">Reset</button>
+          <div class="preset-bar" id="presets"></div>
+        </div>
+        <div id="sliders"></div>
+        <p class="scroll-hint" id="slidersHint" hidden>Scroll the list to see every joint.</p>
+      </section>
+    </div>
+
+    <div class="info-grid">
+      <section class="card" aria-labelledby="seeing">
+        <h2 id="seeing">What you are seeing</h2>
+        <p>This is Cassie from Agility Robotics, a research robot that walks on two legs shaped like an ostrich's. Its knee bends forward, and a long lower leg runs back down to a small foot. In 2022 a Cassie set a world record for the fastest 100 metres run by a robot on two legs.</p>
+        <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+        <p>Each leg is a closed linkage: rods and springs tie the lower leg and the foot to the motors. Here the springs are held stiff and the linked parts follow the <strong>Knee</strong> and <strong>Foot</strong> sliders, using numbers fitted to the MuJoCo model. Two thin rods at the back of each leg are not shown, because they sit on ball joints that this file format cannot move.</p>
+        <p>The real robot has to balance on its feet. Here the pelvis is fixed in the air (a fixed base), so you can move any joint without the robot falling. The page checks the real shape of every part. When a move would make two parts touch, or push a foot into the floor, the robot stops just before that point and the parts flash red.</p>
+      </section>
+
+      <section class="card" aria-labelledby="try">
+        <h2 id="try">Try this</h2>
+        <ul>
+          <li>Move a <strong>Knee</strong> slider and watch the lower leg. It turns the other way, so the foot stays under the body.</li>
+          <li>Move a <strong>Foot</strong> slider. The long rod along the lower leg pulls the toes up and down.</li>
+          <li>Press <strong>Play motion</strong>. Cassie steps on the spot, then crouches.</li>
+          <li>Press <strong>Legs apart</strong>, then turn a <strong>Hip twist</strong> slider. The foot points in or out.</li>
+        </ul>
+      </section>
+
+      <section class="card span-2" aria-labelledby="each-joint">
+        <h2 id="each-joint">What each joint does</h2>
+        <p>Cassie has 10 degrees of freedom (10 DOF), numbered from the left leg, then the right leg.</p>
+        <table class="joint-table">
+          <tbody>
+            <tr><th scope="rowgroup" colspan="2">Left leg</th></tr>
+            <tr><th scope="row">J1 left-hip-roll</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+            <tr><th scope="row">J2 left-hip-yaw</th><td>Hip twist. Turns the leg around its own length, so the foot points in or out.</td></tr>
+            <tr><th scope="row">J3 left-hip-pitch</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+            <tr><th scope="row">J4 left-knee</th><td>Knee. Bends the knee. The shin and the long lower leg follow it through the linkage.</td></tr>
+            <tr><th scope="row">J5 left-foot</th><td>Foot. Tips the toes up and down through the foot rod.</td></tr>
+            <tr><th scope="rowgroup" colspan="2">Right leg</th></tr>
+            <tr><th scope="row">J6 right-hip-roll</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+            <tr><th scope="row">J7 right-hip-yaw</th><td>Hip twist. Turns the leg around its own length, so the foot points in or out.</td></tr>
+            <tr><th scope="row">J8 right-hip-pitch</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+            <tr><th scope="row">J9 right-knee</th><td>Knee. Bends the knee. The shin and the long lower leg follow it through the linkage.</td></tr>
+            <tr><th scope="row">J10 right-foot</th><td>Foot. Tips the toes up and down through the foot rod.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card credit span-2" aria-labelledby="credits">
+        <h2 id="credits">Credits</h2>
+        <dl>
+          <dt>Project</dt>
+          <dd>Agility Robotics Cassie model from MuJoCo Menagerie (Google DeepMind), made from the MJCF and assets provided by Agility Robotics</dd>
+          <dt>Source</dt>
+          <dd><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/agility_cassie">github.com/google-deepmind/mujoco_menagerie</a> (folder <code>agility_cassie</code>)</dd>
+          <dt>License</dt>
+          <dd>MIT License (<a href="../../assets/robots/cassie/LICENSE.txt">full text</a>)</dd>
+          <dt>Files used</dt>
+          <dd><code>agility_cassie/cassie.xml</code> and its meshes</dd>
+          <dt>Changes</dt>
+          <dd>Converted from MuJoCo MJCF to URDF. The leg linkage is opened: the springs are held stiff, the tarsus and foot rods follow the knee and foot (mimic joints fitted to the MJCF), and the two Achilles rods are left out. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/cassie/SOURCE.md">Details</a></dd>
+          <dt>Note</dt>
+          <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+          <dt>Viewer</dt>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+        </dl>
+      </section>
+    </div>
+  </main>
+  <script type="module">
+    import config from './config.js';
+    import { startRobotPage } from '../../assets/js/robot-page.js';
+    startRobotPage(config);
+  </script>
+
+  <footer class="site-footer">
+    <p>The robot models on this site are shared under open licenses. Each robot page credits the original project and its license.</p>
+    <p>&copy; <span id="year">2026</span> Ambarish G K · <a href="https://ambarishgk.me/">ambarishgk.me</a></p>
+  </footer>
+</body>
+</html>
