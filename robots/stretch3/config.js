@@ -1,0 +1,60 @@
+// Hello Robot Stretch 3: a mobile robot with a lift, a telescoping arm, a wrist with a gripper, and a
+// head with cameras. Values are meters for the lift, the arm and the gripper, and radians for the rest.
+// The base is held still, so its wheels do not turn.
+import { repeat } from '../../assets/js/motion.js';
+
+// Lift half way up, arm in, gripper a little open.
+const rest = { joint_lift: 0.55, joint_gripper_slide: 0.01 };
+// Arm out over a table, wrist pointing down, gripper open, head looking at the gripper.
+const reach = { joint_lift: 0.75, joint_arm_l3: 0.12, joint_wrist_pitch: -1.2, joint_gripper_slide: 0.035, joint_head_pan: -1.57, joint_head_tilt: -0.6 };
+const floor = { joint_lift: 0.15, joint_arm_l3: 0.1, joint_wrist_pitch: -1.4, joint_gripper_slide: 0.035, joint_head_pan: -1.57, joint_head_tilt: -1.0 };
+
+export default {
+  urdf: '../../assets/robots/stretch3/stretch3.urdf',
+  dofText: '8 DOF + gripper',
+  meshColors: true,
+  viewDir: [0.6, 0.45, 1],
+  home: rest,
+  joints: {
+    joint_lift: { group: 'Lift and arm', label: 'Lift', help: 'Moves the arm up and down the mast. 0 is the bottom, 1.1 m is the top.' },
+    joint_arm_l3: { group: 'Lift and arm', label: 'Arm out', help: 'Slides the arm out to the side. Four sections slide out together, up to 52 cm in all.' },
+    joint_wrist_yaw: { group: 'Wrist and gripper', label: 'Wrist turn', help: 'Turns the wrist left and right at the end of the arm.' },
+    joint_wrist_pitch: { group: 'Wrist and gripper', label: 'Wrist (up/down)', help: 'Tips the gripper up and down.' },
+    joint_wrist_roll: { group: 'Wrist and gripper', label: 'Wrist twist', help: 'Turns the gripper around its own length.' },
+    joint_gripper_slide: { group: 'Wrist and gripper', label: 'Gripper', help: 'Opens and closes the two fingers. Both fingers move together.' },
+    joint_head_pan: { group: 'Head', label: 'Head turn', help: 'Turns the camera head left and right.' },
+    joint_head_tilt: { group: 'Head', label: 'Head (up/down)', help: 'Tips the camera head up and down.' },
+    joint_head_nav_cam: { group: 'Head', label: 'Navigation camera', help: 'Tips the small camera on top of the head up and down.' },
+  },
+  linkLabels: {
+    base_link: 'base', link_right_wheel: 'wheel', link_left_wheel: 'wheel', link_lift: 'lift',
+    link_arm_l3: 'arm', link_arm_l2: 'arm', link_arm_l1: 'arm', link_arm_l0: 'arm',
+    link_wrist_yaw: 'wrist', link_DW3_wrist_pitch: 'wrist', link_SG3_gripper_body: 'gripper',
+    link_gripper_slider: 'gripper', link_gripper_finger_left: 'left gripper finger', link_gripper_finger_right: 'right gripper finger',
+    link_head_pan: 'head', link_head_tilt: 'head', link_SE3_head_nav_cam: 'head camera',
+  },
+  collision: {
+    voxel: 0.005, floor: 'start', floorMargin: 0.01,
+    // These parts touch in every pose: the arm sections slide inside each other, the fingers sit in
+    // the gripper body, and the small camera sits on the head. The two rubber finger tips press
+    // together when the gripper closes all the way.
+    ignore: [
+      ['link_arm_l3', 'link_arm_l1'], ['link_arm_l3', 'link_arm_l0'], ['link_arm_l2', 'link_arm_l0'],
+      ['link_SG3_gripper_body', 'link_gripper_finger_left'], ['link_SG3_gripper_body', 'link_gripper_finger_right'],
+      ['link_gripper_finger_left', 'link_gripper_finger_right'],
+      ['link_head_pan', 'link_SE3_head_nav_cam'],
+    ],
+  },
+  floorName: 'floor',
+  presets: [
+    { id: 'reach', label: 'Reach a table', values: reach },
+    { id: 'floor', label: 'Pick from the floor', values: floor },
+    { id: 'tall', label: 'Lift to the top', values: { joint_lift: 1.1, joint_arm_l3: 0.06, joint_head_tilt: 0.3 } },
+    { id: 'look', label: 'Look around', values: { ...rest, joint_head_pan: 0.8, joint_head_tilt: -0.3 } },
+  ],
+  // Play motion: reach out over a table and open and close the gripper, then reach for the floor.
+  motion: [
+    'reach', ...repeat([{ ...reach, joint_gripper_slide: 0 }, { ...reach, joint_gripper_slide: 0.035 }], 2), 'reach', 'home',
+    'floor', 'home', 'tall', 'home', 'look', 'home',
+  ],
+};
