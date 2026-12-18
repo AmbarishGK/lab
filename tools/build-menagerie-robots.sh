@@ -54,3 +54,20 @@ build cassie       agility_cassie/cassie.xml    0.001 --fix-joint left-shin righ
   --mimic left-tarsus=left-knee:-0.9884:0.2366 right-tarsus=right-knee:-0.9884:0.2366 \
   left-foot-crank=left-foot:1.0130:0.1297 right-foot-crank=right-foot:1.0130:0.1297 \
   left-plantar-rod=left-foot:-1.0138:-0.1497 right-plantar-rod=right-foot:-1.0138:-0.1497
+
+# Added in the "fun robots" round.
+# Spot: the model with the arm on its back (spot_arm.xml).
+build spot         boston_dynamics_spot/spot_arm.xml 0.001
+# ALOHA: two arms with the same joint names under "left/" and "right/", so the names keep that part.
+# The second finger of each gripper follows the first.
+build aloha        aloha/aloha.xml              0.001 --keep-prefix \
+  --mimic left_right_finger=left_left_finger right_right_finger=right_left_finger
+build apollo       apptronik_apollo/apptronik_apollo.xml 0.006
+# Stretch 3: the four telescope sections slide together, the two fingers follow the gripper slide
+# (10 times, as in the MJCF), and the small rubber fingertip joints are joined to the fingers.
+# The base is held still, so its two drive wheels stay at 0.
+build stretch3     hello_robot_stretch_3/stretch.xml 0.001 \
+  --fix-joint joint_left_wheel joint_right_wheel \
+  --weld-joint rubber_left_x rubber_left_y rubber_right_x rubber_right_y \
+  --mimic joint_arm_l2=joint_arm_l3 joint_arm_l1=joint_arm_l3 joint_arm_l0=joint_arm_l3 \
+  joint_gripper_finger_left_open=joint_gripper_slide:10 joint_gripper_finger_right_open=joint_gripper_slide:10

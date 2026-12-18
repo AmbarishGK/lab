@@ -17,13 +17,18 @@ Run tools/compress-glb.mjs on <out>/meshes afterwards to weld, simplify and comp
 Usage:
   pip install mujoco
   python3 mjcf_to_urdf.py MODEL.xml OUT_DIR NAME [--mount-rpy R P Y] [--mimic CHILD=PARENT[:MULT[:OFFSET]] ...]
-                          [--joint-order JOINT ...] [--fix-joint JOINT ...]
+                          [--joint-order JOINT ...] [--fix-joint JOINT ...] [--weld-joint JOINT ...]
+                          [--keep-prefix]
 
 --mimic makes CHILD follow PARENT: child = MULT * parent + OFFSET (default 1 and 0). Use it for
 a gripper whose second finger mirrors the first, or a linkage that MuJoCo closes with an equality.
 --fix-joint keeps a joint at 0 (for example a spring that only moves under load).
 --hide-body leaves out the meshes of a body (for example a push rod on a ball joint, which a URDF
 cannot move). Use tools/fit_mimic.py to find MULT and OFFSET for a linkage.
+--weld-joint drops a joint and joins its body to the parent link (for a small part on joints with no
+range, like a rubber fingertip). --keep-prefix keeps a name prefix such as "left/" (written "left_"),
+for a model with two copies of the same arm. When the model has more than one robot body on the
+world (two arms on a table), a "mount" link holds them all.
 """
 import argparse
 import json
@@ -137,6 +142,12 @@ def main():
     ap.add_argument('--hide-body', nargs='*', default=[],
                     help='bodies whose meshes are left out (for example a push rod that a URDF cannot move)')
     ap.add_argument('--fix-joint', nargs='*', default=[], help='joints to keep at 0 (written as fixed joints)')
+    ap.add_argument('--weld-joint', nargs='*', default=[],
+                    help='joints to drop: their body is joined to its parent link at joint value 0 '
+                         '(for a body with more than one small joint, such as a rubber fingertip)')
+    ap.add_argument('--keep-prefix', action='store_true',
+                    help='keep a name\'s namespace, writing "left/joint" as "left_joint" '
+                         '(for models with two copies of the same arm)')
     ap.add_argument('--source', default='', help='text for the header comment')
     ap.add_argument('--joint-order', nargs='*', default=[],
                     help='joints to write first, in this order (the viewer numbers sliders in file order)')
@@ -153,7 +164,10 @@ def main():
     mujoco.mj_kinematics(m, d)
     # Some models put a namespace in front of names ("wx250s/base_link"). URDF names are also file
     # names here, so keep only the part after the last "/", and check that names stay unique.
-    name = lambda kind, i: (mujoco.mj_id2name(m, kind, i) or '').rsplit('/', 1)[-1]
+    if a.keep_prefix:
+        name = lambda kind, i: (mujoco.mj_id2name(m, kind, i) or '').replace('/', '_')
+    else:
+        name = lambda kind, i: (mujoco.mj_id2name(m, kind, i) or '').rsplit('/', 1)[-1]
     BODY, JOINT, KEY = (int(mujoco.mjtObj.mjOBJ_BODY), int(mujoco.mjtObj.mjOBJ_JOINT),
                         int(mujoco.mjtObj.mjOBJ_KEY))
     bodies = {name(BODY, i) for i in range(m.nbody)}
@@ -163,12 +177,18 @@ def main():
         assert len(names) == len(set(names)), 'two bodies or joints get the same name without their prefix'
 
     # ---------- links ----------
+    welded = set(a.weld_joint)
+    unknown = welded - {name(JOINT, j) for j in range(m.njnt)}
+    assert not unknown, f'unknown joint in --weld-joint: {sorted(unknown)}'
     owner, joint_of = {}, {}
     roots = []
     for b in range(1, m.nbody):
         js = [j for j in range(m.body_jntadr[b], m.body_jntadr[b] + m.body_jntnum[b])
-              if int(m.jnt_type[j]) in (HINGE, SLIDE)]
+              if int(m.jnt_type[j]) in (HINGE, SLIDE) and name(JOINT, j) not in welded]
         assert len(js) <= 1, f'body {name(BODY, b)} has {len(js)} joints'
+        if m.body_parentid[b] == 0 and m.body_geomnum[b] == 0 and not js and \
+                not any(m.body_parentid[c] == b for c in range(1, m.nbody)):
+            continue  # an empty marker body on the world (Apollo's "world_link"), not part of the robot
         if m.body_parentid[b] == 0:
             # The root link has no joint above it in the URDF, so a joint here would be lost.
             assert not js, f'root body {name(BODY, b)} has a hinge or slide joint'
@@ -179,8 +199,8 @@ def main():
             joint_of[b] = js[0]
         else:
             owner[b] = owner[m.body_parentid[b]]
-    assert len(roots) == 1, 'expected one root body'
-    links = [b for b in range(1, m.nbody) if owner[b] == b]
+    assert roots, 'no root body'
+    links = [b for b in range(1, m.nbody) if owner.get(b) == b]
 
     frame = {}
     for b in links:
@@ -260,8 +280,16 @@ def main():
            f'<robot name="{a.name}">']
     # The URDF root link sits at the origin with no rotation. Keep the MJCF root body's
     # orientation (and the optional extra turn) with a fixed "mount" link above it.
-    root_rot = matrix_from_rpy(*(a.mount_rpy or (0, 0, 0))) @ frame[roots[0]][1]
-    mount = not np.allclose(root_rot, np.eye(3), atol=1e-9)
+    # A model with more than one root body (ALOHA's two arms) gets a "mount" link that holds each of
+    # them where it sits in the MJCF.
+    turn = matrix_from_rpy(*(a.mount_rpy or (0, 0, 0)))
+    if len(roots) == 1:
+        root_rot = turn @ frame[roots[0]][1]
+        mount = not np.allclose(root_rot, np.eye(3), atol=1e-9)
+        placed = [(roots[0], np.zeros(3), root_rot)]
+    else:
+        mount = True
+        placed = [(r, turn @ frame[r][0], turn @ frame[r][1]) for r in roots]
     if mount:
         out.append('  <link name="mount"/>')
     for b in links:
@@ -272,9 +300,13 @@ def main():
         else:
             out.append(f'  <link name="{n}"/>')
     if mount:
-        out += ['  <joint name="mount_joint" type="fixed">', '    <parent link="mount"/>',
-                f'    <child link="{name(BODY, roots[0])}"/>',
-                '    <origin xyz="0 0 0" rpy="{}"/>'.format(' '.join(fmt(v) for v in rpy_from_matrix(root_rot))), '  </joint>']
+        for i, (r, xyz, rot) in enumerate(placed):
+            jn = 'mount_joint' if len(placed) == 1 else f'mount_joint_{name(BODY, r)}'
+            out += [f'  <joint name="{jn}" type="fixed">', '    <parent link="mount"/>',
+                    f'    <child link="{name(BODY, r)}"/>',
+                    '    <origin xyz="{}" rpy="{}"/>'.format(' '.join(fmt(v) for v in xyz),
+                                                         ' '.join(fmt(v) for v in rpy_from_matrix(rot))),
+                    '  </joint>']
     first = {n: i for i, n in enumerate(a.joint_order)}
     assert all(mujoco.mj_name2id(m, JOINT, n) >= 0 for n in first), 'unknown joint in --joint-order'
     ordered = sorted((b for b in links if b in joint_of), key=lambda b: first.get(name(JOINT, joint_of[b]), len(first)))
@@ -322,7 +354,7 @@ def main():
     # Keyframes, for presets: joint name -> value
     for k in range(m.nkey):
         vals = {name(JOINT, j): round(float(m.key_qpos[k][m.jnt_qposadr[j]]), 5)
-                for j in range(m.njnt) if int(m.jnt_type[j]) in (HINGE, SLIDE)}
+                for j in range(m.njnt) if int(m.jnt_type[j]) in (HINGE, SLIDE) and name(JOINT, j) not in welded}
         print('  key', name(KEY, k), json.dumps(vals))
 
 

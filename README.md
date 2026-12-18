@@ -27,8 +27,11 @@ offline. Code: [Agentic-Robotics/perception](https://github.com/AmbarishGK/Agent
 | AgileX PiPER | Arm | `robots/piper/` | [MuJoCo Menagerie `agilex_piper`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/agilex_piper) | MIT |
 | KUKA LBR iiwa 14 | Arm | `robots/iiwa14/` | [MuJoCo Menagerie `kuka_iiwa_14`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/kuka_iiwa_14) | BSD-3-Clause |
 | Universal Robots UR5e | Arm | `robots/ur5e/` | [MuJoCo Menagerie `universal_robots_ur5e`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur5e) | BSD-3-Clause |
+| ALOHA 2 (two ViperX 300 arms) | Arm | `robots/aloha/` | [MuJoCo Menagerie `aloha`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/aloha) | BSD-3-Clause |
+| Hello Robot Stretch 3 | Arm on a wheeled base | `robots/stretch3/` | [MuJoCo Menagerie `hello_robot_stretch_3`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/hello_robot_stretch_3) | Apache-2.0 |
 | Unitree Go2 | Quadruped | `robots/go2/` | [MuJoCo Menagerie `unitree_go2`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_go2) | BSD-3-Clause |
 | Unitree A2 | Quadruped | `robots/a2/` | [unitree_ros `robots/a2_description`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/a2_description) | BSD-3-Clause |
+| Boston Dynamics Spot (with arm) | Quadruped | `robots/spot/` | [MuJoCo Menagerie `boston_dynamics_spot`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/boston_dynamics_spot) | BSD-3-Clause |
 | Unitree G1 (29 joints) | Humanoid | `robots/g1/` | [MuJoCo Menagerie `unitree_g1`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_g1) | BSD-3-Clause |
 | Unitree H2 | Humanoid | `robots/h2/` | [unitree_ros `robots/h2_description`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/h2_description) | BSD-3-Clause |
 | Unitree H2 Plus (with Sharpa Wave hands) | Humanoid | `robots/h2-plus/` | [unitree_ros `robots/h2_plus`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/h2_plus) | BSD-3-Clause |
@@ -38,6 +41,7 @@ offline. Code: [Agentic-Robotics/perception](https://github.com/AmbarishGK/Agent
 | Unitree H1 | Humanoid | `robots/h1/` | [MuJoCo Menagerie `unitree_h1`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_h1) | BSD-3-Clause |
 | Booster T1 | Humanoid | `robots/booster-t1/` | [MuJoCo Menagerie `booster_t1`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/booster_t1) | Apache-2.0 |
 | ROBOTIS OP3 | Humanoid | `robots/op3/` | [MuJoCo Menagerie `robotis_op3`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/robotis_op3) | Apache-2.0 |
+| Apptronik Apollo | Humanoid | `robots/apollo/` | [MuJoCo Menagerie `apptronik_apollo`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/apptronik_apollo) | Apache-2.0 |
 | LEAP Hand (right) | Hand | `robots/leap-hand/` | [MuJoCo Menagerie `leap_hand`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/leap_hand) | MIT |
 | Allegro Hand v3 (right) | Hand | `robots/allegro-hand/` | [MuJoCo Menagerie `wonik_allegro`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/wonik_allegro) | BSD-2-Clause |
 | Shadow Dexterous Hand E3M5 (right) | Hand | `robots/shadow-hand/` | [MuJoCo Menagerie `shadow_hand`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/shadow_hand) | Apache-2.0 |
