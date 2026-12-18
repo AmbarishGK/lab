@@ -27,6 +27,9 @@ function viewQuery() {
 // ---------- small helpers
 const cm = v => (v * 100).toFixed(1);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Seconds to a short age: "45 s", "12 min", "5 h", "4 days".
+const ago = secs => secs < 120 ? `${secs} s` : secs < 7200 ? `${Math.round(secs / 60)} min`
+  : secs < 172800 ? `${Math.round(secs / 3600)} h` : `${Math.round(secs / 86400)} days`;
 // A server that never answers would leave the page on "Connecting…" for good, so give up after a while.
 const FETCH_TIMEOUT_MS = 10000;
 function fetchWithTimeout(url) {
@@ -213,7 +216,7 @@ function renderAI(s) {
   const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
   const tags = (s.data_tags || []).map(t => `<span class="pp-tag">${esc(t)}</span>`).join('');
   const age = s.updated_at ? Math.max(0, Math.round(Date.now() / 1000 - s.updated_at)) : null;
-  el.innerHTML = `<p class="meta">${esc(s.model || '')}${s.phase ? ` · phase: ${esc(s.phase)}` : ''}${age !== null ? ` · ${age} s ago` : ''}</p>` +
+  el.innerHTML = `<p class="meta">${esc(s.model || '')}${s.phase ? ` · phase: ${esc(s.phase)}` : ''}${age !== null ? ` · ${ago(age)} ago` : ''}</p>` +
     `<dl class="pp-dl">${row('What is happening', s.summary)}${row('Arms and people', s.arms_and_human)}${row('Changes', s.changes)}` +
     `${row('3D check', s.delta_3d)}${row('Limits', s.risks_or_limits)}${row('Next step', s.next_step)}</dl>` +
     (tags ? `<div class="pp-tags">${tags}</div>` : '');
@@ -237,7 +240,7 @@ async function tick() {
       const age = r.cameras && Object.values(r.cameras)[0]?.captured_at;
       const secs = age ? Math.round(Date.now() / 1000 - age) : null;
       const stale = secs !== null && secs > 30;
-      setStatus(stale ? 'wait' : 'live', stale ? `Last frames ${secs < 120 ? secs + ' s' : Math.round(secs / 60) + ' min'} ago` : (source === 'live' ? 'Live' : 'Live · synthetic scene'));
+      setStatus(stale ? 'wait' : 'live', stale ? `Last frames ${ago(secs)} ago` : (source === 'live' ? 'Live' : 'Live · synthetic scene'));
       const key = d.seq + '|' + (d.result.model || '') + '|' + (d.result.pose6d_mode || '');
       if (key !== lastKey) {
         lastSeq = d.seq; lastKey = key;
