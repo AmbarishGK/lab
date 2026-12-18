@@ -27,6 +27,7 @@ const leg = (p, name) => ({
 
 export default {
   urdf: '../../assets/robots/spot/spot.urdf',
+  dofText: '18 DOF + gripper',
   meshColors: true,
   viewDir: [0.9, 0.5, 1],
   home,

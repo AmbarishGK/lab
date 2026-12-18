@@ -28,6 +28,7 @@ const labels = (s) => side(s, {
 
 export default {
   urdf: '../../assets/robots/aloha/aloha.urdf',
+  dofText: '12 DOF + 2 grippers',
   meshColors: true,
   viewDir: [0.25, 0.75, 1],
   home: rest,

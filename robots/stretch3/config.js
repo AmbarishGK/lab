@@ -11,6 +11,7 @@ const floor = { joint_lift: 0.15, joint_arm_l3: 0.1, joint_wrist_pitch: -1.4, jo
 
 export default {
   urdf: '../../assets/robots/stretch3/stretch3.urdf',
+  dofText: '8 DOF + gripper',
   meshColors: true,
   viewDir: [0.6, 0.45, 1],
   home: rest,
@@ -29,16 +30,18 @@ export default {
     base_link: 'base', link_right_wheel: 'wheel', link_left_wheel: 'wheel', link_lift: 'lift',
     link_arm_l3: 'arm', link_arm_l2: 'arm', link_arm_l1: 'arm', link_arm_l0: 'arm',
     link_wrist_yaw: 'wrist', link_DW3_wrist_pitch: 'wrist', link_SG3_gripper_body: 'gripper',
-    link_gripper_slider: 'gripper', link_gripper_finger_left: 'gripper finger', link_gripper_finger_right: 'gripper finger',
+    link_gripper_slider: 'gripper', link_gripper_finger_left: 'left gripper finger', link_gripper_finger_right: 'right gripper finger',
     link_head_pan: 'head', link_head_tilt: 'head', link_SE3_head_nav_cam: 'head camera',
   },
   collision: {
     voxel: 0.005, floor: 'start', floorMargin: 0.01,
     // These parts touch in every pose: the arm sections slide inside each other, the fingers sit in
-    // the gripper body, and the small camera sits on the head.
+    // the gripper body, and the small camera sits on the head. The two rubber finger tips press
+    // together when the gripper closes all the way.
     ignore: [
       ['link_arm_l3', 'link_arm_l1'], ['link_arm_l3', 'link_arm_l0'], ['link_arm_l2', 'link_arm_l0'],
       ['link_SG3_gripper_body', 'link_gripper_finger_left'], ['link_SG3_gripper_body', 'link_gripper_finger_right'],
+      ['link_gripper_finger_left', 'link_gripper_finger_right'],
       ['link_head_pan', 'link_SE3_head_nav_cam'],
     ],
   },
