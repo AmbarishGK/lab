@@ -20,7 +20,7 @@ for (const s of ['left', 'right']) {
     Object.assign(handJoints, {
       [`${s}_${f}_MCP_FE`]: { group, label: `${F} base`, help: `Bends the ${f} finger where it meets the palm.` },
       [`${s}_${f}_MCP_AA`]: { group, label: `${F} spread`, help: `Moves the ${f} finger to the side.` },
-      [`${s}_${f}_PIP`]: { group, label: `${F} middle`, help: `Bends the middle of the ${f} finger.` },
+      [`${s}_${f}_PIP`]: { group, label: f === 'middle' ? 'Middle finger, middle joint' : `${F} middle`, help: `Bends the middle of the ${f} finger.` },
       [`${s}_${f}_DIP`]: { group, label: `${F} tip`, help: `Bends the tip of the ${f} finger.` },
     });
   }

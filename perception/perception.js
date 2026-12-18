@@ -170,9 +170,9 @@ function renderObjects(r) {
     const col = '#' + COLORS[i % COLORS.length].toString(16).padStart(6, '0');
     const p6 = o.pose6d;
     const fit = !p6 ? '<span class="meta">–</span>'
-      : p6.check === 'ok' ? `<span class="badge badge-ok">ok</span> <span class="meta">${p6.ms} ms</span>`
+      : p6.check === 'ok' ? `<span class="badge badge-ok">ok</span> <span class="meta">${esc(p6.ms)} ms</span>`
         : `<span class="badge badge-soon">unsure</span>`;
-    return `<tr><td><span class="pp-swatch" style="background:${col}"></span>${o.id}</td><td>${esc(o.label)}</td>` +
+    return `<tr><td><span class="pp-swatch" style="background:${col}"></span>${esc(o.id)}</td><td>${esc(o.label)}</td>` +
       `<td>${o.pos_m.map(cm).join(', ')}</td><td>${o.size_m.map(v => (v * 100).toFixed(1)).join(' × ')}</td>` +
       `<td>${Math.round(o.yaw_deg)}°</td><td>${esc((o.seen_by || []).join(', '))}</td><td>${fit}</td></tr>`;
   }).join('') : '<tr><td colspan="7" class="meta">No objects found in the last frames.</td></tr>';
