@@ -27,8 +27,15 @@ function viewQuery() {
 // ---------- small helpers
 const cm = v => (v * 100).toFixed(1);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// A server that never answers would leave the page on "Connecting…" for good, so give up after a while.
+const FETCH_TIMEOUT_MS = 10000;
+function fetchWithTimeout(url) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), FETCH_TIMEOUT_MS);
+  return fetch(url, { cache: 'no-store', signal: ctl.signal }).finally(() => clearTimeout(t));
+}
 async function getJSON(path) {
-  const r = await fetch(API + path, { cache: 'no-store' });
+  const r = await fetchWithTimeout(API + path);
   if (!r.ok) throw new Error(r.status);
   return r.json();
 }
@@ -105,7 +112,7 @@ async function update3d(seq) {
     $('#v3info').textContent = '';
     return;
   }
-  const buf = await (await fetch(`${API}/public/view/cloud.bin?${viewQuery()}&s=${seq}`, { cache: 'no-store' })).arrayBuffer();
+  const buf = await (await fetchWithTimeout(`${API}/public/view/cloud.bin?${viewQuery()}&s=${seq}`)).arrayBuffer();
   const n = Math.floor(buf.byteLength / 15);
   const xyz = new Float32Array(buf, 0, n * 3), rgb = new Uint8Array(buf, n * 12, n * 3);
   disposeGroup(dynamic);
@@ -240,7 +247,7 @@ async function tick() {
     schedule(POLL_MS);
   } catch (e) {
     if (online !== false) {
-      online = false; $('#offline').hidden = false;
+      online = false; $('#offline').hidden = false; $('#tryCard').hidden = true;
       setStatus('off', 'Offline');
     }
     schedule(OFFLINE_RETRY_MS);
@@ -251,6 +258,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sche
 // ---------- model choice
 function renderChoices(ch, shared) {
   if (!ch) return;
+  $('#tryCard').hidden = false;
   const cur = { model: pick.model || ch.default.model, pose6d: pick.pose6d || ch.default.pose6d };
   const bar = (el, list, info, which) => {
     const sig = list.join() + '|' + cur[which] + '|' + ch.default[which];
