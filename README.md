@@ -68,7 +68,9 @@ Each robot folder in `assets/robots/` has the upstream license and a
 ## How it is built
 
 - Static site: HTML, CSS and plain JavaScript. No build step for the site,
-  no server, no cookies, no tracking, no requests to other domains.
+  no server and no cookies. Each page loads one visit counter (Umami, at
+  analytics.ambarishgk.me) that counts page views without cookies. If you
+  fork the lab, remove or change that script tag in each page's `<head>`.
 - 3D: three.js and urdf-loader, vendored in `vendor/` with their licenses.
 - Self-collision: `assets/js/collision.js` samples each link's mesh surface into
   small cubes (2 to 5 mm) when the model loads. A slider move that would make two
