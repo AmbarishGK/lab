@@ -50,28 +50,33 @@ function setStatus(state, text) {
 
 // ---------- 3D view
 const box = $('#view3d');
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-box.appendChild(renderer.domElement);
+// Some browsers cannot start WebGL. Then the 3D view says so and the rest of the page still runs.
+let renderer = null;
+try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (_) { renderer = null; }
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0b0d10);
 const camera = new THREE.PerspectiveCamera(50, 1, 0.01, 20);
 camera.up.set(0, 0, 1);  // robot frames are z-up
 camera.position.set(-0.45, 0.35, 0.75);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0.45, -0.2, -0.05);
-controls.update();
 scene.add(new THREE.AxesHelper(0.15));  // the arm base: x red, y green, z blue
 const dynamic = new THREE.Group(); scene.add(dynamic);
-let framedFor = null, needsRender = true;
-controls.addEventListener('change', () => { needsRender = true; });
-
-function resize() {
-  const w = box.clientWidth, h = box.clientHeight;
-  renderer.setSize(w, h); camera.aspect = w / Math.max(h, 1); camera.updateProjectionMatrix(); needsRender = true;
+let framedFor = null, needsRender = true, controls = null;
+if (renderer) {
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  box.appendChild(renderer.domElement);
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(0.45, -0.2, -0.05);
+  controls.update();
+  controls.addEventListener('change', () => { needsRender = true; });
+  const resize = () => {
+    const w = box.clientWidth, h = box.clientHeight;
+    renderer.setSize(w, h); camera.aspect = w / Math.max(h, 1); camera.updateProjectionMatrix(); needsRender = true;
+  };
+  new ResizeObserver(resize).observe(box); resize();
+  renderer.setAnimationLoop(() => { if (needsRender) { renderer.render(scene, camera); needsRender = false; } });
+} else {
+  $('#v3note').textContent = 'Your browser could not start 3D graphics (WebGL), so the 3D view is off. The camera images and the table below still work.';
 }
-new ResizeObserver(resize).observe(box); resize();
-renderer.setAnimationLoop(() => { if (needsRender) { renderer.render(scene, camera); needsRender = false; } });
 
 function label(text, color) {
   const c = document.createElement('canvas'), g = c.getContext('2d');
@@ -101,6 +106,7 @@ function disposeGroup(g) {
 }
 
 async function update3d(seq) {
+  if (!renderer) return;
   const sc = await getJSON(`/public/view/scene3d?${viewQuery()}`);
   const note = $('#v3note');
   if (!sc.points) {
