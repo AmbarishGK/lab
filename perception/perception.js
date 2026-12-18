@@ -27,8 +27,15 @@ function viewQuery() {
 // ---------- small helpers
 const cm = v => (v * 100).toFixed(1);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// A server that never answers would leave the page on "Connecting…" for good, so give up after a while.
+const FETCH_TIMEOUT_MS = 10000;
+function fetchWithTimeout(url) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), FETCH_TIMEOUT_MS);
+  return fetch(url, { cache: 'no-store', signal: ctl.signal }).finally(() => clearTimeout(t));
+}
 async function getJSON(path) {
-  const r = await fetch(API + path, { cache: 'no-store' });
+  const r = await fetchWithTimeout(API + path);
   if (!r.ok) throw new Error(r.status);
   return r.json();
 }
@@ -43,28 +50,33 @@ function setStatus(state, text) {
 
 // ---------- 3D view
 const box = $('#view3d');
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-box.appendChild(renderer.domElement);
+// Some browsers cannot start WebGL. Then the 3D view says so and the rest of the page still runs.
+let renderer = null;
+try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (_) { renderer = null; }
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0b0d10);
 const camera = new THREE.PerspectiveCamera(50, 1, 0.01, 20);
 camera.up.set(0, 0, 1);  // robot frames are z-up
 camera.position.set(-0.45, 0.35, 0.75);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0.45, -0.2, -0.05);
-controls.update();
 scene.add(new THREE.AxesHelper(0.15));  // the arm base: x red, y green, z blue
 const dynamic = new THREE.Group(); scene.add(dynamic);
-let framedFor = null, needsRender = true;
-controls.addEventListener('change', () => { needsRender = true; });
-
-function resize() {
-  const w = box.clientWidth, h = box.clientHeight;
-  renderer.setSize(w, h); camera.aspect = w / Math.max(h, 1); camera.updateProjectionMatrix(); needsRender = true;
+let framedFor = null, needsRender = true, controls = null;
+if (renderer) {
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  box.appendChild(renderer.domElement);
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(0.45, -0.2, -0.05);
+  controls.update();
+  controls.addEventListener('change', () => { needsRender = true; });
+  const resize = () => {
+    const w = box.clientWidth, h = box.clientHeight;
+    renderer.setSize(w, h); camera.aspect = w / Math.max(h, 1); camera.updateProjectionMatrix(); needsRender = true;
+  };
+  new ResizeObserver(resize).observe(box); resize();
+  renderer.setAnimationLoop(() => { if (needsRender) { renderer.render(scene, camera); needsRender = false; } });
+} else {
+  $('#v3note').textContent = 'Your browser could not start 3D graphics (WebGL), so the 3D view is off. The camera images and the table below still work.';
 }
-new ResizeObserver(resize).observe(box); resize();
-renderer.setAnimationLoop(() => { if (needsRender) { renderer.render(scene, camera); needsRender = false; } });
 
 function label(text, color) {
   const c = document.createElement('canvas'), g = c.getContext('2d');
@@ -94,6 +106,7 @@ function disposeGroup(g) {
 }
 
 async function update3d(seq) {
+  if (!renderer) return;
   const sc = await getJSON(`/public/view/scene3d?${viewQuery()}`);
   const note = $('#v3note');
   if (!sc.points) {
@@ -105,7 +118,7 @@ async function update3d(seq) {
     $('#v3info').textContent = '';
     return;
   }
-  const buf = await (await fetch(`${API}/public/view/cloud.bin?${viewQuery()}&s=${seq}`, { cache: 'no-store' })).arrayBuffer();
+  const buf = await (await fetchWithTimeout(`${API}/public/view/cloud.bin?${viewQuery()}&s=${seq}`)).arrayBuffer();
   const n = Math.floor(buf.byteLength / 15);
   const xyz = new Float32Array(buf, 0, n * 3), rgb = new Uint8Array(buf, n * 12, n * 3);
   disposeGroup(dynamic);
@@ -240,7 +253,7 @@ async function tick() {
     schedule(POLL_MS);
   } catch (e) {
     if (online !== false) {
-      online = false; $('#offline').hidden = false;
+      online = false; $('#offline').hidden = false; $('#tryCard').hidden = true;
       setStatus('off', 'Offline');
     }
     schedule(OFFLINE_RETRY_MS);
@@ -251,6 +264,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sche
 // ---------- model choice
 function renderChoices(ch, shared) {
   if (!ch) return;
+  $('#tryCard').hidden = false;
   const cur = { model: pick.model || ch.default.model, pose6d: pick.pose6d || ch.default.pose6d };
   const bar = (el, list, info, which) => {
     const sig = list.join() + '|' + cur[which] + '|' + ch.default[which];

@@ -7,6 +7,11 @@ export {
   Mesh, MeshStandardMaterial, Object3D, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Quaternion, Raycaster,
   SRGBColorSpace, Scene, ShadowMaterial, Shape, SphereGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
+// Used by perception/perception.js (point cloud, boxes and labels).
+export {
+  AxesHelper, CanvasTexture, EdgesGeometry, LineBasicMaterial, LineDashedMaterial, LineSegments, Points,
+  PointsMaterial, Sprite, SpriteMaterial,
+} from 'three';
 export { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 export { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
