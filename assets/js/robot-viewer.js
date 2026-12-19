@@ -421,28 +421,57 @@ export function createRobotViewer(o) {
     if (text) noteTimer = setTimeout(() => { o.note.hidden = true; }, 3000);
   }
 
-  let flashTimer = 0;
-  let flashed = [];
-  function flashLinks(names) {
-    const meshes = [];
-    for (const n of names) {
-      const link = robot.links[n];
-      if (!link) continue;
-      const walk = (node) => { for (const ch of node.children) { if (ch.isURDFJoint) continue; if (ch.isMesh) meshes.push(ch); walk(ch); } };
-      walk(link);
+  // ---------- blinking parts ----------
+  // A part blinks red to show why it did not move: fast when it would hit something
+  // (the collision check is on), slower while it is held still by a joint lock.
+  const BLINK_HIT = 90, BLINK_LOCK = 300; // ms per on or off step
+  const blinks = new Map(); // mesh -> { until, period }
+  let blinkTimer = 0;
+  function blinkMeshes(meshes, ms, period) {
+    const until = performance.now() + ms;
+    for (const m of meshes) {
+      const b = blinks.get(m);
+      if (b) { b.until = Math.max(b.until, until); b.period = Math.min(b.period, period); }
+      else blinks.set(m, { until, period });
     }
-    clearFlash();
-    flashed = meshes;
-    meshes.forEach((m) => { m.material.emissive.setHex(0xd32f2f); m.material.emissiveIntensity = 0.55; });
-    requestRender();
-    flashTimer = setTimeout(clearFlash, 900);
+    if (!blinkTimer && blinks.size) blinkTimer = setInterval(blinkTick, 40);
+    blinkTick();
   }
-  function clearFlash() {
-    clearTimeout(flashTimer);
-    flashed.forEach((m) => { m.material.emissive.setHex(0x000000); m.material.emissiveIntensity = 0; });
-    flashed = [];
-    if (activeJoint) highlight(activeJoint, true);
+  function blinkTick() {
+    const now = performance.now();
+    for (const [m, b] of blinks) {
+      const on = now < b.until && Math.floor(now / b.period) % 2 === 0;
+      m.material.emissive.setHex(on ? 0xd32f2f : 0x000000);
+      m.material.emissiveIntensity = on ? 0.6 : 0;
+      if (now >= b.until) blinks.delete(m);
+    }
+    if (!blinks.size) {
+      clearInterval(blinkTimer);
+      blinkTimer = 0;
+      if (activeJoint) highlight(activeJoint, true);
+    }
     requestRender();
+  }
+  const linkMeshes = (n) => {
+    const link = robot.links[n], meshes = [];
+    if (!link) return meshes;
+    const walk = (node) => { for (const ch of node.children) { if (ch.isURDFJoint) continue; if (ch.isMesh) meshes.push(ch); walk(ch); } };
+    walk(link);
+    return meshes;
+  };
+  // Parts that would hit: fast blink.
+  function flashLinks(names) {
+    blinkMeshes(names.flatMap(linkMeshes), 900, BLINK_HIT);
+  }
+  // Locked parts held back from a move: slow blink for ms.
+  function blinkLocked(jointNames, ms) {
+    const meshes = [];
+    for (const n of jointNames) {
+      let list = jointMeshes.get(n);
+      if (!list || !list.length) { list = collectLinkMeshes(robot.joints[n]); jointMeshes.set(n, list); }
+      meshes.push(...list);
+    }
+    blinkMeshes(meshes, Math.max(ms, 600), BLINK_LOCK);
   }
 
   function reportHit(hit) {
@@ -469,7 +498,10 @@ export function createRobotViewer(o) {
     const s = sliders.get(name);
     if (!s) return;
     if (locks.has(name)) {
-      if (Math.abs(rad - locks.get(name)) > 1e-9) showNote(`J${s.num} ${s.label} is locked. Unlock it to move it.`);
+      if (Math.abs(rad - locks.get(name)) > 1e-9) {
+        showNote(`J${s.num} ${s.label} is locked. Unlock it to move it.`);
+        blinkLocked([name], 600);
+      }
       syncSlider(name);
       return;
     }
@@ -659,7 +691,7 @@ export function createRobotViewer(o) {
     if (!o.sliders.parentNode.querySelector('.lock-hint')) {
       const hint = document.createElement('p');
       hint.className = 'lock-hint';
-      hint.textContent = 'Press the lock next to a joint to hold it where it is. Each pose below needs set angles for every joint, so a pose that needs a locked joint somewhere else will not run.';
+      hint.textContent = 'Press the lock next to a joint to hold it where it is. You can lock more than one. Poses, Play motion and dragging still move the other joints, and a locked part blinks red when a move wants to turn it.';
       o.sliders.parentNode.insertBefore(hint, o.sliders);
     }
     if (o.presetBar && !unlockAll) {
@@ -701,11 +733,11 @@ export function createRobotViewer(o) {
     }
     return out;
   }
-  function sayConflict(what, list) {
+  // Say which locked joints a move wanted to turn, and that they stay where they are.
+  function sayHeld(what, list) {
     const c = list[0];
     const more = list.length > 1 ? ` (and ${list.length - 1} more locked joint${list.length > 2 ? 's' : ''})` : '';
-    showNote(`Can't ${what}: it needs J${c.s.num} ${c.s.label} at ${fmtJoint(c.s.joint, c.want)}, and it is locked at ${fmtJoint(c.s.joint, c.at)}${more}.`);
-    flashLinks([...new Set(list.map((x) => x.s.joint.children.find((ch) => ch.isURDFLink)?.name).filter(Boolean))]);
+    showNote(`J${c.s.num} ${c.s.label} is locked, so it stays at ${fmtJoint(c.s.joint, c.at)}${more}. ${what} has it at ${fmtJoint(c.s.joint, c.want)}. The other joints still move.`);
   }
 
   // ---------- presets and reset ----------
@@ -790,13 +822,14 @@ export function createRobotViewer(o) {
   // opts.always: if no clear way is found, move straight there without the check
   // (only for a pose that is known to be clear, like the start pose).
   function goTo(values, ms = 700, opts = {}) {
-    const { detour = true, onEnd = null, always = false, what = 'make this pose', keepLocks = false } = opts;
+    const { detour = true, onEnd = null, always = false, what = 'This pose', quiet = false } = opts;
     let { check = true } = opts;
-    // A pose that needs a locked joint somewhere else does not run (Reset passes keepLocks:
-    // it brings the other joints home and leaves the locked ones where they are).
-    if (!keepLocks && locks.size) {
-      const bad = lockConflicts(values);
-      if (bad.length) { stopTween(); sayConflict(what, bad); if (onEnd) onEnd(false); return; }
+    // Locked joints stay where they are; every other joint still goes to the pose.
+    // The locked parts that the pose wanted to turn blink red while the rest moves.
+    const held = locks.size ? lockConflicts(values) : [];
+    if (held.length) {
+      if (!quiet) sayHeld(what, held);
+      blinkLocked(held.map((c) => c.s.joint.name), ms);
     }
     const from = {}, to = {}, home = {};
     for (const [name, s] of sliders) {
@@ -840,8 +873,8 @@ export function createRobotViewer(o) {
     if (!robot) return;
     // The way was checked in steps, so a tiny touch between two steps can still stop
     // the move. Then finish it without the check.
-    goTo({}, 700, { always: true, keepLocks: true, onEnd: (ok) => { if (!ok) { showNote(''); goTo({}, 300, { check: false, keepLocks: true }); } } });
-    if (locks.size) showNote(`Locked joints stay where they are. Press Unlock all to free them.`);
+    goTo({}, 700, { always: true, quiet: true, onEnd: (ok) => { if (!ok) { showNote(''); goTo({}, 300, { check: false, quiet: true }); } } });
+    if (locks.size) showNote('Locked joints stay where they are. Press Unlock all to free them.');
   }
   function buildPresets() {
     if (!o.presetBar) return;
@@ -852,7 +885,7 @@ export function createRobotViewer(o) {
       b.className = 'button-outline';
       b.textContent = p.label;
       b.dataset.preset = p.id;
-      b.addEventListener('click', () => { stopMotion(); goTo(p.values, 700, { what: `make the ${p.label} pose` }); });
+      b.addEventListener('click', () => { stopMotion(); goTo(p.values, 700, { what: `The ${p.label} pose` }); });
       o.presetBar.appendChild(b);
     }
   }
@@ -883,6 +916,7 @@ export function createRobotViewer(o) {
     const known = fromLastStep && m.clean.has(i);
     const checked = !known && blocking();
     goTo(step.values, step.ms, {
+      quiet: true,
       check: !known,
       detour: !fromLastStep,
       onEnd: (ok) => {
@@ -898,9 +932,8 @@ export function createRobotViewer(o) {
     if (own.length < 2 || !robot) return;
     if (motion) stopMotion();
     showNote('');
-    for (const st of own) {
-      const bad = lockConflicts(st.values);
-      if (bad.length) { sayConflict(own === steps ? 'play this motion' : 'play these poses', bad); return; }
+    if (locks.size && own.some((st) => lockConflicts(st.values).length)) {
+      showNote('Locked joints stay where they are while the motion plays. They blink when the motion wants to turn them.');
     }
     motion = { steps: own.map((st) => ({ values: st.values, ms: st.ms ?? MOVE_MS, hold: st.hold ?? HOLD_MS })), i: 0, holdUntil: null, timer: 0, atStep: false, clean: new Set(), custom: own !== steps };
     playStep(0, false);
@@ -996,7 +1029,14 @@ export function createRobotViewer(o) {
     if (!dragOn() || e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey || e.target !== renderer.domElement) return;
     const hit = pickPart(e);
     if (!hit) return;
-    if (locks.has(hit.name)) { const s = sliders.get(hit.name); showNote(`J${s.num} ${s.label} is locked. Unlock it to move it.`); return; }
+    if (locks.has(hit.name)) {
+      const s = sliders.get(hit.name);
+      e.stopPropagation(); // the view does not turn either
+      e.preventDefault();
+      showNote(`J${s.num} ${s.label} is locked. Unlock it to move it.`);
+      blinkLocked([hit.name], 600);
+      return;
+    }
     e.stopPropagation(); // the view does not turn
     e.preventDefault();
     stopAll();
