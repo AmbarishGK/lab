@@ -158,7 +158,7 @@
         <p>This is the OP3 from ROBOTIS, a small open platform humanoid about 51 cm tall. It is built from Dynamixel servo motors, and universities use it to teach and test walking, and to play RoboCup football.</p>
         <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
         <p>Each leg has three joints at the hip, one at the knee and two at the ankle. Each arm has two joints at the shoulder and one at the elbow, and the head can turn and nod.</p>
-        <p>A real OP3 has to balance on its feet. Here the body is fixed in the air (a fixed base), so you can move any joint without the robot falling. The page checks the real shape of every part. When a move would make two parts touch, or push a foot into the floor, the robot stops just before that point and the parts flash red.</p>
+        <p>A real OP3 has to balance on its feet. Here the body is fixed in the air (a fixed base), so you can move any joint without the robot falling. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 1 cm into the floor before the robot stops.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -217,11 +217,11 @@
           <dt>Files used</dt>
           <dd><code>robotis_op3/op3.xml</code> and its meshes</dd>
           <dt>Changes</dt>
-          <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/op3/SOURCE.md">Details</a></dd>
+          <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. Meshes simplified and compressed to GLB. Sizes are unchanged. The MJCF joints have no limits, so every joint here can turn half a turn each way (plus or minus 180 degrees, the range of its motor in the model). ROBOTIS's own OP3 model gives every joint about plus or minus 162 degrees. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/op3/SOURCE.md">Details</a></dd>
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>

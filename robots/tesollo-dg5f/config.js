@@ -1,4 +1,4 @@
-// Tesollo DG-5F (right hand): joint text and presets.
+// Tesollo DG-5F-M (right hand): joint text and presets.
 // Values are radians. The palm is held still and turned so the fingers point up.
 export default {
   urdf: '../../assets/robots/tesollo_dg5f/tesollo_dg5f.urdf',
@@ -24,7 +24,7 @@ export default {
     joint_5_1: { group: 'Little finger', label: 'Palm fold', help: 'Folds the side of the palm, so the little finger can come toward the thumb.' },
     joint_5_2: { group: 'Little finger', label: 'Knuckle side', help: 'Swings the finger toward or away from the next finger.' },
     joint_5_3: { group: 'Little finger', label: 'Knuckle bend', help: 'Bends the finger at the big knuckle.' },
-    joint_5_4: { group: 'Little finger', label: 'Middle and tip', help: 'Bends the middle joint and the tip.' },
+    joint_5_4: { group: 'Little finger', label: 'Last bend', help: 'Bends the last section of the finger.' },
   },
   linkLabels: {
     link_1_1: 'thumb knuckle',

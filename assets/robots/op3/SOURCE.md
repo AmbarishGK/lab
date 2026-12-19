@@ -20,8 +20,12 @@ These are modified versions of the upstream files, as required by section 4(b) o
    `tools/mjcf_to_urdf.py` (uses the `mujoco` Python package).
    - Each body that has a joint becomes a URDF link. Bodies with no joint
      between them are joined into the link above them.
-   - Joint names, axes and limits are copied from the MJCF. Link positions
+   - Joint names and axes are copied from the MJCF. Link positions
      come from the model at its zero pose, so sizes are unchanged.
+   - The OP3 MJCF joints have no range, so `tools/mjcf_to_urdf.py` gives each
+     joint plus or minus pi (the range of its position motor in the MJCF).
+     ROBOTIS's own URDF (ROBOTIS-OP3-Common, op3_description) uses about
+     plus or minus 0.9 pi for every joint.
    - Only the visual meshes are used (geom group 0 to 2). Collision shapes,
      inertias, actuators, sensors and the scene files are left out.
 2. Meshes: the 21 visual STL meshes (46.5 MB) were baked into one GLB file

@@ -30,6 +30,6 @@ These are modified versions of the upstream files, as required by section 4(b) o
    `tools/compress-glb.mjs` (meshoptimizer: weld, simplify, quantize,
    `EXT_meshopt_compression`). Result: 0.16 MB of GLB.
 3. A fixed `mount` link turns the hand (roll -90°, pitch -86.3°, yaw 178.4°) so the fingers point up and the palm faces the default camera.
-4. The presets on the page use poses from `shadow_hand/keyframes.xml`. "Hold a ball" and "Pinch" are moved back a little so the fingers stop just before they touch.
+4. The presets on the page use poses from `shadow_hand/keyframes.xml`. "Hold a ball" and "Pinch" are moved back a little so the fingers stop just before they touch. "Fist" uses the finger values of the "rock" pose, with the thumb pulled back (thumb values changed) so it does not run into the fingers.
 
 To rebuild: `sh tools/build-menagerie-robots.sh /path/to/mujoco_menagerie shadow_hand`

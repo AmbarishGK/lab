@@ -157,7 +157,7 @@
         <h2 id="seeing">What you are seeing</h2>
         <p>This is the Dex3-1, a hand that Unitree makes for its G1 humanoid. It has two fingers and a thumb. The thumb sits across from the fingers, so the hand grips like a claw with a thumb.</p>
         <p>The model comes from unitree_ros, the robot models that Unitree shares on GitHub. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
-        <p>The page checks the real shape of every part as you move. When a move would make two parts touch, the finger stops just before that point and the parts flash red. Turn off the check to let fingers pass through each other.</p>
+        <p>As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the finger stops just before that point and the parts flash red. Turn off the check to let fingers pass through each other.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -205,7 +205,7 @@
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>

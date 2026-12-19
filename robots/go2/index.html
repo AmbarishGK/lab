@@ -157,7 +157,7 @@
         <h2 id="seeing">What you are seeing</h2>
         <p>This is the Go2, a small four legged robot. Each leg has a hip that swings out to the side, a hip that swings forward and back, and a knee.</p>
         <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
-        <p>A real Go2 stands on its feet and balances. Here the body is fixed in the air (a fixed base), so moving a leg never makes the robot fall. The page checks the real shape of every part. When a move would make two parts touch, or push a foot into the floor, the leg stops just before that point and the parts flash red.</p>
+        <p>A real Go2 stands on its feet and balances. Here the body is fixed in the air (a fixed base), so moving a leg never makes the robot fall. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the leg stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 3 cm into the floor before the leg stops.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -166,7 +166,7 @@
           <li>Press <strong>Fold legs</strong>. This is close to how the robot lies down: thighs back and knees fully bent.</li>
           <li>Press <strong>Trot step</strong>. In a trot, legs on opposite corners (front left and rear right) move together.</li>
           <li>Move a <strong>Hip (side)</strong> slider. The whole leg swings out, like a dog stepping sideways.</li>
-          <li>Push a <strong>Knee</strong> slider to its end. It stops at the joint limit, or earlier if the foot would go into the floor.</li>
+          <li>Push a <strong>Knee</strong> slider to its end. It stops at the joint limit, or earlier once the foot sinks about 3 cm into the floor.</li>
           <li>Pick a pose, then try to make it again by hand.</li>
         </ul>
       </section>
@@ -212,7 +212,7 @@
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>

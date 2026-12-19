@@ -84,7 +84,7 @@
     <p class="crumbs"><a href="../../">Robots</a> / <a href="../../#hands">Hands</a> / LinkerHand L20</p>
     <div class="robot-head">
       <h1>LinkerHand L20 robot hand</h1>
-      <p>A five finger robot hand from LinkerHand, with a thumb that can move up, move in and turn. Use the sliders to move each joint.</p>
+      <p>A five finger robot hand from LinkerHand, with a thumb that can move up, turn across the palm and bend. Use the sliders to move each joint.</p>
     </div>
 
     <div class="robot-layout">
@@ -155,9 +155,9 @@
     <div class="info-grid">
       <section class="card" aria-labelledby="seeing">
         <h2 id="seeing">What you are seeing</h2>
-        <p>This is the L20 from LinkerHand. Each finger has a knuckle that swings to the side, a knuckle that bends, and a middle joint. The tip joint follows the middle joint. The thumb has three joints at its base, so it can move up, move in and turn.</p>
+        <p>This is the L20 from LinkerHand. Each finger has a knuckle that swings to the side, a knuckle that bends, and a middle joint. The tip joint follows the middle joint. The thumb has three joints at its base, so it can move up, turn across the palm and bend.</p>
         <p>The model is the right hand from the LinkerHand models on GitHub. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
-        <p>The page checks the real shape of every part as you move. When a move would make two parts touch, the finger stops just before that point and the parts flash red. Turn off the check to let fingers pass through each other.</p>
+        <p>As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the finger stops just before that point and the parts flash red. Turn off the check to let fingers pass through each other.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -193,8 +193,8 @@
             <tr><th scope="row">J12 index_pip</th><td>Middle joint. Bends the middle joint. The tip joint follows by itself.</td></tr>
             <tr><th scope="rowgroup" colspan="2">Thumb</th></tr>
             <tr><th scope="row">J13 thumb_cmc_yaw</th><td>Thumb base (up/down). Raises the thumb along the side of the palm.</td></tr>
-            <tr><th scope="row">J14 thumb_cmc_roll</th><td>Thumb base (in/out). Moves the thumb toward or away from the palm.</td></tr>
-            <tr><th scope="row">J15 thumb_cmc_pitch</th><td>Thumb base (turn). Turns the thumb so it faces the fingers.</td></tr>
+            <tr><th scope="row">J14 thumb_cmc_roll</th><td>Thumb base (turn). Turns the thumb across the front of the palm, so it can face the fingers.</td></tr>
+            <tr><th scope="row">J15 thumb_cmc_pitch</th><td>Thumb base bend. Bends the thumb at its base.</td></tr>
             <tr><th scope="row">J16 thumb_mcp</th><td>Thumb bend. Bends the thumb. The tip joint follows by itself.</td></tr>
           </tbody>
         </table>
@@ -212,11 +212,11 @@
           <dt>Files used</dt>
           <dd><code>L20/right/linkerhand_l20_right.urdf</code> and its meshes</dd>
           <dt>Changes</dt>
-          <dd>Collision shapes and inertias are left out. All visual meshes of a link are baked into one GLB file. The hand is turned so the fingers point up. Meshes simplified and compressed. Joint names, limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/linkerhand_l20/SOURCE.md">Details</a></dd>
+          <dd>Collision shapes and inertias are left out. All visual meshes of a link are baked into one GLB file. The hand is turned so the fingers point up. Meshes simplified and compressed. Joint names, limits and sizes are unchanged. LinkerHand's newest manual (version 10, which may describe a newer hand) gives somewhat larger finger ranges than this model: for example, plus or minus 13.5 degrees of side swing (9.7 here). <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/linkerhand_l20/SOURCE.md">Details</a></dd>
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>

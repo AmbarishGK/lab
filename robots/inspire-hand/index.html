@@ -84,7 +84,7 @@
     <p class="crumbs"><a href="../../">Robots</a> / <a href="../../#hands">Hands</a> / Inspire RH56DFQ</p>
     <div class="robot-head">
       <h1>Inspire RH56DFQ robot hand</h1>
-      <p>A five finger robot hand from Inspire Robots, used on humanoid robots like the Unitree G1 and H1. Use the sliders to move each joint.</p>
+      <p>A five finger robot hand from Inspire Robots. Unitree offers Inspire hands for its humanoid robots. Use the sliders to move each joint.</p>
     </div>
 
     <div class="robot-layout">
@@ -141,7 +141,7 @@
 
       <section class="card controls" aria-labelledby="joints-title">
         <h2 id="joints-title">Joints <span class="dof-badge" id="dofCount">6 DOF</span></h2>
-        <p class="dof-note">Each finger has 2 joints, and the thumb has 4: 12 joints. The upper joints follow the joint below them through a linkage, so there are 6 sliders: 6 degrees of freedom (DOF). The palm is held still.</p>
+        <p class="dof-note">Each finger has 2 joints, and the thumb has 4: 12 joints. The upper joints follow the joint below them, so there are 6 sliders: 6 degrees of freedom (DOF). The palm is held still.</p>
         <div class="pose-actions is-top">
           <span class="label">Poses</span>
           <button type="button" class="button" id="resetPose">Reset</button>
@@ -155,9 +155,9 @@
     <div class="info-grid">
       <section class="card" aria-labelledby="seeing">
         <h2 id="seeing">What you are seeing</h2>
-        <p>This is the RH56DFQ from Inspire Robots. Each finger is moved by one motor through a linkage, so its two joints always bend together. The thumb has two motors: one swings it across the palm and one bends it. Many humanoid robots, like the Unitree G1 and H1, can use this hand.</p>
+        <p>This is the RH56DFQ from Inspire Robots. Each finger is moved by one motor, so its two joints always bend together. The thumb has two motors: one swings it across the palm and one bends it. Unitree offers Inspire hands as an option for its G1 and H1 humanoids.</p>
         <p>The model comes from unitree_ros, the robot models that Unitree shares on GitHub, where it is kept with the G1 humanoid. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
-        <p>The page checks the real shape of every part as you move. When a move would make two parts touch, the finger stops just before that point and the parts flash red. Turn off the check to let fingers pass through each other.</p>
+        <p>As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the finger stops just before that point and the parts flash red. Turn off the check to let fingers pass through each other.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -172,20 +172,20 @@
 
       <section class="card span-2" aria-labelledby="each-joint">
         <h2 id="each-joint">What each joint does</h2>
-        <p>The RH56DFQ has 6 degrees of freedom (6 DOF): one in each finger and two in the thumb. Some joints have no slider: they follow another joint, as a linkage makes them do in the real hand.</p>
+        <p>The RH56DFQ has 6 degrees of freedom (6 DOF): one in each finger and two in the thumb. Some joints have no slider: they follow another joint, as they do in the real hand.</p>
         <table class="joint-table">
           <tbody>
             <tr><th scope="rowgroup" colspan="2">Thumb</th></tr>
             <tr><th scope="row">J1 R_thumb_proximal_yaw_joint</th><td>Thumb swing. Swings the thumb across the palm, toward the fingers.</td></tr>
             <tr><th scope="row">J2 R_thumb_proximal_pitch_joint</th><td>Thumb bend. Bends the thumb. The other two thumb joints follow by themselves.</td></tr>
             <tr><th scope="rowgroup" colspan="2">Index finger</th></tr>
-            <tr><th scope="row">J3 R_index_proximal_joint</th><td>Finger bend. Bends the whole finger. The tip joint follows by itself, through a linkage.</td></tr>
+            <tr><th scope="row">J3 R_index_proximal_joint</th><td>Finger bend. Bends the whole finger. The tip joint follows by itself.</td></tr>
             <tr><th scope="rowgroup" colspan="2">Middle finger</th></tr>
-            <tr><th scope="row">J4 R_middle_proximal_joint</th><td>Finger bend. Bends the whole finger. The tip joint follows by itself, through a linkage.</td></tr>
+            <tr><th scope="row">J4 R_middle_proximal_joint</th><td>Finger bend. Bends the whole finger. The tip joint follows by itself.</td></tr>
             <tr><th scope="rowgroup" colspan="2">Ring finger</th></tr>
-            <tr><th scope="row">J5 R_ring_proximal_joint</th><td>Finger bend. Bends the whole finger. The tip joint follows by itself, through a linkage.</td></tr>
+            <tr><th scope="row">J5 R_ring_proximal_joint</th><td>Finger bend. Bends the whole finger. The tip joint follows by itself.</td></tr>
             <tr><th scope="rowgroup" colspan="2">Little finger</th></tr>
-            <tr><th scope="row">J6 R_pinky_proximal_joint</th><td>Finger bend. Bends the whole finger. The tip joint follows by itself, through a linkage.</td></tr>
+            <tr><th scope="row">J6 R_pinky_proximal_joint</th><td>Finger bend. Bends the whole finger. The tip joint follows by itself.</td></tr>
           </tbody>
         </table>
       </section>
@@ -206,7 +206,7 @@
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>

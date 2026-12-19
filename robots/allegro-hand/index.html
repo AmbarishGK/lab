@@ -155,9 +155,9 @@
     <div class="info-grid">
       <section class="card" aria-labelledby="seeing">
         <h2 id="seeing">What you are seeing</h2>
-        <p>This is the Allegro Hand (version 3), a robot hand used in many labs to study grasping. Each finger has a joint that swings it left and right, then three joints that bend it. The motors are inside the fingers.</p>
+        <p>This is the Allegro Hand (version 3), a robot hand used in many labs to study grasping. Each finger has a joint at its base that turns the finger, then three joints that bend it. The base joint turns around the length of the straight finger, so it only swings the finger to the side once the finger is bent. The motors are inside the fingers.</p>
         <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
-        <p>The page checks the real shape of every part as you move. When a move would make two parts touch, the finger stops just before that point and the parts flash red. Turn off the check to let fingers pass through each other.</p>
+        <p>As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the finger stops just before that point and the parts flash red. Turn off the check to let fingers pass through each other.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -166,7 +166,7 @@
           <li>Press <strong>Fist</strong>, then <strong>Point</strong>. The hand opens first and then makes the new shape, because the index finger would hit the thumb on the way.</li>
           <li>Move the index <strong>Knuckle bend</strong>, <strong>Middle joint</strong> and <strong>Tip joint</strong> one at a time. Together they curl the finger.</li>
           <li>Press <strong>Pinch</strong>, then close the gap with the thumb sliders.</li>
-          <li>Press <strong>Spread</strong> and look at how far the fingers can swing to the side.</li>
+          <li>Move a <strong>Knuckle turn</strong> slider with the finger straight: the finger only twists. Then press <strong>Spread</strong>: with the fingers bent, the same joints swing them apart.</li>
           <li>Pick a pose, then try to make it again by hand.</li>
         </ul>
       </section>
@@ -177,17 +177,17 @@
         <table class="joint-table">
           <tbody>
             <tr><th scope="rowgroup" colspan="2">Index finger</th></tr>
-            <tr><th scope="row">J1 ffj0</th><td>Knuckle side. Swings the finger left and right.</td></tr>
+            <tr><th scope="row">J1 ffj0</th><td>Knuckle turn. Turns the finger at its base. With the finger straight, this only twists it in place; with the finger bent, it swings the finger to the side.</td></tr>
             <tr><th scope="row">J2 ffj1</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
             <tr><th scope="row">J3 ffj2</th><td>Middle joint. Bends the middle joint.</td></tr>
             <tr><th scope="row">J4 ffj3</th><td>Tip joint. Bends the fingertip.</td></tr>
             <tr><th scope="rowgroup" colspan="2">Middle finger</th></tr>
-            <tr><th scope="row">J5 mfj0</th><td>Knuckle side. Swings the finger left and right.</td></tr>
+            <tr><th scope="row">J5 mfj0</th><td>Knuckle turn. Turns the finger at its base. With the finger straight, this only twists it in place; with the finger bent, it swings the finger to the side.</td></tr>
             <tr><th scope="row">J6 mfj1</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
             <tr><th scope="row">J7 mfj2</th><td>Middle joint. Bends the middle joint.</td></tr>
             <tr><th scope="row">J8 mfj3</th><td>Tip joint. Bends the fingertip.</td></tr>
             <tr><th scope="rowgroup" colspan="2">Ring finger</th></tr>
-            <tr><th scope="row">J9 rfj0</th><td>Knuckle side. Swings the finger left and right.</td></tr>
+            <tr><th scope="row">J9 rfj0</th><td>Knuckle turn. Turns the finger at its base. With the finger straight, this only twists it in place; with the finger bent, it swings the finger to the side.</td></tr>
             <tr><th scope="row">J10 rfj1</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
             <tr><th scope="row">J11 rfj2</th><td>Middle joint. Bends the middle joint.</td></tr>
             <tr><th scope="row">J12 rfj3</th><td>Tip joint. Bends the fingertip.</td></tr>
@@ -216,7 +216,7 @@
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>

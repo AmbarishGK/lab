@@ -158,7 +158,7 @@
         <p>This is the R1 Air, the lowest cost version of the Unitree R1. It has the same size and legs as the R1, but its waist, head and wrists have no motors: the body is one solid part, and each hand is part of the forearm. Unitree gives its weight as about 27 kg.</p>
         <p>Fewer motors make a robot cheaper and lighter, but it can do less. With no waist joint, the R1 Air has to turn its whole body with its legs to face a new way.</p>
         <p>The model comes from unitree_ros, the robot models that Unitree shares on GitHub. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
-        <p>Here the pelvis is fixed in the air (a fixed base), so you can move any joint without the robot falling. The page checks the real shape of every part. When a move would make two parts touch, or push a foot into the floor, the robot stops just before that point and the parts flash red.</p>
+        <p>Here the pelvis is fixed in the air (a fixed base), so you can move any joint without the robot falling. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 3 cm into the floor before the robot stops.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -194,12 +194,12 @@
             <tr><th scope="row">J13 left_shoulder_pitch_joint</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
             <tr><th scope="row">J14 left_shoulder_roll_joint</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
             <tr><th scope="row">J15 left_shoulder_yaw_joint</th><td>Upper arm twist. Turns the upper arm around its own length.</td></tr>
-            <tr><th scope="row">J16 left_elbow_joint</th><td>Elbow. Bends the elbow. At 0 the forearm points forward; a higher value straightens the arm.</td></tr>
+            <tr><th scope="row">J16 left_elbow_joint</th><td>Elbow. Bends the elbow. At 0 the forearm points forward. Near 1.5 the arm is straight; higher values bend the forearm backward, past straight.</td></tr>
             <tr><th scope="rowgroup" colspan="2">Right arm</th></tr>
             <tr><th scope="row">J17 right_shoulder_pitch_joint</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
             <tr><th scope="row">J18 right_shoulder_roll_joint</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
             <tr><th scope="row">J19 right_shoulder_yaw_joint</th><td>Upper arm twist. Turns the upper arm around its own length.</td></tr>
-            <tr><th scope="row">J20 right_elbow_joint</th><td>Elbow. Bends the elbow. At 0 the forearm points forward; a higher value straightens the arm.</td></tr>
+            <tr><th scope="row">J20 right_elbow_joint</th><td>Elbow. Bends the elbow. At 0 the forearm points forward. Near 1.5 the arm is straight; higher values bend the forearm backward, past straight.</td></tr>
           </tbody>
         </table>
       </section>
@@ -220,7 +220,7 @@
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>

@@ -29,7 +29,7 @@ for (const s of ['left', 'right']) {
     [`${s}_shoulder_pitch_joint`]: { group: arm, label: 'Shoulder (forward/back)', help: 'Swings the arm forward and back.' },
     [`${s}_shoulder_roll_joint`]: { group: arm, label: 'Shoulder (side)', help: 'Lifts the arm out to the side.' },
     [`${s}_shoulder_yaw_joint`]: { group: arm, label: 'Upper arm twist', help: 'Turns the upper arm around its own length.' },
-    [`${s}_elbow_joint`]: { group: arm, label: 'Elbow', help: 'Bends the elbow. At 0 the forearm points forward; a higher value straightens the arm.' },
+    [`${s}_elbow_joint`]: { group: arm, label: 'Elbow', help: 'Bends the elbow. At 0 the forearm points forward. Near 1.5 the arm is straight; higher values bend the forearm backward, past straight.' },
     [`${s}_wrist_roll_joint`]: { group: arm, label: 'Wrist twist', help: 'Turns the hand like turning a key.' },
     [`${s}_wrist_pitch_joint`]: { group: arm, label: 'Wrist (up/down)', help: 'Bends the hand up and down.' },
     [`${s}_wrist_yaw_joint`]: { group: arm, label: 'Wrist (side)', help: 'Bends the hand left and right.' },

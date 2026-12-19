@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script defer src="https://analytics.ambarishgk.me/script.js" data-website-id="5d77e5c2-dc0c-47ea-a0ef-83235d6d359c" data-exclude-search="true" data-exclude-hash="true"></script>
   <title>About | Robot Lab</title>
-  <meta name="description" content="Open-source robots you can explore in the browser. Built by Ambarish G K.">
+  <meta name="description" content="Real robot models, shared under open licenses, that you can explore in the browser. Built by Ambarish G K.">
   <link rel="canonical" href="https://ambarishgk.me/lab/about.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="About | Robot Lab">
-  <meta property="og:description" content="Open-source robots you can explore in the browser. Built by Ambarish G K.">
+  <meta property="og:description" content="Real robot models, shared under open licenses, that you can explore in the browser. Built by Ambarish G K.">
   <meta property="og:url" content="https://ambarishgk.me/lab/about.html">
   <meta property="og:image" content="https://ambarishgk.me/lab/assets/img/so101-card.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -54,8 +54,8 @@
       </section>
 
       <h2>What this is</h2>
-      <p>Each robot here is a real robot model, loaded from the same URDF file that engineers use in simulation and in ROS. You can turn the view, move every joint with a slider, and read what each joint does.</p>
-      <p>Everything runs in your browser. There is no login, no cookies, and no server. The one exception is the <a href="perception/">Live perception</a> page, which shows live data from a robot station's server.</p>
+      <p>Each robot here is a model of a real robot, made from the robot description that its maker or MuJoCo Menagerie shares. For the web, every model is turned into a light URDF file (the format ROS uses): MuJoCo models are converted, collision shapes are left out and meshes are made smaller. Joint names, axes and limits are kept as in the source, and each robot page says where they differ. You can turn the view, move every joint with a slider, and read what each joint does.</p>
+      <p>Everything runs in your browser. There is no login and there are no cookies. Each page counts visits with Umami, a visit counter that uses no cookies. The <a href="perception/">Live perception</a> page also shows live data from a robot station's server.</p>
 
       <h2>Where the robots come from</h2>
       <p>The robot models come from projects that share them under open licenses: the SO-101 project, <a href="https://github.com/google-deepmind/mujoco_menagerie">MuJoCo Menagerie</a> by Google DeepMind, the <a href="https://github.com/apirrone/Open_Duck_Mini">Open Duck Mini</a> project, <a href="https://github.com/unitreerobotics/unitree_ros">unitree_ros</a> by Unitree Robotics, and the hand makers who share models of their own hands (BrainCo, LinkerHand, PSYONIC, Rysen, Tesollo and Wuji). Each robot page has a credit box with the original project, a link, and the license. If a model was changed for this site, for example to make the files smaller, the change is written down next to the files. Robot and company names are used only to say what each model is. This site is not made by or connected to those companies.</p>
@@ -67,6 +67,7 @@
       <ul>
         <li><a href="https://threejs.org/">three.js</a> for 3D (MIT license)</li>
         <li><a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> by Garrett Johnson to read URDF files (Apache License 2.0)</li>
+        <li><a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder by Arseny Kapoulkine to unpack the compressed meshes (MIT license)</li>
         <li><a href="https://rsms.me/inter/">Inter</a> font (SIL Open Font License 1.1)</li>
       </ul>
       <p>Source code: <a href="https://github.com/AmbarishGK/lab">github.com/AmbarishGK/lab</a>. More about me: <a href="https://ambarishgk.me/">ambarishgk.me</a>.</p>

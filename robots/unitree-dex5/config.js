@@ -2,6 +2,8 @@
 // Values are radians. The palm is held still and turned so the fingers point up.
 export default {
   urdf: '../../assets/robots/unitree_dex5/unitree_dex5.urdf',
+  // Unitree counts 16 active DOF: the tip joint of each finger is linked to the middle joint.
+  dofText: '20 joints, 16 DOF',
   meshColors: true,
   viewDir: [0.35, 0.25, 1],
   joints: {
@@ -12,19 +14,19 @@ export default {
     Roll_21R: { group: 'Index finger', label: 'Knuckle side', help: 'Swings the finger toward or away from the next finger.' },
     Pitch_22R: { group: 'Index finger', label: 'Knuckle bend', help: 'Bends the finger at the big knuckle.' },
     Pitch_23R: { group: 'Index finger', label: 'Middle joint', help: 'Bends the middle joint.' },
-    Pitch_24R: { group: 'Index finger', label: 'Tip joint', help: 'Bends the fingertip.' },
+    Pitch_24R: { group: 'Index finger', label: 'Tip joint', help: 'Bends the fingertip. On the real hand it is linked to the middle joint and moves with it.' },
     Roll_31R: { group: 'Middle finger', label: 'Knuckle side', help: 'Swings the finger toward or away from the next finger.' },
     Pitch_32R: { group: 'Middle finger', label: 'Knuckle bend', help: 'Bends the finger at the big knuckle.' },
     Pitch_33R: { group: 'Middle finger', label: 'Middle joint', help: 'Bends the middle joint.' },
-    Pitch_34R: { group: 'Middle finger', label: 'Tip joint', help: 'Bends the fingertip.' },
+    Pitch_34R: { group: 'Middle finger', label: 'Tip joint', help: 'Bends the fingertip. On the real hand it is linked to the middle joint and moves with it.' },
     Roll_41R: { group: 'Ring finger', label: 'Knuckle side', help: 'Swings the finger toward or away from the next finger.' },
     Pitch_42R: { group: 'Ring finger', label: 'Knuckle bend', help: 'Bends the finger at the big knuckle.' },
     Pitch_43R: { group: 'Ring finger', label: 'Middle joint', help: 'Bends the middle joint.' },
-    Pitch_44R: { group: 'Ring finger', label: 'Tip joint', help: 'Bends the fingertip.' },
+    Pitch_44R: { group: 'Ring finger', label: 'Tip joint', help: 'Bends the fingertip. On the real hand it is linked to the middle joint and moves with it.' },
     Roll_51R: { group: 'Little finger', label: 'Knuckle side', help: 'Swings the finger toward or away from the next finger.' },
     Pitch_52R: { group: 'Little finger', label: 'Knuckle bend', help: 'Bends the finger at the big knuckle.' },
     Pitch_53R: { group: 'Little finger', label: 'Middle joint', help: 'Bends the middle joint.' },
-    Pitch_54R: { group: 'Little finger', label: 'Tip joint', help: 'Bends the fingertip.' },
+    Pitch_54R: { group: 'Little finger', label: 'Tip joint', help: 'Bends the fingertip. On the real hand it is linked to the middle joint and moves with it.' },
   },
   linkLabels: {
     Link_11R: 'thumb knuckle',

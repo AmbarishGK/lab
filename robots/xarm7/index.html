@@ -155,16 +155,16 @@
     <div class="info-grid">
       <section class="card" aria-labelledby="seeing">
         <h2 id="seeing">What you are seeing</h2>
-        <p>This is the xArm7 from UFACTORY, a robot arm that many labs use for robot learning. Robot datasets recorded with xArm robots are among the most downloaded on Hugging Face. Like the Panda, it has seven joints, one more than it needs, so the elbow can move while the gripper stays still.</p>
+        <p>This is the xArm7 from UFACTORY, a robot arm that many labs use for robot learning. Like the Panda, it has seven joints, one more than it needs, so the elbow can move while the gripper stays still.</p>
         <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
         <p>The gripper is a small linkage: six parts are joined so that they all move when one motor turns. Here one slider drives the whole linkage, and every finger part follows it.</p>
-        <p>One slider closes the gripper, and the six linked parts follow it. The page checks the real shape of every part as you move. When a move would make two parts touch, or push the arm into the table, the arm stops just before that point and the parts flash red.</p>
+        <p>One slider closes the gripper, and the six linked parts follow it. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, or push the arm into the table, the arm stops just before that point and the parts flash red.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
         <h2 id="try">Try this</h2>
         <ul>
-          <li>Press <strong>Pick from table</strong>, then move <strong>J3</strong> a little. The elbow swings to the side. With a seventh joint, the arm can hold its gripper in one place with the elbow in many places.</li>
+          <li>Press <strong>Pick from table</strong>, then move <strong>J3</strong> a little. The forearm and the gripper swing to the side, because J3 turns every part after it. To keep the gripper still while only the elbow moves, the robot has to turn several joints together. A seventh joint is what makes that possible: a six joint arm like the <a href="../ur5e/">UR5e</a> has no such free move.</li>
           <li>Close the gripper with <strong>J8</strong> and watch the linkage. The fingers stay parallel as they close.</li>
           <li>Press <strong>Stand tall</strong>, then turn <strong>J1</strong>. The whole arm turns on its base.</li>
           <li>Pick a pose, then try to make it again by hand.</li>
@@ -204,7 +204,7 @@
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>

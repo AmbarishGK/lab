@@ -158,7 +158,7 @@
         <p>This is ALOHA 2. The first ALOHA was made at Stanford in 2023 as a low cost way to teach robots tasks that need two hands. A person moves two small arms by hand, the two robot arms copy them, and the recording is used to train the robot. ALOHA 2 is a newer version, made with Google DeepMind, that is sturdier and easier to use.</p>
         <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
         <p>Each arm is a ViperX 300 from Trossen Robotics with a gripper made for ALOHA 2. The arms face each other across the table, so they can pass an object from one hand to the other.</p>
-        <p>In each gripper the two fingers are linked, so one slider moves both of them. The page checks the real shape of every part as you move. When a move would make two parts touch, or push the arm into the table, the arm stops just before that point and the parts flash red.</p>
+        <p>In each gripper the two fingers are linked, so one slider moves both of them. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the arm stops just before that point and the parts flash red. An arm that pushes into the table can sink up to about 1 cm before it stops.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -212,7 +212,7 @@
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>

@@ -1,4 +1,6 @@
-# Tesollo DG-5F model: source and changes
+# Tesollo DG-5F-M model: source and changes
+
+The upstream folder `dg5f` is the DG-5F-M (the upstream README maps `dg5f` to DG-5F-M; the smaller DG-5F-S is in `dg5fs`).
 
 ## Where these files come from
 

@@ -140,8 +140,8 @@
       </div>
 
       <section class="card controls" aria-labelledby="joints-title">
-        <h2 id="joints-title">Joints <span class="dof-badge" id="dofCount">20 DOF</span></h2>
-        <p class="dof-note">Each finger has 4 joints, and so does the thumb: 20 degrees of freedom (DOF). The palm is held still.</p>
+        <h2 id="joints-title">Joints <span class="dof-badge" id="dofCount">20 joints, 16 DOF</span></h2>
+        <p class="dof-note">Each finger has 4 joints, and so does the thumb: 20 joints. In the real hand, the tip joint of each of the four fingers is linked to the middle joint and moves with it, so Unitree counts 16 active degrees of freedom (DOF). Here every joint has its own slider, because the model file does not link them. The palm is held still.</p>
         <div class="pose-actions is-top">
           <span class="label">Poses</span>
           <button type="button" class="button" id="resetPose">Reset</button>
@@ -157,7 +157,7 @@
         <h2 id="seeing">What you are seeing</h2>
         <p>This is the Dex5-1, a five finger hand from Unitree. Every finger has a knuckle that swings to the side and three joints that bend. The thumb has two joints at its base, so it can move up and swing across the palm.</p>
         <p>The model comes from unitree_ros, the robot models that Unitree shares on GitHub. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
-        <p>The page checks the real shape of every part as you move. When a move would make two parts touch, the finger stops just before that point and the parts flash red. The base of each finger sits in a socket in the palm, so that pair is not checked. Turn off the check to let fingers pass through each other.</p>
+        <p>As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the finger stops just before that point and the parts flash red. The base of each finger sits in a socket in the palm, so that pair is not checked. Turn off the check to let fingers pass through each other.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -172,7 +172,7 @@
 
       <section class="card span-2" aria-labelledby="each-joint">
         <h2 id="each-joint">What each joint does</h2>
-        <p>The Dex5-1 has 20 degrees of freedom (20 DOF): four joints in each finger and four in the thumb.</p>
+        <p>The Dex5-1 has 20 joints: four in each finger and four in the thumb. Unitree counts 16 of them as active (16 DOF) plus 4 linked ones: the tip joint of each finger follows its middle joint.</p>
         <table class="joint-table">
           <tbody>
             <tr><th scope="rowgroup" colspan="2">Thumb</th></tr>
@@ -184,22 +184,22 @@
             <tr><th scope="row">J5 Roll_21R</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
             <tr><th scope="row">J6 Pitch_22R</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
             <tr><th scope="row">J7 Pitch_23R</th><td>Middle joint. Bends the middle joint.</td></tr>
-            <tr><th scope="row">J8 Pitch_24R</th><td>Tip joint. Bends the fingertip.</td></tr>
+            <tr><th scope="row">J8 Pitch_24R</th><td>Tip joint. Bends the fingertip. On the real hand it is linked to the middle joint and moves with it.</td></tr>
             <tr><th scope="rowgroup" colspan="2">Middle finger</th></tr>
             <tr><th scope="row">J9 Roll_31R</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
             <tr><th scope="row">J10 Pitch_32R</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
             <tr><th scope="row">J11 Pitch_33R</th><td>Middle joint. Bends the middle joint.</td></tr>
-            <tr><th scope="row">J12 Pitch_34R</th><td>Tip joint. Bends the fingertip.</td></tr>
+            <tr><th scope="row">J12 Pitch_34R</th><td>Tip joint. Bends the fingertip. On the real hand it is linked to the middle joint and moves with it.</td></tr>
             <tr><th scope="rowgroup" colspan="2">Ring finger</th></tr>
             <tr><th scope="row">J13 Roll_41R</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
             <tr><th scope="row">J14 Pitch_42R</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
             <tr><th scope="row">J15 Pitch_43R</th><td>Middle joint. Bends the middle joint.</td></tr>
-            <tr><th scope="row">J16 Pitch_44R</th><td>Tip joint. Bends the fingertip.</td></tr>
+            <tr><th scope="row">J16 Pitch_44R</th><td>Tip joint. Bends the fingertip. On the real hand it is linked to the middle joint and moves with it.</td></tr>
             <tr><th scope="rowgroup" colspan="2">Little finger</th></tr>
             <tr><th scope="row">J17 Roll_51R</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
             <tr><th scope="row">J18 Pitch_52R</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
             <tr><th scope="row">J19 Pitch_53R</th><td>Middle joint. Bends the middle joint.</td></tr>
-            <tr><th scope="row">J20 Pitch_54R</th><td>Tip joint. Bends the fingertip.</td></tr>
+            <tr><th scope="row">J20 Pitch_54R</th><td>Tip joint. Bends the fingertip. On the real hand it is linked to the middle joint and moves with it.</td></tr>
           </tbody>
         </table>
       </section>
@@ -220,7 +220,7 @@
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>

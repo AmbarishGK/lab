@@ -155,10 +155,10 @@
     <div class="info-grid">
       <section class="card" aria-labelledby="seeing">
         <h2 id="seeing">What you are seeing</h2>
-        <p>This is the UR5e from Universal Robots, one of the most used collaborative robots (cobots) in factories and labs. It can carry 5 kg. Every joint can turn almost all the way around, so the arm can reach many poses.</p>
+        <p>This is the UR5e from Universal Robots, one of the most used collaborative robots (cobots) in factories and labs. It can carry 5 kg. On the real UR5e every joint can turn a full turn each way (plus or minus 360 degrees), so the arm can reach many poses. In this model the elbow stops at plus or minus 180 degrees, as in the source file; the other joints have the full range.</p>
         <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
         <p>The last three joints form the wrist. Each one turns at a right angle to the one before, so together they can point the tool in any direction.</p>
-        <p>The page checks the real shape of every part as you move. When a move would make two parts touch, or push the arm into the table, the arm stops just before that point and the parts flash red.</p>
+        <p>As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, or push the arm into the table, the arm stops just before that point and the parts flash red.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -202,7 +202,7 @@
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>
