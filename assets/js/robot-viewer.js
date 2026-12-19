@@ -22,6 +22,10 @@ const fmtMm = (m) => {
 };
 const isSliding = (joint) => joint.jointType === 'prismatic';
 const fmtJoint = (joint, v) => (isSliding(joint) ? fmtMm(v) : fmtDeg(v));
+// Padlock icons for the lock buttons (the button's aria-label says what it does).
+const LOCK_PATH = 'M5 11h14v10H5z';
+const LOCK_OPEN = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="${LOCK_PATH}" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+const LOCK_SHUT = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="${LOCK_PATH}" fill="currentColor" stroke="currentColor" stroke-width="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
 const homeValue = (o, joint) => {
   const v = o.home && joint.name in o.home ? o.home[joint.name] : 0;
   return Math.min(joint.limit.upper, Math.max(joint.limit.lower, v));
@@ -244,7 +248,11 @@ export function createRobotViewer(o) {
   const holder = new Group();
   holder.rotation.x = -Math.PI / 2; // URDF is Z-up, three.js is Y-up
   scene.add(holder);
-  const sliders = new Map();       // joint name -> { joint, input, output }
+  const sliders = new Map();       // joint name -> { joint, input, output, num, label, row, lockButton }
+  // Locked joints: joint name -> the value it is held at. A locked joint does not move,
+  // whatever moves the robot (slider, drag, keys, game controller, poses, Play motion).
+  const locks = new Map();
+  const lockListeners = [];
   const jointMeshes = new Map();   // joint name -> meshes that move with this joint's own link
 
   manager.onProgress = (_url, loaded, total) => {
@@ -460,6 +468,11 @@ export function createRobotViewer(o) {
   function setJoint(name, rad) {
     const s = sliders.get(name);
     if (!s) return;
+    if (locks.has(name)) {
+      if (Math.abs(rad - locks.get(name)) > 1e-9) showNote(`J${s.num} ${s.label} is locked. Unlock it to move it.`);
+      syncSlider(name);
+      return;
+    }
     const lo = s.joint.limit.lower, hi = s.joint.limit.upper;
     let v = Math.min(hi, Math.max(lo, rad));
     const prev = s.joint.angle;
@@ -499,7 +512,7 @@ export function createRobotViewer(o) {
     const wasFree = !checking || !checker.collides();
     for (const [name, v] of Object.entries(values)) {
       const s = sliders.get(name);
-      if (s) robot.setJointValue(name, Math.min(s.joint.limit.upper, Math.max(s.joint.limit.lower, v)));
+      if (s && !locks.has(name)) robot.setJointValue(name, Math.min(s.joint.limit.upper, Math.max(s.joint.limit.lower, v)));
     }
     let ok = true;
     if (checking && wasFree && checker.collides()) {
@@ -537,7 +550,10 @@ export function createRobotViewer(o) {
       row.innerHTML = `
         <div class="joint-top">
           <label for="${id}"><span class="joint-num" aria-hidden="true">J${num}</span><span class="visually-hidden">Joint ${num}:</span> <span class="joint-label"></span> <code class="joint-name"></code></label>
-          <output for="${id}" class="joint-value"></output>
+          <span class="joint-right">
+            <output for="${id}" class="joint-value"></output>
+            <button type="button" class="lock-button" aria-pressed="false">${LOCK_OPEN}</button>
+          </span>
         </div>
         <input type="range" id="${id}" step="any">
         <div class="joint-limits" aria-hidden="true"><span></span><span></span></div>`;
@@ -555,7 +571,12 @@ export function createRobotViewer(o) {
       input.dataset.joint = name;
       if (info.help) input.title = info.help;
       const output = row.querySelector('output');
-      sliders.set(name, { joint, input, output });
+      const lockButton = row.querySelector('.lock-button');
+      const label = info.label || name;
+      sliders.set(name, { joint, input, output, num, label, row, lockButton });
+      lockButton.setAttribute('aria-label', `Lock J${num} ${label}`);
+      lockButton.title = 'Lock this joint where it is';
+      lockButton.addEventListener('click', () => setLock(name, !locks.has(name)));
 
       input.addEventListener('input', () => { stopAll(); setJoint(name, parseFloat(input.value)); });
       // step="any" keeps the exact limits; give the keyboard 1° and 10° steps (1 and 10 mm when sliding).
@@ -583,6 +604,7 @@ export function createRobotViewer(o) {
       addTag(name, num, info.label || name);
     }
     if (o.dofCount) o.dofCount.textContent = o.dofText || `${sliders.size} DOF`;
+    addLockHint();
     buildPresets();
     updateHint();
   }
@@ -628,6 +650,63 @@ export function createRobotViewer(o) {
   }
   if (o.numbersToggle) o.numbersToggle.addEventListener('change', requestRender);
   if (o.collisionToggle) o.collisionToggle.addEventListener('change', () => showNote(''));
+
+  // ---------- joint locks ----------
+  // A short line above the sliders says what the lock buttons do, and an
+  // "Unlock all" button shows under the poses while any joint is locked.
+  let unlockAll = null;
+  function addLockHint() {
+    if (!o.sliders.parentNode.querySelector('.lock-hint')) {
+      const hint = document.createElement('p');
+      hint.className = 'lock-hint';
+      hint.textContent = 'Press the lock next to a joint to hold it where it is. Each pose below needs set angles for every joint, so a pose that needs a locked joint somewhere else will not run.';
+      o.sliders.parentNode.insertBefore(hint, o.sliders);
+    }
+    if (o.presetBar && !unlockAll) {
+      unlockAll = document.createElement('button');
+      unlockAll.type = 'button';
+      unlockAll.className = 'button-outline unlock-all';
+      unlockAll.textContent = 'Unlock all';
+      unlockAll.hidden = true;
+      unlockAll.addEventListener('click', () => { for (const name of [...locks.keys()]) setLock(name, false); });
+      o.presetBar.parentNode.appendChild(unlockAll);
+    }
+  }
+  function setLock(name, on) {
+    const s = sliders.get(name);
+    if (!s || on === locks.has(name)) return;
+    stopAll();
+    if (on) locks.set(name, s.joint.angle); else locks.delete(name);
+    s.input.disabled = on;
+    s.row.classList.toggle('is-locked', on);
+    s.lockButton.setAttribute('aria-pressed', String(on));
+    s.lockButton.innerHTML = on ? LOCK_SHUT : LOCK_OPEN;
+    s.lockButton.setAttribute('aria-label', `${on ? 'Unlock' : 'Lock'} J${s.num} ${s.label}`);
+    s.lockButton.title = on ? 'Unlock this joint' : 'Lock this joint where it is';
+    if (unlockAll) unlockAll.hidden = !locks.size;
+    showNote(on ? `J${s.num} ${s.label} is locked at ${fmtJoint(s.joint, s.joint.angle)}.` : '');
+    lockListeners.forEach((f) => { try { f(new Map(locks)); } catch (err) { console.error(err); } });
+  }
+  // Joints that a pose would have to move away from where they are locked.
+  // values: { joint: value }; joints not named go to the start pose, as in goTo.
+  const LOCK_TOL = 0.5 / DEG; // half a degree (or half a millimeter): close enough to count as the same
+  function lockConflicts(values) {
+    const out = [];
+    for (const [name, v] of locks) {
+      const s = sliders.get(name);
+      const lo = s.joint.limit.lower, hi = s.joint.limit.upper;
+      const want = Math.min(hi, Math.max(lo, name in values ? values[name] : homeValue(o, s.joint)));
+      const tol = isSliding(s.joint) ? 0.0005 : LOCK_TOL;
+      if (Math.abs(want - v) > tol) out.push({ s, want, at: v });
+    }
+    return out;
+  }
+  function sayConflict(what, list) {
+    const c = list[0];
+    const more = list.length > 1 ? ` (and ${list.length - 1} more locked joint${list.length > 2 ? 's' : ''})` : '';
+    showNote(`Can't ${what}: it needs J${c.s.num} ${c.s.label} at ${fmtJoint(c.s.joint, c.want)}, and it is locked at ${fmtJoint(c.s.joint, c.at)}${more}.`);
+    flashLinks([...new Set(list.map((x) => x.s.joint.children.find((ch) => ch.isURDFLink)?.name).filter(Boolean))]);
+  }
 
   // ---------- presets and reset ----------
   function stopTween() { tween = null; }
@@ -711,14 +790,21 @@ export function createRobotViewer(o) {
   // opts.always: if no clear way is found, move straight there without the check
   // (only for a pose that is known to be clear, like the start pose).
   function goTo(values, ms = 700, opts = {}) {
-    const { detour = true, onEnd = null, always = false } = opts;
+    const { detour = true, onEnd = null, always = false, what = 'make this pose', keepLocks = false } = opts;
     let { check = true } = opts;
+    // A pose that needs a locked joint somewhere else does not run (Reset passes keepLocks:
+    // it brings the other joints home and leaves the locked ones where they are).
+    if (!keepLocks && locks.size) {
+      const bad = lockConflicts(values);
+      if (bad.length) { stopTween(); sayConflict(what, bad); if (onEnd) onEnd(false); return; }
+    }
     const from = {}, to = {}, home = {};
     for (const [name, s] of sliders) {
       const lo = s.joint.limit.lower, hi = s.joint.limit.upper;
       from[name] = s.joint.angle;
       home[name] = homeValue(o, s.joint);
-      to[name] = Math.min(hi, Math.max(lo, name in values ? values[name] : home[name]));
+      to[name] = locks.has(name) ? locks.get(name) : Math.min(hi, Math.max(lo, name in values ? values[name] : home[name]));
+      if (locks.has(name)) home[name] = locks.get(name);
     }
     if (prefersLessMotion()) {
       const ok = setPose(to, check);
@@ -754,7 +840,8 @@ export function createRobotViewer(o) {
     if (!robot) return;
     // The way was checked in steps, so a tiny touch between two steps can still stop
     // the move. Then finish it without the check.
-    goTo({}, 700, { always: true, onEnd: (ok) => { if (!ok) { showNote(''); goTo({}, 300, { check: false }); } } });
+    goTo({}, 700, { always: true, keepLocks: true, onEnd: (ok) => { if (!ok) { showNote(''); goTo({}, 300, { check: false, keepLocks: true }); } } });
+    if (locks.size) showNote(`Locked joints stay where they are. Press Unlock all to free them.`);
   }
   function buildPresets() {
     if (!o.presetBar) return;
@@ -765,7 +852,7 @@ export function createRobotViewer(o) {
       b.className = 'button-outline';
       b.textContent = p.label;
       b.dataset.preset = p.id;
-      b.addEventListener('click', () => { stopMotion(); goTo(p.values); });
+      b.addEventListener('click', () => { stopMotion(); goTo(p.values, 700, { what: `make the ${p.label} pose` }); });
       o.presetBar.appendChild(b);
     }
   }
@@ -811,6 +898,10 @@ export function createRobotViewer(o) {
     if (own.length < 2 || !robot) return;
     if (motion) stopMotion();
     showNote('');
+    for (const st of own) {
+      const bad = lockConflicts(st.values);
+      if (bad.length) { sayConflict(own === steps ? 'play this motion' : 'play these poses', bad); return; }
+    }
     motion = { steps: own.map((st) => ({ values: st.values, ms: st.ms ?? MOVE_MS, hold: st.hold ?? HOLD_MS })), i: 0, holdUntil: null, timer: 0, atStep: false, clean: new Set(), custom: own !== steps };
     playStep(0, false);
     syncPlay();
@@ -905,6 +996,7 @@ export function createRobotViewer(o) {
     if (!dragOn() || e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey || e.target !== renderer.domElement) return;
     const hit = pickPart(e);
     if (!hit) return;
+    if (locks.has(hit.name)) { const s = sliders.get(hit.name); showNote(`J${s.num} ${s.label} is locked. Unlock it to move it.`); return; }
     e.stopPropagation(); // the view does not turn
     e.preventDefault();
     stopAll();
@@ -986,6 +1078,10 @@ export function createRobotViewer(o) {
   const api = {
     get robot() { return robot; },
     setJoint, setPose, goTo, resetView,
+    // Joint locks: setLock(name, on), locks() -> Map(name -> value), onLockChange(f(map)).
+    setLock,
+    locks: () => new Map(locks),
+    onLockChange: (f) => { lockListeners.push(f); },
     // Play motion: start, stop, and whether it is playing.
     play, stop: stopMotion,
     get playing() { return !!motion; },
