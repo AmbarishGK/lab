@@ -99,6 +99,14 @@ Each robot folder in `assets/robots/` has the upstream license and a
   a part in the 3D view turns (or slides) the joint that moves it, with the
   collision check on. It is on by default with a mouse and off on touch
   screens, where one finger turns the view.
+- Joint locks: each slider has a lock button. A locked joint stays where it is,
+  whatever moves the robot (slider, drag, keys, game controller, poses, Play
+  motion, Teach mode). A pose or motion that needs a locked joint at another
+  angle (more than half a degree, or half a millimeter, away) does not run, and
+  the note under the view says which joint and which angle it needs. Reset
+  brings the other joints home and leaves the locked ones where they are.
+  This compares joint angles only; it does not say whether the robot could
+  reach the same place another way.
 - Teach mode (`assets/js/teach.js`): save poses one by one, then play them back
   in a loop, the way many real robot arms are taught a job. "Copy link" keeps
   the taught motion after `#`, as `#teach=3:0.52,7:-1.2~1:0.3~&tspeed=1`: one
