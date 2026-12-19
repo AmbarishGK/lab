@@ -1,6 +1,6 @@
 // Unitree R1 (26 joints, the model in unitreerobotics/unitree_ros): joint text, start pose and presets.
 // Values are radians. The pelvis is held still in the air (a fixed base); the legs, waist, head and arms move.
-// As on the H2, the elbow is bent at 0 (the forearm points forward), and a higher value straightens the arm.
+// As on the H2, the elbow is bent at 0 (the forearm points forward). Near 1.5 the arm is straight, and higher values bend it backward.
 // The R1 Air page uses this file too, without the waist, wrists and head.
 import { repeat } from '../../assets/js/motion.js';
 
@@ -24,7 +24,7 @@ for (const s of ['left', 'right']) {
     [`${s}_shoulder_pitch_joint`]: { group: arm, label: 'Shoulder (forward/back)', help: 'Swings the arm forward and back.' },
     [`${s}_shoulder_roll_joint`]: { group: arm, label: 'Shoulder (side)', help: 'Lifts the arm out to the side.' },
     [`${s}_shoulder_yaw_joint`]: { group: arm, label: 'Upper arm twist', help: 'Turns the upper arm around its own length.' },
-    [`${s}_elbow_joint`]: { group: arm, label: 'Elbow', help: 'Bends the elbow. At 0 the forearm points forward; a higher value straightens the arm.' },
+    [`${s}_elbow_joint`]: { group: arm, label: 'Elbow', help: 'Bends the elbow. At 0 the forearm points forward. Near 1.5 the arm is straight; higher values bend the forearm backward, past straight.' },
     [`${s}_wrist_roll_joint`]: { group: arm, label: 'Wrist twist', help: 'Turns the hand like turning a key.' },
   });
 }

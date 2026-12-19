@@ -155,10 +155,10 @@
     <div class="info-grid">
       <section class="card" aria-labelledby="seeing">
         <h2 id="seeing">What you are seeing</h2>
-        <p>This is the WidowX 250 S from Trossen Robotics, a small and low cost arm. It is the arm used to record BridgeData, one of the best known datasets for teaching robots everyday kitchen tasks, so many robot learning papers test on it.</p>
+        <p>This is the WidowX 250 S from Trossen Robotics, a small and low cost arm. It is the arm used to record BridgeData, one of the best known datasets for teaching robots household tasks, recorded mostly in toy kitchens, so many robot learning papers test on it.</p>
         <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
         <p>Its joints are named like a body: the waist turns the arm, then come the shoulder, the elbow, a forearm twist, the wrist and a wrist twist.</p>
-        <p>The two gripper fingers are linked, so one slider moves both of them. The page checks the real shape of every part as you move. When a move would make two parts touch, or push the arm into the table, the arm stops just before that point and the parts flash red.</p>
+        <p>The two gripper fingers are linked, so one slider moves both of them. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, or push the arm into the table, the arm stops just before that point and the parts flash red.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -203,7 +203,7 @@
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>

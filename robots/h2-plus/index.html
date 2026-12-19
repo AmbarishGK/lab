@@ -84,7 +84,7 @@
     <p class="crumbs"><a href="../../">Robots</a> / <a href="../../#humanoids">Humanoids</a> / Unitree H2 Plus</p>
     <div class="robot-head">
       <h1>Unitree H2 Plus humanoid robot</h1>
-      <p>The Unitree H2 humanoid with a Sharpa Wave robot hand on each arm. Use the sliders to move each joint.</p>
+      <p>The Unitree H2 Plus humanoid, shown with the optional Sharpa Wave robot hand on each arm. Use the sliders to move each joint.</p>
     </div>
 
     <div class="robot-layout">
@@ -155,10 +155,10 @@
     <div class="info-grid">
       <section class="card" aria-labelledby="seeing">
         <h2 id="seeing">What you are seeing</h2>
-        <p>This is the H2 Plus: the Unitree H2 humanoid with a Sharpa Wave hand on each arm. Each hand has 5 joints in the thumb, 4 in each finger, and 1 that folds the side of the palm in, so the hand can make a fist or point.</p>
+        <p>This is the H2 Plus, a version of the Unitree H2 humanoid. Unitree offers it with an optional Sharpa Wave hand on each arm, and this model has them. Each hand has 5 joints in the thumb, 4 in each finger, and 1 that folds the side of the palm in, so the hand can make a fist or point.</p>
         <p>The model comes from unitree_ros, the robot models that Unitree shares on GitHub. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
         <p>In this model the elbow is bent at 0, so the forearm points forward. The start pose on this page lowers the forearms a little so the arms hang down.</p>
-        <p>A real H2 Plus has to balance on its feet. Here the pelvis is fixed in the air (a fixed base), so you can move any joint without the robot falling. The page checks the real shape of every part, fingers included. When a move would make two parts touch, or push a foot into the floor, the robot stops just before that point and the parts flash red.</p>
+        <p>A real H2 Plus has to balance on its feet. Here the pelvis is fixed in the air (a fixed base), so you can move any joint without the robot falling. As you move, the page checks the 3D shape of each part, fingers included, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 3 cm into the floor before the robot stops.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -201,7 +201,7 @@
             <tr><th scope="row">J18 left_shoulder_pitch_joint</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
             <tr><th scope="row">J19 left_shoulder_roll_joint</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
             <tr><th scope="row">J20 left_shoulder_yaw_joint</th><td>Upper arm twist. Turns the upper arm around its own length.</td></tr>
-            <tr><th scope="row">J21 left_elbow_joint</th><td>Elbow. Bends the elbow. At 0 the forearm points forward; a higher value straightens the arm.</td></tr>
+            <tr><th scope="row">J21 left_elbow_joint</th><td>Elbow. Bends the elbow. At 0 the forearm points forward. Near 1.5 the arm is straight; higher values bend the forearm backward, past straight.</td></tr>
             <tr><th scope="row">J22 left_wrist_roll_joint</th><td>Wrist twist. Turns the hand like turning a key.</td></tr>
             <tr><th scope="row">J23 left_wrist_pitch_joint</th><td>Wrist (up/down). Bends the hand up and down.</td></tr>
             <tr><th scope="row">J24 left_wrist_yaw_joint</th><td>Wrist (side). Bends the hand left and right.</td></tr>
@@ -232,7 +232,7 @@
             <tr><th scope="row">J47 right_shoulder_pitch_joint</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
             <tr><th scope="row">J48 right_shoulder_roll_joint</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
             <tr><th scope="row">J49 right_shoulder_yaw_joint</th><td>Upper arm twist. Turns the upper arm around its own length.</td></tr>
-            <tr><th scope="row">J50 right_elbow_joint</th><td>Elbow. Bends the elbow. At 0 the forearm points forward; a higher value straightens the arm.</td></tr>
+            <tr><th scope="row">J50 right_elbow_joint</th><td>Elbow. Bends the elbow. At 0 the forearm points forward. Near 1.5 the arm is straight; higher values bend the forearm backward, past straight.</td></tr>
             <tr><th scope="row">J51 right_wrist_roll_joint</th><td>Wrist twist. Turns the hand like turning a key.</td></tr>
             <tr><th scope="row">J52 right_wrist_pitch_joint</th><td>Wrist (up/down). Bends the hand up and down.</td></tr>
             <tr><th scope="row">J53 right_wrist_yaw_joint</th><td>Wrist (side). Bends the hand left and right.</td></tr>
@@ -279,7 +279,7 @@
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>

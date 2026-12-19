@@ -84,7 +84,7 @@
     <p class="crumbs"><a href="../../">Robots</a> / <a href="../../#humanoids">Humanoids</a> / Unitree R1-D</p>
     <div class="robot-head">
       <h1>Unitree R1-D dual arm robot</h1>
-      <p>The upper body of a Unitree R1 on a wheeled base, made for work at a table or a shelf. Use the sliders to move each joint.</p>
+      <p>An R1 style upper body with two 7 joint arms, on a wheeled base, made for work at a table or a shelf. Use the sliders to move each joint.</p>
     </div>
 
     <div class="robot-layout">
@@ -155,10 +155,10 @@
     <div class="info-grid">
       <section class="card" aria-labelledby="seeing">
         <h2 id="seeing">What you are seeing</h2>
-        <p>This is the R1-D, a robot made from the upper body of an R1 on a wheeled base. It has the same layout as the R1-A7-D that Unitree sells: seven joints in each arm, a two finger gripper on each hand, and a column that raises the body. Robots like this are made for work at a table or a shelf, where legs are not needed.</p>
+        <p>This is the R1-D, an R1 style upper body on a wheeled base. It is not the R1's own upper body: its arms have seven joints (the R1 has five) and its waist has one joint (the R1 has two). It has the same layout as the R1-A7-D that Unitree sells: seven joints in each arm, a column that raises the body, and a choice of hands. This model has a two finger gripper on each arm. Robots like this are made for work at a table or a shelf, where legs are not needed.</p>
         <p>The column has two parts that slide out together, like a telescope. The <strong>Lift</strong> slider moves the first part up to 42.5 cm, and the second part slides the same distance on top of it, so the body rises up to 85 cm in all.</p>
         <p>Seven joints in an arm is one more than it needs to put the hand in any spot and angle. The extra joint lets the elbow move while the hand stays still, the same way your own elbow can swing while your hand holds a cup.</p>
-        <p>The model comes from unitree_ros, the robot models that Unitree shares on GitHub. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can move. The page checks the real shape of every part. When a move would make two parts touch, the robot stops just before that point and the parts flash red.</p>
+        <p>The model comes from unitree_ros, the robot models that Unitree shares on GitHub. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can move. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -168,7 +168,7 @@
           <li>Press <strong>Reach and grab</strong>. The arms reach forward and both grippers close.</li>
           <li>Move the <strong>Waist twist</strong> slider. The shoulders stop before they hit the column behind the body.</li>
           <li>Move a <strong>Gripper</strong> slider. At 0 the gripper is open; at the high end the fingers close.</li>
-          <li>See the same upper body with legs on the <a href="../r1/">R1</a> page.</li>
+          <li>Compare it with the <a href="../r1/">R1</a> page, which has legs, 5 joint arms and a 2 joint waist.</li>
         </ul>
       </section>
 
@@ -184,7 +184,7 @@
             <tr><th scope="row">J3 left_shoulder_pitch_joint</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
             <tr><th scope="row">J4 left_shoulder_roll_joint</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
             <tr><th scope="row">J5 left_shoulder_yaw_joint</th><td>Upper arm twist. Turns the upper arm around its own length.</td></tr>
-            <tr><th scope="row">J6 left_elbow_joint</th><td>Elbow. Bends the elbow. At 0 the forearm points forward; a higher value straightens the arm.</td></tr>
+            <tr><th scope="row">J6 left_elbow_joint</th><td>Elbow. Bends the elbow. At 0 the forearm points forward. Near 1.5 the arm is straight; higher values bend the forearm backward, past straight.</td></tr>
             <tr><th scope="row">J7 left_wrist_roll_joint</th><td>Wrist twist. Turns the hand like turning a key.</td></tr>
             <tr><th scope="row">J8 left_wrist_pitch_joint</th><td>Wrist (up/down). Bends the hand up and down.</td></tr>
             <tr><th scope="row">J9 left_wrist_yaw_joint</th><td>Wrist (side). Bends the hand left and right.</td></tr>
@@ -193,7 +193,7 @@
             <tr><th scope="row">J11 right_shoulder_pitch_joint</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
             <tr><th scope="row">J12 right_shoulder_roll_joint</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
             <tr><th scope="row">J13 right_shoulder_yaw_joint</th><td>Upper arm twist. Turns the upper arm around its own length.</td></tr>
-            <tr><th scope="row">J14 right_elbow_joint</th><td>Elbow. Bends the elbow. At 0 the forearm points forward; a higher value straightens the arm.</td></tr>
+            <tr><th scope="row">J14 right_elbow_joint</th><td>Elbow. Bends the elbow. At 0 the forearm points forward. Near 1.5 the arm is straight; higher values bend the forearm backward, past straight.</td></tr>
             <tr><th scope="row">J15 right_wrist_roll_joint</th><td>Wrist twist. Turns the hand like turning a key.</td></tr>
             <tr><th scope="row">J16 right_wrist_pitch_joint</th><td>Wrist (up/down). Bends the hand up and down.</td></tr>
             <tr><th scope="row">J17 right_wrist_yaw_joint</th><td>Wrist (side). Bends the hand left and right.</td></tr>
@@ -221,7 +221,7 @@
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>

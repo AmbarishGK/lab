@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script defer src="https://analytics.ambarishgk.me/script.js" data-website-id="5d77e5c2-dc0c-47ea-a0ef-83235d6d359c" data-exclude-search="true" data-exclude-hash="true"></script>
-  <title>Tesollo DG-5F robot hand | Robot Lab</title>
-  <meta name="description" content="Move the 20 finger joints of the Tesollo DG-5F robot hand in your browser.">
+  <title>Tesollo DG-5F-M robot hand | Robot Lab</title>
+  <meta name="description" content="Move the 20 finger joints of the Tesollo DG-5F-M robot hand in your browser.">
   <link rel="canonical" href="https://ambarishgk.me/lab/robots/tesollo-dg5f/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Tesollo DG-5F robot hand | Robot Lab">
-  <meta property="og:description" content="Move the 20 finger joints of the Tesollo DG-5F robot hand in your browser.">
+  <meta property="og:title" content="Tesollo DG-5F-M robot hand | Robot Lab">
+  <meta property="og:description" content="Move the 20 finger joints of the Tesollo DG-5F-M robot hand in your browser.">
   <meta property="og:url" content="https://ambarishgk.me/lab/robots/tesollo-dg5f/">
   <meta property="og:image" content="https://ambarishgk.me/lab/assets/img/tesollo-dg5f-card.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -81,9 +81,9 @@
   </header>
 
   <main id="content">
-    <p class="crumbs"><a href="../../">Robots</a> / <a href="../../#hands">Hands</a> / Tesollo DG-5F</p>
+    <p class="crumbs"><a href="../../">Robots</a> / <a href="../../#hands">Hands</a> / Tesollo DG-5F-M</p>
     <div class="robot-head">
-      <h1>Tesollo DG-5F robot hand</h1>
+      <h1>Tesollo DG-5F-M robot hand</h1>
       <p>A five finger robot hand from Tesollo, with four joints in every finger. Use the sliders to move each joint.</p>
     </div>
 
@@ -155,9 +155,9 @@
     <div class="info-grid">
       <section class="card" aria-labelledby="seeing">
         <h2 id="seeing">What you are seeing</h2>
-        <p>This is the DG-5F from Tesollo. Every finger has four joints. The little finger has one more trick: its first joint folds the side of the palm, so the little finger can come toward the thumb, like a human hand cupping.</p>
+        <p>This is the DG-5F-M from Tesollo (Tesollo also makes a smaller, lighter DG-5F-S). Every finger has four joints. The little finger has one more trick: its first joint folds the side of the palm, so the little finger can come toward the thumb, like a human hand cupping.</p>
         <p>The model is the right hand that Tesollo shares on GitHub. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
-        <p>The page checks the real shape of every part as you move. When a move would make two parts touch, the finger stops just before that point and the parts flash red. Turn off the check to let fingers pass through each other.</p>
+        <p>As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the finger stops just before that point and the parts flash red. Turn off the check to let fingers pass through each other.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -172,7 +172,7 @@
 
       <section class="card span-2" aria-labelledby="each-joint">
         <h2 id="each-joint">What each joint does</h2>
-        <p>The DG-5F has 20 degrees of freedom (20 DOF): four joints in each finger and four in the thumb.</p>
+        <p>The DG-5F-M has 20 degrees of freedom (20 DOF): four joints in each finger and four in the thumb.</p>
         <table class="joint-table">
           <tbody>
             <tr><th scope="rowgroup" colspan="2">Thumb</th></tr>
@@ -199,7 +199,7 @@
             <tr><th scope="row">J17 joint_5_1</th><td>Palm fold. Folds the side of the palm, so the little finger can come toward the thumb.</td></tr>
             <tr><th scope="row">J18 joint_5_2</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
             <tr><th scope="row">J19 joint_5_3</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
-            <tr><th scope="row">J20 joint_5_4</th><td>Middle and tip. Bends the middle joint and the tip.</td></tr>
+            <tr><th scope="row">J20 joint_5_4</th><td>Last bend. Bends the last section of the finger. The little finger has two bending joints, the knuckle and this one, where the other fingers have three.</td></tr>
           </tbody>
         </table>
       </section>
@@ -208,7 +208,7 @@
         <h2 id="credits">Credits</h2>
         <dl>
           <dt>Project</dt>
-          <dd>Tesollo DG-5F, right hand model by Tesollo</dd>
+          <dd>Tesollo DG-5F-M, right hand model by Tesollo</dd>
           <dt>Source</dt>
           <dd><a href="https://github.com/tesollodelto/tesollo_model/tree/main/dg5f">github.com/tesollodelto/tesollo_model</a> (folder <code>dg5f</code>)</dd>
           <dt>License</dt>
@@ -220,7 +220,7 @@
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>

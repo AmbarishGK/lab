@@ -158,7 +158,7 @@
         <p>This is the H2, a full size humanoid robot from Unitree. In this model it stands about 1.8 m tall, much taller than the G1. Each leg has three joints at the hip, one at the knee and two at the ankle. The waist can twist, lean to the side and lean forward, and the head can nod and turn.</p>
         <p>The model comes from unitree_ros, the robot models that Unitree shares on GitHub. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
         <p>In this model the elbow is bent at 0, so the forearm points forward. The start pose on this page lowers the forearms a little so the arms hang down.</p>
-        <p>A real H2 has to balance on its feet. Here the pelvis is fixed in the air (a fixed base), so you can move any joint without the robot falling. The page checks the real shape of every part. When a move would make two parts touch, or push a foot into the floor, the robot stops just before that point and the parts flash red.</p>
+        <p>A real H2 has to balance on its feet. Here the pelvis is fixed in the air (a fixed base), so you can move any joint without the robot falling. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 3 cm into the floor before the robot stops.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -167,7 +167,7 @@
           <li>Press <strong>Wave</strong>. The arm lifts out to the side and the upper arm turns so the forearm points up.</li>
           <li>Press <strong>Look around</strong>. The waist and the head turn together.</li>
           <li>Press <strong>Knee up</strong>. The hip and knee bend together, like taking a high step.</li>
-          <li>Move an <strong>Elbow</strong> slider. Near the high end the arm is straight, and the hand stops before it hits the leg.</li>
+          <li>Move an <strong>Elbow</strong> slider. At 0 the forearm points forward, near 1.5 the arm is straight, and higher values bend the forearm backward, past straight.</li>
           <li>See the same body with moving hands on the <a href="../h2-plus/">H2 Plus</a> page.</li>
         </ul>
       </section>
@@ -201,7 +201,7 @@
             <tr><th scope="row">J18 left_shoulder_pitch_joint</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
             <tr><th scope="row">J19 left_shoulder_roll_joint</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
             <tr><th scope="row">J20 left_shoulder_yaw_joint</th><td>Upper arm twist. Turns the upper arm around its own length.</td></tr>
-            <tr><th scope="row">J21 left_elbow_joint</th><td>Elbow. Bends the elbow. At 0 the forearm points forward; a higher value straightens the arm.</td></tr>
+            <tr><th scope="row">J21 left_elbow_joint</th><td>Elbow. Bends the elbow. At 0 the forearm points forward. Near 1.5 the arm is straight; higher values bend the forearm backward, past straight.</td></tr>
             <tr><th scope="row">J22 left_wrist_roll_joint</th><td>Wrist twist. Turns the hand like turning a key.</td></tr>
             <tr><th scope="row">J23 left_wrist_pitch_joint</th><td>Wrist (up/down). Bends the hand up and down.</td></tr>
             <tr><th scope="row">J24 left_wrist_yaw_joint</th><td>Wrist (side). Bends the hand left and right.</td></tr>
@@ -209,7 +209,7 @@
             <tr><th scope="row">J25 right_shoulder_pitch_joint</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
             <tr><th scope="row">J26 right_shoulder_roll_joint</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
             <tr><th scope="row">J27 right_shoulder_yaw_joint</th><td>Upper arm twist. Turns the upper arm around its own length.</td></tr>
-            <tr><th scope="row">J28 right_elbow_joint</th><td>Elbow. Bends the elbow. At 0 the forearm points forward; a higher value straightens the arm.</td></tr>
+            <tr><th scope="row">J28 right_elbow_joint</th><td>Elbow. Bends the elbow. At 0 the forearm points forward. Near 1.5 the arm is straight; higher values bend the forearm backward, past straight.</td></tr>
             <tr><th scope="row">J29 right_wrist_roll_joint</th><td>Wrist twist. Turns the hand like turning a key.</td></tr>
             <tr><th scope="row">J30 right_wrist_pitch_joint</th><td>Wrist (up/down). Bends the hand up and down.</td></tr>
             <tr><th scope="row">J31 right_wrist_yaw_joint</th><td>Wrist (side). Bends the hand left and right.</td></tr>
@@ -233,7 +233,7 @@
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>

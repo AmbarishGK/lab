@@ -18,8 +18,8 @@ export default {
     index_mcp_pitch: { group: 'Index finger', label: 'Knuckle bend', help: 'Bends the finger at the big knuckle.' },
     index_pip: { group: 'Index finger', label: 'Middle joint', help: 'Bends the middle joint. The tip joint follows by itself.' },
     thumb_cmc_yaw: { group: 'Thumb', label: 'Thumb base (up/down)', help: 'Raises the thumb along the side of the palm.' },
-    thumb_cmc_roll: { group: 'Thumb', label: 'Thumb base (in/out)', help: 'Moves the thumb toward or away from the palm.' },
-    thumb_cmc_pitch: { group: 'Thumb', label: 'Thumb base (turn)', help: 'Turns the thumb so it faces the fingers.' },
+    thumb_cmc_roll: { group: 'Thumb', label: 'Thumb base (turn)', help: 'Turns the thumb across the front of the palm, so it can face the fingers.' },
+    thumb_cmc_pitch: { group: 'Thumb', label: 'Thumb base bend', help: 'Bends the thumb at its base.' },
     thumb_mcp: { group: 'Thumb', label: 'Thumb bend', help: 'Bends the thumb. The tip joint follows by itself.' },
   },
   linkLabels: {

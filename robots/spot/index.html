@@ -158,7 +158,7 @@
         <p>This is Spot, a four legged robot from Boston Dynamics. Companies use it to walk through factories, power plants and building sites and check machines, a job called inspection. This model has the arm that Boston Dynamics sells for Spot, so it can open doors and pick things up.</p>
         <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
         <p>Each leg has a hip that swings out to the side, a hip that swings forward and back, and a knee. When the arm is not in use, it folds flat on the back, and the gripper jaw rests at the front.</p>
-        <p>A real Spot has to balance on its feet. Here the body is fixed in the air (a fixed base), so you can move any joint without the robot falling. The page checks the real shape of every part. When a move would make two parts touch, or push a foot into the floor, the robot stops just before that point and the parts flash red.</p>
+        <p>A real Spot has to balance on its feet. Here the body is fixed in the air (a fixed base), so you can move any joint without the robot falling. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 3 cm into the floor before the robot stops.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -220,7 +220,7 @@
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>

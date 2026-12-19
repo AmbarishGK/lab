@@ -84,7 +84,7 @@
     <p class="crumbs"><a href="../../">Robots</a> / <a href="../../#arms">Arms</a> / KUKA iiwa 14</p>
     <div class="robot-head">
       <h1>KUKA LBR iiwa 14 robot arm</h1>
-      <p>An industrial robot arm from KUKA that can feel force in every joint, common in research labs. Use the sliders to move each joint.</p>
+      <p>An industrial robot arm from KUKA with a torque sensor in every joint, common in research labs. Use the sliders to move each joint.</p>
     </div>
 
     <div class="robot-layout">
@@ -155,16 +155,16 @@
     <div class="info-grid">
       <section class="card" aria-labelledby="seeing">
         <h2 id="seeing">What you are seeing</h2>
-        <p>This is the LBR iiwa 14 from KUKA. The name means it can carry 14 kg. Each joint has a sensor that measures the force on it, so the arm can feel when it touches something and stop. That makes it safe to work next to people, and it is a common arm in research labs.</p>
+        <p>This is the LBR iiwa 14 from KUKA. The name means it can carry 14 kg. Each of its seven joints has a torque sensor that measures the turning force on that joint, so the arm can feel when it touches something and stop. That makes it safe to work next to people, and it is a common arm in research labs.</p>
         <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
         <p>Like the Panda, it has seven joints, one more than it needs. The extra joint lets the elbow swing while the tool stays still.</p>
-        <p>The page checks the real shape of every part as you move. When a move would make two parts touch, or push the arm into the table, the arm stops just before that point and the parts flash red.</p>
+        <p>As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, or push the arm into the table, the arm stops just before that point and the parts flash red.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
         <h2 id="try">Try this</h2>
         <ul>
-          <li>Press <strong>Point down</strong>, then move <strong>J3</strong> a little. The elbow swings to the side. With a seventh joint, the arm can hold its tool in one place with the elbow in many places.</li>
+          <li>Press <strong>Point down</strong>, then move <strong>J3</strong> a little. The elbow stays where it is, and the forearm and the tool swing around it. To keep the tool still while only the elbow moves, the robot has to turn several joints together. A seventh joint is what makes that possible: a six joint arm like the <a href="../ur5e/">UR5e</a> has no such free move.</li>
           <li>Move <strong>J1</strong>. Everything above it turns too. Each joint carries all the joints after it.</li>
           <li>Press <strong>Reach forward</strong>, then tilt <strong>J2</strong> (shoulder) further forward. The arm stops just before its tip touches the table.</li>
           <li>Pick a pose, then try to make it again by hand.</li>
@@ -203,7 +203,7 @@
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>

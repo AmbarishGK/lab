@@ -65,9 +65,10 @@ build aloha        aloha/aloha.xml              0.001 --keep-prefix \
 build apollo       apptronik_apollo/apptronik_apollo.xml 0.006
 # Stretch 3: the four telescope sections slide together, the two fingers follow the gripper slide
 # (10 times, as in the MJCF), and the small rubber fingertip joints are joined to the fingers.
-# The base is held still, so its two drive wheels stay at 0.
+# The base is held still, so its two drive wheels stay at 0. The navigation camera has no motor on the
+# real robot (Hello Robot's own URDF has it as a fixed joint), so it is fixed here too.
 build stretch3     hello_robot_stretch_3/stretch.xml 0.001 \
-  --fix-joint joint_left_wheel joint_right_wheel \
+  --fix-joint joint_left_wheel joint_right_wheel joint_head_nav_cam \
   --weld-joint rubber_left_x rubber_left_y rubber_right_x rubber_right_y \
   --mimic joint_arm_l2=joint_arm_l3 joint_arm_l1=joint_arm_l3 joint_arm_l0=joint_arm_l3 \
   joint_gripper_finger_left_open=joint_gripper_slide:10 joint_gripper_finger_right_open=joint_gripper_slide:10

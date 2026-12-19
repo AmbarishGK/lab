@@ -7,8 +7,8 @@ export default {
   joints: {
     right_thumb_j0: { group: 'Thumb', label: 'Thumb base (in/out)', help: 'Swings the thumb across the palm, toward the fingers.' },
     right_thumb_j1: { group: 'Thumb', label: 'Thumb base (turn)', help: 'Turns the thumb around its own length.' },
-    right_thumb_j2: { group: 'Thumb', label: 'Thumb knuckle', help: 'Bends the thumb at its knuckle.' },
-    right_thumb_j3: { group: 'Thumb', label: 'Thumb tip', help: 'Bends the thumb tip. The last joint follows by itself.' },
+    right_thumb_j2: { group: 'Thumb', label: 'Thumb base bend', help: 'Bends the thumb where it meets the palm.' },
+    right_thumb_j3: { group: 'Thumb', label: 'Thumb knuckle', help: 'Bends the thumb at its knuckle. The tip joint follows by itself.' },
     right_index_j0: { group: 'Index finger', label: 'Knuckle side', help: 'Swings the finger toward or away from the next finger.' },
     right_index_j1: { group: 'Index finger', label: 'Knuckle bend', help: 'Bends the finger at the big knuckle.' },
     right_index_j2: { group: 'Index finger', label: 'Middle joint', help: 'Bends the middle joint. The tip joint follows by itself.' },

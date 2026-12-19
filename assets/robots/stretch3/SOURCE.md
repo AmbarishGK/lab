@@ -32,5 +32,6 @@ These are modified versions of the upstream files, as required by section 4(b) o
 4. Each rubber fingertip sits on two small joints with no range (`rubber_left_x`, `rubber_left_y`, `rubber_right_x`, `rubber_right_y`). They are dropped, and the fingertips are joined to their fingers.
 5. The telescoping arm has four sections. In the MJCF, equality constraints make them slide together, so `joint_arm_l2`, `joint_arm_l1` and `joint_arm_l0` are written as mimics of `joint_arm_l3`. One slider moves the whole arm, up to 0.52 m.
 6. The two fingers (`joint_gripper_finger_left_open`, `joint_gripper_finger_right_open`) are mimics of `joint_gripper_slide` with multiplier 10, as in the MJCF equality constraints.
+7. The navigation camera joint (`joint_head_nav_cam`) is written as a fixed joint at 0. In the MJCF it has only a spring and no motor, and Hello Robot's own URDF (stretch_urdf) has it as a fixed joint: the camera does not tilt on its own on the real robot.
 
 To rebuild: `sh tools/build-menagerie-robots.sh /path/to/mujoco_menagerie stretch3`

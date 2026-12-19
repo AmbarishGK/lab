@@ -156,8 +156,8 @@
       <section class="card" aria-labelledby="seeing">
         <h2 id="seeing">What you are seeing</h2>
         <p>This is Open Duck Mini v2, a small walking robot about 42 cm tall that people build at home from 3D printed parts and hobby servo motors. Each leg has three joints at the hip, one at the knee and one at the ankle. A long neck carries the head, and two small servos move the antennas.</p>
-        <p>The model comes from the Open Duck Mini project on GitHub, where it is used to train the robot to walk in the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
-        <p>The real robot has to balance on its feet. Here the body is fixed in the air (a fixed base), so you can move any joint without the robot falling. The page checks the real shape of every part. When a move would make two parts touch, or push a foot into the floor, the robot stops just before that point and the parts flash red.</p>
+        <p>The model comes from the Open Duck Mini project on GitHub, where it is used to simulate the robot in the MuJoCo physics engine. The walking itself is now trained in the project's Open_Duck_Playground repository. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+        <p>The real robot has to balance on its feet. Here the body is fixed in the air (a fixed base), so you can move any joint without the robot falling. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 1 cm into the floor before the robot stops.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -166,7 +166,7 @@
           <li>Press <strong>Take a step</strong>. One leg swings forward and the other back, the way the robot walks.</li>
           <li>Move <strong>Head turn</strong>. The head turns on top of the neck, but the body stays still.</li>
           <li>Press <strong>Curious</strong>. The neck leans forward and the head tilts, using four joints together.</li>
-          <li>Push a <strong>Knee</strong> slider to its end. The leg stops before the foot goes into the floor.</li>
+          <li>Push a <strong>Knee</strong> slider to its end. The leg stops once the foot sinks about 1 cm into the floor.</li>
           <li>Pick a pose, then try to make it again by hand.</li>
         </ul>
       </section>
@@ -215,7 +215,7 @@
           <dt>Note</dt>
           <dd>Project names are used only to say what the model is. This site is not made by or connected to the Open Duck Mini project.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>

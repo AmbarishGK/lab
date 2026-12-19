@@ -157,7 +157,7 @@
         <h2 id="seeing">What you are seeing</h2>
         <p>This is the Ability Hand from PSYONIC. It is made as a prosthetic hand for people who have lost a hand, and it is also used on robots. Each finger is moved by one motor through a linkage, so the two joints of a finger always bend together. The thumb has two motors: one swings it across the palm and one bends it.</p>
         <p>The model is the large right hand that PSYONIC shares on GitHub. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
-        <p>The page checks the real shape of every part as you move. When a move would make two parts touch, the finger stops just before that point and the parts flash red. Fingers next to each other are not checked against each other: they have no side joint, so they bend side by side and cannot meet. Turn off the check to let fingers pass through each other.</p>
+        <p>As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the finger stops just before that point and the parts flash red. Fingers next to each other are not checked against each other: they have no side joint, so they bend side by side and cannot meet. Turn off the check to let fingers pass through each other.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -206,7 +206,7 @@
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>

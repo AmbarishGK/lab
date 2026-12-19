@@ -49,7 +49,7 @@ export default {
   joints: {
     torso_yaw: { group: 'Waist', label: 'Waist twist', help: 'Turns the upper body left and right.' },
     torso_roll: { group: 'Waist', label: 'Waist (side)', help: 'Leans the upper body to the side.' },
-    torso_pitch: { group: 'Waist', label: 'Waist (forward/back)', help: 'Bends the upper body forward.' },
+    torso_pitch: { group: 'Waist', label: 'Waist (forward/back)', help: 'Bends the upper body forward, and a little back.' },
     neck_yaw: { group: 'Head', label: 'Head turn', help: 'Turns the head left and right.' },
     neck_roll: { group: 'Head', label: 'Head tilt', help: 'Tilts the head to the side.' },
     neck_pitch: { group: 'Head', label: 'Head (up/down)', help: 'Tips the head up and down, like a nod.' },

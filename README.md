@@ -50,7 +50,7 @@ offline. Code: [Agentic-Robotics/perception](https://github.com/AmbarishGK/Agent
 | PSYONIC Ability Hand (right, large) | Hand | `robots/psyonic-ability-hand/` | [psyonicinc/ability-hand-api `URDF`](https://github.com/psyonicinc/ability-hand-api/tree/master/URDF) | MIT |
 | Wuji Hand (right) | Hand | `robots/wuji-hand/` | [wuji-technology/wuji-hand-description](https://github.com/wuji-technology/wuji-hand-description) | MIT |
 | LinkerHand L20 (right) | Hand | `robots/linkerhand-l20/` | [linker-bot/linkerhand-urdf `L20`](https://github.com/linker-bot/linkerhand-urdf/tree/main/L20) | Apache-2.0 |
-| Tesollo DG-5F (right) | Hand | `robots/tesollo-dg5f/` | [tesollodelto/tesollo_model `dg5f`](https://github.com/tesollodelto/tesollo_model/tree/main/dg5f) | BSD-3-Clause |
+| Tesollo DG-5F-M (right) | Hand | `robots/tesollo-dg5f/` | [tesollodelto/tesollo_model `dg5f`](https://github.com/tesollodelto/tesollo_model/tree/main/dg5f) | BSD-3-Clause |
 | Rysen Apex Hand (right) | Hand | `robots/apex-hand/` | [RysenRobotics/apex-hand-urdf](https://github.com/RysenRobotics/apex-hand-urdf) | BSD-3-Clause |
 | Unitree Dex3-1 (right) | Hand | `robots/unitree-dex3/` | [unitree_ros `robots/dexterous_hand_description/dex3_1`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/dexterous_hand_description/dex3_1) | BSD-3-Clause |
 | Unitree Dex5-1 (right) | Hand | `robots/unitree-dex5/` | [unitree_ros `robots/dexterous_hand_description/dex5_1`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/dexterous_hand_description/dex5_1) | BSD-3-Clause |
@@ -71,10 +71,11 @@ Each robot folder in `assets/robots/` has the upstream license and a
   no server and no cookies. Each page loads one visit counter (Umami, at
   analytics.ambarishgk.me) that counts page views without cookies. If you
   fork the lab, remove or change that script tag in each page's `<head>`.
-- 3D: three.js and urdf-loader, vendored in `vendor/` with their licenses.
+- 3D: three.js, urdf-loader and the meshoptimizer decoder, vendored in `vendor/` with their licenses.
 - Self-collision: `assets/js/collision.js` samples each link's mesh surface into
-  small cubes (2 to 5 mm) when the model loads. A slider move that would make two
-  links touch, or push the robot into the floor, stops just before that point.
+  small cubes (2 to 6 mm) when the model loads. A slider move that would make two
+  links touch stops just before that point. The floor check is looser: on the
+  legged robots a part may sink 1 to 4 cm (the page's `floorMargin` plus one cube) before it stops.
   A preset whose straight path would hit goes back to the start pose first.
   The way back is checked too: if the straight way hits, joints go home one at a
   time, the last moved first. Each link pair keeps its last answer, so a check

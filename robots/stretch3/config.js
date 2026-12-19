@@ -11,7 +11,7 @@ const floor = { joint_lift: 0.15, joint_arm_l3: 0.1, joint_wrist_pitch: -1.4, jo
 
 export default {
   urdf: '../../assets/robots/stretch3/stretch3.urdf',
-  dofText: '8 DOF + gripper',
+  dofText: '7 DOF + gripper',
   meshColors: true,
   viewDir: [0.6, 0.45, 1],
   home: rest,
@@ -24,7 +24,6 @@ export default {
     joint_gripper_slide: { group: 'Wrist and gripper', label: 'Gripper', help: 'Opens and closes the two fingers. Both fingers move together.' },
     joint_head_pan: { group: 'Head', label: 'Head turn', help: 'Turns the camera head left and right.' },
     joint_head_tilt: { group: 'Head', label: 'Head (up/down)', help: 'Tips the camera head up and down.' },
-    joint_head_nav_cam: { group: 'Head', label: 'Navigation camera', help: 'Tips the small camera on top of the head up and down.' },
   },
   linkLabels: {
     base_link: 'base', link_right_wheel: 'wheel', link_left_wheel: 'wheel', link_lift: 'lift',

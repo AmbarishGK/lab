@@ -140,8 +140,8 @@
       </div>
 
       <section class="card controls" aria-labelledby="joints-title">
-        <h2 id="joints-title">Joints <span class="dof-badge" id="dofCount">8 DOF + gripper</span></h2>
-        <p class="dof-note">1 lift, 1 arm that slides out, 3 wrist joints, a gripper and 3 joints in the camera head: 9 sliders. The base is held still, so its two wheels do not turn.</p>
+        <h2 id="joints-title">Joints <span class="dof-badge" id="dofCount">7 DOF + gripper</span></h2>
+        <p class="dof-note">1 lift, 1 arm that slides out, 3 wrist joints, a gripper and 2 joints in the camera head: 8 sliders. The small navigation camera on top of the head is fixed to the head, as on the real robot. The base is held still, so its two wheels do not turn.</p>
         <div class="pose-actions is-top">
           <span class="label">Poses</span>
           <button type="button" class="button" id="resetPose">Reset</button>
@@ -158,7 +158,7 @@
         <p>This is Stretch 3 from Hello Robot. It is a simple and light robot made to work in homes, for example to help people who cannot easily move pick things up. Research labs also use it to study robots at home.</p>
         <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
         <p>Stretch does not have an arm with an elbow. Instead, the arm rides up and down a tall mast, and slides straight out like a telescope. A wrist with three joints and a gripper sit at the end. A camera head on top of the mast can look around.</p>
-        <p>The real Stretch rolls on two wheels. Here the base is held still, so the wheels do not turn. The four arm sections are linked, so one slider slides them all. The two fingers are linked too. The page checks the real shape of every part. When a move would make two parts touch, or push the gripper into the floor, the robot stops just before that point and the parts flash red.</p>
+        <p>The real Stretch drives on two wheels, with a small caster that rolls freely. Here the base is held still, so the wheels do not turn. The four arm sections are linked, so one slider slides them all. The two fingers are linked too. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 2 cm into the floor before the robot stops.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -173,7 +173,7 @@
 
       <section class="card span-2" aria-labelledby="each-joint">
         <h2 id="each-joint">What each joint does</h2>
-        <p>Stretch 3 has 9 sliders here: the lift and the arm, then the wrist and gripper, then the camera head.</p>
+        <p>Stretch 3 has 8 sliders here: the lift and the arm, then the wrist and gripper, then the camera head.</p>
         <table class="joint-table">
           <tbody>
             <tr><th scope="rowgroup" colspan="2">Lift and arm</th></tr>
@@ -187,7 +187,6 @@
             <tr><th scope="rowgroup" colspan="2">Head</th></tr>
             <tr><th scope="row">J7 joint_head_pan</th><td>Head turn. Turns the camera head left and right.</td></tr>
             <tr><th scope="row">J8 joint_head_tilt</th><td>Head (up/down). Tips the camera head up and down.</td></tr>
-            <tr><th scope="row">J9 joint_head_nav_cam</th><td>Navigation camera. Tips the small camera on top of the head up and down.</td></tr>
           </tbody>
         </table>
       </section>
@@ -204,11 +203,11 @@
           <dt>Files used</dt>
           <dd><code>hello_robot_stretch_3/stretch.xml</code> and its meshes</dd>
           <dt>Changes</dt>
-          <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. The arm sections and the fingers follow one slider each (mimic joints), and the wheels are held still. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/stretch3/SOURCE.md">Details</a></dd>
+          <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. The arm sections and the fingers follow one slider each (mimic joints), and the wheels are held still. The navigation camera joint is fixed, because the camera has no motor on the real robot. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/stretch3/SOURCE.md">Details</a></dd>
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>

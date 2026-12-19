@@ -158,7 +158,7 @@
         <p>This is the SO-101, a low-cost robot arm that people build at home from 3D printed parts. It is used with Hugging Face LeRobot to teach robots new tasks from examples.</p>
         <p>The yellow parts are 3D printed. The dark boxes are the servo motors, one in each joint. The model is loaded from a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
         <p>The slider limits come straight from that file, so the arm here can only move as far as the URDF allows.</p>
-        <p>The URDF limits treat each joint on its own, so some mixes of angles would push one part of the arm through another. The page checks the real shape of every part as you move. When a move would make two parts touch, or push the arm into the table, the arm stops just before that point and the parts flash red.</p>
+        <p>The URDF limits treat each joint on its own, so some mixes of angles would push one part of the arm through another. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, or push the arm into the table, the arm stops just before that point and the parts flash red.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -202,7 +202,7 @@
           <dt>Changes</dt>
           <dd>Meshes converted from STL to compressed GLB to load faster. Mesh paths in the URDF updated to match. Joints, limits and dimensions are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/so101/SOURCE.md">Details</a></dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>

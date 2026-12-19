@@ -141,7 +141,7 @@
 
       <section class="card controls" aria-labelledby="joints-title">
         <h2 id="joints-title">Joints <span class="dof-badge" id="dofCount">24 joints, 20 DOF</span></h2>
-        <p class="dof-note">2 joints in the wrist, 4 in each finger, 5 in the little finger and 5 in the thumb: 24 joints. In the real hand, the top two joints of each finger share one motor, so it has 20 degrees of freedom (DOF). Here every joint has its own slider. The forearm is held still.</p>
+        <p class="dof-note">2 joints in the wrist, 4 in each of the first three fingers, 5 in the little finger and 5 in the thumb: 24 joints. In the real hand, the top two joints of each finger share one motor, so it has 20 degrees of freedom (DOF). Here every joint has its own slider. The forearm is held still.</p>
         <div class="pose-actions is-top">
           <span class="label">Poses</span>
           <button type="button" class="button" id="resetPose">Reset</button>
@@ -157,7 +157,7 @@
         <h2 id="seeing">What you are seeing</h2>
         <p>This is the Shadow Dexterous Hand, a robot hand made close to the size and shape of a human hand. The little finger has an extra joint in the palm, so the palm can cup, like yours does. The motors that pull the fingers sit in the large forearm.</p>
         <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
-        <p>The page checks the real shape of every part as you move. When a move would make two parts touch, the finger stops just before that point and the parts flash red. Turn off the check to let fingers pass through each other.</p>
+        <p>As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the finger stops just before that point and the parts flash red. Turn off the check to let fingers pass through each other.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -222,11 +222,11 @@
           <dt>Files used</dt>
           <dd><code>shadow_hand/right_hand.xml</code> and its meshes</dd>
           <dt>Changes</dt>
-          <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. The hand is turned so the fingers point up. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/shadow_hand/SOURCE.md">Details</a></dd>
+          <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. The hand is turned so the fingers point up. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. One limit differs a little from Shadow's spec sheet: the side-to-side wrist joint (WRJ2) goes from -30 to +10 degrees here, and from -28 to +8 on the real hand. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/shadow_hand/SOURCE.md">Details</a></dd>
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>

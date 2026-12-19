@@ -157,7 +157,7 @@
         <h2 id="seeing">What you are seeing</h2>
         <p>This is the G1, a humanoid robot about 1.3 m tall. Each leg has three joints at the hip, one at the knee and two at the ankle. The waist can twist and lean, and each arm has three joints at the shoulder, one at the elbow and three at the wrist.</p>
         <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
-        <p>A real G1 has to balance on its feet. Here the pelvis is fixed in the air (a fixed base), so you can move any joint without the robot falling. The page checks the real shape of every part. When a move would make two parts touch, or push a foot into the floor, the robot stops just before that point and the parts flash red.</p>
+        <p>A real G1 has to balance on its feet. Here the pelvis is fixed in the air (a fixed base), so you can move any joint without the robot falling. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 3 cm into the floor before the robot stops.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -173,7 +173,7 @@
 
       <section class="card span-2" aria-labelledby="each-joint">
         <h2 id="each-joint">What each joint does</h2>
-        <p>The G1 in this model has 29 degrees of freedom (29 DOF), numbered from the left leg, then the right leg, the waist, the left arm and the right arm. Unitree also sells a basic G1 with 23 DOF, and versions with moving hands that have more.</p>
+        <p>The G1 in this model has 29 degrees of freedom (29 DOF), numbered from the left leg, then the right leg, the waist, the left arm and the right arm. This build matches the G1 EDU with its 2 optional extra waist joints and 2 optional extra wrist joints in each arm, without hands. The basic G1 has 23 DOF, and the G1 EDU with Dex3-1 hands has up to 43.</p>
         <table class="joint-table">
           <tbody>
             <tr><th scope="rowgroup" colspan="2">Left leg</th></tr>
@@ -226,11 +226,11 @@
           <dt>Files used</dt>
           <dd><code>unitree_g1/g1.xml</code> and its meshes</dd>
           <dt>Changes</dt>
-          <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. The free joint that lets the body fly is left out, so the pelvis stays fixed. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/g1/SOURCE.md">Details</a></dd>
+          <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. The free joint that lets the body fly is left out, so the pelvis stays fixed. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. Two limits in this model, which come from Unitree's own model, differ a little from Unitree's spec page: hip pitch is -145 to +165 degrees here (spec: plus or minus 154), and waist yaw is plus or minus 150 degrees here (spec: plus or minus 155). <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/g1/SOURCE.md">Details</a></dd>
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>
-          <dd><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0)</dd>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
         </dl>
       </section>
     </div>
