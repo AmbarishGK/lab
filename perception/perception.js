@@ -1,5 +1,11 @@
 // Live perception page: reads the station's read-only live server and draws its latest scene.
 // Kept apart from the robot pages: it shares only the site styles and the bundled three.js.
+//
+// How it works: every POLL_MS the page asks the server for the latest result (/public/view).
+// When the result is new it redraws the camera images, the object table and the stream
+// monitor text, and at most every CLOUD_MS it also downloads the 3D point cloud.
+// If the server does not answer, the page says it is offline and tries again every OFFLINE_RETRY_MS.
+// Sections: helpers, 3D view, cameras / objects / stream monitor, polling, model choice, controls.
 import * as THREE from '../vendor/lab-vendor.min.js';
 import { OrbitControls } from '../vendor/lab-vendor.min.js';
 
@@ -7,10 +13,16 @@ import { OrbitControls } from '../vendor/lab-vendor.min.js';
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const API = LOCAL ? location.origin : 'https://live.ambarishgk.me';
 const POLL_MS = 1500, CLOUD_MS = 3000, OFFLINE_RETRY_MS = 15000;
+// Colors for the objects, in order (the 3D boxes, labels and table swatches use the same one).
 const COLORS = [0xe6194b, 0x3cb44b, 0xe6b800, 0x0082c8, 0xf58230, 0x911eb4, 0x26c6c6, 0xf032e6];
 
 const $ = s => document.querySelector(s);
-let source = 'live', kind = 'output', lastSeq = -1, lastCloudSeq = -1, lastCloudT = 0, online = null;
+// Page state.
+//   source: 'live' (the lab cameras) or the server's test scene; kind: which camera image is shown.
+//   lastKey: the result last drawn (sequence number, model and 6D mode), so a result is drawn once.
+//   lastCloudKey, lastCloudT: the result whose 3D cloud was last downloaded, and when (-1: none yet).
+//   online: null until the first answer, then true or false.
+let source = 'live', kind = 'output', lastCloudKey = -1, lastCloudT = 0, online = null;
 // The visitor's own model choice: null means the station's current setting.
 let pick = { model: null, pose6d: null }, lastKey = '';
 const MODEL_INFO = {
@@ -81,18 +93,21 @@ if (renderer) {
   $('#v3note').textContent = 'Your browser could not start 3D graphics (WebGL), so the 3D view is off. The camera images and the table below still work.';
 }
 
+// A text label that always faces the camera (a sprite drawn from a small canvas).
 function label(text, color) {
   const c = document.createElement('canvas'), g = c.getContext('2d');
   c.width = 256; c.height = 48; g.font = '600 26px Inter, system-ui, sans-serif'; g.fillStyle = color; g.fillText(text, 4, 32);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
   s.scale.set(0.12, 0.0225, 1); return s;
 }
+// The edges of a box of size [x, y, z] meters, solid or dashed.
 function boxLines(size, color, dashed) {
   const geo = new THREE.EdgesGeometry(new THREE.BoxGeometry(...size));
   const mat = dashed ? new THREE.LineDashedMaterial({ color, dashSize: 0.008, gapSize: 0.006 })
     : new THREE.LineBasicMaterial({ color });
   const l = new THREE.LineSegments(geo, mat); if (dashed) l.computeLineDistances(); return l;
 }
+// A small wire pyramid where a camera is, from its 4x4 pose T (given row by row), plus its name.
 function cameraMarker(T, name) {
   const m = new THREE.Matrix4().set(...T.flat()), s = 0.05, g = new THREE.Group();
   const f = [[-s, -s * 0.6], [s, -s * 0.6], [s, s * 0.6], [-s, s * 0.6]].map(([x, y]) => [x, y, s * 1.5]);
@@ -103,11 +118,13 @@ function cameraMarker(T, name) {
   const l = label(name, '#8a94a3'); l.position.setFromMatrixPosition(m); l.position.z += 0.03;
   return [g, l];
 }
+// Frees the GPU memory of everything in a group and empties it (before each redraw).
 function disposeGroup(g) {
   g.traverse(o => { o.geometry?.dispose(); if (o.material) { o.material.map?.dispose(); o.material.dispose(); } });
   g.clear();
 }
 
+// Downloads the latest 3D scene (point cloud, camera positions, object boxes) and draws it.
 async function update3d(seq) {
   if (!renderer) return;
   const sc = await getJSON(`/public/view/scene3d?${viewQuery()}`);
@@ -161,6 +178,7 @@ async function update3d(seq) {
 }
 
 // ---------- cameras, objects, stream monitor
+// The camera images: one figure per camera; the image address changes with each new result.
 function renderCams(r, seq) {
   const cams = $('#cams');
   const order = { top: 0, left: 1, right: 2 };
@@ -180,6 +198,7 @@ function renderCams(r, seq) {
   });
 }
 
+// The object table: id, name, position and size in cm, turn, which cameras saw it, 6D fit.
 function renderObjects(r) {
   const objs = r.objects || [];
   $('#objects').innerHTML = objs.length ? objs.map((o, i) => {
@@ -209,6 +228,7 @@ function fromRawJSON(s) {
   return out;
 }
 
+// The stream monitor's latest report, as a short list.
 function renderAI(s) {
   const el = $('#ai');
   if (!s) { el.innerHTML = '<p class="meta">The stream monitor has not reported yet.</p>'; return; }
@@ -225,6 +245,7 @@ function renderAI(s) {
 // ---------- polling
 let timer = null, busy = false;
 function schedule(ms) { clearTimeout(timer); timer = setTimeout(tick, ms); }
+// One poll: ask for the latest result, draw what changed, then plan the next poll.
 async function tick() {
   if (document.hidden) { schedule(POLL_MS); return; }  // nothing to fetch while the tab is not seen
   if (busy) return;
@@ -243,13 +264,14 @@ async function tick() {
       setStatus(stale ? 'wait' : 'live', stale ? `Last frames ${ago(secs)} ago` : (source === 'live' ? 'Live' : 'Live · synthetic scene'));
       const key = d.seq + '|' + (d.result.model || '') + '|' + (d.result.pose6d_mode || '');
       if (key !== lastKey) {
-        lastSeq = d.seq; lastKey = key;
+        lastKey = key;
         renderCams(r, d.seq);
         renderObjects(r);
         renderAI(d.stream);
       }
-      if (key !== lastCloudSeq && (performance.now() - lastCloudT > CLOUD_MS || lastCloudSeq === -1)) {
-        lastCloudSeq = key; lastCloudT = performance.now();
+      // The point cloud is bigger, so download it at most every CLOUD_MS (and right away the first time).
+      if (key !== lastCloudKey && (performance.now() - lastCloudT > CLOUD_MS || lastCloudKey === -1)) {
+        lastCloudKey = key; lastCloudT = performance.now();
         await update3d(d.seq);
       }
     }
@@ -265,6 +287,7 @@ async function tick() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) schedule(0); });
 
 // ---------- model choice
+// The "Try another model" buttons. The visitor's pick is sent with every request (see viewQuery).
 function renderChoices(ch, shared) {
   if (!ch) return;
   $('#tryCard').hidden = false;
@@ -277,7 +300,7 @@ function renderChoices(ch, shared) {
     el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
       const v = b.dataset[which];
       pick[which] = v === ch.default[which] ? null : v;
-      lastKey = ''; lastCloudSeq = -1;
+      lastKey = ''; lastCloudKey = -1;
       $('#tryNote').textContent = pick.model || pick.pose6d ? 'Running the latest frames through your choice…' : '';
       schedule(0);
     }));
@@ -293,13 +316,13 @@ function renderChoices(ch, shared) {
 // ---------- controls
 document.querySelectorAll('[data-source]').forEach(b => b.addEventListener('click', () => {
   if (b.dataset.source === source) return;
-  source = b.dataset.source; lastSeq = lastCloudSeq = -1; lastCloudT = 0; lastKey = '';
+  source = b.dataset.source; lastCloudKey = -1; lastCloudT = 0; lastKey = '';
   setPressed(b.parentElement, 'source', source);
   $('#cams').dataset.views = '';
   schedule(0);
 }));
 $('#kindBar').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
   kind = b.dataset.kind; setPressed($('#kindBar'), 'kind', kind);
-  lastSeq = -1; lastKey = ''; schedule(0);
+  lastKey = ''; schedule(0);
 }));
 tick();
