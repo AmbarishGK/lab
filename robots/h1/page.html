@@ -1,0 +1,82 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: Unitree H1 humanoid robot
+description: Move the 19 joints of the Unitree H1 humanoid robot in your browser: legs, torso and arms.
+group: Humanoids
+name: Unitree H1
+intro: The first full size humanoid robot from Unitree, about 1.8 m tall. Use the sliders to move each joint.
+collision-label: Stop before a part hits another part or the floor
+floor-label: Show a solid floor
+dof: 19 DOF
+dof-note: 5 joints in each leg, 1 in the torso and 4 in each arm: 19 degrees of freedom (DOF). This model has no hands. The pelvis is held still in the air.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the H1, the first full size humanoid from Unitree, about 1.8 m tall. Each leg has three joints at the hip, one at the knee and one at the ankle. The torso can twist, and each arm has three joints at the shoulder and one at the elbow.</p>
+  <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>Many research groups have trained H1 robots to walk and run with reinforcement learning in simulation.</p>
+  <p>A real H1 has to balance on its feet. Here the pelvis is fixed in the air (a fixed base), so you can move any joint without the robot falling. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 3 cm into the floor before the robot stops.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Press <strong>Wave</strong>. It uses the shoulder, the upper arm twist and the elbow together.</li>
+    <li>Move <strong>Torso twist</strong>. The chest and arms turn, but the legs stay where they are.</li>
+    <li>Press <strong>Reach forward</strong>, then bring the arms together with the <strong>Shoulder (side)</strong> sliders. They stop just before the elbows touch.</li>
+    <li>Press <strong>Play motion</strong> to see the robot wave and move through its poses.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The H1 in this model has 19 degrees of freedom (19 DOF), numbered from the left leg, then the right leg, the torso, the left arm and the right arm.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Left leg</th></tr>
+      <tr><th scope="row">J1 left_hip_yaw</th><td>Hip twist. Turns the leg around its own length.</td></tr>
+      <tr><th scope="row">J2 left_hip_roll</th><td>Hip (side). Swings the leg out to the side.</td></tr>
+      <tr><th scope="row">J3 left_hip_pitch</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+      <tr><th scope="row">J4 left_knee</th><td>Knee. Bends the knee.</td></tr>
+      <tr><th scope="row">J5 left_ankle</th><td>Ankle. Tips the toes up and down.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Right leg</th></tr>
+      <tr><th scope="row">J6 right_hip_yaw</th><td>Hip twist. Turns the leg around its own length.</td></tr>
+      <tr><th scope="row">J7 right_hip_roll</th><td>Hip (side). Swings the leg out to the side.</td></tr>
+      <tr><th scope="row">J8 right_hip_pitch</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+      <tr><th scope="row">J9 right_knee</th><td>Knee. Bends the knee.</td></tr>
+      <tr><th scope="row">J10 right_ankle</th><td>Ankle. Tips the toes up and down.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Torso</th></tr>
+      <tr><th scope="row">J11 torso</th><td>Torso twist. Turns the upper body left and right.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Left arm</th></tr>
+      <tr><th scope="row">J12 left_shoulder_pitch</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
+      <tr><th scope="row">J13 left_shoulder_roll</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
+      <tr><th scope="row">J14 left_shoulder_yaw</th><td>Upper arm twist. Turns the upper arm around its own length.</td></tr>
+      <tr><th scope="row">J15 left_elbow</th><td>Elbow. Bends the elbow. At 0 it is bent at a right angle.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Right arm</th></tr>
+      <tr><th scope="row">J16 right_shoulder_pitch</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
+      <tr><th scope="row">J17 right_shoulder_roll</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
+      <tr><th scope="row">J18 right_shoulder_yaw</th><td>Upper arm twist. Turns the upper arm around its own length.</td></tr>
+      <tr><th scope="row">J19 right_elbow</th><td>Elbow. Bends the elbow. At 0 it is bent at a right angle.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>Unitree H1 model from MuJoCo Menagerie (Google DeepMind), made from the URDF and assets provided by Unitree Robotics</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_h1">github.com/google-deepmind/mujoco_menagerie</a> (folder <code>unitree_h1</code>)</dd>
+    <dt>License</dt>
+    <dd>BSD 3-Clause License (<a href="../../assets/robots/h1/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>unitree_h1/h1.xml</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/h1/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

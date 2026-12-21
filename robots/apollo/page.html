@@ -1,0 +1,96 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: Apptronik Apollo humanoid robot
+description: Move the 32 joints of the Apptronik Apollo humanoid robot in your browser: waist, head, arms and legs.
+group: Humanoids
+name: Apptronik Apollo
+intro: A full size humanoid robot from Apptronik, made to do work in factories and warehouses, like moving boxes. Use the sliders to move each joint.
+collision-label: Stop before a part hits another part or the floor
+floor-label: Show a solid floor
+dof: 32 DOF
+dof-note: 3 joints in the waist, 3 in the neck, 7 in each arm and 6 in each leg: 32 degrees of freedom (DOF). The hands do not move in this model. The pelvis is held still in the air.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is Apollo, a humanoid robot from Apptronik, a company in Austin, Texas. It is made to work next to people in factories and warehouses, doing jobs like carrying boxes and moving parts.</p>
+  <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>Each arm has seven joints: three at the shoulder, one at the elbow and three at the wrist. Each leg has three joints at the hip, one at the knee and two at the ankle. The waist can twist, lean to the side and bend forward, and the head can turn, tilt and nod.</p>
+  <p>A real Apollo has to balance on its feet. Here the pelvis is fixed in the air (a fixed base), so you can move any joint without the robot falling. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 4 cm into the floor before the robot stops.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Press <strong>Wave</strong>. The right shoulder lifts the arm and the elbow bends it.</li>
+    <li>Press <strong>Bow</strong>. Only the waist and the neck move, and the legs stay where they are.</li>
+    <li>Move <strong>Waist twist</strong>. The chest, arms and head turn together.</li>
+    <li>Press <strong>Play motion</strong> to see Apollo wave and move through its poses.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>Apollo in this model has 32 degrees of freedom (32 DOF), numbered from the waist, then the head, the left arm, the right arm, the left leg and the right leg.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Waist</th></tr>
+      <tr><th scope="row">J1 torso_yaw</th><td>Waist twist. Turns the upper body left and right.</td></tr>
+      <tr><th scope="row">J2 torso_roll</th><td>Waist (side). Leans the upper body to the side.</td></tr>
+      <tr><th scope="row">J3 torso_pitch</th><td>Waist (forward/back). Bends the upper body forward, and a little back.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Head</th></tr>
+      <tr><th scope="row">J4 neck_yaw</th><td>Head turn. Turns the head left and right.</td></tr>
+      <tr><th scope="row">J5 neck_roll</th><td>Head tilt. Tilts the head to the side.</td></tr>
+      <tr><th scope="row">J6 neck_pitch</th><td>Head (up/down). Tips the head up and down, like a nod.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Left arm</th></tr>
+      <tr><th scope="row">J7 l_shoulder_aa</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
+      <tr><th scope="row">J8 l_shoulder_ie</th><td>Upper arm twist. Turns the upper arm around its own length.</td></tr>
+      <tr><th scope="row">J9 l_shoulder_fe</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
+      <tr><th scope="row">J10 l_elbow_fe</th><td>Elbow. Bends the elbow.</td></tr>
+      <tr><th scope="row">J11 l_wrist_roll</th><td>Forearm twist. Turns the hand around the forearm.</td></tr>
+      <tr><th scope="row">J12 l_wrist_yaw</th><td>Wrist (side). Bends the hand to the side.</td></tr>
+      <tr><th scope="row">J13 l_wrist_pitch</th><td>Wrist (up/down). Bends the hand up and down.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Right arm</th></tr>
+      <tr><th scope="row">J14 r_shoulder_aa</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
+      <tr><th scope="row">J15 r_shoulder_ie</th><td>Upper arm twist. Turns the upper arm around its own length.</td></tr>
+      <tr><th scope="row">J16 r_shoulder_fe</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
+      <tr><th scope="row">J17 r_elbow_fe</th><td>Elbow. Bends the elbow.</td></tr>
+      <tr><th scope="row">J18 r_wrist_roll</th><td>Forearm twist. Turns the hand around the forearm.</td></tr>
+      <tr><th scope="row">J19 r_wrist_yaw</th><td>Wrist (side). Bends the hand to the side.</td></tr>
+      <tr><th scope="row">J20 r_wrist_pitch</th><td>Wrist (up/down). Bends the hand up and down.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Left leg</th></tr>
+      <tr><th scope="row">J21 l_hip_ie</th><td>Hip twist. Turns the leg around its own length.</td></tr>
+      <tr><th scope="row">J22 l_hip_aa</th><td>Hip (side). Swings the leg out to the side.</td></tr>
+      <tr><th scope="row">J23 l_hip_fe</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+      <tr><th scope="row">J24 l_knee_fe</th><td>Knee. Bends the knee.</td></tr>
+      <tr><th scope="row">J25 l_ankle_ie</th><td>Ankle (side). Tips the foot from side to side.</td></tr>
+      <tr><th scope="row">J26 l_ankle_pd</th><td>Ankle (up/down). Tips the toes up and down.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Right leg</th></tr>
+      <tr><th scope="row">J27 r_hip_ie</th><td>Hip twist. Turns the leg around its own length.</td></tr>
+      <tr><th scope="row">J28 r_hip_aa</th><td>Hip (side). Swings the leg out to the side.</td></tr>
+      <tr><th scope="row">J29 r_hip_fe</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+      <tr><th scope="row">J30 r_knee_fe</th><td>Knee. Bends the knee.</td></tr>
+      <tr><th scope="row">J31 r_ankle_ie</th><td>Ankle (side). Tips the foot from side to side.</td></tr>
+      <tr><th scope="row">J32 r_ankle_pd</th><td>Ankle (up/down). Tips the toes up and down.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>Apptronik Apollo model from MuJoCo Menagerie (Google DeepMind)</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/apptronik_apollo">github.com/google-deepmind/mujoco_menagerie</a> (folder <code>apptronik_apollo</code>)</dd>
+    <dt>License</dt>
+    <dd>Apache License 2.0 (<a href="../../assets/robots/apollo/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>apptronik_apollo/apptronik_apollo.xml</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. Meshes simplified more than usual and compressed to GLB, because the source meshes are very detailed. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/apollo/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

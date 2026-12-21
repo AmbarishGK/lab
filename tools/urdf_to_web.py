@@ -40,10 +40,12 @@ import numpy as np
 
 from mjcf_to_urdf import fmt, matrix_from_rpy, write_glb
 
+# Parts darker than this (pure black in the source) are drawn in this dark gray, so their shape shows.
 BLACK = (0.13, 0.13, 0.14)
 
 
 def read_stl(path):
+    """Return the triangles of an STL file (ASCII or binary) as an (n, 3, 3) array."""
     data = open(path, 'rb').read()
     if data[:5].lower() == b'solid' and b'facet' in data[:400]:
         v = np.array(re.findall(rb'vertex\s+(\S+)\s+(\S+)\s+(\S+)', data), float)
@@ -54,6 +56,7 @@ def read_stl(path):
 
 
 def _axis_angle(axis, deg):
+    """4x4 rotation matrix for `deg` degrees around `axis` (the COLLADA <rotate> element)."""
     x, y, z = np.asarray(axis, float) / np.linalg.norm(axis)
     a = math.radians(deg)
     c, s = math.cos(a), math.sin(a)
@@ -67,9 +70,10 @@ def _axis_angle(axis, deg):
 def read_dae(path):
     """Return a list of (triangles (n,3,3), rgba) from a COLLADA file, in meters."""
     root = ET.parse(path).getroot()
-    ns = root.tag[:root.tag.index('}') + 1]
+    ns = root.tag[:root.tag.index('}') + 1]  # the XML namespace, e.g. '{http://www.collada.org/...}'
     unit = root.find(f'{ns}asset/{ns}unit')
     scale = float(unit.get('meter')) if unit is not None and unit.get('meter') else 1.0
+    # Colors: effect id -> diffuse RGBA, then material id -> that color.
     effects = {}
     for e in root.iter(f'{ns}effect'):
         c = e.find(f'.//{ns}diffuse/{ns}color')
@@ -78,6 +82,8 @@ def read_dae(path):
                  for m in root.iter(f'{ns}material')}
     geoms = {g.get('id'): g for g in root.iter(f'{ns}geometry')}
     out = []
+
+    # A node's own transform: its translate, rotate, scale and matrix elements, in order.
 
     def node_matrix(node):
         m = np.eye(4)
@@ -96,6 +102,7 @@ def read_dae(path):
                 m = m @ np.array(v).reshape(4, 4)
         return m
 
+    # Go down the scene tree, carrying the transform, and collect the triangles of every mesh.
     def walk(node, parent):
         m = parent @ node_matrix(node)
         for ig in node.findall(f'{ns}instance_geometry'):
@@ -107,6 +114,7 @@ def read_dae(path):
                 stride = int(s.find(f'.//{ns}accessor').get('stride'))
                 sources[s.get('id')] = np.array(s.find(f'{ns}float_array').text.split(), float).reshape(-1, stride)
             pos_src = mesh.find(f'{ns}vertices/{ns}input[@semantic="POSITION"]').get('source')[1:]
+            # Each <triangles> or <polylist> holds indices into the position list.
             for prim in mesh:
                 kind = prim.tag[len(ns):]
                 if kind not in ('triangles', 'polylist'):
@@ -164,14 +172,15 @@ def main():
                     help='make JOINT copy LEADER (multiplier 1), e.g. for the second finger of a gripper')
     a = ap.parse_args()
 
+    # ---------- read the source URDF and the options ----------
     base = a.mesh_base or os.path.dirname(os.path.abspath(a.urdf))
     robot = ET.parse(a.urdf).getroot()
-    colors = {}
+    colors = {}  # named <material> colors defined at the top of the URDF
     for mat in robot.findall('material'):
         c = mat.find('color')
         if c is not None:
             colors[mat.get('name')] = [float(x) for x in c.get('rgba').split()]
-    recolor = {}
+    recolor = {}  # --recolor: source RGBA (rounded) -> new RGBA
     for pair in a.recolor:
         src, dst = pair.split('=')
         recolor[tuple(round(float(x), 4) for x in src.split())] = [float(x) for x in dst.split()]
@@ -180,6 +189,7 @@ def main():
     mimic = dict(pair.split('=') for pair in a.mimic)
     os.makedirs(os.path.join(a.out, 'meshes'), exist_ok=True)
 
+    # ---------- links: one GLB mesh file per link ----------
     lines = ['<?xml version="1.0"?>',
              f'<!-- Made by lab/tools/urdf_to_web.py from {a.source or os.path.basename(a.urdf)}. -->',
              f'<robot name="{a.name}">']
@@ -189,23 +199,26 @@ def main():
         lname = link.get('name')
         if lname in drop:
             continue
-        prims = []
+        prims = []  # (points, rgba) of every visual mesh of this link, in the link frame
         for vis in link.findall('visual'):
             mesh = vis.find('geometry/mesh')
             if mesh is None:
                 continue
+            # Where the mesh file is on disk (see --package-dir and --mesh-base).
             fn = mesh.get('filename')
             pkg = fn.startswith('package://')
             fn = re.sub(r'^package://[^/]+/', '', fn)
             path = os.path.join(a.package_dir if pkg and a.package_dir else base, fn)
             if mesh.get('scale') and any(abs(float(x) - 1) > 1e-9 for x in mesh.get('scale').split()):
                 raise ValueError(f'{lname}: mesh scale is not supported')
+            # The color: from the visual's own <material>, or a named material, then --recolor.
             m = vis.find('material')
             rgba = [0.7, 0.7, 0.7, 1]
             if m is not None:
                 c = m.find('color')
                 rgba = [float(x) for x in c.get('rgba').split()] if c is not None else colors.get(m.get('name'), rgba)
             rgba = recolor.get(tuple(round(x, 4) for x in rgba), rgba)
+            # Move the mesh into the link frame with the visual's <origin>.
             o = vis.find('origin')
             xyz = [float(x) for x in (o.get('xyz', '0 0 0') if o is not None else '0 0 0').split()]
             rpy = [float(x) for x in (o.get('rpy', '0 0 0') if o is not None else '0 0 0').split()]
@@ -217,6 +230,7 @@ def main():
                 prims.append((p, list(col)))
         lines.append(f'  <link name="{lname}">')
         if prims:
+            # One GLB primitive per color, so each part keeps its color.
             by_color = {}
             for p, col in prims:
                 col = [*BLACK, col[3]] if max(col[:3]) < 0.06 else col
@@ -231,12 +245,15 @@ def main():
             lines.append(f'    <visual><geometry><mesh filename="meshes/{lname}.glb"/></geometry></visual>')
         lines.append('  </link>')
 
+    # ---------- optional mount link (--mount-rpy) ----------
     if a.mount_rpy:
         children = {j.find('child').get('link') for j in robot.findall('joint')}
         root_link = next(l.get('name') for l in robot.findall('link') if l.get('name') not in children)
         lines += ['  <link name="mount"/>', '  <joint name="mount_joint" type="fixed">',
                   '    <origin xyz="0 0 0" rpy="{}"/>'.format(' '.join(fmt(v) for v in a.mount_rpy)),
                   '    <parent link="mount"/>', f'    <child link="{root_link}"/>', '  </joint>']
+    # ---------- joints: origin, parent, child, axis, limits, mimic ----------
+    # Effort and velocity are written as 0: the viewer does not use them.
     n_move = 0
     for j in robot.findall('joint'):
         jt = 'fixed' if j.get('name') in fix else j.get('type')
@@ -266,6 +283,7 @@ def main():
                 lines.append(f'    <mimic joint="{mim.get("joint")}" multiplier="{mim.get("multiplier", "1")}" '
                              f'offset="{mim.get("offset", "0")}"/>')
         lines.append('  </joint>')
+    # ---------- write the new URDF ----------
     lines.append('</robot>')
     with open(os.path.join(a.out, f'{a.name}.urdf'), 'w') as f:
         f.write('\n'.join(lines) + '\n')

@@ -1,0 +1,74 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: ALOHA 2 two arm robot
+description: Move the two arms of the ALOHA 2 robot in your browser and see how a two arm setup for robot learning works.
+group: Arms
+name: ALOHA 2
+intro: Two low cost robot arms on a table, a setup made to teach robots tasks that need two hands, like opening a bag or tying a knot. Use the sliders to move each joint.
+collision-label: Stop before an arm hits itself, the other arm or the table
+floor-label: Show a solid table
+dof: 12 DOF + 2 grippers
+dof-note: Each arm has 6 joints and a gripper, so the two arms have 12 DOF (degrees of freedom) and 2 grippers: 14 sliders. J1 to J7 are the left arm, J8 to J14 the right arm.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is ALOHA 2. The first ALOHA was made at Stanford in 2023 as a low cost way to teach robots tasks that need two hands. A person moves two small arms by hand, the two robot arms copy them, and the recording is used to train the robot. ALOHA 2 is a newer version, made with Google DeepMind, that is sturdier and easier to use.</p>
+  <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>Each arm is a ViperX 300 from Trossen Robotics with a gripper made for ALOHA 2. The arms face each other across the table, so they can pass an object from one hand to the other.</p>
+  <p>In each gripper the two fingers are linked, so one slider moves both of them. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the arm stops just before that point and the parts flash red. An arm that pushes into the table can sink up to about 1 cm before it stops.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Press <strong>Hand over</strong>. The two grippers meet in the middle, the way ALOHA passes an object from one hand to the other.</li>
+    <li>Press <strong>Pick from table</strong>, then close both grippers with <strong>J7</strong> and <strong>J14</strong>.</li>
+    <li>Move <strong>J1</strong> and <strong>J8</strong>. Each waist turns its own arm, and the other arm stays still.</li>
+    <li>Press <strong>Play motion</strong> to see the arms reach, meet and pick together.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>ALOHA 2 has two 6 DOF arms. Each gripper adds one more joint, so there are 14 sliders here: the left arm first, then the right arm, each numbered from the base out to the tip.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Left arm</th></tr>
+      <tr><th scope="row">J1 left_waist</th><td>Waist. Turns the whole arm around the vertical axis.</td></tr>
+      <tr><th scope="row">J2 left_shoulder</th><td>Shoulder. Tilts the upper arm forward and back.</td></tr>
+      <tr><th scope="row">J3 left_elbow</th><td>Elbow. Bends the elbow.</td></tr>
+      <tr><th scope="row">J4 left_forearm_roll</th><td>Forearm twist. Spins the forearm around its own length.</td></tr>
+      <tr><th scope="row">J5 left_wrist_angle</th><td>Wrist. Tips the gripper up and down.</td></tr>
+      <tr><th scope="row">J6 left_wrist_rotate</th><td>Wrist twist. Spins the gripper around its long axis.</td></tr>
+      <tr><th scope="row">J7 left_left_finger</th><td>Gripper. Slides both fingers open and closed.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Right arm</th></tr>
+      <tr><th scope="row">J8 right_waist</th><td>Waist. Turns the whole arm around the vertical axis.</td></tr>
+      <tr><th scope="row">J9 right_shoulder</th><td>Shoulder. Tilts the upper arm forward and back.</td></tr>
+      <tr><th scope="row">J10 right_elbow</th><td>Elbow. Bends the elbow.</td></tr>
+      <tr><th scope="row">J11 right_forearm_roll</th><td>Forearm twist. Spins the forearm around its own length.</td></tr>
+      <tr><th scope="row">J12 right_wrist_angle</th><td>Wrist. Tips the gripper up and down.</td></tr>
+      <tr><th scope="row">J13 right_wrist_rotate</th><td>Wrist twist. Spins the gripper around its long axis.</td></tr>
+      <tr><th scope="row">J14 right_left_finger</th><td>Gripper. Slides both fingers open and closed.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>ALOHA 2 model from MuJoCo Menagerie (Google DeepMind): two Trossen ViperX 300 arms with ALOHA 2 grippers</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/aloha">github.com/google-deepmind/mujoco_menagerie</a> (folder <code>aloha</code>)</dd>
+    <dt>License</dt>
+    <dd>BSD 3-Clause License (<a href="../../assets/robots/aloha/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>aloha/aloha.xml</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. One base link holds both arms. The second finger of each gripper follows the first (a mimic joint). Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/aloha/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

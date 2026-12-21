@@ -1,0 +1,83 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: ROBOTIS OP3 humanoid robot
+description: Move the 20 joints of the small ROBOTIS OP3 humanoid robot in your browser: head, arms and legs.
+group: Humanoids
+name: ROBOTIS OP3
+intro: A small humanoid robot from ROBOTIS, about 51 cm tall, that universities use to teach walking and to play robot football. Use the sliders to move each joint.
+collision-label: Stop before a part hits another part or the floor
+floor-label: Show a solid floor
+dof: 20 DOF
+dof-note: 2 joints in the head, 3 in each arm and 6 in each leg: 20 degrees of freedom (DOF). The body is held still in the air.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the OP3 from ROBOTIS, a small open platform humanoid about 51 cm tall. It is built from Dynamixel servo motors, and universities use it to teach and test walking, and to play RoboCup football.</p>
+  <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>Each leg has three joints at the hip, one at the knee and two at the ankle. Each arm has two joints at the shoulder and one at the elbow, and the head can turn and nod.</p>
+  <p>A real OP3 has to balance on its feet. Here the body is fixed in the air (a fixed base), so you can move any joint without the robot falling. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 1 cm into the floor before the robot stops.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Press <strong>Wave</strong>, then <strong>Arms out</strong>. The shoulder (side) joints lift the arms.</li>
+    <li>Press <strong>Look to the side</strong>. Only the head turns.</li>
+    <li>Press <strong>Knee up</strong>, then bend the left <strong>Knee</strong> further. The foot stops just before it runs into the hip.</li>
+    <li>Press <strong>Play motion</strong> to see the robot wave and move through its poses.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The OP3 has 20 degrees of freedom (20 DOF), numbered from the head, then the left arm, the right arm, the left leg and the right leg.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Head</th></tr>
+      <tr><th scope="row">J1 head_pan</th><td>Head turn. Turns the head left and right.</td></tr>
+      <tr><th scope="row">J2 head_tilt</th><td>Head nod. Tips the head up and down.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Left arm</th></tr>
+      <tr><th scope="row">J3 l_sho_pitch</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
+      <tr><th scope="row">J4 l_sho_roll</th><td>Shoulder (side). Lifts the arm out to the side or lowers it.</td></tr>
+      <tr><th scope="row">J5 l_el</th><td>Elbow. Bends the elbow.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Right arm</th></tr>
+      <tr><th scope="row">J6 r_sho_pitch</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
+      <tr><th scope="row">J7 r_sho_roll</th><td>Shoulder (side). Lifts the arm out to the side or lowers it.</td></tr>
+      <tr><th scope="row">J8 r_el</th><td>Elbow. Bends the elbow.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Left leg</th></tr>
+      <tr><th scope="row">J9 l_hip_yaw</th><td>Hip twist. Turns the leg around its own length.</td></tr>
+      <tr><th scope="row">J10 l_hip_roll</th><td>Hip (side). Swings the leg out to the side.</td></tr>
+      <tr><th scope="row">J11 l_hip_pitch</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+      <tr><th scope="row">J12 l_knee</th><td>Knee. Bends the knee.</td></tr>
+      <tr><th scope="row">J13 l_ank_pitch</th><td>Ankle (up/down). Tips the toes up and down.</td></tr>
+      <tr><th scope="row">J14 l_ank_roll</th><td>Ankle (side). Rolls the foot onto its inner or outer edge.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Right leg</th></tr>
+      <tr><th scope="row">J15 r_hip_yaw</th><td>Hip twist. Turns the leg around its own length.</td></tr>
+      <tr><th scope="row">J16 r_hip_roll</th><td>Hip (side). Swings the leg out to the side.</td></tr>
+      <tr><th scope="row">J17 r_hip_pitch</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+      <tr><th scope="row">J18 r_knee</th><td>Knee. Bends the knee.</td></tr>
+      <tr><th scope="row">J19 r_ank_pitch</th><td>Ankle (up/down). Tips the toes up and down.</td></tr>
+      <tr><th scope="row">J20 r_ank_roll</th><td>Ankle (side). Rolls the foot onto its inner or outer edge.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>ROBOTIS OP3 model from MuJoCo Menagerie (Google DeepMind), made from the public ROBOTIS-OP3-Common URDF</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/robotis_op3">github.com/google-deepmind/mujoco_menagerie</a> (folder <code>robotis_op3</code>)</dd>
+    <dt>License</dt>
+    <dd>Apache License 2.0 (<a href="../../assets/robots/op3/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>robotis_op3/op3.xml</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. Meshes simplified and compressed to GLB. Sizes are unchanged. The MJCF joints have no limits, so every joint here can turn half a turn each way (plus or minus 180 degrees, the range of its motor in the model). ROBOTIS's own OP3 model gives every joint about plus or minus 162 degrees. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/op3/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

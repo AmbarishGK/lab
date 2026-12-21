@@ -1,0 +1,72 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: Berkeley Humanoid robot legs
+description: Move the 12 leg joints of the Berkeley Humanoid research robot in your browser and see how a walking robot bends its legs.
+group: Bipeds
+name: Berkeley Humanoid
+intro: A research robot from UC Berkeley: two legs under a box shaped body, made to study how robots learn to walk. Use the sliders to move each joint.
+collision-label: Stop before a part hits another part or the floor
+floor-label: Show a solid floor
+dof: 12 DOF
+dof-note: 6 joints in each leg: 12 degrees of freedom (DOF). The body is held still in the air.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the Berkeley Humanoid from the Hybrid Robotics Lab at UC Berkeley. Despite its name it has no arms: it is a lower body made to study how robots learn to walk. It was built to be simple and cheap, so that a controller trained in simulation works on the real robot with little tuning.</p>
+  <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>Each leg has three joints at the hip, one at the knee and two at the ankle, like a human leg.</p>
+  <p>The real robot has to balance on its feet. Here the body is fixed in the air (a fixed base), so you can move any joint without the robot falling. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 2 cm into the floor before the robot stops.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Press <strong>Play motion</strong>. The robot steps on the spot, then squats.</li>
+    <li>Press <strong>Left knee up</strong>, then move the left <strong>Ankle (up/down)</strong> slider. The foot tips at the end of the leg.</li>
+    <li>Press <strong>Legs apart</strong>. The hip and ankle side joints work together to keep the feet flat.</li>
+    <li>Push a <strong>Knee</strong> slider to its end. The leg stops once the foot sinks about 2 cm into the floor.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The Berkeley Humanoid has 12 degrees of freedom (12 DOF), numbered from the left leg, then the right leg.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Left leg</th></tr>
+      <tr><th scope="row">J1 LL_HR</th><td>Hip twist. Turns the leg around its own length, so the foot points in or out.</td></tr>
+      <tr><th scope="row">J2 LL_HAA</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+      <tr><th scope="row">J3 LL_HFE</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+      <tr><th scope="row">J4 LL_KFE</th><td>Knee. Bends the knee.</td></tr>
+      <tr><th scope="row">J5 LL_FFE</th><td>Ankle (up/down). Tips the toes up and down.</td></tr>
+      <tr><th scope="row">J6 LL_FAA</th><td>Ankle (side). Rolls the foot onto its inner or outer edge.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Right leg</th></tr>
+      <tr><th scope="row">J7 LR_HR</th><td>Hip twist. Turns the leg around its own length, so the foot points in or out.</td></tr>
+      <tr><th scope="row">J8 LR_HAA</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+      <tr><th scope="row">J9 LR_HFE</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+      <tr><th scope="row">J10 LR_KFE</th><td>Knee. Bends the knee.</td></tr>
+      <tr><th scope="row">J11 LR_FFE</th><td>Ankle (up/down). Tips the toes up and down.</td></tr>
+      <tr><th scope="row">J12 LR_FAA</th><td>Ankle (side). Rolls the foot onto its inner or outer edge.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>Berkeley Humanoid model from MuJoCo Menagerie (Google DeepMind), made from the public berkeley_humanoid_description URDF by the Hybrid Robotics Lab</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/berkeley_humanoid">github.com/google-deepmind/mujoco_menagerie</a> (folder <code>berkeley_humanoid</code>)</dd>
+    <dt>License</dt>
+    <dd>BSD 3-Clause License (<a href="../../assets/robots/berkeley_humanoid/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>berkeley_humanoid/berkeley_humanoid.xml</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/berkeley_humanoid/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

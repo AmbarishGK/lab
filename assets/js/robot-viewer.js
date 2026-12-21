@@ -1,36 +1,31 @@
 // Robot viewer: loads a URDF with urdf-loader and three.js, builds one slider per joint.
 // Plain ES module, no build step. Third-party code lives in vendor/.
-import {
-  Scene, PerspectiveCamera, WebGLRenderer, Color, Group, Box3, Vector3,
-  HemisphereLight, DirectionalLight, Mesh, PlaneGeometry, CircleGeometry, ShadowMaterial, GridHelper,
-  MeshStandardMaterial, LoadingManager, PCFShadowMap, SRGBColorSpace,
-  Raycaster, Vector2,
-  OrbitControls, GLTFLoader, MeshoptDecoder, URDFLoader
-} from '../../vendor/lab-vendor.min.js';
+//
+// This file keeps the robot's state (joints, locks, moves, Play motion) and wires the parts together.
+// The other parts are in their own files:
+//   viewer-stage.js   scene, camera, lights, floor, grid and the named camera views
+//   viewer-drag.js    drag a part of the robot to move its joint
+//   viewer-tags.js    joint numbers drawn over the 3D view
+//   viewer-blink.js   parts that blink red when a move is stopped or a lock holds them
+//   viewer-paths.js   collision checks along a move, and the way back to the start pose
+//   viewer-format.js  joint values as text (degrees, millimeters) and the start pose
+//   collision.js      the self-collision check itself
+//   motion.js         the steps of Play motion
+// The sections below are marked with "// ---------- name ----------".
+import { WebGLRenderer, Color, MeshStandardMaterial, LoadingManager, PCFShadowMap, SRGBColorSpace, GLTFLoader, MeshoptDecoder, URDFLoader } from '../../vendor/lab-vendor.min.js';
 import { createCollisionChecker } from './collision.js';
 import { motionSteps, MOVE_MS, HOLD_MS, prefersLessMotion } from './motion.js';
+import { DEG, isSliding, fmtJoint, homeValue, isDark } from './viewer-format.js';
+import { createStage } from './viewer-stage.js';
+import { createBlinker, BLINK_HIT, BLINK_LOCK } from './viewer-blink.js';
+import { pathFree, wayHome, legsOf } from './viewer-paths.js';
+import { createJointTags } from './viewer-tags.js';
+import { setupPartDrag } from './viewer-drag.js';
 
-const DEG = 180 / Math.PI;
-const fmtDeg = (rad) => {
-  const d = rad * DEG;
-  return (Math.abs(d) < 0.05 ? 0 : d).toFixed(1) + '°';
-};
-// Sliding (prismatic) joints move in meters; show millimeters.
-const fmtMm = (m) => {
-  const mm = m * 1000;
-  return (Math.abs(mm) < 0.05 ? 0 : mm).toFixed(1) + ' mm';
-};
-const isSliding = (joint) => joint.jointType === 'prismatic';
-const fmtJoint = (joint, v) => (isSliding(joint) ? fmtMm(v) : fmtDeg(v));
 // Padlock icons for the lock buttons (the button's aria-label says what it does).
 const LOCK_PATH = 'M5 11h14v10H5z';
 const LOCK_OPEN = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="${LOCK_PATH}" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
 const LOCK_SHUT = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="${LOCK_PATH}" fill="currentColor" stroke="currentColor" stroke-width="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
-const homeValue = (o, joint) => {
-  const v = o.home && joint.name in o.home ? o.home[joint.name] : 0;
-  return Math.min(joint.limit.upper, Math.max(joint.limit.lower, v));
-};
-const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
 
 /**
  * @param {object} o
@@ -59,6 +54,9 @@ const isDark = () => document.documentElement.getAttribute('data-theme') === 'da
  * @param {object}      [o.home]      start pose { jointName: value }, also used by the Reset button (default: all 0)
  * @param {boolean}     [o.meshColors] use the colors stored in the GLB meshes instead of the URDF material colors
  * @param {string}      [o.floorName] what the floor is called in messages (default 'table')
+ * @param {HTMLButtonElement} [o.playButton]  the Play motion button (shown once the robot has loaded)
+ * @param {HTMLInputElement} [o.dragToggle]   checkbox: drag a part of the robot to move its joint
+ * @param {Array}       [o.motion]    Play motion steps (see motion.js); without it, the presets in turn
  */
 export function createRobotViewer(o) {
   const setStatus = (text, isError = false) => {
@@ -94,64 +92,16 @@ export function createRobotViewer(o) {
     requestRender();
   });
 
-  // ---------- scene ----------
-  const scene = new Scene();
-  const camera = new PerspectiveCamera(40, 1, 0.01, 20);
-  const hemi = new HemisphereLight(0xffffff, 0x8a8f9c, 1.6);
-  scene.add(hemi);
-  const key = new DirectionalLight(0xffffff, 2.2);
-  key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
-  key.shadow.bias = -0.0005;
-  scene.add(key, key.target);
-  const fill = new DirectionalLight(0xffffff, 0.6);
-  scene.add(fill);
-
-  const shadowMat = new ShadowMaterial({ opacity: 0.18 });
-  const ground = new Mesh(new PlaneGeometry(4, 4), shadowMat);
-  ground.rotation.x = -Math.PI / 2;
-  ground.receiveShadow = true;
-  scene.add(ground);
-  let grid = null;
-
-  // Optional solid floor (the "Show a solid floor" check box). When it is on,
-  // it takes the shadows and the see-through shadow plane is hidden.
-  const floorMat = new MeshStandardMaterial({ color: 0xdde1e9, roughness: 0.95, metalness: 0 });
-  const solidFloor = new Mesh(new CircleGeometry(1, 96), floorMat);
-  solidFloor.rotation.x = -Math.PI / 2;
-  solidFloor.receiveShadow = true;
-  solidFloor.visible = false;
-  scene.add(solidFloor);
-  let stageOn = true;
-  const solidOn = () => !!o.floorToggle && o.floorToggle.checked;
-  function updateStage() {
-    solidFloor.visible = stageOn && solidOn();
-    ground.visible = stageOn && !solidOn();
-    if (grid) grid.visible = stageOn;
-    controls.maxPolarAngle = solidOn() ? ABOVE_FLOOR : ANY_ANGLE;
-    controls.update(); // moves the camera back above a solid floor if it was under it
-    if (o.underButton) {
-      o.underButton.disabled = solidOn();
-      o.underButton.title = solidOn() ? 'Turn off the solid floor to look from under the robot' : '';
-    }
-    requestRender();
-  }
-  const FLOOR_KEY = 'lab-solid-floor';
-  if (o.floorToggle) {
-    try { const v = localStorage.getItem(FLOOR_KEY); if (v !== null) o.floorToggle.checked = v === '1'; } catch { /* no storage */ }
-    o.floorToggle.addEventListener('change', () => {
-      try { localStorage.setItem(FLOOR_KEY, o.floorToggle.checked ? '1' : '0'); } catch { /* no storage */ }
-      updateStage();
-    });
-  }
-
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.12;
-  controls.screenSpacePanning = true;
-  // Stay above a solid floor. With the see-through floor you may look from under the robot.
-  const ABOVE_FLOOR = Math.PI * 0.495, ANY_ANGLE = Math.PI * 0.995;
-  controls.maxPolarAngle = ABOVE_FLOOR;
+  // ---------- scene, camera, floor (viewer-stage.js) ----------
+  // requestRender is defined below; the stage only calls it later, after the page has set up.
+  const stage = createStage({
+    canvas: renderer.domElement,
+    requestRender: () => requestRender(),
+    floorToggle: o.floorToggle,
+    underButton: o.underButton,
+    viewDir: o.viewDir,
+  });
+  const { scene, camera, controls, holder } = stage;
 
   // ---------- render on demand (keeps phones cool and smooth) ----------
   let frameReq = 0;
@@ -165,7 +115,7 @@ export function createRobotViewer(o) {
     else if (motion) stepMotion(now);
     const moving = controls.update();
     renderer.render(scene, camera);
-    updateTags();
+    tags.update(robot, camera);
     // While the robot holds a pose in Play motion, a timer wakes the loop instead of drawing every frame.
     // A move pauses while the 3D view is off screen or the tab is hidden, and goes on when it is back.
     if (moving || ((tween || (motion && motion.holdUntil === null)) && inView())) requestRender();
@@ -205,20 +155,6 @@ export function createRobotViewer(o) {
   };
   new ResizeObserver(resize).observe(o.viewport);
 
-  // ---------- theme ----------
-  function applyTheme() {
-    const dark = isDark();
-    shadowMat.opacity = dark ? 0.4 : 0.18;
-    hemi.groundColor.set(dark ? 0x4a4f5c : 0x8a8f9c);
-    floorMat.color.set(dark ? 0x3a3f4a : 0xdde1e9);
-    if (grid) {
-      grid.material.color = new Color(dark ? 0x4a5062 : 0xc9cfdc);
-      grid.material.opacity = dark ? 0.5 : 0.6;
-    }
-    requestRender();
-  }
-  new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
   // ---------- loading ----------
   const manager = new LoadingManager();
   const gltf = new GLTFLoader(manager);
@@ -245,15 +181,13 @@ export function createRobotViewer(o) {
   let robot = null;
   let checker = null;
   let loadFailed = false;
-  const holder = new Group();
-  holder.rotation.x = -Math.PI / 2; // URDF is Z-up, three.js is Y-up
-  scene.add(holder);
   const sliders = new Map();       // joint name -> { joint, input, output, num, label, row, lockButton }
   // Locked joints: joint name -> the value it is held at. A locked joint does not move,
   // whatever moves the robot (slider, drag, keys, game controller, poses, Play motion).
   const locks = new Map();
   const lockListeners = [];
   const jointMeshes = new Map();   // joint name -> meshes that move with this joint's own link
+  const jointNames = () => [...sliders.keys()]; // joints with a slider, base first
 
   manager.onProgress = (_url, loaded, total) => {
     if (!loadFailed) setStatus(`Loading model… ${loaded} of ${total} files`);
@@ -266,7 +200,7 @@ export function createRobotViewer(o) {
   manager.onLoad = () => {
     if (loadFailed || !robot) return;
     // Measure at the start pose, even if a slider was moved while the meshes were loading.
-    atStartPose(frameRobot);
+    atStartPose(stage.frameRobot);
     // Build the collision check after the first frame is on screen (it takes a moment on phones).
     setTimeout(() => {
       try {
@@ -313,53 +247,6 @@ export function createRobotViewer(o) {
     }
   }
 
-  // Fit the camera and floor to the robot, at its start pose.
-  let homeView = null;
-  function frameRobot() {
-    holder.updateMatrixWorld(true);
-    const box = new Box3().setFromObject(holder);
-    holder.position.y -= box.min.y;                  // stand on the floor
-    holder.updateMatrixWorld(true);
-    box.setFromObject(holder);
-    const size = box.getSize(new Vector3());
-    const center = box.getCenter(new Vector3());
-    const radius = Math.max(size.x, size.y, size.z);
-
-    grid = new GridHelper(radius * 4, 16);
-    grid.material.transparent = true;
-    grid.material.depthWrite = false;
-    grid.position.y = radius * 0.001; // just above the solid floor, so the lines stay sharp
-    scene.add(grid);
-    ground.scale.setScalar(radius * 2);
-    solidFloor.scale.setScalar(radius * 2);
-    updateStage();
-
-    key.position.set(radius * 1.5, radius * 3, radius * 2);
-    key.target.position.set(center.x, 0, center.z);
-    const s = key.shadow.camera;
-    s.left = s.bottom = -radius * 1.6; s.right = s.top = radius * 1.6;
-    s.near = 0.01; s.far = radius * 8;
-    s.updateProjectionMatrix();
-    fill.position.set(-radius * 2, radius, -radius);
-
-    const target = new Vector3(center.x, size.y * 0.42, center.z);
-    const dir = new Vector3(...(o.viewDir || [1, 0.6, 1])).normalize();
-    const dist = radius / Math.tan((camera.fov * Math.PI / 180) / 2) * 0.78;
-    homeView = { target, pos: target.clone().addScaledVector(dir, dist) };
-    controls.minDistance = radius * 0.6;
-    controls.maxDistance = radius * 8;
-    camera.near = radius / 100; camera.far = radius * 40;
-    camera.updateProjectionMatrix();
-    resetView();
-    applyTheme();
-  }
-  function resetView() {
-    if (!homeView) return;
-    camera.position.copy(homeView.pos);
-    controls.target.copy(homeView.target);
-    controls.update();
-    requestRender();
-  }
 
   // ---------- sliders ----------
   function movableJoints() {
@@ -394,8 +281,7 @@ export function createRobotViewer(o) {
     const em = isDark() ? 0x6f8fe0 : 0x3c58a6;
     list.forEach((m) => { m.material.emissive.setHex(on ? em : 0x000000); m.material.emissiveIntensity = on ? 0.35 : 0; });
     activeJoint = on ? name : (activeJoint === name ? null : activeJoint);
-    const tag = tags.get(name);
-    if (tag) tag.classList.toggle('is-active', on);
+    tags.setActive(name, on);
     requestRender();
   }
 
@@ -424,34 +310,8 @@ export function createRobotViewer(o) {
   // ---------- blinking parts ----------
   // A part blinks red to show why it did not move: fast when it would hit something
   // (the collision check is on), slower while it is held still by a joint lock.
-  const BLINK_HIT = 90, BLINK_LOCK = 300; // ms per on or off step
-  const blinks = new Map(); // mesh -> { until, period }
-  let blinkTimer = 0;
-  function blinkMeshes(meshes, ms, period) {
-    const until = performance.now() + ms;
-    for (const m of meshes) {
-      const b = blinks.get(m);
-      if (b) { b.until = Math.max(b.until, until); b.period = Math.min(b.period, period); }
-      else blinks.set(m, { until, period });
-    }
-    if (!blinkTimer && blinks.size) blinkTimer = setInterval(blinkTick, 40);
-    blinkTick();
-  }
-  function blinkTick() {
-    const now = performance.now();
-    for (const [m, b] of blinks) {
-      const on = now < b.until && Math.floor(now / b.period) % 2 === 0;
-      m.material.emissive.setHex(on ? 0xd32f2f : 0x000000);
-      m.material.emissiveIntensity = on ? 0.6 : 0;
-      if (now >= b.until) blinks.delete(m);
-    }
-    if (!blinks.size) {
-      clearInterval(blinkTimer);
-      blinkTimer = 0;
-      if (activeJoint) highlight(activeJoint, true);
-    }
-    requestRender();
-  }
+  // When the last part stops blinking, the joint that was lit (hover, focus, drag) lights up again.
+  const blinker = createBlinker(requestRender, () => { if (activeJoint) highlight(activeJoint, true); });
   const linkMeshes = (n) => {
     const link = robot.links[n], meshes = [];
     if (!link) return meshes;
@@ -461,17 +321,17 @@ export function createRobotViewer(o) {
   };
   // Parts that would hit: fast blink.
   function flashLinks(names) {
-    blinkMeshes(names.flatMap(linkMeshes), 900, BLINK_HIT);
+    blinker.blink(names.flatMap(linkMeshes), 900, BLINK_HIT);
   }
   // Locked parts held back from a move: slow blink for ms.
-  function blinkLocked(jointNames, ms) {
+  function blinkLocked(names, ms) {
     const meshes = [];
-    for (const n of jointNames) {
+    for (const n of names) {
       let list = jointMeshes.get(n);
       if (!list || !list.length) { list = collectLinkMeshes(robot.joints[n]); jointMeshes.set(n, list); }
       meshes.push(...list);
     }
-    blinkMeshes(meshes, Math.max(ms, 600), BLINK_LOCK);
+    blinker.blink(meshes, Math.max(ms, 600), BLINK_LOCK);
   }
 
   function reportHit(hit) {
@@ -633,7 +493,7 @@ export function createRobotViewer(o) {
 
       o.sliders.appendChild(row);
       setJoint(name, parseFloat(input.value));
-      addTag(name, num, info.label || name);
+      tags.add(name, num, info.label || name);
     }
     if (o.dofCount) o.dofCount.textContent = o.dofText || `${sliders.size} DOF`;
     addLockHint();
@@ -653,33 +513,8 @@ export function createRobotViewer(o) {
     new ResizeObserver(updateHint).observe(o.sliders);
   }
 
-  // ---------- joint numbers in the 3D view ----------
-  const tags = new Map(); // joint name -> element
-  const tagLayer = document.createElement('div');
-  tagLayer.className = 'joint-tags';
-  tagLayer.setAttribute('aria-hidden', 'true'); // the same numbers are on the sliders
-  o.viewport.appendChild(tagLayer);
-  const tagPos = new Vector3();
-  function addTag(name, num, text) {
-    const el = document.createElement('span');
-    el.className = 'joint-tag';
-    el.textContent = String(num);
-    el.title = `J${num} ${text}`;
-    tagLayer.appendChild(el);
-    tags.set(name, el);
-  }
-  const showTags = () => !o.numbersToggle || o.numbersToggle.checked;
-  function updateTags() {
-    tagLayer.hidden = !showTags() || !o.viewport.classList.contains('is-ready');
-    if (tagLayer.hidden || !robot) return;
-    const w = o.viewport.clientWidth, h = o.viewport.clientHeight;
-    for (const [name, el] of tags) {
-      robot.joints[name].getWorldPosition(tagPos).project(camera);
-      const behind = tagPos.z > 1;
-      el.hidden = behind;
-      if (!behind) el.style.transform = `translate(${((tagPos.x + 1) / 2 * w).toFixed(1)}px, ${((1 - tagPos.y) / 2 * h).toFixed(1)}px)`;
-    }
-  }
+  // ---------- joint numbers in the 3D view (viewer-tags.js) ----------
+  const tags = createJointTags(o.viewport, o.numbersToggle);
   if (o.numbersToggle) o.numbersToggle.addEventListener('change', requestRender);
   if (o.collisionToggle) o.collisionToggle.addEventListener('change', () => showNote(''));
 
@@ -756,65 +591,6 @@ export function createRobotViewer(o) {
       if (tween.leg >= tween.legs.length) { const done = tween.onEnd; tween = null; if (done) done(true); }
     }
   }
-  // Does the straight move from pose a to pose b stay clear of collisions?
-  // Leaves the robot at pose a. 12 steps is enough for the presets and keeps phones quick.
-  function pathFree(a, b, steps = 12) {
-    let free = true;
-    for (let i = 1; i <= steps && free; i++) {
-      const t = i / steps;
-      for (const name of sliders.keys()) robot.setJointValue(name, a[name] + (b[name] - a[name]) * t);
-      free = !checker.collides();
-    }
-    for (const name of sliders.keys()) robot.setJointValue(name, a[name]);
-    return free;
-  }
-  // A way back to the start pose that stays clear, as a list of poses (the first is
-  // `from`, the last is `home`), or null if none was found. Tries the straight move
-  // first. If that hits, it brings joints home one at a time, last moved first (like
-  // undoing your slider moves), and tries the rest together again after every step.
-  // Only joints away from home are tried. The straight way is always checked in full;
-  // the joint by joint search gives up after `ms` milliseconds so a big robot never
-  // freezes the page. Leaves the robot at `from`.
-  function wayHome(from, home, ms = 150) {
-    let deadline = Infinity;
-    const late = () => performance.now() > deadline;
-    const clear = (pose) => {
-      for (const name of sliders.keys()) robot.setJointValue(name, pose[name]);
-      return !checker.collides();
-    };
-    // Same as pathFree, but looks at the end pose first and stops when time is up.
-    const free = (a, b, steps = 12) => {
-      if (!clear(b)) return false;
-      for (let i = 1; i < steps; i++) {
-        if (late()) return false;
-        const t = i / steps, p = {};
-        for (const name of sliders.keys()) p[name] = a[name] + (b[name] - a[name]) * t;
-        if (!clear(p)) return false;
-      }
-      return true;
-    };
-    const way = [from];
-    let cur = from, found = false;
-    const away = () => [...sliders.keys()].filter((n) => Math.abs(cur[n] - home[n]) > 1e-9)
-      .sort((x, y) => (lastMoved.get(y) || 0) - (lastMoved.get(x) || 0));
-    for (let left = away(); !late(); left = away()) {
-      if (!left.length || free(cur, home)) { found = true; break; }
-      if (deadline === Infinity) deadline = performance.now() + ms;
-      let moved = false;
-      for (const name of left) {
-        if (late()) break;
-        const next = { ...cur, [name]: home[name] };
-        if (free(cur, next)) { way.push(next); cur = next; moved = true; break; }
-      }
-      if (!moved) break;
-    }
-    for (const name of sliders.keys()) robot.setJointValue(name, from[name]);
-    if (!found) return null;
-    way.push(home);
-    return way;
-  }
-  // Turn a list of poses into tween legs [[a, b], [b, c], ...].
-  const legsOf = (way) => way.slice(1).map((b, i) => [way[i], b]);
 
   // opts.check: check for collisions on the way (default true).
   // opts.detour: may go through the start pose when the straight way would hit (default true).
@@ -848,10 +624,10 @@ export function createRobotViewer(o) {
     // passing through the thumb), go back through the start pose instead when that way is clear.
     let legs = [[from, to]];
     const toStart = Object.keys(to).every((n) => to[n] === home[n]);
-    if (check && detour && blocking() && !checker.collides() && (toStart || !pathFree(from, to))) {
+    if (check && detour && blocking() && !checker.collides() && (toStart || !pathFree(robot, jointNames(), checker, from, to))) {
       // wayHome tries the straight way first, so going to the start pose needs no extra check.
-      const toHome = wayHome(from, home);
-      if (toHome && (toStart || pathFree(home, to))) {
+      const toHome = wayHome(robot, jointNames(), checker, lastMoved, from, home);
+      if (toHome && (toStart || pathFree(robot, jointNames(), checker, home, to))) {
         legs = [...legsOf(toHome), [home, to]].filter(([a, b]) => Object.keys(a).some((n) => Math.abs(a[n] - b[n]) > 1e-9));
         if (!legs.length) legs = [[from, to]];
       } else if (always) {
@@ -969,155 +745,36 @@ export function createRobotViewer(o) {
     // Show the button once the robot has loaded.
     readyCallbacks.push(() => { syncPlayButton(); playButton.hidden = false; });
   }
-  if (o.resetView) o.resetView.addEventListener('click', resetView);
+  if (o.resetView) o.resetView.addEventListener('click', stage.resetView);
 
-  // ---------- drag a part to move its joint ----------
-  // Press on a part and drag: the joint that moves that part turns (or slides) with the pointer.
-  // Press on the base or on empty space to turn the view as before. A check box can turn this off;
-  // it starts off on touch screens, where one finger usually turns the view.
-  const raycaster = new Raycaster();
-  const ndc = new Vector2();
-  const tmpA = new Vector3(), tmpB = new Vector3(), tmpC = new Vector3();
-  let drag = null;
-  const dragOn = () => !o.dragToggle || o.dragToggle.checked;
-  if (o.dragToggle) o.dragToggle.checked = !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches);
-  function rayFrom(e) {
-    const r = renderer.domElement.getBoundingClientRect();
-    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    raycaster.setFromCamera(ndc, camera);
-  }
-  // The movable joint that moves the part under the pointer, or null (base, empty space).
-  function pickPart(e) {
-    if (!robot || !isReady) return null;
-    rayFrom(e);
-    const hit = raycaster.intersectObject(holder, true).find((h) => h.object.isMesh);
-    if (!hit) return null;
-    for (let n = hit.object; n && n !== holder; n = n.parent) {
-      if (!n.isURDFJoint) continue;
-      // via: the joint that moves this part; mult: how much it turns for one unit of the slider joint.
-      if (sliders.has(n.name)) return { name: n.name, via: n.name, mult: 1, mesh: hit.object, point: hit.point };
-      if (n.mimicJoint && sliders.has(n.mimicJoint)) return { name: n.mimicJoint, via: n.name, mult: n.multiplier ?? 1, mesh: hit.object, point: hit.point };
-    }
-    return null;
-  }
-  const toScreen = (v, out) => {
-    const r = renderer.domElement.getBoundingClientRect();
-    tmpC.copy(v).project(camera);
-    return out.set((tmpC.x + 1) / 2 * r.width, (1 - tmpC.y) / 2 * r.height);
-  };
-  const sA = new Vector2(), sB = new Vector2();
-  // How far, in pixels, the grabbed point moves on screen for one radian (or one meter) of the joint.
-  // For a part moved by a mimic joint (a finger joint that follows another), this is per unit of the slider joint.
-  function screenRate(d) {
-    const joint = robot.joints[d.via];
-    const axis = tmpA.copy(joint.axis).transformDirection(joint.matrixWorld);
-    const p = d.mesh.localToWorld(tmpB.copy(d.local));
-    toScreen(p, sA);
-    if (joint.jointType === 'prismatic') {
-      toScreen(p.addScaledVector(axis, 0.01), sB);
-      return sB.sub(sA).multiplyScalar(100 * d.mult);
-    }
-    const pivot = new Vector3().setFromMatrixPosition(joint.matrixWorld);
-    const r = p.clone().sub(pivot);
-    r.addScaledVector(axis, -r.dot(axis)); // part of the lever arm across the axis
-    const t = axis.clone().cross(r);       // way the point moves when the joint turns
-    toScreen(p.addScaledVector(t, 0.01), sB);
-    return sB.sub(sA).multiplyScalar(100 * d.mult);
-  }
-  o.viewport.addEventListener('pointerdown', (e) => {
-    if (drag) { e.stopPropagation(); return; } // a second finger while dragging does nothing
-    if (!dragOn() || e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey || e.target !== renderer.domElement) return;
-    const hit = pickPart(e);
-    if (!hit) return;
-    if (locks.has(hit.name)) {
-      const s = sliders.get(hit.name);
-      e.stopPropagation(); // the view does not turn either
-      e.preventDefault();
-      showNote(`J${s.num} ${s.label} is locked. Unlock it to move it.`);
-      blinkLocked([hit.name], 600);
-      return;
-    }
-    e.stopPropagation(); // the view does not turn
-    e.preventDefault();
-    stopAll();
-    clearHover();
-    drag = { ...hit, id: e.pointerId, x: e.clientX, y: e.clientY, local: hit.mesh.worldToLocal(hit.point.clone()) };
-    o.viewport.setPointerCapture(e.pointerId);
-    renderer.domElement.style.cursor = 'grabbing';
-    highlight(drag.name, true);
-  }, true);
-  o.viewport.addEventListener('pointermove', (e) => {
-    if (drag && e.pointerId === drag.id) {
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      drag.x = e.clientX; drag.y = e.clientY;
-      const rate = screenRate(drag);
-      const len2 = Math.max(rate.lengthSq(), 30 * 30); // stops wild jumps when the move is along the view line
-      const joint = robot.joints[drag.name];
-      setJoint(drag.name, joint.angle + (dx * rate.x + dy * rate.y) / len2);
-      return;
-    }
-    if (e.pointerType === 'mouse' && !e.buttons && dragOn()) hover(e);
+  // ---------- drag a part to move its joint (viewer-drag.js) ----------
+  setupPartDrag({
+    viewport: o.viewport,
+    canvas: renderer.domElement,
+    camera,
+    holder,
+    dragToggle: o.dragToggle,
+    sliders,
+    locks,
+    robot: () => robot,
+    ready: () => isReady,
+    activeJoint: () => activeJoint,
+    setJoint,
+    highlight,
+    showNote,
+    blinkLocked,
+    stopAll,
   });
-  const endDrag = (e) => {
-    if (!drag || (e && e.pointerId !== drag.id)) return;
-    highlight(drag.name, false);
-    drag = null;
-    renderer.domElement.style.cursor = '';
-  };
-  o.viewport.addEventListener('pointerup', endDrag);
-  o.viewport.addEventListener('pointercancel', endDrag);
-  o.viewport.addEventListener('lostpointercapture', endDrag);
-  // With a mouse, a part that can be dragged lights up and the pointer changes (checked at most 10 times a second).
-  let hoverAt = 0, hovered = null;
-  function clearHover() {
-    if (hovered && activeJoint === hovered) highlight(hovered, false);
-    hovered = null;
-    renderer.domElement.style.cursor = '';
-  }
-  function hover(e) {
-    const now = performance.now();
-    if (now - hoverAt < 100) return;
-    hoverAt = now;
-    const hit = pickPart(e);
-    const name = hit ? hit.name : null;
-    if (name === hovered) return;
-    clearHover();
-    if (name && !activeJoint) { hovered = name; highlight(name, true); }
-    renderer.domElement.style.cursor = name ? 'move' : '';
-  }
-  renderer.domElement.addEventListener('pointerleave', () => { if (!drag) clearHover(); });
-  // The hint under the view says what a drag does now.
-  const hintLong = o.viewport.querySelector('.hint-long'), hintShort = o.viewport.querySelector('.hint-short');
-  const hintText = hintLong ? hintLong.textContent : '', hintShortText = hintShort ? hintShort.textContent : '';
-  function syncDragHint() {
-    const on = dragOn() && !!o.dragToggle;
-    if (hintLong) hintLong.textContent = on ? 'Drag a part to move it · Drag empty space to turn · Scroll to zoom' : hintText;
-    if (hintShort) hintShort.textContent = on ? 'Drag a part to move it · Drag around it to turn' : hintShortText;
-  }
-  syncDragHint();
-  if (o.dragToggle) o.dragToggle.addEventListener('change', () => { clearHover(); syncDragHint(); });
 
-  // Named camera views. URDF x points to the robot's front and y to its left;
-  // in the 3D scene they are +x and -z (y is up).
-  const VIEW_DIRS = { front: [1, 0, 0], side: [0, 0, -1], top: [0.001, 1, 0], under: [0.001, -1, 0] };
-  function showView(name) {
-    if (!homeView || !VIEW_DIRS[name]) return;
-    if (name === 'under' && solidOn()) return;
-    const dist = homeView.pos.distanceTo(homeView.target);
-    const dir = new Vector3(...VIEW_DIRS[name]).normalize();
-    controls.target.copy(homeView.target);
-    camera.position.copy(homeView.target).addScaledVector(dir, dist);
-    controls.update();
-    requestRender();
-  }
+  // ---------- camera views ----------
   if (o.viewButtons) {
-    o.viewButtons.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => showView(b.dataset.view)));
+    o.viewButtons.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => stage.showView(b.dataset.view)));
   }
+  // ---------- what other files can use (robot-page.js, share.js, teach.js, gamepad.js, reach.js) ----------
   const round3 = (x) => Math.round(x * 1000) / 1000;
-
   const api = {
     get robot() { return robot; },
-    setJoint, setPose, goTo, resetView,
+    setJoint, setPose, goTo, resetView: stage.resetView,
     // Joint locks: setLock(name, on), locks() -> Map(name -> value), onLockChange(f(map)).
     setLock,
     locks: () => new Map(locks),
@@ -1152,7 +809,7 @@ export function createRobotViewer(o) {
       if (p) goTo(p.values);
     },
     get collision() { return checker; },
-    jointNames: () => [...sliders.keys()],
+    jointNames,
     // Current pose and start pose, { jointName: value }.
     pose: () => Object.fromEntries([...sliders].map(([n, sl]) => [n, sl.joint.angle])),
     homePose: () => Object.fromEntries([...sliders].map(([n, sl]) => [n, homeValue(o, sl.joint)])),
@@ -1165,13 +822,13 @@ export function createRobotViewer(o) {
       controls.update();
       requestRender();
     },
-    showView,
+    showView: stage.showView,
     // Turn the solid floor on or off without saving the choice (used for shared links).
-    setFloor: (on) => { if (o.floorToggle) { o.floorToggle.checked = !!on; updateStage(); } },
+    setFloor: (on) => { if (o.floorToggle) { o.floorToggle.checked = !!on; stage.updateStage(); } },
     // Run f(api) once the model is loaded and framed (now, if it already is).
     onReady: (f) => { if (isReady) runReady(f); else readyCallbacks.push(f); },
     // Hide the floor grid, shadow and solid floor, for clean images of the robot.
-    showStage: (on) => { stageOn = on; updateStage(); },
+    showStage: (on) => stage.setStageOn(on),
     render: () => renderer.render(scene, camera),
   };
   return api;

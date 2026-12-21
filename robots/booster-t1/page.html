@@ -1,0 +1,87 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: Booster T1 humanoid robot
+description: Move the 23 joints of the Booster T1 humanoid robot in your browser: head, arms, waist and legs.
+group: Humanoids
+name: Booster T1
+intro: A child sized humanoid robot from Booster Robotics, about 1.2 m tall, used by teams in robot football. Use the sliders to move each joint.
+collision-label: Stop before a part hits another part or the floor
+floor-label: Show a solid floor
+dof: 23 DOF
+dof-note: 2 joints in the head, 4 in each arm, 1 in the waist and 6 in each leg: 23 degrees of freedom (DOF). This model has no hands. The pelvis is held still in the air.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the T1 from Booster Robotics, a humanoid about 1.2 m tall. Teams use it in RoboCup, the robot football competition. This model has 23 joints, the T1's base build.</p>
+  <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>Each leg has three joints at the hip, one at the knee and two at the ankle. The head can turn and nod, the waist can twist, and each arm has two joints at the shoulder and two at the elbow.</p>
+  <p>A real T1 has to balance on its feet. Here the pelvis is fixed in the air (a fixed base), so you can move any joint without the robot falling. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 3 cm into the floor before the robot stops.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Press <strong>Wave</strong>. The shoulder lifts the arm and the elbow joints bend it.</li>
+    <li>Press <strong>Look down and to the side</strong>. Only the two head joints move.</li>
+    <li>Press <strong>Knee up</strong>, then move the <strong>Ankle (up/down)</strong> and <strong>Ankle (side)</strong> sliders. The foot tips and rolls.</li>
+    <li>Press <strong>Play motion</strong> to see the robot wave and move through its poses.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The T1 in this model has 23 degrees of freedom (23 DOF), numbered from the head, then the left arm, the right arm, the waist, the left leg and the right leg.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Head</th></tr>
+      <tr><th scope="row">J1 AAHead_yaw</th><td>Head turn. Turns the head left and right.</td></tr>
+      <tr><th scope="row">J2 Head_pitch</th><td>Head nod. Tips the head up and down.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Left arm</th></tr>
+      <tr><th scope="row">J3 Left_Shoulder_Pitch</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
+      <tr><th scope="row">J4 Left_Shoulder_Roll</th><td>Shoulder (side). Lifts the arm out to the side or lowers it.</td></tr>
+      <tr><th scope="row">J5 Left_Elbow_Pitch</th><td>Upper arm twist. Turns the arm around its own length, so the elbow points another way.</td></tr>
+      <tr><th scope="row">J6 Left_Elbow_Yaw</th><td>Elbow. Bends the elbow.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Right arm</th></tr>
+      <tr><th scope="row">J7 Right_Shoulder_Pitch</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
+      <tr><th scope="row">J8 Right_Shoulder_Roll</th><td>Shoulder (side). Lifts the arm out to the side or lowers it.</td></tr>
+      <tr><th scope="row">J9 Right_Elbow_Pitch</th><td>Upper arm twist. Turns the arm around its own length, so the elbow points another way.</td></tr>
+      <tr><th scope="row">J10 Right_Elbow_Yaw</th><td>Elbow. Bends the elbow.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Waist</th></tr>
+      <tr><th scope="row">J11 Waist</th><td>Waist twist. Turns the upper body left and right.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Left leg</th></tr>
+      <tr><th scope="row">J12 Left_Hip_Pitch</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+      <tr><th scope="row">J13 Left_Hip_Roll</th><td>Hip (side). Swings the leg out to the side.</td></tr>
+      <tr><th scope="row">J14 Left_Hip_Yaw</th><td>Hip twist. Turns the leg around its own length.</td></tr>
+      <tr><th scope="row">J15 Left_Knee_Pitch</th><td>Knee. Bends the knee.</td></tr>
+      <tr><th scope="row">J16 Left_Ankle_Pitch</th><td>Ankle (up/down). Tips the toes up and down.</td></tr>
+      <tr><th scope="row">J17 Left_Ankle_Roll</th><td>Ankle (side). Rolls the foot onto its inner or outer edge.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Right leg</th></tr>
+      <tr><th scope="row">J18 Right_Hip_Pitch</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+      <tr><th scope="row">J19 Right_Hip_Roll</th><td>Hip (side). Swings the leg out to the side.</td></tr>
+      <tr><th scope="row">J20 Right_Hip_Yaw</th><td>Hip twist. Turns the leg around its own length.</td></tr>
+      <tr><th scope="row">J21 Right_Knee_Pitch</th><td>Knee. Bends the knee.</td></tr>
+      <tr><th scope="row">J22 Right_Ankle_Pitch</th><td>Ankle (up/down). Tips the toes up and down.</td></tr>
+      <tr><th scope="row">J23 Right_Ankle_Roll</th><td>Ankle (side). Rolls the foot onto its inner or outer edge.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>Booster T1 model from MuJoCo Menagerie (Google DeepMind), made from the public T1 URDF by Booster Robotics</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/booster_t1">github.com/google-deepmind/mujoco_menagerie</a> (folder <code>booster_t1</code>)</dd>
+    <dt>License</dt>
+    <dd>Apache License 2.0 (<a href="../../assets/robots/booster_t1/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>booster_t1/t1.xml</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/booster_t1/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

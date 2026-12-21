@@ -1,0 +1,142 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: Unitree H2 Plus humanoid robot with hands
+heading: Unitree H2 Plus humanoid robot
+description: Move all 75 joints of the Unitree H2 Plus humanoid robot in your browser, with 22 joints in each hand.
+group: Humanoids
+name: Unitree H2 Plus
+intro: The Unitree H2 Plus humanoid, shown with the optional Sharpa Wave robot hand on each arm. Use the sliders to move each joint.
+collision-label: Stop before a part hits another part or the floor
+floor-label: Show a solid floor
+dof: 75 DOF
+dof-note: 31 joints in the body, the same as the H2, and 22 in each hand: 75 degrees of freedom (DOF). The pelvis is held still in the air.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the H2 Plus, a version of the Unitree H2 humanoid. Unitree offers it with an optional Sharpa Wave hand on each arm, and this model has them. Each hand has 5 joints in the thumb, 4 in each finger, and 1 that folds the side of the palm in, so the hand can make a fist or point.</p>
+  <p>The model comes from unitree_ros, the robot models that Unitree shares on GitHub. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>In this model the elbow is bent at 0, so the forearm points forward. The start pose on this page lowers the forearms a little so the arms hang down.</p>
+  <p>A real H2 Plus has to balance on its feet. Here the pelvis is fixed in the air (a fixed base), so you can move any joint without the robot falling. As you move, the page checks the 3D shape of each part, fingers included, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 3 cm into the floor before the robot stops.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Press <strong>Make fists</strong>. Each finger bends at three joints, and the thumb folds over the fingers.</li>
+    <li>Press <strong>Point</strong>. The arm reaches forward and only the index finger stays straight.</li>
+    <li>Press <strong>Wave</strong>. The fingers of the waving hand spread apart.</li>
+    <li>Move the <strong>Index spread</strong> and <strong>Pinky palm fold</strong> sliders to see the smaller hand joints.</li>
+    <li>Zoom in on a hand and read the joint numbers: J25 to J46 are the left hand and J54 to J75 the right hand.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The H2 Plus has 75 degrees of freedom (75 DOF), numbered from the left leg, then the right leg, the waist and head, the left arm and hand, and the right arm and hand.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Left leg</th></tr>
+      <tr><th scope="row">J1 left_hip_pitch_joint</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+      <tr><th scope="row">J2 left_hip_roll_joint</th><td>Hip (side). Swings the leg out to the side.</td></tr>
+      <tr><th scope="row">J3 left_hip_yaw_joint</th><td>Hip twist. Turns the leg around its own length.</td></tr>
+      <tr><th scope="row">J4 left_knee_joint</th><td>Knee. Bends the knee.</td></tr>
+      <tr><th scope="row">J5 left_ankle_roll_joint</th><td>Ankle (side). Rolls the foot onto its inner or outer edge.</td></tr>
+      <tr><th scope="row">J6 left_ankle_pitch_joint</th><td>Ankle (up/down). Tips the toes up and down.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Right leg</th></tr>
+      <tr><th scope="row">J7 right_hip_pitch_joint</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+      <tr><th scope="row">J8 right_hip_roll_joint</th><td>Hip (side). Swings the leg out to the side.</td></tr>
+      <tr><th scope="row">J9 right_hip_yaw_joint</th><td>Hip twist. Turns the leg around its own length.</td></tr>
+      <tr><th scope="row">J10 right_knee_joint</th><td>Knee. Bends the knee.</td></tr>
+      <tr><th scope="row">J11 right_ankle_roll_joint</th><td>Ankle (side). Rolls the foot onto its inner or outer edge.</td></tr>
+      <tr><th scope="row">J12 right_ankle_pitch_joint</th><td>Ankle (up/down). Tips the toes up and down.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Waist and head</th></tr>
+      <tr><th scope="row">J13 waist_yaw_joint</th><td>Waist twist. Turns the upper body left and right.</td></tr>
+      <tr><th scope="row">J14 waist_roll_joint</th><td>Waist (side). Leans the upper body to the side.</td></tr>
+      <tr><th scope="row">J15 waist_pitch_joint</th><td>Waist (forward/back). Leans the upper body forward and back.</td></tr>
+      <tr><th scope="row">J16 head_pitch_joint</th><td>Head (up/down). Tips the head up and down, like a nod.</td></tr>
+      <tr><th scope="row">J17 head_yaw_joint</th><td>Head turn. Turns the head left and right.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Left arm</th></tr>
+      <tr><th scope="row">J18 left_shoulder_pitch_joint</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
+      <tr><th scope="row">J19 left_shoulder_roll_joint</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
+      <tr><th scope="row">J20 left_shoulder_yaw_joint</th><td>Upper arm twist. Turns the upper arm around its own length.</td></tr>
+      <tr><th scope="row">J21 left_elbow_joint</th><td>Elbow. Bends the elbow. At 0 the forearm points forward. Near 1.5 the arm is straight; higher values bend the forearm backward, past straight.</td></tr>
+      <tr><th scope="row">J22 left_wrist_roll_joint</th><td>Wrist twist. Turns the hand like turning a key.</td></tr>
+      <tr><th scope="row">J23 left_wrist_pitch_joint</th><td>Wrist (up/down). Bends the hand up and down.</td></tr>
+      <tr><th scope="row">J24 left_wrist_yaw_joint</th><td>Wrist (side). Bends the hand left and right.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Left hand</th></tr>
+      <tr><th scope="row">J25 left_thumb_CMC_FE</th><td>Thumb base (across). Swings the thumb across the palm.</td></tr>
+      <tr><th scope="row">J26 left_thumb_CMC_AA</th><td>Thumb base (out). Moves the thumb away from the palm.</td></tr>
+      <tr><th scope="row">J27 left_thumb_MCP_FE</th><td>Thumb middle. Bends the middle of the thumb.</td></tr>
+      <tr><th scope="row">J28 left_thumb_MCP_AA</th><td>Thumb middle (side). Tilts the end of the thumb to the side.</td></tr>
+      <tr><th scope="row">J29 left_thumb_IP</th><td>Thumb tip. Bends the tip of the thumb.</td></tr>
+      <tr><th scope="row">J30 left_index_MCP_FE</th><td>Index base. Bends the index finger where it meets the palm.</td></tr>
+      <tr><th scope="row">J31 left_index_MCP_AA</th><td>Index spread. Moves the index finger to the side.</td></tr>
+      <tr><th scope="row">J32 left_index_PIP</th><td>Index middle. Bends the middle of the index finger.</td></tr>
+      <tr><th scope="row">J33 left_index_DIP</th><td>Index tip. Bends the tip of the index finger.</td></tr>
+      <tr><th scope="row">J34 left_middle_MCP_FE</th><td>Middle base. Bends the middle finger where it meets the palm.</td></tr>
+      <tr><th scope="row">J35 left_middle_MCP_AA</th><td>Middle spread. Moves the middle finger to the side.</td></tr>
+      <tr><th scope="row">J36 left_middle_PIP</th><td>Middle finger, middle joint. Bends the middle of the middle finger.</td></tr>
+      <tr><th scope="row">J37 left_middle_DIP</th><td>Middle tip. Bends the tip of the middle finger.</td></tr>
+      <tr><th scope="row">J38 left_ring_MCP_FE</th><td>Ring base. Bends the ring finger where it meets the palm.</td></tr>
+      <tr><th scope="row">J39 left_ring_MCP_AA</th><td>Ring spread. Moves the ring finger to the side.</td></tr>
+      <tr><th scope="row">J40 left_ring_PIP</th><td>Ring middle. Bends the middle of the ring finger.</td></tr>
+      <tr><th scope="row">J41 left_ring_DIP</th><td>Ring tip. Bends the tip of the ring finger.</td></tr>
+      <tr><th scope="row">J42 left_pinky_CMC</th><td>Pinky palm fold. Folds the side of the palm in, to cup the hand.</td></tr>
+      <tr><th scope="row">J43 left_pinky_MCP_FE</th><td>Pinky base. Bends the pinky finger where it meets the palm.</td></tr>
+      <tr><th scope="row">J44 left_pinky_MCP_AA</th><td>Pinky spread. Moves the pinky finger to the side.</td></tr>
+      <tr><th scope="row">J45 left_pinky_PIP</th><td>Pinky middle. Bends the middle of the pinky finger.</td></tr>
+      <tr><th scope="row">J46 left_pinky_DIP</th><td>Pinky tip. Bends the tip of the pinky finger.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Right arm</th></tr>
+      <tr><th scope="row">J47 right_shoulder_pitch_joint</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
+      <tr><th scope="row">J48 right_shoulder_roll_joint</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
+      <tr><th scope="row">J49 right_shoulder_yaw_joint</th><td>Upper arm twist. Turns the upper arm around its own length.</td></tr>
+      <tr><th scope="row">J50 right_elbow_joint</th><td>Elbow. Bends the elbow. At 0 the forearm points forward. Near 1.5 the arm is straight; higher values bend the forearm backward, past straight.</td></tr>
+      <tr><th scope="row">J51 right_wrist_roll_joint</th><td>Wrist twist. Turns the hand like turning a key.</td></tr>
+      <tr><th scope="row">J52 right_wrist_pitch_joint</th><td>Wrist (up/down). Bends the hand up and down.</td></tr>
+      <tr><th scope="row">J53 right_wrist_yaw_joint</th><td>Wrist (side). Bends the hand left and right.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Right hand</th></tr>
+      <tr><th scope="row">J54 right_thumb_CMC_FE</th><td>Thumb base (across). Swings the thumb across the palm.</td></tr>
+      <tr><th scope="row">J55 right_thumb_CMC_AA</th><td>Thumb base (out). Moves the thumb away from the palm.</td></tr>
+      <tr><th scope="row">J56 right_thumb_MCP_FE</th><td>Thumb middle. Bends the middle of the thumb.</td></tr>
+      <tr><th scope="row">J57 right_thumb_MCP_AA</th><td>Thumb middle (side). Tilts the end of the thumb to the side.</td></tr>
+      <tr><th scope="row">J58 right_thumb_IP</th><td>Thumb tip. Bends the tip of the thumb.</td></tr>
+      <tr><th scope="row">J59 right_index_MCP_FE</th><td>Index base. Bends the index finger where it meets the palm.</td></tr>
+      <tr><th scope="row">J60 right_index_MCP_AA</th><td>Index spread. Moves the index finger to the side.</td></tr>
+      <tr><th scope="row">J61 right_index_PIP</th><td>Index middle. Bends the middle of the index finger.</td></tr>
+      <tr><th scope="row">J62 right_index_DIP</th><td>Index tip. Bends the tip of the index finger.</td></tr>
+      <tr><th scope="row">J63 right_middle_MCP_FE</th><td>Middle base. Bends the middle finger where it meets the palm.</td></tr>
+      <tr><th scope="row">J64 right_middle_MCP_AA</th><td>Middle spread. Moves the middle finger to the side.</td></tr>
+      <tr><th scope="row">J65 right_middle_PIP</th><td>Middle finger, middle joint. Bends the middle of the middle finger.</td></tr>
+      <tr><th scope="row">J66 right_middle_DIP</th><td>Middle tip. Bends the tip of the middle finger.</td></tr>
+      <tr><th scope="row">J67 right_ring_MCP_FE</th><td>Ring base. Bends the ring finger where it meets the palm.</td></tr>
+      <tr><th scope="row">J68 right_ring_MCP_AA</th><td>Ring spread. Moves the ring finger to the side.</td></tr>
+      <tr><th scope="row">J69 right_ring_PIP</th><td>Ring middle. Bends the middle of the ring finger.</td></tr>
+      <tr><th scope="row">J70 right_ring_DIP</th><td>Ring tip. Bends the tip of the ring finger.</td></tr>
+      <tr><th scope="row">J71 right_pinky_CMC</th><td>Pinky palm fold. Folds the side of the palm in, to cup the hand.</td></tr>
+      <tr><th scope="row">J72 right_pinky_MCP_FE</th><td>Pinky base. Bends the pinky finger where it meets the palm.</td></tr>
+      <tr><th scope="row">J73 right_pinky_MCP_AA</th><td>Pinky spread. Moves the pinky finger to the side.</td></tr>
+      <tr><th scope="row">J74 right_pinky_PIP</th><td>Pinky middle. Bends the middle of the pinky finger.</td></tr>
+      <tr><th scope="row">J75 right_pinky_DIP</th><td>Pinky tip. Bends the tip of the pinky finger.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>Unitree H2 Plus model from unitree_ros by Unitree Robotics, with Sharpa Wave hands</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/unitreerobotics/unitree_ros/tree/master/robots/h2_plus">github.com/unitreerobotics/unitree_ros</a> (folder <code>robots/h2_plus</code>)</dd>
+    <dt>License</dt>
+    <dd>BSD 3-Clause License. Copyright (c) 2016-2022 HangZhou YuShu TECHNOLOGY CO.,LTD. ("Unitree Robotics") (<a href="../../assets/robots/h2_plus/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>h2_plus/H2_Plus.urdf</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Collision shapes and inertias are left out. Each link gets one mesh file; where the colored .dae mesh has the same size as the plain one, the .dae is used so the parts keep their colors. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/h2_plus/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

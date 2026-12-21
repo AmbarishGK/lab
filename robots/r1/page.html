@@ -1,0 +1,91 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: Unitree R1 humanoid robot
+description: Move the 26 joints of the Unitree R1 humanoid robot in your browser: legs, waist, head and arms.
+group: Humanoids
+name: Unitree R1
+intro: A small and light humanoid robot from Unitree, about 1.23 m tall. Use the sliders to move each joint.
+collision-label: Stop before a part hits another part or the floor
+floor-label: Show a solid floor
+dof: 26 DOF
+dof-note: 6 joints in each leg, 2 in the waist, 5 in each arm and 2 in the neck: 26 degrees of freedom (DOF). The hands in this model do not move. The pelvis is held still in the air.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the R1, a small and light humanoid robot from Unitree. In this model it stands about 1.23 m tall, and Unitree gives its weight as about 29 kg. Each leg has three joints at the hip, one at the knee and two at the ankle. The waist can lean to the side and twist, and the head can nod and turn.</p>
+  <p>The model comes from unitree_ros, the robot models that Unitree shares on GitHub. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>Look at each shin: two motors sit up near the knee and move the ankle through two thin rods. This keeps the heavy motors close to the body, so the leg is light to swing. In this model the rods cannot follow the foot, so they are left out.</p>
+  <p>A real R1 has to balance on its feet. Here the pelvis is fixed in the air (a fixed base), so you can move any joint without the robot falling. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 3 cm into the floor before the robot stops.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Press <strong>Wave</strong>. The arm lifts out to the side and the upper arm turns so the forearm points up.</li>
+    <li>Press <strong>Look around</strong>. The waist twists and leans while the head turns.</li>
+    <li>Press <strong>Knee up</strong>. The hip and knee bend together, like taking a high step.</li>
+    <li>Move an <strong>Elbow</strong> slider. At 0 the forearm points forward, near 1.5 the arm is straight, and higher values bend the forearm backward, past straight.</li>
+    <li>Compare it with the <a href="../r1-air/">R1 Air</a>, which has no waist, head or wrist joints, and with the larger <a href="../h2/">H2</a>.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The R1 has 26 degrees of freedom (26 DOF), numbered from the left leg, then the right leg, the waist, the left arm, the right arm and the head.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Left leg</th></tr>
+      <tr><th scope="row">J1 left_hip_pitch_joint</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+      <tr><th scope="row">J2 left_hip_roll_joint</th><td>Hip (side). Swings the leg out to the side.</td></tr>
+      <tr><th scope="row">J3 left_hip_yaw_joint</th><td>Hip twist. Turns the leg around its own length.</td></tr>
+      <tr><th scope="row">J4 left_knee_joint</th><td>Knee. Bends the knee.</td></tr>
+      <tr><th scope="row">J5 left_ankle_pitch_joint</th><td>Ankle (up/down). Tips the toes up and down.</td></tr>
+      <tr><th scope="row">J6 left_ankle_roll_joint</th><td>Ankle (side). Rolls the foot onto its inner or outer edge.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Right leg</th></tr>
+      <tr><th scope="row">J7 right_hip_pitch_joint</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+      <tr><th scope="row">J8 right_hip_roll_joint</th><td>Hip (side). Swings the leg out to the side.</td></tr>
+      <tr><th scope="row">J9 right_hip_yaw_joint</th><td>Hip twist. Turns the leg around its own length.</td></tr>
+      <tr><th scope="row">J10 right_knee_joint</th><td>Knee. Bends the knee.</td></tr>
+      <tr><th scope="row">J11 right_ankle_pitch_joint</th><td>Ankle (up/down). Tips the toes up and down.</td></tr>
+      <tr><th scope="row">J12 right_ankle_roll_joint</th><td>Ankle (side). Rolls the foot onto its inner or outer edge.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Waist</th></tr>
+      <tr><th scope="row">J13 waist_roll_joint</th><td>Waist (side). Leans the upper body to the side.</td></tr>
+      <tr><th scope="row">J14 waist_yaw_joint</th><td>Waist twist. Turns the upper body left and right.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Left arm</th></tr>
+      <tr><th scope="row">J15 left_shoulder_pitch_joint</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
+      <tr><th scope="row">J16 left_shoulder_roll_joint</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
+      <tr><th scope="row">J17 left_shoulder_yaw_joint</th><td>Upper arm twist. Turns the upper arm around its own length.</td></tr>
+      <tr><th scope="row">J18 left_elbow_joint</th><td>Elbow. Bends the elbow. At 0 the forearm points forward. Near 1.5 the arm is straight; higher values bend the forearm backward, past straight.</td></tr>
+      <tr><th scope="row">J19 left_wrist_roll_joint</th><td>Wrist twist. Turns the hand like turning a key.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Right arm</th></tr>
+      <tr><th scope="row">J20 right_shoulder_pitch_joint</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
+      <tr><th scope="row">J21 right_shoulder_roll_joint</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
+      <tr><th scope="row">J22 right_shoulder_yaw_joint</th><td>Upper arm twist. Turns the upper arm around its own length.</td></tr>
+      <tr><th scope="row">J23 right_elbow_joint</th><td>Elbow. Bends the elbow. At 0 the forearm points forward. Near 1.5 the arm is straight; higher values bend the forearm backward, past straight.</td></tr>
+      <tr><th scope="row">J24 right_wrist_roll_joint</th><td>Wrist twist. Turns the hand like turning a key.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Head</th></tr>
+      <tr><th scope="row">J25 head_pitch_joint</th><td>Head (up/down). Tips the head up and down, like a nod.</td></tr>
+      <tr><th scope="row">J26 head_yaw_joint</th><td>Head turn. Turns the head left and right.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>Unitree R1 model from unitree_ros by Unitree Robotics</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/unitreerobotics/unitree_ros/tree/master/robots/r1_description">github.com/unitreerobotics/unitree_ros</a> (folder <code>robots/r1_description</code>)</dd>
+    <dt>License</dt>
+    <dd>BSD 3-Clause License. Copyright (c) 2016-2022 HangZhou YuShu TECHNOLOGY CO.,LTD. ("Unitree Robotics") (<a href="../../assets/robots/r1/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>r1_description/R1.urdf</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Collision shapes and inertias are left out. Each link gets one mesh file. The two thin rods that drive each ankle are left out, and the ankle motor parts are shown dark gray. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/r1/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

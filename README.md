@@ -67,10 +67,14 @@ Each robot folder in `assets/robots/` has the upstream license and a
 
 ## How it is built
 
-- Static site: HTML, CSS and plain JavaScript. No build step for the site,
-  no server and no cookies. Each page loads one visit counter (Umami, at
+- Static site: HTML, CSS and plain JavaScript. No server and no cookies. The
+  robot pages are plain HTML files built ahead of time by
+  `tools/build-robot-pages.mjs` and committed, so GitHub Pages serves them as
+  they are. Each page loads one visit counter (Umami, at
   analytics.ambarishgk.me) that counts page views without cookies. If you
-  fork the lab, remove or change that script tag in each page's `<head>`.
+  fork the lab, remove or change that script tag in the `<head>` of
+  `tools/robot-page-template.mjs` (all robot pages), `index.html`, `about.html`
+  and `perception/index.html`.
 - 3D: three.js, urdf-loader and the meshoptimizer decoder, vendored in `vendor/` with their licenses.
 - Self-collision: `assets/js/collision.js` samples each link's mesh surface into
   small cubes (2 to 6 mm) when the model loads. A slider move that would make two
@@ -145,14 +149,57 @@ Each robot folder in `assets/robots/` has the upstream license and a
 - Font: Inter, self-hosted in `vendor/inter/`.
 - All links are relative, so the site works under `/lab/` on GitHub Pages.
 
+## How the code is laid out
+
 ```
-index.html              home: robot cards, grouped by type
+index.html                 home page: robot cards, grouped by type (search: assets/js/home.js)
 about.html
-robots/<name>/          robot pages: index.html + config.js (joint text, presets, collision settings)
-assets/css, assets/js   shared styles, theme toggle, robot viewer, robot-page.js
-assets/robots/<name>/   URDF, GLB meshes, LICENSE.txt, SOURCE.md
-vendor/                 third-party code and font, with licenses
-tools/                  scripts to rebuild vendor/ and convert models (not served to users)
+robots/<name>/
+  config.js                joint text, start pose, presets, Play motion, collision settings, reach tip
+  page.html                the page's own text: settings at the top, then the info cards
+  index.html               built from page.html and the shared template (do not edit by hand)
+perception/                the live perception page (its own HTML, CSS and JavaScript)
+assets/css/                site.css (whole site), robot.css (robot pages)
+assets/js/                 the code, see below
+assets/robots/<name>/      URDF, GLB meshes, LICENSE.txt, SOURCE.md
+vendor/                    third-party code and font, with licenses (do not edit, see vendor/README.md)
+tools/                     scripts for building pages, converting models and checks (the site does not load them)
+```
+
+What runs on a robot page, in `assets/js/`:
+
+| File | What it does |
+| --- | --- |
+| `robot-page.js` | Starts a robot page: finds the page's elements and starts the viewer, share links and panels. |
+| `robot-viewer.js` | The viewer: loads the URDF, builds the sliders, and keeps the robot's state (joints, locks, poses, Reset, Play motion). A list at its top says where the other parts are. |
+| `viewer-stage.js` | Scene, camera, lights, floor, grid and the Front / Side / Top / Under views. |
+| `viewer-drag.js` | Drag a part of the robot to move its joint. |
+| `viewer-tags.js` | Joint numbers drawn over the 3D view. |
+| `viewer-blink.js` | Parts that blink red when a move is stopped or a lock holds them. |
+| `viewer-paths.js` | Collision checks along a move, and the way back to the start pose. |
+| `viewer-format.js` | Joint values as text (degrees, millimeters) and the start pose value. |
+| `collision.js` | The self-collision check (meshes turned into small cubes). |
+| `motion.js` | The steps of Play motion. |
+| `share.js` | "Copy link", "Embed code" and opening a shared link. |
+| `panels.js` | The "Try" buttons. Loads `teach.js`, `gamepad.js` and `reach.js` only when their panel opens. |
+| `teach.js`, `gamepad.js`, `reach.js` | Teach mode, the game controller, the reach view. |
+| `site.js` | Theme toggle, phone menu and footer year, on every page. |
+
+Where to change what:
+
+- Text about one robot (heading, intro, check box labels, info cards): `robots/<name>/page.html`,
+  then `node tools/build-robot-pages.mjs`.
+- Something on every robot page (head, header, view options, footer, a script tag):
+  `tools/robot-page-template.mjs`, then `node tools/build-robot-pages.mjs`.
+- Joints, poses, motions and collision settings of one robot: `robots/<name>/config.js`.
+- How the viewer behaves: the files in `assets/js/` above.
+
+Checks to run before a change goes live (from the lab folder):
+
+```sh
+node tools/build-robot-pages.mjs --check   # every robot page is built from its page.html
+node tools/check-configs.mjs               # every config.js matches its URDF
+cd tools && npm install && node check-reach.mjs   # reach view numbers (arm pages)
 ```
 
 ## Run locally
@@ -179,11 +226,14 @@ python3 -m http.server 8000 --directory /tmp/site
    - From a URDF with .stl or .dae meshes (the Unitree models): `python3 tools/urdf_to_web.py robot.urdf <outDir> <name>`
      and `node tools/compress-glb.mjs <outDir>/meshes`. `tools/build-unitree-robots.sh` rebuilds A2, H2, H2 Plus, R1, R1 Air, R1-D and the Unitree and Inspire hands.
      `tools/build-hand-robots.sh` rebuilds the hands that come from their makers' own repositories.
-2. Copy one of `robots/<name>/` (for example `robots/panda/`) and edit
-   `config.js` (joint text, start pose, presets, collision settings, and an optional `motion`) and the
-   text in `index.html`.
-3. Add a card to `index.html` under the right type.
-4. Run `node tools/check-configs.mjs`. It checks that every joint, preset and Play motion step
+2. Copy `config.js` and `page.html` from one of `robots/<name>/` (for example `robots/panda/`)
+   into a new `robots/<name>/` folder. Edit `config.js` (URDF path, joint text, start pose, presets,
+   collision settings, and an optional `motion`) and `page.html` (the settings at the top are listed
+   in `tools/build-robot-pages.mjs`, then the info cards). Add the card picture as
+   `assets/img/<name>-card.png` and `.webp`.
+3. Run `node tools/build-robot-pages.mjs`. It writes the robot's `index.html`.
+4. Add a card to `index.html` under the right type, and run `python3 tools/build_sitemap.py`.
+5. Run `node tools/check-configs.mjs`. It checks that every joint, preset and Play motion step
    in each `config.js` names something that is really in the robot's URDF.
 
 ## License
