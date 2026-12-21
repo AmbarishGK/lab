@@ -54,6 +54,9 @@ const LOCK_SHUT = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="
  * @param {object}      [o.home]      start pose { jointName: value }, also used by the Reset button (default: all 0)
  * @param {boolean}     [o.meshColors] use the colors stored in the GLB meshes instead of the URDF material colors
  * @param {string}      [o.floorName] what the floor is called in messages (default 'table')
+ * @param {HTMLButtonElement} [o.playButton]  the Play motion button (shown once the robot has loaded)
+ * @param {HTMLInputElement} [o.dragToggle]   checkbox: drag a part of the robot to move its joint
+ * @param {Array}       [o.motion]    Play motion steps (see motion.js); without it, the presets in turn
  */
 export function createRobotViewer(o) {
   const setStatus = (text, isError = false) => {
