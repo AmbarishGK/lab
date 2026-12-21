@@ -6,13 +6,15 @@
   "scripts": {
     "vendor": "node build-vendor.mjs",
     "meshes": "node convert-meshes.mjs",
-    "check": "node check-configs.mjs"
+    "check": "node check-configs.mjs",
+    "check-reach": "node check-reach.mjs"
   },
   "devDependencies": {
     "@gltf-transform/core": "4.5.1",
     "@gltf-transform/extensions": "4.5.1",
     "@gltf-transform/functions": "4.5.1",
     "esbuild": "0.28.2",
+    "linkedom": "^0.18.12",
     "meshoptimizer": "1.3.0",
     "three": "0.187.0",
     "urdf-loader": "0.13.1"

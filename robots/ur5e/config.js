@@ -1,5 +1,7 @@
 // Universal Robots UR5e: joint text, start pose and preset poses. Values are radians.
 export default {
+  // Reach view (assets/js/reach.js): the link whose position is recorded.
+  reach: { tip: 'wrist_3_link' },
   urdf: '../../assets/robots/ur5e/ur5e.urdf',
   meshColors: true,
   viewDir: [0.9, 0.45, 1],

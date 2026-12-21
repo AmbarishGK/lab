@@ -27,6 +27,8 @@ const labels = (s) => side(s, {
 });
 
 export default {
+  // Reach view (assets/js/reach.js): the link whose position is recorded.
+  reach: { tip: 'left_gripper_link', tipText: 'the end of the left wrist, where the gripper is mounted' },
   urdf: '../../assets/robots/aloha/aloha.urdf',
   dofText: '12 DOF + 2 grippers',
   meshColors: true,

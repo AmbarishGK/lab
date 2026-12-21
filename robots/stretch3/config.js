@@ -10,6 +10,8 @@ const reach = { joint_lift: 0.75, joint_arm_l3: 0.12, joint_wrist_pitch: -1.2, j
 const floor = { joint_lift: 0.15, joint_arm_l3: 0.1, joint_wrist_pitch: -1.4, joint_gripper_slide: 0.035, joint_head_pan: -1.57, joint_head_tilt: -1.0 };
 
 export default {
+  // Reach view (assets/js/reach.js): the link whose position is recorded.
+  reach: { tip: 'link_SG3_gripper_body' },
   urdf: '../../assets/robots/stretch3/stretch3.urdf',
   dofText: '7 DOF + gripper',
   meshColors: true,

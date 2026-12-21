@@ -1,19 +1,20 @@
-// The "Try" buttons on a robot page: Teach mode and Game controller.
+// The "Try" buttons on a robot page: Teach mode, Game controller and (on arm pages) Show reach.
 // Each panel's code loads only when it opens, so the page itself stays small.
 // A shared Teach mode link ("#teach=...") opens Teach mode and plays the motion.
 import { prefersLessMotion } from './motion.js';
 
 const $ = (id) => document.getElementById(id);
 
-export function setupPanels(viewer) {
-  const teachB = $('showTeach'), padB = $('showPad');
-  const teachP = $('teachPanel'), padP = $('padPanel');
+export function setupPanels(viewer, config = {}) {
+  const teachB = $('showTeach'), padB = $('showPad'), reachB = $('showReach');
+  const teachP = $('teachPanel'), padP = $('padPanel'), reachP = $('reachPanel');
   if (!teachP && !padP) return;
-  [teachB, padB].forEach((b) => { if (b) b.disabled = true; });
+  [teachB, padB, reachB].forEach((b) => { if (b) b.disabled = true; });
 
-  let teachMod = null, padMod = null;
+  let teachMod = null, padMod = null, reachMod = null;
   const loadTeach = () => (teachMod ||= import('./teach.js'));
   const loadPad = () => (padMod ||= import('./gamepad.js'));
+  const loadReach = () => (reachMod ||= import('./reach.js'));
 
   function setOpen(button, panel, open) {
     panel.hidden = !open;
@@ -52,6 +53,22 @@ export function setupPanels(viewer) {
     }
   }
 
+  // Reach view (arm pages only: the page's config.js has a `reach` entry).
+  async function showReach(open = true) {
+    if (!reachP || !config.reach) return;
+    setOpen(reachB, reachP, open);
+    if (reachB) reachB.textContent = open ? 'Hide reach' : 'Show reach';
+    if (!open) { if (reachP.reach) reachP.reach.hide(); return; }
+    try {
+      const m = await loadReach();
+      m.openReach(viewer, reachP, config.reach);
+    } catch (err) {
+      console.error(err);
+      reachP.textContent = 'The reach view could not load. Check your connection and try again.';
+      reachMod = null;
+    }
+  }
+
   // The panels open under the 3D view; scroll just enough to show the one that opened.
   const reveal = (panel) => {
     if (panel.hidden || !panel.scrollIntoView) return;
@@ -59,11 +76,12 @@ export function setupPanels(viewer) {
   };
   if (teachB) teachB.addEventListener('click', async () => { await showTeach(teachP.hidden); reveal(teachP); });
   if (padB) padB.addEventListener('click', async () => { await showPad(padP.hidden); reveal(padP); });
+  if (reachB) reachB.addEventListener('click', async () => { await showReach(reachP.hidden); reveal(reachP); });
   // Load the controller code early when a real controller is plugged in.
   window.addEventListener('gamepadconnected', () => { if (padP && !padP.hidden) return; loadPad().catch(() => { padMod = null; }); }, { once: true });
 
   viewer.onReady(async () => {
-    [teachB, padB].forEach((b) => { if (b) b.disabled = false; });
+    [teachB, padB, reachB].forEach((b) => { if (b) b.disabled = false; });
     const q = new URLSearchParams(location.hash.replace(/^#/, ''));
     if (!q.has('teach')) return;
     try {

@@ -1,5 +1,7 @@
 // Trossen Robotics WidowX 250 S: joint text, start pose and preset poses. Values are radians (meters for the gripper).
 export default {
+  // Reach view (assets/js/reach.js): the link whose position is recorded.
+  reach: { tip: 'gripper_link' },
   urdf: '../../assets/robots/wx250s/wx250s.urdf',
   meshColors: true,
   dofText: '6 DOF + gripper',

@@ -1,5 +1,7 @@
 // Franka Emika Panda: joint text, start pose and preset poses. Values are radians (meters for the fingers).
 export default {
+  // Reach view (assets/js/reach.js): the link whose position is recorded.
+  reach: { tip: 'link7' },
   urdf: '../../assets/robots/panda/panda.urdf',
   meshColors: true,
   // Franka sells the Panda as a 7 DOF arm. The gripper is counted on its own.

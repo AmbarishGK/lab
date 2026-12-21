@@ -28,6 +28,6 @@ export function startRobotPage(config) {
   // Small read-only handle for testing in the browser console.
   window.labViewer = viewer;
   setupShare(viewer);
-  setupPanels(viewer);
+  setupPanels(viewer, config);
   return viewer;
 }

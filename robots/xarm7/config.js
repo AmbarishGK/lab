@@ -1,5 +1,7 @@
 // UFACTORY xArm7 with its gripper: joint text, start pose and preset poses. Values are radians.
 export default {
+  // Reach view (assets/js/reach.js): the link whose position is recorded.
+  reach: { tip: 'link7' },
   urdf: '../../assets/robots/xarm7/xarm7.urdf',
   meshColors: true,
   dofText: '7 DOF + gripper',
