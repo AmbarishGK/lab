@@ -134,6 +134,7 @@ html.is-embed .viewer-hint { display: none; }
 .lock-hint { font-size: .8rem; color: var(--muted); margin: 0 0 .6rem; }
 .unlock-all { grid-column: 1 / -1; }
 .unlock-all[hidden] { display: none; }
+.reach-result { margin: 0; font-weight: 600; }
 .joint-limits { display: flex; justify-content: space-between; font-size: .72rem; line-height: 1.3; color: var(--muted); font-variant-numeric: tabular-nums; }
 .joint input[type="range"] { width: 100%; margin: .2rem 0 0; accent-color: #3c58a6; height: 26px; cursor: pointer; }
 :root[data-theme="dark"] .joint input[type="range"] { accent-color: #8bb8ff; }

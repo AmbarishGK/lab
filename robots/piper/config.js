@@ -1,5 +1,7 @@
 // AgileX PiPER: joint text, start pose and preset poses. Values are radians (meters for the gripper).
 export default {
+  // Reach view (assets/js/reach.js): the link whose position is recorded.
+  reach: { tip: 'link6' },
   urdf: '../../assets/robots/piper/piper.urdf',
   meshColors: true,
   dofText: '6 DOF + gripper',

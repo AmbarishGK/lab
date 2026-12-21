@@ -1,6 +1,8 @@
 // SO-101 page: joint text and preset poses. Values are radians, inside the URDF limits.
 // The page elements are wired up by startRobotPage (assets/js/robot-page.js), as on every robot page.
 export default {
+  // Reach view (assets/js/reach.js): the link whose position is recorded.
+  reach: { tip: 'gripper_link' },
   dofText: '5 DOF + gripper',
   urdf: '../../assets/robots/so101/so101_new_calib.urdf',
   viewDir: [0.7, 0.5, 1],

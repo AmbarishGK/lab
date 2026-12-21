@@ -110,6 +110,16 @@ Each robot folder in `assets/robots/` has the upstream license and a
 - Hits: when the collision check is on and a move would make parts touch, the
   move stops just before that point and the parts blink red quickly. With the
   check off, parts pass through each other.
+- Reach view (`assets/js/reach.js`, arm pages only): "Show reach" puts the arm
+  through 100,000 random poses inside its joint limits and draws where the end
+  of the wrist got to (20,000 dots shown). With joints locked it runs again with
+  the same random numbers and colors red the places that are lost, and says what
+  share of 8 cm cubes is lost. It is geometry only: no motor strength, speed,
+  payload, balance or collision check. Each arm page sets the tip link in its
+  `config.js` (`reach: { tip: '...' }`). Test: `cd tools && npm install && node
+  check-reach.mjs` checks each arm's reach against the maker's published number
+  (within 15%, since makers measure from different points) and that two runs
+  with different random numbers agree (the error the page states).
 - Teach mode (`assets/js/teach.js`): save poses one by one, then play them back
   in a loop, the way many real robot arms are taught a job. "Copy link" keeps
   the taught motion after `#`, as `#teach=3:0.52,7:-1.2~1:0.3~&tspeed=1`: one
