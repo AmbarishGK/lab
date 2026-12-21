@@ -1,0 +1,78 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: LinkerHand L20 robot hand
+description: Move the finger joints of the LinkerHand L20 robot hand in your browser.
+group: Hands
+name: LinkerHand L20
+intro: A five finger robot hand from LinkerHand, with a thumb that can move up, turn across the palm and bend. Use the sliders to move each joint.
+collision-label: Stop before a finger hits the palm or another finger
+floor-label: Show a solid floor
+dof: 16 DOF
+dof-note: Each finger has 4 joints, and the thumb has 5: 21 joints. The tip joints follow the joint below them, so there are 16 sliders: 16 degrees of freedom (DOF). The palm is held still.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the L20 from LinkerHand. Each finger has a knuckle that swings to the side, a knuckle that bends, and a middle joint. The tip joint follows the middle joint. The thumb has three joints at its base, so it can move up, turn across the palm and bend.</p>
+  <p>The model is the right hand from the LinkerHand models on GitHub. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the finger stops just before that point and the parts flash red. Turn off the check to let fingers pass through each other.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Press <strong>Spread</strong>. The <strong>Knuckle side</strong> joints move the fingers apart.</li>
+    <li>Press <strong>Fist</strong>, then drag the view to turn the hand and see how the fingers fold.</li>
+    <li>Move the three thumb base joints one by one and watch how each moves the thumb.</li>
+    <li>Move a <strong>Middle joint</strong>. The tip joint bends with it.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The L20 has 16 degrees of freedom (16 DOF): three in each finger and four in the thumb. Some joints have no slider: they follow another joint, as a linkage makes them do in the real hand.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Little finger</th></tr>
+      <tr><th scope="row">J1 pinky_mcp_roll</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
+      <tr><th scope="row">J2 pinky_mcp_pitch</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J3 pinky_pip</th><td>Middle joint. Bends the middle joint. The tip joint follows by itself.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Ring finger</th></tr>
+      <tr><th scope="row">J4 ring_mcp_roll</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
+      <tr><th scope="row">J5 ring_mcp_pitch</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J6 ring_pip</th><td>Middle joint. Bends the middle joint. The tip joint follows by itself.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Middle finger</th></tr>
+      <tr><th scope="row">J7 middle_mcp_roll</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
+      <tr><th scope="row">J8 middle_mcp_pitch</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J9 middle_pip</th><td>Middle joint. Bends the middle joint. The tip joint follows by itself.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Index finger</th></tr>
+      <tr><th scope="row">J10 index_mcp_roll</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
+      <tr><th scope="row">J11 index_mcp_pitch</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J12 index_pip</th><td>Middle joint. Bends the middle joint. The tip joint follows by itself.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Thumb</th></tr>
+      <tr><th scope="row">J13 thumb_cmc_yaw</th><td>Thumb base (up/down). Raises the thumb along the side of the palm.</td></tr>
+      <tr><th scope="row">J14 thumb_cmc_roll</th><td>Thumb base (turn). Turns the thumb across the front of the palm, so it can face the fingers.</td></tr>
+      <tr><th scope="row">J15 thumb_cmc_pitch</th><td>Thumb base bend. Bends the thumb at its base.</td></tr>
+      <tr><th scope="row">J16 thumb_mcp</th><td>Thumb bend. Bends the thumb. The tip joint follows by itself.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>LinkerHand L20, right hand model by LinkerHand</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/linker-bot/linkerhand-urdf/tree/main/L20">github.com/linker-bot/linkerhand-urdf</a> (folder <code>L20</code>)</dd>
+    <dt>License</dt>
+    <dd>Apache License 2.0. Copyright 2025 LinkerHand,Ltd. (<a href="../../assets/robots/linkerhand_l20/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>L20/right/linkerhand_l20_right.urdf</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Collision shapes and inertias are left out. All visual meshes of a link are baked into one GLB file. The hand is turned so the fingers point up. Meshes simplified and compressed. Joint names, limits and sizes are unchanged. LinkerHand's newest manual (version 10, which may describe a newer hand) gives somewhat larger finger ranges than this model: for example, plus or minus 13.5 degrees of side swing (9.7 here). <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/linkerhand_l20/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

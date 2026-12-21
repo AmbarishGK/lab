@@ -1,0 +1,83 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: Unitree R1-D dual arm robot
+description: Move the Unitree R1-D in your browser: a humanoid upper body with two 7 joint arms and grippers, on a lifting column and a wheeled base.
+group: Humanoids
+name: Unitree R1-D
+intro: An R1 style upper body with two 7 joint arms, on a wheeled base, made for work at a table or a shelf. Use the sliders to move each joint.
+collision-label: Stop before a part hits another part or the floor
+floor-label: Show a solid floor
+dof: 20 DOF
+dof-note: 1 lift, 1 waist joint, 7 joints and a gripper on each arm, and 2 in the neck: 20 degrees of freedom (DOF) that you can move here. The two fingers of each gripper move together. The wheeled base stays still.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the R1-D, an R1 style upper body on a wheeled base. It is not the R1's own upper body: its arms have seven joints (the R1 has five) and its waist has one joint (the R1 has two). It has the same layout as the R1-A7-D that Unitree sells: seven joints in each arm, a column that raises the body, and a choice of hands. This model has a two finger gripper on each arm. Robots like this are made for work at a table or a shelf, where legs are not needed.</p>
+  <p>The column has two parts that slide out together, like a telescope. The <strong>Lift</strong> slider moves the first part up to 42.5 cm, and the second part slides the same distance on top of it, so the body rises up to 85 cm in all.</p>
+  <p>Seven joints in an arm is one more than it needs to put the hand in any spot and angle. The extra joint lets the elbow move while the hand stays still, the same way your own elbow can swing while your hand holds a cup.</p>
+  <p>The model comes from unitree_ros, the robot models that Unitree shares on GitHub. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can move. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Press <strong>Lift up</strong>. The two parts of the column slide out and the body rises.</li>
+    <li>Press <strong>Reach and grab</strong>. The arms reach forward and both grippers close.</li>
+    <li>Move the <strong>Waist twist</strong> slider. The shoulders stop before they hit the column behind the body.</li>
+    <li>Move a <strong>Gripper</strong> slider. At 0 the gripper is open; at the high end the fingers close.</li>
+    <li>Compare it with the <a href="../r1/">R1</a> page, which has legs, 5 joint arms and a 2 joint waist.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The R1-D has 20 joints that you can move here (20 DOF), numbered from the lift and the waist, then the left arm, the right arm and the head. The second finger of each gripper and the top part of the column copy another joint, so they have no slider.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Body</th></tr>
+      <tr><th scope="row">J1 lift_stage1_joint</th><td>Lift. Raises and lowers the upper body on the column. The two parts of the column slide together.</td></tr>
+      <tr><th scope="row">J2 waist_yaw_joint</th><td>Waist twist. Turns the upper body left and right.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Left arm</th></tr>
+      <tr><th scope="row">J3 left_shoulder_pitch_joint</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
+      <tr><th scope="row">J4 left_shoulder_roll_joint</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
+      <tr><th scope="row">J5 left_shoulder_yaw_joint</th><td>Upper arm twist. Turns the upper arm around its own length.</td></tr>
+      <tr><th scope="row">J6 left_elbow_joint</th><td>Elbow. Bends the elbow. At 0 the forearm points forward. Near 1.5 the arm is straight; higher values bend the forearm backward, past straight.</td></tr>
+      <tr><th scope="row">J7 left_wrist_roll_joint</th><td>Wrist twist. Turns the hand like turning a key.</td></tr>
+      <tr><th scope="row">J8 left_wrist_pitch_joint</th><td>Wrist (up/down). Bends the hand up and down.</td></tr>
+      <tr><th scope="row">J9 left_wrist_yaw_joint</th><td>Wrist (side). Bends the hand left and right.</td></tr>
+      <tr><th scope="row">J10 left_dex1_finger_joint_1</th><td>Gripper. Closes the two fingers. At 0 the gripper is fully open. Both fingers move together.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Right arm</th></tr>
+      <tr><th scope="row">J11 right_shoulder_pitch_joint</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
+      <tr><th scope="row">J12 right_shoulder_roll_joint</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
+      <tr><th scope="row">J13 right_shoulder_yaw_joint</th><td>Upper arm twist. Turns the upper arm around its own length.</td></tr>
+      <tr><th scope="row">J14 right_elbow_joint</th><td>Elbow. Bends the elbow. At 0 the forearm points forward. Near 1.5 the arm is straight; higher values bend the forearm backward, past straight.</td></tr>
+      <tr><th scope="row">J15 right_wrist_roll_joint</th><td>Wrist twist. Turns the hand like turning a key.</td></tr>
+      <tr><th scope="row">J16 right_wrist_pitch_joint</th><td>Wrist (up/down). Bends the hand up and down.</td></tr>
+      <tr><th scope="row">J17 right_wrist_yaw_joint</th><td>Wrist (side). Bends the hand left and right.</td></tr>
+      <tr><th scope="row">J18 right_dex1_finger_joint_1</th><td>Gripper. Closes the two fingers. At 0 the gripper is fully open. Both fingers move together.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Head</th></tr>
+      <tr><th scope="row">J19 head_pitch_joint</th><td>Head (up/down). Tips the head up and down, like a nod.</td></tr>
+      <tr><th scope="row">J20 head_yaw_joint</th><td>Head turn. Turns the head left and right.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>Unitree R1-D model from unitree_ros by Unitree Robotics</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/unitreerobotics/unitree_ros/tree/master/robots/r1d_description">github.com/unitreerobotics/unitree_ros</a> (folder <code>robots/r1d_description</code>)</dd>
+    <dt>License</dt>
+    <dd>BSD 3-Clause License. Copyright (c) 2016-2022 HangZhou YuShu TECHNOLOGY CO.,LTD. ("Unitree Robotics") (<a href="../../assets/robots/r1d/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>r1d_description/r1d.urdf</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Collision shapes and inertias are left out. Each link gets one mesh file. The wheels and casters are held still. The second finger of each gripper copies the first, and the light purple of the CAD export is shown light gray. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/r1d/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

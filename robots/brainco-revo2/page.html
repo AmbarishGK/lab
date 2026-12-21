@@ -1,0 +1,68 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: BrainCo Revo2 robot hand
+description: Move the fingers and thumb of the BrainCo Revo2 robot hand in your browser.
+group: Hands
+name: BrainCo Revo2
+intro: A five finger robot hand from BrainCo, where one motor moves each finger. Use the sliders to move each joint.
+collision-label: Stop before a finger hits the palm or another finger
+floor-label: Show a solid floor
+dof: 6 DOF
+dof-note: Each finger has 2 joints, and the thumb has 3: 11 joints. The tip joints follow the joint below them, so there are 6 sliders: 6 degrees of freedom (DOF). The palm is held still.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the Revo2, a robot hand from BrainCo. Each finger is moved by one motor, so the two joints of a finger always bend together. BrainCo counts 11 joints, 6 of them active. The thumb has two motors: one swings it across the palm and one bends it.</p>
+  <p>The model is the right hand that BrainCo shares on GitHub. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the finger stops just before that point and the parts flash red. Turn off the check to let fingers pass through each other.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Move one <strong>Finger bend</strong> slider. Both joints of that finger bend together, like the real hand.</li>
+    <li>Press <strong>Fist</strong>, then drag the view to turn the hand and see how the fingers fold.</li>
+    <li>Press <strong>Pinch</strong>, then move <strong>Thumb bend</strong> to bring the thumb to the index finger. The page stops it just before they touch.</li>
+    <li>Move <strong>Thumb swing</strong>. The thumb turns across the palm so it can meet the fingers.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The Revo2 has 6 degrees of freedom (6 DOF): one in each finger and two in the thumb. Some joints have no slider: they follow another joint, as they do in the real hand.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Thumb</th></tr>
+      <tr><th scope="row">J1 right_thumb_metacarpal_joint</th><td>Thumb swing. Swings the thumb across the palm, toward the fingers.</td></tr>
+      <tr><th scope="row">J2 right_thumb_proximal_joint</th><td>Thumb bend. Bends the thumb. The tip joint follows by itself.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Index finger</th></tr>
+      <tr><th scope="row">J3 right_index_proximal_joint</th><td>Finger bend. Bends the whole finger. The tip joint follows by itself.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Middle finger</th></tr>
+      <tr><th scope="row">J4 right_middle_proximal_joint</th><td>Finger bend. Bends the whole finger. The tip joint follows by itself.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Ring finger</th></tr>
+      <tr><th scope="row">J5 right_ring_proximal_joint</th><td>Finger bend. Bends the whole finger. The tip joint follows by itself.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Little finger</th></tr>
+      <tr><th scope="row">J6 right_pinky_proximal_joint</th><td>Finger bend. Bends the whole finger. The tip joint follows by itself.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>BrainCo Revo2, right hand model by BrainCo</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/BrainCoTech/revo2_description">github.com/BrainCoTech/revo2_description</a></dd>
+    <dt>License</dt>
+    <dd>Apache License 2.0 (<a href="../../assets/robots/brainco_revo2/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>urdf/revo2_right_hand.urdf</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Collision shapes and inertias are left out. All visual meshes of a link are baked into one GLB file. The hand is turned so the fingers point up. Meshes simplified and compressed. Joint names, limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/brainco_revo2/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

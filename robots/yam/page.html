@@ -1,0 +1,65 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: I2RT YAM robot arm
+description: Move the joints of the I2RT YAM robot arm in your browser and see how a 6 joint arm with a gripper works.
+group: Arms
+name: I2RT YAM
+intro: A light robot arm from I2RT Robotics, made for robot learning and often used in pairs. Use the sliders to move each joint.
+collision-label: Stop before the arm hits itself or the table
+floor-label: Show a solid table
+dof: 6 DOF + gripper
+dof-note: 6 joints move the arm, so the YAM is a 6 DOF arm (DOF means degrees of freedom). 1 more joint slides both gripper fingers. J1 is at the base, J7 is the gripper.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the YAM, a small arm from I2RT Robotics. It is made for robot learning research: people move it by hand or with a second arm to record examples, then train a robot to repeat the task. Labs often use two YAM arms side by side for tasks that need two hands.</p>
+  <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>Six joints are the fewest an arm needs to put its gripper at any point and at any angle in reach. The first three joints mostly decide where the gripper is, and the last three mostly decide which way it points. On the YAM the wrist joints do not all meet at one point, so turning them also shifts the gripper a little.</p>
+  <p>The two gripper fingers are linked, so one slider moves both of them. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, or push the arm into the table, the arm stops just before that point and the parts flash red.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Press <strong>Reach forward</strong>, then move <strong>J2</strong> and <strong>J3</strong> together. The shoulder and the elbow decide how far the arm reaches.</li>
+    <li>Move <strong>J4</strong>, <strong>J5</strong> and <strong>J6</strong>. Only the end of the arm moves. These three wrist joints mostly point the gripper, while the first three mostly place it.</li>
+    <li>Press <strong>Pick from table</strong>, then open the gripper with <strong>J7</strong>.</li>
+    <li>Push <strong>J3</strong> (elbow) down toward 0. The gripper stops just before it touches the table.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The YAM is a 6 DOF arm: six joints move the arm. The gripper adds one more joint, so there are 7 sliders here. They are numbered from the base out to the tip.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="row">J1 joint1</th><td>Base rotation. Turns the whole arm around the vertical axis.</td></tr>
+      <tr><th scope="row">J2 joint2</th><td>Shoulder. Lifts the upper arm up and down.</td></tr>
+      <tr><th scope="row">J3 joint3</th><td>Elbow. Bends the elbow.</td></tr>
+      <tr><th scope="row">J4 joint4</th><td>Wrist (up/down). Tips the gripper up and down.</td></tr>
+      <tr><th scope="row">J5 joint5</th><td>Wrist (side). Swings the gripper left and right.</td></tr>
+      <tr><th scope="row">J6 joint6</th><td>Wrist twist. Spins the gripper around its long axis.</td></tr>
+      <tr><th scope="row">J7 left_finger</th><td>Gripper. Slides both fingers open and closed.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>I2RT YAM model from MuJoCo Menagerie (Google DeepMind), made from the public YAM URDF by I2RT Robotics</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/i2rt_yam">github.com/google-deepmind/mujoco_menagerie</a> (folder <code>i2rt_yam</code>)</dd>
+    <dt>License</dt>
+    <dd>MIT License (<a href="../../assets/robots/yam/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>i2rt_yam/yam.xml</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. The second finger follows the first (a mimic joint). Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/yam/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

@@ -1,0 +1,65 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: Trossen WidowX 250 S robot arm
+description: Move the joints of the Trossen WidowX 250 S robot arm in your browser and see how a small 6 joint arm works.
+group: Arms
+name: WidowX 250 S
+intro: A small, low cost robot arm from Trossen Robotics, used to record the BridgeData robot dataset. Use the sliders to move each joint.
+collision-label: Stop before the arm hits itself or the table
+floor-label: Show a solid table
+dof: 6 DOF + gripper
+dof-note: 6 joints move the arm, so the WidowX 250 S is a 6 DOF arm (DOF means degrees of freedom). 1 more joint slides both gripper fingers. J1 is at the base, J7 is the gripper.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the WidowX 250 S from Trossen Robotics, a small and low cost arm. It is the arm used to record BridgeData, one of the best known datasets for teaching robots household tasks, recorded mostly in toy kitchens, so many robot learning papers test on it.</p>
+  <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>Its joints are named like a body: the waist turns the arm, then come the shoulder, the elbow, a forearm twist, the wrist and a wrist twist.</p>
+  <p>The two gripper fingers are linked, so one slider moves both of them. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, or push the arm into the table, the arm stops just before that point and the parts flash red.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Move <strong>J1</strong> (waist). Everything above it turns too. Each joint carries all the joints after it. This is called a kinematic chain.</li>
+    <li>Press <strong>Pick from table</strong>, then turn <strong>J6</strong>. The gripper turns, but its tip stays in place.</li>
+    <li>Press <strong>Stand tall</strong>, then bend <strong>J3</strong> (elbow) forward. The gripper stops just before it touches the table.</li>
+    <li>Open and close the gripper with <strong>J7</strong>.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The WidowX 250 S is a 6 DOF arm: six joints move the arm. The gripper adds one more joint, so there are 7 sliders here. They are numbered from the base out to the tip.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="row">J1 waist</th><td>Waist. Turns the whole arm around the vertical axis.</td></tr>
+      <tr><th scope="row">J2 shoulder</th><td>Shoulder. Tilts the upper arm forward and back.</td></tr>
+      <tr><th scope="row">J3 elbow</th><td>Elbow. Bends the elbow.</td></tr>
+      <tr><th scope="row">J4 forearm_roll</th><td>Forearm twist. Spins the forearm around its own length.</td></tr>
+      <tr><th scope="row">J5 wrist_angle</th><td>Wrist. Tips the gripper up and down.</td></tr>
+      <tr><th scope="row">J6 wrist_rotate</th><td>Wrist twist. Spins the gripper around its long axis.</td></tr>
+      <tr><th scope="row">J7 left_finger</th><td>Gripper. Slides both fingers open and closed.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>Trossen WidowX 250 S model from MuJoCo Menagerie (Google DeepMind), made from the public Interbotix URDF</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/trossen_wx250s">github.com/google-deepmind/mujoco_menagerie</a> (folder <code>trossen_wx250s</code>)</dd>
+    <dt>License</dt>
+    <dd>BSD 3-Clause License (<a href="../../assets/robots/wx250s/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>trossen_wx250s/wx250s.xml</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. The second finger follows the first (a mimic joint). The arm color is taken from its texture. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/wx250s/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

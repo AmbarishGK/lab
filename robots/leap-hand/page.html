@@ -1,0 +1,78 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: LEAP Hand robot hand
+description: Move the 16 finger joints of the open-source LEAP Hand robot hand in your browser.
+group: Hands
+name: LEAP Hand
+intro: A low cost robot hand from Carnegie Mellon University, built from 3D printed parts and small servo motors. Use the sliders to move each joint.
+collision-label: Stop before a finger hits the palm or another finger
+floor-label: Show a solid floor
+dof: 16 DOF
+dof-note: Each finger has 4 joints, and so does the thumb: 16 degrees of freedom (DOF). The palm is held still.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the LEAP Hand, a robot hand made at Carnegie Mellon University from 3D printed parts and small servo motors. Its knuckles can bend and also swing left and right, so the fingers can spread and grip from the side.</p>
+  <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>Fingers touch each other all the time when a hand grips. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the finger stops just before that point and the parts flash red. Turn off the check to let fingers pass through each other.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Press <strong>Spread</strong>. The <strong>Knuckle side</strong> joints swing the outer fingers away from the middle one.</li>
+    <li>Press <strong>Fist</strong>. The thumb stops just before it touches the index finger.</li>
+    <li>Press <strong>Pinch</strong>, then move <strong>Thumb tip</strong> or the index <strong>Tip joint</strong> to make the tips touch.</li>
+    <li>Move <strong>Thumb base (turn)</strong>. The thumb turns to face the fingers, which is what lets a hand grip.</li>
+    <li>Pick a pose, then try to make it again by hand.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The LEAP Hand has 16 degrees of freedom (16 DOF): four joints in each finger and four in the thumb.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Index finger</th></tr>
+      <tr><th scope="row">J1 if_mcp</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J2 if_rot</th><td>Knuckle side. Swings the finger left and right.</td></tr>
+      <tr><th scope="row">J3 if_pip</th><td>Middle joint. Bends the middle joint.</td></tr>
+      <tr><th scope="row">J4 if_dip</th><td>Tip joint. Bends the fingertip.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Middle finger</th></tr>
+      <tr><th scope="row">J5 mf_mcp</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J6 mf_rot</th><td>Knuckle side. Swings the finger left and right.</td></tr>
+      <tr><th scope="row">J7 mf_pip</th><td>Middle joint. Bends the middle joint.</td></tr>
+      <tr><th scope="row">J8 mf_dip</th><td>Tip joint. Bends the fingertip.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Ring finger</th></tr>
+      <tr><th scope="row">J9 rf_mcp</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J10 rf_rot</th><td>Knuckle side. Swings the finger left and right.</td></tr>
+      <tr><th scope="row">J11 rf_pip</th><td>Middle joint. Bends the middle joint.</td></tr>
+      <tr><th scope="row">J12 rf_dip</th><td>Tip joint. Bends the fingertip.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Thumb</th></tr>
+      <tr><th scope="row">J13 th_cmc</th><td>Thumb base (in/out). Moves the thumb toward or away from the palm.</td></tr>
+      <tr><th scope="row">J14 th_axl</th><td>Thumb base (turn). Turns the thumb so it faces the fingers.</td></tr>
+      <tr><th scope="row">J15 th_mcp</th><td>Thumb knuckle. Bends the thumb at its knuckle.</td></tr>
+      <tr><th scope="row">J16 th_ipl</th><td>Thumb tip. Bends the thumb tip.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>LEAP Hand (Carnegie Mellon University), right hand model from MuJoCo Menagerie (Google DeepMind), made from the public dex-urdf description</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/leap_hand">github.com/google-deepmind/mujoco_menagerie</a> (folder <code>leap_hand</code>)</dd>
+    <dt>License</dt>
+    <dd>MIT License. Copyright 2023 Ananye Agarwal (<a href="../../assets/robots/leap_hand/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>leap_hand/right_hand.xml</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. The hand is turned so the fingers point up. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/leap_hand/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

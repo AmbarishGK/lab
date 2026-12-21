@@ -1,0 +1,77 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: Open Duck Mini v2 walking robot
+description: Move the 16 joints of the open-source Open Duck Mini v2 walking robot in your browser: legs, neck, head and antennas.
+group: Bipeds
+name: Open Duck Mini v2
+intro: A small walking robot, about 42 cm tall, that people build at home from 3D printed parts. Use the sliders to move each joint.
+collision-label: Stop before a part hits another part or the floor
+floor-label: Show a solid floor
+dof: 16 DOF
+dof-note: 5 joints in each leg, 4 in the neck and head, and 2 antennas: 16 degrees of freedom (DOF). The body is held still in the air.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is Open Duck Mini v2, a small walking robot about 42 cm tall that people build at home from 3D printed parts and hobby servo motors. Each leg has three joints at the hip, one at the knee and one at the ankle. A long neck carries the head, and two small servos move the antennas.</p>
+  <p>The model comes from the Open Duck Mini project on GitHub, where it is used to simulate the robot in the MuJoCo physics engine. The walking itself is now trained in the project's Open_Duck_Playground repository. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>The real robot has to balance on its feet. Here the body is fixed in the air (a fixed base), so you can move any joint without the robot falling. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 1 cm into the floor before the robot stops.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Press <strong>Take a step</strong>. One leg swings forward and the other back, the way the robot walks.</li>
+    <li>Move <strong>Head turn</strong>. The head turns on top of the neck, but the body stays still.</li>
+    <li>Press <strong>Curious</strong>. The neck leans forward and the head tilts, using four joints together.</li>
+    <li>Push a <strong>Knee</strong> slider to its end. The leg stops once the foot sinks about 1 cm into the floor.</li>
+    <li>Pick a pose, then try to make it again by hand.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>Open Duck Mini v2 has 16 degrees of freedom (16 DOF), numbered from the left leg, then the right leg, the neck and head, and the antennas.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Left leg</th></tr>
+      <tr><th scope="row">J1 left_hip_yaw</th><td>Hip twist. Turns the leg around its own length, so the foot points in or out.</td></tr>
+      <tr><th scope="row">J2 left_hip_roll</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+      <tr><th scope="row">J3 left_hip_pitch</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+      <tr><th scope="row">J4 left_knee</th><td>Knee. Bends the knee.</td></tr>
+      <tr><th scope="row">J5 left_ankle</th><td>Ankle. Tips the foot up and down.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Right leg</th></tr>
+      <tr><th scope="row">J6 right_hip_yaw</th><td>Hip twist. Turns the leg around its own length, so the foot points in or out.</td></tr>
+      <tr><th scope="row">J7 right_hip_roll</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+      <tr><th scope="row">J8 right_hip_pitch</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+      <tr><th scope="row">J9 right_knee</th><td>Knee. Bends the knee.</td></tr>
+      <tr><th scope="row">J10 right_ankle</th><td>Ankle. Tips the foot up and down.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Neck and head</th></tr>
+      <tr><th scope="row">J11 neck_pitch</th><td>Neck (forward/back). Leans the whole neck forward and back.</td></tr>
+      <tr><th scope="row">J12 head_pitch</th><td>Head nod. Tips the head up and down.</td></tr>
+      <tr><th scope="row">J13 head_yaw</th><td>Head turn. Turns the head left and right.</td></tr>
+      <tr><th scope="row">J14 head_roll</th><td>Head tilt. Tilts the head to the side.</td></tr>
+      <tr><th scope="row">J15 left_antenna</th><td>Left antenna. Swings the left antenna. A small hobby servo moves it.</td></tr>
+      <tr><th scope="row">J16 right_antenna</th><td>Right antenna. Swings the right antenna. A small hobby servo moves it.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>Open Duck Mini v2, an open-source robot project on GitHub</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/apirrone/Open_Duck_Mini">github.com/apirrone/Open_Duck_Mini</a> (folder <code>mini_bdx/robots/open_duck_mini_v2</code>)</dd>
+    <dt>License</dt>
+    <dd>Apache License 2.0. Copyright the Open Duck Mini authors (<a href="../../assets/robots/open_duck_mini/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>open_duck_mini_v2/robot.xml</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. The body stays fixed. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/open_duck_mini/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Project names are used only to say what the model is. This site is not made by or connected to the Open Duck Mini project.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

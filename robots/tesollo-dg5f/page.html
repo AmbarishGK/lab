@@ -1,0 +1,82 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: Tesollo DG-5F-M robot hand
+description: Move the 20 finger joints of the Tesollo DG-5F-M robot hand in your browser.
+group: Hands
+name: Tesollo DG-5F-M
+intro: A five finger robot hand from Tesollo, with four joints in every finger. Use the sliders to move each joint.
+collision-label: Stop before a finger hits the palm or another finger
+floor-label: Show a solid floor
+dof: 20 DOF
+dof-note: Each finger has 4 joints, and so does the thumb: 20 degrees of freedom (DOF). The palm is held still.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the DG-5F-M from Tesollo (Tesollo also makes a smaller, lighter DG-5F-S). Every finger has four joints. The little finger has one more trick: its first joint folds the side of the palm, so the little finger can come toward the thumb, like a human hand cupping.</p>
+  <p>The model is the right hand that Tesollo shares on GitHub. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the finger stops just before that point and the parts flash red. Turn off the check to let fingers pass through each other.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Move the little finger <strong>Palm fold</strong> slider and watch the side of the palm fold in.</li>
+    <li>Press <strong>Fist</strong>, then drag the view to turn the hand and see how the fingers fold.</li>
+    <li>Press <strong>Pinch</strong>, then move <strong>Thumb tip</strong> or the index <strong>Tip joint</strong> to bring the tips together. The page stops them just before they touch.</li>
+    <li>Press <strong>Spread</strong>. The <strong>Knuckle side</strong> joints move the fingers apart.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The DG-5F-M has 20 degrees of freedom (20 DOF): four joints in each finger and four in the thumb.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Thumb</th></tr>
+      <tr><th scope="row">J1 joint_1_1</th><td>Thumb base (up/down). Raises the thumb along the side of the palm.</td></tr>
+      <tr><th scope="row">J2 joint_1_2</th><td>Thumb base (in/out). Swings the thumb across the palm, toward the fingers.</td></tr>
+      <tr><th scope="row">J3 joint_1_3</th><td>Thumb knuckle. Bends the thumb at its knuckle.</td></tr>
+      <tr><th scope="row">J4 joint_1_4</th><td>Thumb tip. Bends the thumb tip.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Index finger</th></tr>
+      <tr><th scope="row">J5 joint_2_1</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
+      <tr><th scope="row">J6 joint_2_2</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J7 joint_2_3</th><td>Middle joint. Bends the middle joint.</td></tr>
+      <tr><th scope="row">J8 joint_2_4</th><td>Tip joint. Bends the fingertip.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Middle finger</th></tr>
+      <tr><th scope="row">J9 joint_3_1</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
+      <tr><th scope="row">J10 joint_3_2</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J11 joint_3_3</th><td>Middle joint. Bends the middle joint.</td></tr>
+      <tr><th scope="row">J12 joint_3_4</th><td>Tip joint. Bends the fingertip.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Ring finger</th></tr>
+      <tr><th scope="row">J13 joint_4_1</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
+      <tr><th scope="row">J14 joint_4_2</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J15 joint_4_3</th><td>Middle joint. Bends the middle joint.</td></tr>
+      <tr><th scope="row">J16 joint_4_4</th><td>Tip joint. Bends the fingertip.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Little finger</th></tr>
+      <tr><th scope="row">J17 joint_5_1</th><td>Palm fold. Folds the side of the palm, so the little finger can come toward the thumb.</td></tr>
+      <tr><th scope="row">J18 joint_5_2</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
+      <tr><th scope="row">J19 joint_5_3</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J20 joint_5_4</th><td>Last bend. Bends the last section of the finger. The little finger has two bending joints, the knuckle and this one, where the other fingers have three.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>Tesollo DG-5F-M, right hand model by Tesollo</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/tesollodelto/tesollo_model/tree/main/dg5f">github.com/tesollodelto/tesollo_model</a> (folder <code>dg5f</code>)</dd>
+    <dt>License</dt>
+    <dd>BSD 3-Clause License. Copyright (c) 2026, Tesollo (<a href="../../assets/robots/tesollo_dg5f/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>dg5f/dg5f_right.urdf</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Collision shapes and inertias are left out. All visual meshes of a link are baked into one GLB file. The hand is turned so the fingers point up. Meshes simplified and compressed. Joint names, limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/tesollo_dg5f/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

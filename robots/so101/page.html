@@ -1,0 +1,66 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: SO-101 robot arm
+description: Move the joints of the open-source SO-101 robot arm in your browser and see how it works.
+group: Arms
+name: SO-101
+intro: A low cost robot arm that people build at home from 3D printed parts, used with Hugging Face LeRobot. Use the sliders to move each joint.
+collision-label: Stop before the arm hits itself or the table
+floor-label: Show a solid table
+numbers-label: Show joint numbers on the arm
+dof: 5 DOF + gripper
+dof-note: 5 joints move the arm, so the arm has 5 degrees of freedom (DOF). 1 more joint opens the gripper. J1 is at the base, J6 is the gripper.
+poses: below
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the SO-101, a low-cost robot arm that people build at home from 3D printed parts. It is used with Hugging Face LeRobot to teach robots new tasks from examples.</p>
+  <p>The yellow parts are 3D printed. The dark boxes are the servo motors, one in each joint. The model is loaded from a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>The slider limits come straight from that file, so the arm here can only move as far as the URDF allows.</p>
+  <p>The URDF limits treat each joint on its own, so some mixes of angles would push one part of the arm through another. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, or push the arm into the table, the arm stops just before that point and the parts flash red.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Move <strong>shoulder_pan</strong>. Everything above it turns too. Each joint carries all the joints after it. This is called a kinematic chain.</li>
+    <li>Move <strong>shoulder_lift</strong> and <strong>elbow_flex</strong> together to reach forward or down to the table.</li>
+    <li>Push any slider to its end. It stops at the joint limit from the URDF, or earlier if the arm would hit itself or the table.</li>
+    <li>Press <strong>Rest</strong>, then push <strong>elbow_flex</strong> all the way up. The lower arm stops before it runs into the shoulder.</li>
+    <li>Open the gripper, then turn <strong>wrist_roll</strong>. The jaw turns with the wrist.</li>
+    <li>Pick a pose, then try to make it again by hand.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The SO-101 arm has 5 degrees of freedom (5 DOF), and the gripper adds one more joint, so there are 6 sliders here. Some pages call it a 6 DOF arm because they count the gripper too. The joints are numbered from the base out to the tip.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="row">J1 shoulder_pan</th><td>Base rotation. Turns the whole arm left and right around the vertical axis.</td></tr>
+      <tr><th scope="row">J2 shoulder_lift</th><td>Shoulder. Swings the upper arm forward and back, which raises or lowers the arm.</td></tr>
+      <tr><th scope="row">J3 elbow_flex</th><td>Elbow. Bends the lower arm relative to the upper arm.</td></tr>
+      <tr><th scope="row">J4 wrist_flex</th><td>Wrist pitch. Tilts the gripper up and down.</td></tr>
+      <tr><th scope="row">J5 wrist_roll</th><td>Wrist roll. Spins the gripper around its own long axis.</td></tr>
+      <tr><th scope="row">J6 gripper</th><td>Gripper. Swings the moving jaw open and closed against the fixed jaw.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>Standard Open SO-100 &amp; SO-101 Arms (SO-ARM100), designed by The Robot Studio in collaboration with Hugging Face</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/TheRobotStudio/SO-ARM100">github.com/TheRobotStudio/SO-ARM100</a></dd>
+    <dt>License</dt>
+    <dd>Apache License 2.0 (<a href="../../assets/robots/so101/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>Simulation/SO101/so101_new_calib.urdf</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Meshes converted from STL to compressed GLB to load faster. Mesh paths in the URDF updated to match. Joints, limits and dimensions are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/so101/SOURCE.md">Details</a></dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

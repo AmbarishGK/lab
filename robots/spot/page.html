@@ -1,0 +1,82 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: Boston Dynamics Spot robot dog with arm
+description: Move the legs and the arm of the Boston Dynamics Spot robot dog in your browser: 12 leg joints, a 6 joint arm and a gripper.
+group: Quadrupeds
+name: Boston Dynamics Spot
+intro: A robot dog from Boston Dynamics that companies use to walk around sites and check machines, shown here with the arm it can carry on its back. Use the sliders to move each joint.
+collision-label: Stop before a part hits another part or the floor
+floor-label: Show a solid floor
+dof: 18 DOF + gripper
+dof-note: Each leg has 3 joints: 2 at the hip and 1 at the knee, so 4 legs have 12. The arm adds 6 joints and a gripper jaw: 19 sliders in all. The body is held still in the air so you can move the legs freely.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is Spot, a four legged robot from Boston Dynamics. Companies use it to walk through factories, power plants and building sites and check machines, a job called inspection. This model has the arm that Boston Dynamics sells for Spot, so it can open doors and pick things up.</p>
+  <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>Each leg has a hip that swings out to the side, a hip that swings forward and back, and a knee. When the arm is not in use, it folds flat on the back, and the gripper jaw rests at the front.</p>
+  <p>A real Spot has to balance on its feet. Here the body is fixed in the air (a fixed base), so you can move any joint without the robot falling. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 3 cm into the floor before the robot stops.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Press <strong>Arm out</strong>. The arm unfolds from the back. Then open the jaw with <strong>Gripper jaw</strong>.</li>
+    <li>Press <strong>Raise a paw</strong>, then bend the front left <strong>Knee</strong> to wave.</li>
+    <li>Press <strong>Lie down</strong>. All four legs fold up under the body.</li>
+    <li>Press <strong>Play motion</strong> to see Spot step in place, reach with its arm and wave a paw.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>This Spot has 19 sliders: 12 for the legs, 6 for the arm and 1 for the gripper jaw. They are numbered from the front left leg, then the front right, rear left and rear right legs, and then the arm from the shoulder out.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Front left leg</th></tr>
+      <tr><th scope="row">J1 fl_hx</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+      <tr><th scope="row">J2 fl_hy</th><td>Hip (forward/back). Swings the upper leg forward and back.</td></tr>
+      <tr><th scope="row">J3 fl_kn</th><td>Knee. Bends the knee.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Front right leg</th></tr>
+      <tr><th scope="row">J4 fr_hx</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+      <tr><th scope="row">J5 fr_hy</th><td>Hip (forward/back). Swings the upper leg forward and back.</td></tr>
+      <tr><th scope="row">J6 fr_kn</th><td>Knee. Bends the knee.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Rear left leg</th></tr>
+      <tr><th scope="row">J7 hl_hx</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+      <tr><th scope="row">J8 hl_hy</th><td>Hip (forward/back). Swings the upper leg forward and back.</td></tr>
+      <tr><th scope="row">J9 hl_kn</th><td>Knee. Bends the knee.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Rear right leg</th></tr>
+      <tr><th scope="row">J10 hr_hx</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+      <tr><th scope="row">J11 hr_hy</th><td>Hip (forward/back). Swings the upper leg forward and back.</td></tr>
+      <tr><th scope="row">J12 hr_kn</th><td>Knee. Bends the knee.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Arm</th></tr>
+      <tr><th scope="row">J13 arm_sh0</th><td>Shoulder turn. Turns the whole arm left and right on top of the body.</td></tr>
+      <tr><th scope="row">J14 arm_sh1</th><td>Shoulder (up/down). Lifts the arm up from its folded place on the back.</td></tr>
+      <tr><th scope="row">J15 arm_el0</th><td>Elbow. Bends the elbow. Near 3 the arm is folded flat.</td></tr>
+      <tr><th scope="row">J16 arm_el1</th><td>Forearm twist. Turns the forearm around its own length.</td></tr>
+      <tr><th scope="row">J17 arm_wr0</th><td>Wrist (up/down). Bends the wrist up and down.</td></tr>
+      <tr><th scope="row">J18 arm_wr1</th><td>Wrist twist. Turns the gripper around its own length.</td></tr>
+      <tr><th scope="row">J19 arm_f1x</th><td>Gripper jaw. Opens the jaw. At 0 the jaw is closed.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>Boston Dynamics Spot model from MuJoCo Menagerie (Google DeepMind), made from the public Spot URDF in the spot_ros2 project</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/boston_dynamics_spot">github.com/google-deepmind/mujoco_menagerie</a> (folder <code>boston_dynamics_spot</code>)</dd>
+    <dt>License</dt>
+    <dd>BSD 3-Clause License (<a href="../../assets/robots/spot/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>boston_dynamics_spot/spot_arm.xml</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/spot/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

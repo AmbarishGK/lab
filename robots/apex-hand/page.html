@@ -1,0 +1,78 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: Rysen Apex Hand robot hand
+description: Move the finger joints of the Rysen Apex Hand robot hand in your browser.
+group: Hands
+name: Rysen Apex Hand
+intro: A five finger robot hand from Rysen Robotics, with touch sensing skin. Use the sliders to move each joint.
+collision-label: Stop before a finger hits the palm or another finger
+floor-label: Show a solid floor
+dof: 16 DOF
+dof-note: Each finger has 4 joints, and the thumb has 5: 21 joints. The tip joints follow the joint below them, so there are 16 sliders: 16 degrees of freedom (DOF). The palm is held still.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the Apex Hand from Rysen Robotics. Each finger has a knuckle that swings to the side, a knuckle that bends, and a middle joint. The tip joint follows the middle joint. The model also has thin pads on the palm and fingers. The model file names them as touch sensor parts; Rysen describes the real hand as having an electronic skin.</p>
+  <p>The model is the right hand that Rysen Robotics shares on GitHub. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the finger stops just before that point and the parts flash red. The sensor pads are not checked against their own finger. Turn off the check to let fingers pass through each other.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Press <strong>Spread</strong>. The <strong>Knuckle side</strong> joints move the fingers apart.</li>
+    <li>Press <strong>Fist</strong>, then drag the view to turn the hand and see how the fingers fold.</li>
+    <li>Press <strong>Pinch</strong>, then move <strong>Thumb knuckle</strong> to bring the thumb to the index finger. The page stops it just before they touch.</li>
+    <li>Move <strong>Thumb base (turn)</strong>. The thumb turns around its own length.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The Apex Hand has 16 degrees of freedom (16 DOF): three in each finger and four in the thumb. Some joints have no slider: they follow the joint below them, one to one, as Rysen's model describes.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Thumb</th></tr>
+      <tr><th scope="row">J1 right_thumb_j0</th><td>Thumb base (in/out). Swings the thumb across the palm, toward the fingers.</td></tr>
+      <tr><th scope="row">J2 right_thumb_j1</th><td>Thumb base (turn). Turns the thumb around its own length.</td></tr>
+      <tr><th scope="row">J3 right_thumb_j2</th><td>Thumb base bend. Bends the thumb where it meets the palm.</td></tr>
+      <tr><th scope="row">J4 right_thumb_j3</th><td>Thumb knuckle. Bends the thumb at its knuckle. The tip joint follows by itself.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Index finger</th></tr>
+      <tr><th scope="row">J5 right_index_j0</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
+      <tr><th scope="row">J6 right_index_j1</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J7 right_index_j2</th><td>Middle joint. Bends the middle joint. The tip joint follows by itself.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Middle finger</th></tr>
+      <tr><th scope="row">J8 right_middle_j0</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
+      <tr><th scope="row">J9 right_middle_j1</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J10 right_middle_j2</th><td>Middle joint. Bends the middle joint. The tip joint follows by itself.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Ring finger</th></tr>
+      <tr><th scope="row">J11 right_ring_j0</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
+      <tr><th scope="row">J12 right_ring_j1</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J13 right_ring_j2</th><td>Middle joint. Bends the middle joint. The tip joint follows by itself.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Little finger</th></tr>
+      <tr><th scope="row">J14 right_pinky_j0</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
+      <tr><th scope="row">J15 right_pinky_j1</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J16 right_pinky_j2</th><td>Middle joint. Bends the middle joint. The tip joint follows by itself.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>Rysen Apex Hand, right hand model by Rysen Robotics</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/RysenRobotics/apex-hand-urdf">github.com/RysenRobotics/apex-hand-urdf</a></dd>
+    <dt>License</dt>
+    <dd>BSD 3-Clause License. Copyright (c) 2024-2026, Rysen Robotics (Shenzhen) Co. Ltd. (<a href="../../assets/robots/apex_hand/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>apex_hand_right/apex_hand_right.urdf</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Collision shapes and inertias are left out. All visual meshes of a link are baked into one GLB file. The hand is turned so the fingers point up. Meshes simplified and compressed. Joint names, limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/apex_hand/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

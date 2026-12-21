@@ -1,0 +1,65 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: KUKA LBR iiwa 14 robot arm
+description: Move the joints of the KUKA LBR iiwa 14 robot arm in your browser and see how a 7 joint industrial arm works.
+group: Arms
+name: KUKA iiwa 14
+intro: An industrial robot arm from KUKA with a torque sensor in every joint, common in research labs. Use the sliders to move each joint.
+collision-label: Stop before the arm hits itself or the table
+floor-label: Show a solid table
+dof: 7 DOF
+dof-note: 7 joints move the arm, so the iiwa is a 7 DOF arm (DOF means degrees of freedom). This model has no gripper. J1 is at the base, J7 turns the tool flange.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the LBR iiwa 14 from KUKA. The name means it can carry 14 kg. Each of its seven joints has a torque sensor that measures the turning force on that joint, so the arm can feel when it touches something and stop. That makes it safe to work next to people, and it is a common arm in research labs.</p>
+  <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>Like the Panda, it has seven joints, one more than it needs. The extra joint lets the elbow swing while the tool stays still.</p>
+  <p>As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, or push the arm into the table, the arm stops just before that point and the parts flash red.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Press <strong>Point down</strong>, then move <strong>J3</strong> a little. The elbow stays where it is, and the forearm and the tool swing around it. To keep the tool still while only the elbow moves, the robot has to turn several joints together. A seventh joint is what makes that possible: a six joint arm like the <a href="../ur5e/">UR5e</a> has no such free move.</li>
+    <li>Move <strong>J1</strong>. Everything above it turns too. Each joint carries all the joints after it.</li>
+    <li>Press <strong>Reach forward</strong>, then tilt <strong>J2</strong> (shoulder) further forward. The arm stops just before its tip touches the table.</li>
+    <li>Pick a pose, then try to make it again by hand.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The iiwa 14 is a 7 DOF arm: seven joints, so there are 7 sliders here. They are numbered from the base out to the tip.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="row">J1 joint1</th><td>Base rotation. Turns the whole arm around the vertical axis.</td></tr>
+      <tr><th scope="row">J2 joint2</th><td>Shoulder. Tilts the arm forward and back.</td></tr>
+      <tr><th scope="row">J3 joint3</th><td>Upper arm twist. Spins the upper arm around its own length.</td></tr>
+      <tr><th scope="row">J4 joint4</th><td>Elbow. Bends the elbow.</td></tr>
+      <tr><th scope="row">J5 joint5</th><td>Forearm twist. Spins the forearm around its own length.</td></tr>
+      <tr><th scope="row">J6 joint6</th><td>Wrist. Bends the wrist.</td></tr>
+      <tr><th scope="row">J7 joint7</th><td>Flange twist. Spins the tool flange around its long axis.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>KUKA LBR iiwa 14 model from MuJoCo Menagerie (Google DeepMind), made from the public Drake iiwa URDF</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/kuka_iiwa_14">github.com/google-deepmind/mujoco_menagerie</a> (folder <code>kuka_iiwa_14</code>)</dd>
+    <dt>License</dt>
+    <dd>BSD 3-Clause License (<a href="../../assets/robots/iiwa14/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>kuka_iiwa_14/iiwa14.xml</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/iiwa14/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

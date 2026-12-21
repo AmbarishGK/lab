@@ -1,0 +1,82 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: Unitree Dex5-1 robot hand
+description: Move the 20 finger joints of the Unitree Dex5-1 robot hand in your browser.
+group: Hands
+name: Unitree Dex5-1
+intro: A five finger robot hand from Unitree, with four joints in each finger. Use the sliders to move each joint.
+collision-label: Stop before a finger hits the palm or another finger
+floor-label: Show a solid floor
+dof: 20 joints, 16 DOF
+dof-note: Each finger has 4 joints, and so does the thumb: 20 joints. In the real hand, the tip joint of each of the four fingers is linked to the middle joint and moves with it, so Unitree counts 16 active degrees of freedom (DOF). Here every joint has its own slider, because the model file does not link them. The palm is held still.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the Dex5-1, a five finger hand from Unitree. Every finger has a knuckle that swings to the side and three joints that bend. The thumb has two joints at its base, so it can move up and swing across the palm.</p>
+  <p>The model comes from unitree_ros, the robot models that Unitree shares on GitHub. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the finger stops just before that point and the parts flash red. The base of each finger sits in a socket in the palm, so that pair is not checked. Turn off the check to let fingers pass through each other.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Press <strong>Spread</strong>. The <strong>Knuckle side</strong> joints move the fingers apart.</li>
+    <li>Press <strong>Fist</strong>, then drag the view to turn the hand and see how the fingers fold.</li>
+    <li>Press <strong>Pinch</strong>, then move <strong>Thumb tip</strong> or the index <strong>Tip joint</strong> to bring the tips together. The page stops them just before they touch.</li>
+    <li>Compare it with the <a href="../unitree-dex3/">Dex3-1</a>, Unitree's three finger hand.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The Dex5-1 has 20 joints: four in each finger and four in the thumb. Unitree counts 16 of them as active (16 DOF) plus 4 linked ones: the tip joint of each finger follows its middle joint.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Thumb</th></tr>
+      <tr><th scope="row">J1 Yaw_11R</th><td>Thumb base (up/down). Raises the thumb along the side of the palm.</td></tr>
+      <tr><th scope="row">J2 Roll_12R</th><td>Thumb base (in/out). Swings the thumb across the palm, toward the fingers.</td></tr>
+      <tr><th scope="row">J3 Pitch_13R</th><td>Thumb knuckle. Bends the thumb at its knuckle.</td></tr>
+      <tr><th scope="row">J4 Pitch_14R</th><td>Thumb tip. Bends the thumb tip.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Index finger</th></tr>
+      <tr><th scope="row">J5 Roll_21R</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
+      <tr><th scope="row">J6 Pitch_22R</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J7 Pitch_23R</th><td>Middle joint. Bends the middle joint.</td></tr>
+      <tr><th scope="row">J8 Pitch_24R</th><td>Tip joint. Bends the fingertip. On the real hand it is linked to the middle joint and moves with it.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Middle finger</th></tr>
+      <tr><th scope="row">J9 Roll_31R</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
+      <tr><th scope="row">J10 Pitch_32R</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J11 Pitch_33R</th><td>Middle joint. Bends the middle joint.</td></tr>
+      <tr><th scope="row">J12 Pitch_34R</th><td>Tip joint. Bends the fingertip. On the real hand it is linked to the middle joint and moves with it.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Ring finger</th></tr>
+      <tr><th scope="row">J13 Roll_41R</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
+      <tr><th scope="row">J14 Pitch_42R</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J15 Pitch_43R</th><td>Middle joint. Bends the middle joint.</td></tr>
+      <tr><th scope="row">J16 Pitch_44R</th><td>Tip joint. Bends the fingertip. On the real hand it is linked to the middle joint and moves with it.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Little finger</th></tr>
+      <tr><th scope="row">J17 Roll_51R</th><td>Knuckle side. Swings the finger toward or away from the next finger.</td></tr>
+      <tr><th scope="row">J18 Pitch_52R</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J19 Pitch_53R</th><td>Middle joint. Bends the middle joint.</td></tr>
+      <tr><th scope="row">J20 Pitch_54R</th><td>Tip joint. Bends the fingertip. On the real hand it is linked to the middle joint and moves with it.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>Unitree Dex5-1, right hand model from unitree_ros by Unitree Robotics</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/unitreerobotics/unitree_ros/tree/master/robots/dexterous_hand_description/dex5_1">github.com/unitreerobotics/unitree_ros</a> (folder <code>robots/dexterous_hand_description/dex5_1</code>)</dd>
+    <dt>License</dt>
+    <dd>BSD 3-Clause License. Copyright (c) 2016-2022 HangZhou YuShu TECHNOLOGY CO.,LTD. ("Unitree Robotics") (<a href="../../assets/robots/unitree_dex5/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>dex5_1/Dex5-URDF-R/Dex5-URDF-R.urdf</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Collision shapes and inertias are left out. All visual meshes of a link are baked into one GLB file. The hand is turned so the fingers point up. Meshes simplified and compressed. Joint names, limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/unitree_dex5/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

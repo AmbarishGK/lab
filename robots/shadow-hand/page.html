@@ -1,0 +1,88 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: Shadow Dexterous Hand robot hand
+description: Move the 24 joints of the Shadow Dexterous Hand in your browser: wrist, four fingers and thumb.
+group: Hands
+name: Shadow Hand
+intro: A robot hand from Shadow Robot, made close to the size and shape of a human hand. Use the sliders to move each joint.
+collision-label: Stop before a finger hits the palm or another finger
+floor-label: Show a solid floor
+dof: 24 joints, 20 DOF
+dof-note: 2 joints in the wrist, 4 in each of the first three fingers, 5 in the little finger and 5 in the thumb: 24 joints. In the real hand, the top two joints of each finger share one motor, so it has 20 degrees of freedom (DOF). Here every joint has its own slider. The forearm is held still.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the Shadow Dexterous Hand, a robot hand made close to the size and shape of a human hand. The little finger has an extra joint in the palm, so the palm can cup, like yours does. The motors that pull the fingers sit in the large forearm.</p>
+  <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the finger stops just before that point and the parts flash red. Turn off the check to let fingers pass through each other.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Press <strong>Scissors</strong> and <strong>Point</strong>. These poses come with the MuJoCo Menagerie model.</li>
+    <li>Move the little finger <strong>Palm fold</strong>. The side of the palm cups toward the thumb.</li>
+    <li>Move the two <strong>Wrist</strong> sliders. The whole hand tilts, the way your wrist does.</li>
+    <li>Press <strong>Hold a ball</strong>. All fingers and the thumb curve around an imaginary ball.</li>
+    <li>Pick a pose, then try to make it again by hand.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The Shadow Hand has 24 joints: two in the wrist, four in each of the first three fingers, five in the little finger and five in the thumb. The top two joints of each finger (not the thumb) move together in the real hand, so Shadow counts 20 degrees of freedom (20 DOF).</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Wrist</th></tr>
+      <tr><th scope="row">J1 rh_WRJ2</th><td>Wrist (side). Bends the hand toward the thumb or the little finger.</td></tr>
+      <tr><th scope="row">J2 rh_WRJ1</th><td>Wrist (up/down). Bends the hand forward and back.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Index finger</th></tr>
+      <tr><th scope="row">J3 rh_FFJ4</th><td>Knuckle side. Swings the finger left and right.</td></tr>
+      <tr><th scope="row">J4 rh_FFJ3</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J5 rh_FFJ2</th><td>Middle joint. Bends the middle joint.</td></tr>
+      <tr><th scope="row">J6 rh_FFJ1</th><td>Tip joint. Bends the fingertip.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Middle finger</th></tr>
+      <tr><th scope="row">J7 rh_MFJ4</th><td>Knuckle side. Swings the finger left and right.</td></tr>
+      <tr><th scope="row">J8 rh_MFJ3</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J9 rh_MFJ2</th><td>Middle joint. Bends the middle joint.</td></tr>
+      <tr><th scope="row">J10 rh_MFJ1</th><td>Tip joint. Bends the fingertip.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Ring finger</th></tr>
+      <tr><th scope="row">J11 rh_RFJ4</th><td>Knuckle side. Swings the finger left and right.</td></tr>
+      <tr><th scope="row">J12 rh_RFJ3</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J13 rh_RFJ2</th><td>Middle joint. Bends the middle joint.</td></tr>
+      <tr><th scope="row">J14 rh_RFJ1</th><td>Tip joint. Bends the fingertip.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Little finger</th></tr>
+      <tr><th scope="row">J15 rh_LFJ5</th><td>Palm fold. Folds the little finger side of the palm.</td></tr>
+      <tr><th scope="row">J16 rh_LFJ4</th><td>Knuckle side. Swings the finger left and right.</td></tr>
+      <tr><th scope="row">J17 rh_LFJ3</th><td>Knuckle bend. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J18 rh_LFJ2</th><td>Middle joint. Bends the middle joint.</td></tr>
+      <tr><th scope="row">J19 rh_LFJ1</th><td>Tip joint. Bends the fingertip.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Thumb</th></tr>
+      <tr><th scope="row">J20 rh_THJ5</th><td>Thumb base (turn). Turns the thumb around toward the fingers.</td></tr>
+      <tr><th scope="row">J21 rh_THJ4</th><td>Thumb base (in/out). Moves the thumb across the palm.</td></tr>
+      <tr><th scope="row">J22 rh_THJ3</th><td>Thumb knuckle (side). Tilts the thumb a little to the side.</td></tr>
+      <tr><th scope="row">J23 rh_THJ2</th><td>Thumb knuckle (bend). Bends the thumb at its knuckle.</td></tr>
+      <tr><th scope="row">J24 rh_THJ1</th><td>Thumb tip. Bends the thumb tip.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>Shadow Dexterous Hand (E3M5 version), right hand model from MuJoCo Menagerie (Google DeepMind). The original model and meshes were provided by Shadow Robot Company</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/shadow_hand">github.com/google-deepmind/mujoco_menagerie</a> (folder <code>shadow_hand</code>)</dd>
+    <dt>License</dt>
+    <dd>Apache License 2.0. Copyright 2022 Shadow Robot Company Ltd (<a href="../../assets/robots/shadow_hand/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>shadow_hand/right_hand.xml</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Converted from MuJoCo MJCF to URDF. Parts with no joint between them are joined into one link. The hand is turned so the fingers point up. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. One limit differs a little from Shadow's spec sheet: the side-to-side wrist joint (WRJ2) goes from -30 to +10 degrees here, and from -28 to +8 on the real hand. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/shadow_hand/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

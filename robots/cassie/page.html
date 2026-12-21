@@ -1,0 +1,70 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: Agility Robotics Cassie walking robot
+description: Move the joints of Cassie, the bird legged walking robot from Agility Robotics, in your browser and see how its leg linkage works.
+group: Bipeds
+name: Cassie
+intro: A walking research robot from Agility Robotics, with bird shaped legs, that set a world record for a 100 m run on two legs. Use the sliders to move each joint.
+collision-label: Stop before a part hits another part or the floor
+floor-label: Show a solid floor
+dof: 10 DOF
+dof-note: 5 motors in each leg: 10 actuated degrees of freedom (DOF). The real legs also have springs and a joint with no motor; here the springs are held stiff. The shin, lower leg and foot rods follow the knee and foot through a linkage. The pelvis is held still in the air.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is Cassie from Agility Robotics, a research robot that walks on two legs shaped like an ostrich's. Its knee bends forward, and a long lower leg runs back down to a small foot. In 2022 a Cassie set a world record for the fastest 100 metres run by a robot on two legs.</p>
+  <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>Each leg is a closed linkage: rods and springs tie the lower leg and the foot to the motors. Here the springs are held stiff and the linked parts follow the <strong>Knee</strong> and <strong>Foot</strong> sliders, using numbers fitted to the MuJoCo model. Two thin rods at the back of each leg are not shown, because they sit on ball joints that this file format cannot move.</p>
+  <p>The real robot has to balance on its feet. Here the pelvis is fixed in the air (a fixed base), so you can move any joint without the robot falling. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 2 cm into the floor before the robot stops.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Move a <strong>Knee</strong> slider and watch the lower leg. It turns the other way, so the foot stays under the body.</li>
+    <li>Move a <strong>Foot</strong> slider. The long rod along the lower leg pulls the toes up and down.</li>
+    <li>Press <strong>Play motion</strong>. Cassie steps on the spot, then crouches.</li>
+    <li>Press <strong>Legs apart</strong>, then turn a <strong>Hip twist</strong> slider. The foot points in or out.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>Cassie has 10 motor-driven joints (10 actuated DOF), numbered from the left leg, then the right leg.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Left leg</th></tr>
+      <tr><th scope="row">J1 left-hip-roll</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+      <tr><th scope="row">J2 left-hip-yaw</th><td>Hip twist. Turns the leg around its own length, so the foot points in or out.</td></tr>
+      <tr><th scope="row">J3 left-hip-pitch</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+      <tr><th scope="row">J4 left-knee</th><td>Knee. Bends the knee. The shin and the long lower leg follow it through the linkage.</td></tr>
+      <tr><th scope="row">J5 left-foot</th><td>Foot. Tips the toes up and down through the foot rod.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Right leg</th></tr>
+      <tr><th scope="row">J6 right-hip-roll</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+      <tr><th scope="row">J7 right-hip-yaw</th><td>Hip twist. Turns the leg around its own length, so the foot points in or out.</td></tr>
+      <tr><th scope="row">J8 right-hip-pitch</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+      <tr><th scope="row">J9 right-knee</th><td>Knee. Bends the knee. The shin and the long lower leg follow it through the linkage.</td></tr>
+      <tr><th scope="row">J10 right-foot</th><td>Foot. Tips the toes up and down through the foot rod.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>Agility Robotics Cassie model from MuJoCo Menagerie (Google DeepMind), made from the MJCF and assets provided by Agility Robotics</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/agility_cassie">github.com/google-deepmind/mujoco_menagerie</a> (folder <code>agility_cassie</code>)</dd>
+    <dt>License</dt>
+    <dd>MIT License (<a href="../../assets/robots/cassie/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>agility_cassie/cassie.xml</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Converted from MuJoCo MJCF to URDF. The leg linkage is opened: the springs are held stiff, the tarsus and foot rods follow the knee and foot (mimic joints fitted to the MJCF), and the two Achilles rods are left out. Meshes simplified and compressed to GLB. Sizes are unchanged. Two limits are a little wider than in the MJCF (the tarsus and the foot crank, by up to 0.12 rad), so they can follow the fitted linkage, and the plantar rod has no limit in the MJCF, so it gets plus or minus 180 degrees here. At the far end of the knee range, this lets the knee bend a few degrees more than the MuJoCo model would. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/cassie/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>
