@@ -51,6 +51,8 @@ export default {
       ['head_pitch_to_yaw', 'head_assembly'], ['neck_pitch_assembly', 'neck_yaw_assembly'],
     ],
   },
+  // It stands on the floor (the page says "floor" too), so collision messages say floor, not table.
+  floorName: 'floor',
   presets: [
     { id: 'step', label: 'Take a step', values: stepLeft },
     { id: 'tuck', label: 'Tuck legs', values: { left_hip_pitch: -1.22, left_knee: 1.57, left_ankle: -0.35, right_hip_pitch: 1.22, right_knee: 1.57, right_ankle: -0.35 } },
