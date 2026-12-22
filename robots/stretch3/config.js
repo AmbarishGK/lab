@@ -26,6 +26,7 @@ export default {
     hFov: [-180, 180], vFov: [0, 0],
     range: 12, blind: 0.15,
     rays: { around: 360, rings: 1 }, raysPhone: { around: 360, rings: 1 },
+    pointSize: 5, // one ring gives few dots, so draw them bigger
     fovText: 'It is a 2D LiDAR: one flat ring, 360° around, 16.6 cm above the floor, so it only sees things at that height.',
     rangeText: 'Hello Robot gives 0.15 to 12 m, with rays 1° apart.',
     realPattern: '',

@@ -22,14 +22,17 @@ const UPDATE_HZ = 10;      // most scans per second (this view's limit, not the 
 const MAX_OBSTACLES = 8;
 const FAR_COLOR = 6;       // meters: dots this far away or more are fully blue
 const ROOM = 3;            // obstacles can be placed up to this many meters from the robot
+const LIFT = 0.005;        // dots are drawn this far (meters) back toward the sensor, so the surface they hit does not hide them
 // The three kinds of obstacle, in meters (see lidar-scan.js for the shapes).
 const KINDS = {
   box: { label: 'Box', make: (x, y) => ({ shape: 'box', x, y, sx: 0.5, sy: 0.5, sz: 0.5 }) },
   pole: { label: 'Pole', make: (x, y) => ({ shape: 'pole', x, y, r: 0.05, h: 1.5 }) },
-  wall: { label: 'Wall', make: (x, y) => ({ shape: 'box', x, y, sx: 0.1, sy: 2, sz: 1 }) },
+  wall: { label: 'Wall', make: (x, y) => ({ shape: 'box', x, y, sx: 2, sy: 0.1, sz: 1 }) }, // 2 m long, along the robot's side; Turn swaps
 };
 // What is there when the panel first opens: a box in front, a pole to the front left, a wall to the right.
 const START = [['box', 1.5, 0], ['pole', 1, 0.8], ['wall', 0, -2]];
+// Where "Add" puts a new obstacle: the first spot here that no obstacle is near, so new ones do not land on top of each other.
+const SPOTS = [[1, 0], [1, -1], [-1, 0], [0, 1.2], [-1, 1], [-1, -1], [2, 1], [2, -1], [0, -1.2], [-2, 0]];
 
 // Dot color for a distance: red near, then yellow, then blue far away.
 function colorAt(d, out, i) {
@@ -63,7 +66,7 @@ export function openLidar(viewer, panel, s) {
     <h2 class="panel-title">LiDAR view</h2>
     <p class="panel-note"><strong>Simulated, not real sensor data.</strong>
       This ${s.name} sits ${s.where}, where ${s.mountSource} puts it. ${s.fovText} ${s.rangeText}
-      Here it sends ${rayCount.toLocaleString('en-US')} rays on an even grid; each dot is where one ray hit something.</p>
+      Here it sends ${rayCount.toLocaleString('en-US')} rays on an even grid; each dot is where one ray hit something. Zoom out to see the dots far away.</p>
     <p class="panel-note">Not shown: the real scan pattern${s.realPattern ? ` (${s.realPattern})` : ''}, noise, and surfaces
       that are dark, shiny or see-through. The part the sensor is mounted on is left out.
       The obstacles only stop the rays: the robot can still move through them. Source: <a href="${s.sourceUrl}" rel="noopener">${s.sourceName}</a>.</p>
@@ -72,7 +75,9 @@ export function openLidar(viewer, panel, s) {
       ${Object.entries(KINDS).map(([k, v]) => `<button type="button" class="button-outline is-small" data-add="${k}">${v.label}</button>`).join('')}
     </div>
     <ul class="lidar-list"></ul>
-    <p class="lidar-result" role="status" aria-live="polite"></p>`;
+    <p class="lidar-result"></p>`;
+  // The count is not a live region on purpose: it changes up to UPDATE_HZ times a second while the robot moves,
+  // which a screen reader would read out again and again.
   const list = panel.querySelector('.lidar-list');
   const result = panel.querySelector('.lidar-result');
 
@@ -85,7 +90,7 @@ export function openLidar(viewer, panel, s) {
   const floorFromWorld = new Matrix4().makeRotationX(Math.PI / 2); // world (y up) to floor frame
 
   const dotGeo = new BufferGeometry();
-  const dots = new Points(dotGeo, new PointsMaterial({ size: phone ? 2.5 : 3, sizeAttenuation: false, vertexColors: true, depthWrite: false }));
+  const dots = new Points(dotGeo, new PointsMaterial({ size: s.pointSize || (phone ? 2.5 : 3), sizeAttenuation: false, vertexColors: true, depthWrite: false }));
   dots.raycast = () => {}; // dots never catch a click or a drag
   floorFrame.add(dots);
   const hitBuf = new Float32Array(rayCount * 4);
@@ -139,8 +144,10 @@ export function openLidar(viewer, panel, s) {
       li.innerHTML = `<span class="lidar-name">${o.name}</span>
         <label>Forward <input type="range" min="${-ROOM}" max="${ROOM}" step="0.05" value="${o.ob.x}" data-axis="x"> <output>${fmt(o.ob.x)}</output></label>
         <label>Left <input type="range" min="${-ROOM}" max="${ROOM}" step="0.05" value="${o.ob.y}" data-axis="y"> <output>${fmt(o.ob.y)}</output></label>
-        ${o.kind === 'wall' ? '<button type="button" class="button-outline is-small" data-turn>Turn</button>' : ''}
-        <button type="button" class="button-outline is-small" data-remove>Remove</button>`;
+        <span class="lidar-buttons">
+          ${o.kind === 'wall' ? '<button type="button" class="button-outline is-small" data-turn>Turn</button>' : ''}
+          <button type="button" class="button-outline is-small" data-remove>Remove</button>
+        </span>`;
       li.querySelectorAll('input[type=range]').forEach((input) => {
         input.setAttribute('aria-label', `${o.name}: ${input.dataset.axis === 'x' ? 'forward' : 'left'} (meters from the robot)`);
         input.addEventListener('input', () => {
@@ -157,7 +164,11 @@ export function openLidar(viewer, panel, s) {
     }
     panel.querySelectorAll('[data-add]').forEach((b) => { b.disabled = obstacles.length >= MAX_OBSTACLES; });
   }
-  panel.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => addObstacle(b.dataset.add, 1, 0)));
+  function freeSpot() {
+    const near = ([x, y]) => obstacles.some((o) => Math.hypot(o.ob.x - x, o.ob.y - y) < 0.6);
+    return SPOTS.find((p) => !near(p)) || SPOTS[0];
+  }
+  panel.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => addObstacle(b.dataset.add, ...freeSpot())));
 
   // ---------- scanning ----------
   const sensorLink = robot.links[s.parent];
@@ -203,9 +214,10 @@ export function openLidar(viewer, panel, s) {
     let onRobot = 0;
     for (let i = 0; i < n; i++) {
       const x = hitBuf[i * 4], y = hitBuf[i * 4 + 1], z = hitBuf[i * 4 + 2];
-      posBuf.set([x, y, z], i * 3);
+      const d = Math.hypot(x - ox, y - oy, z - oz), k = d > LIFT ? (d - LIFT) / d : 1;
+      posBuf.set([ox + (x - ox) * k, oy + (y - oy) * k, oz + (z - oz) * k], i * 3);
       if (hitBuf[i * 4 + 3] === HIT_ROBOT) { colBuf.set([0.62, 0.64, 0.68], i * 3); onRobot++; }
-      else colorAt(Math.hypot(x - ox, y - oy, z - oz), colBuf, i * 3);
+      else colorAt(d, colBuf, i * 3);
     }
     dotGeo.setDrawRange(0, n);
     dotGeo.attributes.position.needsUpdate = true;

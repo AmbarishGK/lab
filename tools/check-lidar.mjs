@@ -7,6 +7,7 @@
 //            come from: a few joint origins on that link are compared with the maker's numbers (FRAMES below).
 //   rays     every hit is inside the sensor's field of view, past its blind zone and inside its range.
 //   2D       a 2D sensor's hits are all at the sensor's height.
+//   shadow   no dot lands on the floor behind a wall (where the wall blocks the sensor's line of sight).
 //   box      a box put straight in front of the sensor, at the sensor's height, is hit at the right distance.
 //   panel    the panel opens, adds, moves and removes obstacles, and draws dots (in a fake page).
 //   time     how long one scan takes here, on a computer grid and a phone grid (for information).
@@ -128,6 +129,29 @@ for (const slug of fs.readdirSync(path.join(lab, 'robots')).sort()) {
     report(bad === 0, `rays (${grid} grid): ${n} of ${dirs.length / 3} hit something (robot ${kinds[S.HIT_ROBOT]}, obstacles ${kinds[S.HIT_OBSTACLE]}, floor ${kinds[S.HIT_FLOOR]}), ${bad} outside the field of view, blind zone or range`);
     if (s.vFov[0] === s.vFov[1]) report(off2d === 0, `2D (${grid} grid): ${off2d} hits off the sensor's height`);
     console.log(`  INFO time (${grid} grid): ${ms.toFixed(1)} ms per scan here`);
+  }
+
+  // shadow: a 1 m high wall 1.5 m to the right, 2 m long. A floor dot past it whose line of sight
+  // crosses the wall's face would mean a ray went through the wall.
+  {
+    const wall = { shape: 'box', x: origin.x, y: origin.y - 1.5, sx: 2, sy: 0.1, sz: 1 };
+    const dirs = S.sensorRays(s, false);
+    const out = new Float32Array((dirs.length / 3) * 4);
+    const face = wall.y + wall.sy / 2; // the side facing the sensor
+    // Count floor dots past the wall whose line of sight crosses its face.
+    const crossing = (obs) => {
+      const n = S.scan(dirs, sensor, parts, obs, s, out);
+      let c = 0;
+      for (let i = 0; i < n; i++) {
+        if (out[i * 4 + 3] !== S.HIT_FLOOR || out[i * 4 + 1] > face - 0.06) continue;
+        const u = (origin.y - face) / (origin.y - out[i * 4 + 1]);
+        const cx = origin.x + u * (out[i * 4] - origin.x), cz = origin.z + u * (out[i * 4 + 2] - origin.z);
+        if (Math.abs(cx - wall.x) < wall.sx / 2 - 0.01 && cz < wall.sz - 0.01) c++;
+      }
+      return c;
+    };
+    const through = crossing([wall]), without = crossing([]);
+    report(through === 0, `shadow: ${through} floor dots seen through a wall (${without} land there with no wall, so the check can see a mistake${without ? '' : '; this sensor does not reach that floor'})`);
   }
 
   // box: straight in front of the sensor (along its own x, flattened to the floor), at its height.
