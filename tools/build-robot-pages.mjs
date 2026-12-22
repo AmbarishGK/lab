@@ -1,7 +1,7 @@
 // Builds every robot page, robots/<name>/index.html, from two files:
 //   tools/robot-page-template.mjs  the parts every robot page shares (head, header, 3D view, footer)
 //   robots/<name>/page.html        this robot's own text (settings at the top, then the info cards)
-// The URDF path and whether the page has "Show reach" come from robots/<name>/config.js.
+// The URDF path and whether the page has "Show reach" and "Show LiDAR" come from robots/<name>/config.js.
 //
 // The built pages are committed, so GitHub Pages serves plain HTML files and the site has no build step.
 //
@@ -71,6 +71,7 @@ for (const slug of fs.readdirSync(robotsDir).sort()) {
     slug,
     urdf: config.urdf.replace(/^\.\.\/\.\.\//, ''), // config.js gives it from the page's folder
     reach: !!config.reach,
+    lidar: !!config.lidar,
     title: s.title,
     heading: s.heading || s.title,
     description: s.description,

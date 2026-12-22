@@ -12,6 +12,11 @@
 const REACH_BUTTON = '                <button type="button" class="button-outline is-small" id="showReach" aria-expanded="false" aria-controls="reachPanel">Show reach</button>\n';
 const REACH_PANEL = '        <div class="card tool-panel" id="reachPanel" hidden></div>\n';
 
+// "Show LiDAR" button and its panel: only on pages whose config.js has a `lidar` entry
+// (robots that really carry a LiDAR whose model and mount spot the maker publishes).
+const LIDAR_BUTTON = '                <button type="button" class="button-outline is-small" id="showLidar" aria-expanded="false" aria-controls="lidarPanel">Show LiDAR</button>\n';
+const LIDAR_PANEL = '        <div class="card tool-panel" id="lidarPanel" hidden></div>\n';
+
 // The pose buttons sit above the sliders, or below them with `poses: below` (SO-101).
 const POSES_TOP = `        <div class="pose-actions is-top">
           <span class="label">Poses</span>
@@ -25,7 +30,7 @@ const SLIDERS = `        <div id="sliders"></div>
 `;
 
 /**
- * @param {object} p  one robot page: slug, urdf and reach (from config.js), and the
+ * @param {object} p  one robot page: slug, urdf, reach and lidar (from config.js), and the
  *   fields from its page.html (see build-robot-pages.mjs for the list)
  * @returns {string}  the whole index.html
  */
@@ -154,7 +159,7 @@ export function robotPage(p) {
                 <span class="opt-label">Try</span>
                 <button type="button" class="button-outline is-small" id="showTeach" aria-expanded="false" aria-controls="teachPanel">Teach mode</button>
                 <button type="button" class="button-outline is-small" id="showPad" aria-expanded="false" aria-controls="padPanel">Game controller</button>
-${p.reach ? REACH_BUTTON : ''}              </div>
+${p.reach ? REACH_BUTTON : ''}${p.lidar ? LIDAR_BUTTON : ''}              </div>
               <span class="share-status" id="shareStatus" role="status" aria-live="polite"></span>
             </div>
           </div>
@@ -188,7 +193,7 @@ ${p.reach ? REACH_BUTTON : ''}              </div>
         </div>
         <div class="card tool-panel" id="teachPanel" hidden></div>
         <div class="card tool-panel" id="padPanel" hidden></div>
-${p.reach ? REACH_PANEL : ''}      </div>
+${p.reach ? REACH_PANEL : ''}${p.lidar ? LIDAR_PANEL : ''}      </div>
 
       <section class="card controls" aria-labelledby="joints-title">
         <h2 id="joints-title">Joints <span class="dof-badge" id="dofCount">${p.dof}</span></h2>
