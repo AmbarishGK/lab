@@ -1,6 +1,40 @@
-// Checks for moves between two poses, used by robot-viewer.js for poses, Play motion and Reset.
+// Collision checks along a move, used by robot-viewer.js for sliders, poses, Play motion and Reset.
 // A pose is { jointName: value }. `names` lists the joints that have sliders, in slider order.
-// Both functions move the robot while they test, and put it back at the starting pose before they return.
+// pathFree and wayHome put the robot back at the starting pose before they return.
+// firstStop leaves the joint where it last looked, so its caller sets the joint afterwards.
+
+const DEG = Math.PI / 180;
+
+/**
+ * Moves one joint from `from` toward `to` in small steps and looks for the first place where
+ * parts touch, so a big jump (a click far along a slider) cannot pass through a part.
+ * Returns null if the way is clear, or { free, hit }: the last clear value and the first
+ * value that touches. Call it only when nothing touches at `from`.
+ */
+export function firstStop(robot, name, checker, from, to, sliding) {
+  const touches = (value) => {
+    robot.setJointValue(name, value);
+    return checker.collides();
+  };
+  const length = Math.abs(to - from), way = Math.sign(to - from);
+  // 1 degree (or 3 mm) per step, and at most about 60 steps, so big robots stay quick.
+  const step = Math.max(sliding ? 0.003 : DEG, length / 60);
+  // The first look is very close: a joint that already rests against a stop must stay there.
+  let done = Math.min(length, sliding ? 0.0005 : 0.1 * DEG);
+  let free = from, hit = null;
+  while (hit === null) {
+    const value = done === length ? to : from + way * done;
+    if (touches(value)) hit = value;
+    else if (done === length) return null;
+    else { free = value; done = Math.min(length, done + step); }
+  }
+  // Halve the gap until the stop is exact enough (0.02 degrees or 0.1 mm).
+  while (Math.abs(hit - free) > (sliding ? 0.0001 : 0.02 * DEG)) {
+    const middle = (free + hit) / 2;
+    if (touches(middle)) hit = middle; else free = middle;
+  }
+  return { free, hit };
+}
 
 /**
  * Does the straight move from pose a to pose b stay clear of collisions?

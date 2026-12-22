@@ -28,8 +28,11 @@
         var parts = [groupName, card.getAttribute("data-tags") || ""];
         Array.prototype.forEach.call(card.querySelectorAll("h3, p, .meta"), function (el) { parts.push(el.textContent); });
         var text = norm(parts.join(" "));
+        // Only the name and the extra words are also searched without spaces. The full text would
+        // give false matches: "leg 12 DOF" holds "g1".
+        var name = norm(card.querySelector("h3").textContent + " " + (card.getAttribute("data-tags") || ""));
         // "Coming soon" cards can be found, but only robots you can open are counted.
-        cards.push({ el: card, group: sec.id, text: text, flat: squash(text), soon: card.classList.contains("is-soon") });
+        cards.push({ el: card, group: sec.id, text: text, flat: squash(name), soon: card.classList.contains("is-soon") });
       });
     });
 

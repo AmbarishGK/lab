@@ -36,7 +36,7 @@ export default {
     ...leg('hl', 'Rear left leg'), ...leg('hr', 'Rear right leg'),
     arm_sh0: { group: 'Arm', label: 'Shoulder turn', help: 'Turns the whole arm left and right on top of the body.' },
     arm_sh1: { group: 'Arm', label: 'Shoulder (up/down)', help: 'Lifts the arm up from its folded place on the back.' },
-    arm_el0: { group: 'Arm', label: 'Elbow', help: 'Bends the elbow. Near 3 the arm is folded flat.' },
+    arm_el0: { group: 'Arm', label: 'Elbow', help: 'Bends the elbow. Near 172° the arm is folded flat.' },
     arm_el1: { group: 'Arm', label: 'Forearm twist', help: 'Turns the forearm around its own length.' },
     arm_wr0: { group: 'Arm', label: 'Wrist (up/down)', help: 'Bends the wrist up and down.' },
     arm_wr1: { group: 'Arm', label: 'Wrist twist', help: 'Turns the gripper around its own length.' },
