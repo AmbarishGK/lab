@@ -1,3 +1,7 @@
 # Browsers keep files for 10 minutes, the same as on GitHub Pages.
 /lab/*
   Cache-Control: public, max-age=600
+
+# Show the model notes as text in the browser.
+/lab/assets/robots/:name/SOURCE.md
+  Content-Type: text/plain; charset=utf-8

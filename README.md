@@ -2,7 +2,7 @@
 
 Real robot models you can explore in the browser: arms, robot dogs,
 humanoids, two legged walkers and hands.
-Live at https://ambarishgk.me/lab/
+Live at https://ambarishgk.com/lab/
 
 Open a robot, turn it around, and move each joint with a slider. The models
 are real robot descriptions shared under open licenses.

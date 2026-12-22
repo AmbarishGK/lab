@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Write sitemap.xml for the Robot Lab (https://ambarishgk.me/lab/).
+"""Write sitemap.xml for the Robot Lab (https://ambarishgk.com/lab/).
 
 Run from the repo root after adding or removing a robot page:
     python3 tools/build_sitemap.py
 """
 import pathlib
 
-BASE = "https://ambarishgk.me/lab/"
+BASE = "https://ambarishgk.com/lab/"
 root = pathlib.Path(__file__).resolve().parent.parent
 
 pages = ["", "about.html", "perception/"]

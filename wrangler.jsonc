@@ -4,6 +4,10 @@
 {
   "name": "lab",
   "compatibility_date": "2026-12-01",
+  // Everything under /lab/ comes from here, the rest of the domain from the portfolio.
+  "routes": [{ "pattern": "ambarishgk.com/lab/*", "zone_name": "ambarishgk.com" }],
+  // Turns off the *.workers.dev test address, which has no robots.txt of its own.
+  "workers_dev": false,
   "assets": {
     "directory": ".",
     // The files sit at the top of this repo but are shown under /lab/.
