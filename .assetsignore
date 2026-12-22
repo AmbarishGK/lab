@@ -1,0 +1,8 @@
+# Files Cloudflare must not publish.
+.git
+.gitignore
+.nojekyll
+.wrangler
+/README.md
+/tools
+wrangler.jsonc

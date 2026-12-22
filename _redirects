@@ -1,0 +1,8 @@
+# Cloudflare reads this file. 200 = show this file, 301 = moved.
+# A new folder with its own index.html, outside robots/, needs two lines here.
+/lab /lab/ 301
+/lab/perception /lab/perception/ 301
+/lab/ /lab/index.html 200
+/lab/perception/ /lab/perception/index.html 200
+/lab/robots/:name /lab/robots/:name/ 301
+/lab/robots/:name/ /lab/robots/:name/index.html 200

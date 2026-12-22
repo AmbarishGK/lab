@@ -147,7 +147,11 @@ Each robot folder in `assets/robots/` has the upstream license and a
   filter is kept in the address, for example `?type=hands&q=unitree`.
   Without JavaScript every robot shows and the type links jump to each group.
 - Font: Inter, self-hosted in `vendor/inter/`.
-- All links are relative, so the site works under `/lab/` on GitHub Pages.
+- All links are relative, so the site works under `/lab/` on any host.
+- Hosting on Cloudflare: `wrangler.jsonc` says how the files are published under
+  `/lab/`, `_redirects` and `_headers` keep addresses and caching as they were on
+  GitHub Pages, and `.assetsignore` lists what is not published. To try it:
+  `npx wrangler dev`, then open http://localhost:8787/lab/.
 
 ## How the code is laid out
 
