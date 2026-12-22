@@ -9,7 +9,7 @@
 // they are. Only ${...} is filled in.
 
 // "Show reach" button and its panel: only on pages whose config.js has a `reach` entry (the arms).
-const REACH_BUTTON = '              <button type="button" class="button-outline is-small" id="showReach" aria-expanded="false" aria-controls="reachPanel">Show reach</button>\n';
+const REACH_BUTTON = '                <button type="button" class="button-outline is-small" id="showReach" aria-expanded="false" aria-controls="reachPanel">Show reach</button>\n';
 const REACH_PANEL = '        <div class="card tool-panel" id="reachPanel" hidden></div>\n';
 
 // The pose buttons sit above the sliders, or below them with `poses: below` (SO-101).
@@ -128,34 +128,46 @@ export function robotPage(p) {
 
     <div class="robot-layout">
       <div class="viewer-col">
-        <div class="card view-options">
-          <div class="opt-row" role="group" aria-label="View options">
-            <label class="check"><input type="checkbox" id="blockCollisions" checked> ${p.collisionLabel}</label>
-            <label class="check"><input type="checkbox" id="showNumbers" checked> ${p.numbersLabel}</label>
-            <label class="check"><input type="checkbox" id="showFloor"> ${p.floorLabel}</label>
-            <label class="check"><input type="checkbox" id="dragParts"> Drag a part of the robot to move its joint</label>
-          </div>
-          <div class="opt-row opt-actions">
-            <div class="opt-group" id="viewButtons" role="group" aria-label="Camera view">
-              <span class="opt-label">View</span>
-              <button type="button" class="button-outline is-small" data-view="front">Front</button>
-              <button type="button" class="button-outline is-small" data-view="side">Side</button>
-              <button type="button" class="button-outline is-small" data-view="top">Top</button>
-              <button type="button" class="button-outline is-small" data-view="under" id="viewUnder">Under</button>
+        <details class="card view-options" id="viewOptions" open>
+          <summary>View options and tools</summary>
+          <div class="view-options-body">
+            <div class="opt-row" role="group" aria-label="View options">
+              <label class="check"><input type="checkbox" id="blockCollisions" checked> ${p.collisionLabel}</label>
+              <label class="check"><input type="checkbox" id="showNumbers" checked> ${p.numbersLabel}</label>
+              <label class="check"><input type="checkbox" id="showFloor"> ${p.floorLabel}</label>
+              <label class="check"><input type="checkbox" id="dragParts"> Drag a part of the robot to move its joint</label>
             </div>
-            <div class="opt-group" role="group" aria-label="Share">
-              <span class="opt-label">Share</span>
-              <button type="button" class="button-outline is-small" id="copyLink">Copy link</button>
-              <button type="button" class="button-outline is-small" id="showEmbed" aria-expanded="false" aria-controls="embedPanel">Embed code</button>
+            <div class="opt-row opt-actions">
+              <div class="opt-group" id="viewButtons" role="group" aria-label="Camera view">
+                <span class="opt-label">View</span>
+                <button type="button" class="button-outline is-small" data-view="front">Front</button>
+                <button type="button" class="button-outline is-small" data-view="side">Side</button>
+                <button type="button" class="button-outline is-small" data-view="top">Top</button>
+                <button type="button" class="button-outline is-small" data-view="under" id="viewUnder">Under</button>
+              </div>
+              <div class="opt-group" role="group" aria-label="Share">
+                <span class="opt-label">Share</span>
+                <button type="button" class="button-outline is-small" id="copyLink">Copy link</button>
+                <button type="button" class="button-outline is-small" id="showEmbed" aria-expanded="false" aria-controls="embedPanel">Embed code</button>
+              </div>
+              <div class="opt-group" role="group" aria-label="Try">
+                <span class="opt-label">Try</span>
+                <button type="button" class="button-outline is-small" id="showTeach" aria-expanded="false" aria-controls="teachPanel">Teach mode</button>
+                <button type="button" class="button-outline is-small" id="showPad" aria-expanded="false" aria-controls="padPanel">Game controller</button>
+${p.reach ? REACH_BUTTON : ''}              </div>
+              <span class="share-status" id="shareStatus" role="status" aria-live="polite"></span>
             </div>
-            <div class="opt-group" role="group" aria-label="Try">
-              <span class="opt-label">Try</span>
-              <button type="button" class="button-outline is-small" id="showTeach" aria-expanded="false" aria-controls="teachPanel">Teach mode</button>
-              <button type="button" class="button-outline is-small" id="showPad" aria-expanded="false" aria-controls="padPanel">Game controller</button>
-${p.reach ? REACH_BUTTON : ''}            </div>
-            <span class="share-status" id="shareStatus" role="status" aria-live="polite"></span>
           </div>
-        </div>
+        </details>
+        <script>
+          // On a phone the options start folded, so the robot comes first. On a computer they stay open.
+          (function () {
+            var box = document.getElementById('viewOptions'), phone = window.matchMedia('(max-width: 860px)');
+            function fit() { box.open = !phone.matches; }
+            fit();
+            phone.addEventListener('change', fit);
+          })();
+        </script>
         <div class="card share-panel" id="embedPanel" hidden>
           <label for="embedCode">Paste this code into a web page to show this robot, in this pose, on your own site.</label>
           <textarea id="embedCode" rows="3" readonly spellcheck="false"></textarea>
