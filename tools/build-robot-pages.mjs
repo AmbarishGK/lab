@@ -20,6 +20,7 @@
 //   collision-label  text next to the collision check box
 //   floor-label      text next to the solid floor check box ("Show a solid table" or "... floor")
 //   numbers-label    (optional) text next to the joint numbers check box
+//   numbers          (optional) `off` starts with the joint numbers hidden (robots with more than 20 joints)
 //   dof              DOF text shown next to "Joints" until the page code has loaded
 //   dof-note         the line under "Joints"
 //   poses            (optional) `below` puts the pose buttons under the sliders
@@ -35,7 +36,7 @@ const robotsDir = path.join(lab, 'robots');
 const checkOnly = process.argv.includes('--check');
 
 const REQUIRED = ['title', 'description', 'group', 'name', 'intro', 'collision-label', 'floor-label', 'dof', 'dof-note'];
-const OPTIONAL = ['heading', 'numbers-label', 'poses'];
+const OPTIONAL = ['heading', 'numbers-label', 'numbers', 'poses'];
 const INFO_INDENT = '      '; // the info cards sit 6 spaces in, inside <div class="info-grid">
 
 // Reads page.html into { settings: { key: value }, info: 'html' }.
@@ -79,6 +80,7 @@ for (const slug of fs.readdirSync(robotsDir).sort()) {
     intro: s.intro,
     collisionLabel: s['collision-label'],
     numbersLabel: s['numbers-label'] || 'Show joint numbers on the robot',
+    numbersOff: s.numbers === 'off',
     floorLabel: s['floor-label'],
     dof: s.dof,
     dofNote: s['dof-note'],

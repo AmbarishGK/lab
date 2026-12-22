@@ -47,7 +47,7 @@ export default {
     { id: 'fist', label: 'Fist', values: { ffj1: 1.474, ffj2: 1.567, ffj3: 1.474, mfj1: 1.474, mfj2: 1.567, mfj3: 1.474, rfj1: 1.474, rfj2: 1.567, rfj3: 1.474, thj0: 1.1, thj1: 0.242, thj2: 0.646, thj3: 0.646 } },
     { id: 'thumb', label: 'Thumb out', values: { ffj1: 1.474, ffj2: 1.567, ffj3: 1.474, mfj1: 1.474, mfj2: 1.567, mfj3: 1.474, rfj1: 1.474, rfj2: 1.567, rfj3: 1.474 } },
     { id: 'point', label: 'Point', values: { mfj1: 1.474, mfj2: 1.567, mfj3: 1.474, rfj1: 1.474, rfj2: 1.567, rfj3: 1.474, thj0: 1.1, thj1: 0.242, thj2: 0.646, thj3: 0.646 } },
-    { id: 'pinch', label: 'Pinch', values: { ffj1: 0.9, ffj2: 0.7, ffj3: 0.5, thj0: 1.3, thj1: 0.4, thj2: 0.6, thj3: 0.5 } },
+    { id: 'pinch', label: 'Pinch', values: { ffj0: -0.169, ffj1: 0.839, ffj2: 1.15, ffj3: 0.579, thj0: 1.35, thj1: 0.428, thj2: 0.776, thj3: 0.373 } },
     { id: 'spread', label: 'Spread', values: { ffj1: 1.0, mfj1: 1.0, rfj1: 1.0, ffj0: 0.35, rfj0: -0.35 } },
   ],
 };

@@ -134,6 +134,14 @@ Each robot folder in `assets/robots/` has the upstream license and a
   The joints are split into groups of up to 6; L1 and R1 change the group.
   A real controller (PlayStation, Xbox or another) works through the browser
   Gamepad API, and the 3D controller can be used with a mouse or a finger.
+- "Show me" buttons (`assets/js/show-me.js`): the robot acts out a "Try this" tip once. The moves are in
+  the tip's `data-show` in `page.html`, for example `<li data-show="pick; joint3=0.4; joint3=0">`: pose
+  ids and joint values, with `;` between the steps. Tips without `data-show` have no button.
+- Start here (`assets/js/guide.js`): the button on the home page opens the Panda with `?guide=1`, which
+  shows three short hints above the 3D view. The hints are the `guide` list in `robots/panda/config.js`,
+  and any other robot can have one too.
+- Joint numbers start hidden on robots with more than 20 joints (`numbers: off` in `page.html`), because
+  they cover the robot. The check box shows them.
 - Loading: the page asks for the URDF and its meshes in the `<head>`, while the
   JavaScript downloads, and shows a still picture of the robot until the 3D
   view is ready. Teach mode and the game controller load only when opened.
@@ -184,6 +192,8 @@ What runs on a robot page, in `assets/js/`:
 | `panels.js` | The "Try" buttons. Loads `teach.js`, `gamepad.js` and `reach.js` only when their panel opens. |
 | `teach.js`, `gamepad.js`, `reach.js` | Teach mode, the game controller, the reach view. |
 | `site.js` | Theme toggle, phone menu and footer year, on every page. |
+| `show-me.js` | The "Show me" buttons on the "Try this" tips. |
+| `guide.js` | The "Start here" guide. Loads only with `?guide=1`. |
 
 Where to change what:
 
@@ -192,13 +202,14 @@ Where to change what:
 - Something on every robot page (head, header, view options, footer, a script tag):
   `tools/robot-page-template.mjs`, then `node tools/build-robot-pages.mjs`.
 - Joints, poses, motions and collision settings of one robot: `robots/<name>/config.js`.
+- What a "Show me" button does: `data-show` on that tip in `robots/<name>/page.html`, then build the pages.
 - How the viewer behaves: the files in `assets/js/` above.
 
 Checks to run before a change goes live (from the lab folder):
 
 ```sh
 node tools/build-robot-pages.mjs --check   # every robot page is built from its page.html
-node tools/check-configs.mjs               # every config.js matches its URDF
+node tools/check-configs.mjs               # every config.js and "Show me" step matches its URDF
 cd tools && npm install && node check-reach.mjs   # reach view numbers (arm pages)
 ```
 

@@ -67,7 +67,7 @@ export default {
   presets: [
     { id: 'fist', label: 'Fist', values: { joint_1_1: 0.2, joint_1_2: -0.799, joint_1_3: 0.3, joint_1_4: 0.3, joint_2_2: 1.438, joint_2_3: 1.184, joint_2_4: 1.014, joint_3_2: 1.408, joint_3_3: 1.159, joint_3_4: 0.994, joint_4_2: 1.438, joint_4_3: 1.184, joint_4_4: 1.014, joint_5_3: 1.4, joint_5_4: 1.2 } },
     { id: 'point', label: 'Point', values: { joint_1_1: 0.4, joint_1_2: -1.6, joint_1_3: 0.6, joint_1_4: 0.6, joint_3_2: 1.408, joint_3_3: 1.159, joint_3_4: 0.994, joint_4_2: 1.438, joint_4_3: 1.184, joint_4_4: 1.014, joint_5_3: 1.4, joint_5_4: 1.2 } },
-    { id: 'pinch', label: 'Pinch', values: { joint_1_1: -0.074, joint_1_2: -1.041, joint_1_3: 0.385, joint_1_4: 0.769, joint_2_2: 1.047, joint_2_3: 0.862, joint_2_4: 0.739 } },
+    { id: 'pinch', label: 'Pinch', values: { joint_1_1: -0.155, joint_1_2: -1.398, joint_1_3: 0.24, joint_1_4: 0.997, joint_2_2: 0.891, joint_2_3: 1.218, joint_2_4: 0.486 } },
     { id: 'rock', label: 'Rock on', values: { joint_1_1: 0.4, joint_1_2: -1.6, joint_1_3: 0.6, joint_1_4: 0.6, joint_3_2: 1.408, joint_3_3: 1.159, joint_3_4: 0.994, joint_4_2: 1.438, joint_4_3: 1.184, joint_4_4: 1.014 } },
     { id: 'spread', label: 'Spread', values: { joint_2_1: -0.45, joint_4_1: 0.25, joint_5_2: 0.25 } },
   ],

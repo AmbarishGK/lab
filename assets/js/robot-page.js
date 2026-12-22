@@ -3,6 +3,7 @@
 import { createRobotViewer } from './robot-viewer.js';
 import { setupShare } from './share.js';
 import { setupPanels } from './panels.js';
+import { setupShowMe } from './show-me.js';
 
 export function startRobotPage(config) {
   const $ = (id) => document.getElementById(id);
@@ -29,5 +30,12 @@ export function startRobotPage(config) {
   window.labViewer = viewer;
   setupShare(viewer);
   setupPanels(viewer, config);
+  setupShowMe(viewer, config);
+  // "Start here" on the home page opens a robot with ?guide=1 (only robots with a `guide` in config.js).
+  const guideOn = new URLSearchParams(location.search).get('guide') === '1';
+  const embedded = document.documentElement.classList.contains('is-embed');
+  if (config.guide && guideOn && !embedded) {
+    import('./guide.js').then((m) => m.openGuide(viewer, config)).catch((err) => console.error(err));
+  }
   return viewer;
 }

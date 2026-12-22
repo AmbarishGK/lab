@@ -69,6 +69,7 @@
   <link rel="modulepreload" href="../../assets/js/motion.js">
   <link rel="modulepreload" href="../../assets/js/share.js">
   <link rel="modulepreload" href="../../assets/js/panels.js">
+  <link rel="modulepreload" href="../../assets/js/show-me.js">
   <link rel="modulepreload" href="../../assets/js/robot-page.js">
   <script src="../../assets/js/site.js" defer></script>
 </head>
@@ -185,11 +186,11 @@
       <section class="card" aria-labelledby="try">
         <h2 id="try">Try this</h2>
         <ul>
-          <li>Move <strong>shoulder_pan</strong>. Everything above it turns too. Each joint carries all the joints after it. This is called a kinematic chain.</li>
-          <li>Move <strong>shoulder_lift</strong> and <strong>elbow_flex</strong> together to reach forward or down to the table.</li>
+          <li data-show="shoulder_pan=1; shoulder_pan=-1; shoulder_pan=0">Move <strong>shoulder_pan</strong>. Everything above it turns too. Each joint carries all the joints after it. This is called a kinematic chain.</li>
+          <li data-show="shoulder_lift=0.9, elbow_flex=-0.9; shoulder_lift=0.9, elbow_flex=-0.4">Move <strong>shoulder_lift</strong> and <strong>elbow_flex</strong> together to reach forward or down to the table.</li>
           <li>Push any slider to its end. It stops at the joint limit from the URDF, or earlier if the arm would hit itself or the table.</li>
-          <li>Press <strong>Rest</strong>, then push <strong>elbow_flex</strong> all the way up. The lower arm stops before it runs into the shoulder.</li>
-          <li>Open the gripper, then turn <strong>wrist_roll</strong>. The jaw turns with the wrist.</li>
+          <li data-show="rest; elbow_flex=1.69">Press <strong>Rest</strong>, then push <strong>elbow_flex</strong> all the way up. The lower arm stops before it runs into the shoulder.</li>
+          <li data-show="gripper=1.2; wrist_roll=1.4; wrist_roll=-1.4; wrist_roll=0">Open the gripper, then turn <strong>wrist_roll</strong>. The jaw turns with the wrist.</li>
           <li>Pick a pose, then try to make it again by hand.</li>
         </ul>
       </section>

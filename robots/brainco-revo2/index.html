@@ -69,6 +69,7 @@
   <link rel="modulepreload" href="../../assets/js/motion.js">
   <link rel="modulepreload" href="../../assets/js/share.js">
   <link rel="modulepreload" href="../../assets/js/panels.js">
+  <link rel="modulepreload" href="../../assets/js/show-me.js">
   <link rel="modulepreload" href="../../assets/js/robot-page.js">
   <script src="../../assets/js/site.js" defer></script>
 </head>
@@ -182,10 +183,10 @@
       <section class="card" aria-labelledby="try">
         <h2 id="try">Try this</h2>
         <ul>
-          <li>Move one <strong>Finger bend</strong> slider. Both joints of that finger bend together, like the real hand.</li>
+          <li data-show="right_index_proximal_joint=1.3; right_index_proximal_joint=0">Move one <strong>Finger bend</strong> slider. Both joints of that finger bend together, like the real hand.</li>
           <li>Press <strong>Fist</strong>, then drag the view to turn the hand and see how the fingers fold.</li>
-          <li>Press <strong>Pinch</strong>, then move <strong>Thumb bend</strong> to bring the thumb to the index finger. The page stops it just before they touch.</li>
-          <li>Move <strong>Thumb swing</strong>. The thumb turns across the palm so it can meet the fingers.</li>
+          <li data-show="pinch; right_thumb_proximal_joint=1.04">Press <strong>Pinch</strong>. The thumb and the index fingertip come together. Then move <strong>Thumb bend</strong> more. The page stops it just before they touch.</li>
+          <li data-show="right_thumb_metacarpal_joint=1.4; right_thumb_metacarpal_joint=0">Move <strong>Thumb swing</strong>. The thumb turns across the palm so it can meet the fingers.</li>
         </ul>
       </section>
 

@@ -7,6 +7,7 @@ name: Unitree H2
 intro: A full size humanoid robot from Unitree, taller than the G1, with legs, a waist, a head and arms. Use the sliders to move each joint.
 collision-label: Stop before a part hits another part or the floor
 floor-label: Show a solid floor
+numbers: off
 dof: 31 DOF
 dof-note: 6 joints in each leg, 3 in the waist, 2 in the neck and 7 in each arm: 31 degrees of freedom (DOF). The hands in this model do not move. The pelvis is held still in the air.
 ---
@@ -21,10 +22,10 @@ dof-note: 6 joints in each leg, 3 in the waist, 2 in the neck and 7 in each arm:
 <section class="card" aria-labelledby="try">
   <h2 id="try">Try this</h2>
   <ul>
-    <li>Press <strong>Wave</strong>. The arm lifts out to the side and the upper arm turns so the forearm points up.</li>
-    <li>Press <strong>Look around</strong>. The waist and the head turn together.</li>
-    <li>Press <strong>Knee up</strong>. The hip and knee bend together, like taking a high step.</li>
-    <li>Move an <strong>Elbow</strong> slider. At 0° the forearm points forward, near 86° the arm is straight, and higher values bend the forearm backward, past straight.</li>
+    <li data-show="wave">Press <strong>Wave</strong>. The arm lifts out to the side and the upper arm turns so the forearm points up.</li>
+    <li data-show="look">Press <strong>Look around</strong>. The waist and the head turn together.</li>
+    <li data-show="kick">Press <strong>Knee up</strong>. The hip and knee bend together, like taking a high step.</li>
+    <li data-show="left_elbow_joint=0; left_elbow_joint=1.5; left_elbow_joint=2.8">Move an <strong>Elbow</strong> slider. At 0° the forearm points forward, near 86° the arm is straight, and higher values bend the forearm backward, past straight.</li>
     <li>See the same body with moving hands on the <a href="../h2-plus/">H2 Plus</a> page.</li>
   </ul>
 </section>

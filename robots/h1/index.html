@@ -69,6 +69,7 @@
   <link rel="modulepreload" href="../../assets/js/motion.js">
   <link rel="modulepreload" href="../../assets/js/share.js">
   <link rel="modulepreload" href="../../assets/js/panels.js">
+  <link rel="modulepreload" href="../../assets/js/show-me.js">
   <link rel="modulepreload" href="../../assets/js/robot-page.js">
   <script src="../../assets/js/site.js" defer></script>
 </head>
@@ -183,9 +184,9 @@
       <section class="card" aria-labelledby="try">
         <h2 id="try">Try this</h2>
         <ul>
-          <li>Press <strong>Wave</strong>. It uses the shoulder, the upper arm twist and the elbow together.</li>
-          <li>Move <strong>Torso twist</strong>. The chest and arms turn, but the legs stay where they are.</li>
-          <li>Press <strong>Reach forward</strong>, then bring the arms together with the <strong>Shoulder (side)</strong> sliders. They stop just before the elbows touch.</li>
+          <li data-show="wave">Press <strong>Wave</strong>. It uses the shoulder, the upper arm twist and the elbow together.</li>
+          <li data-show="torso=1; torso=-1; torso=0">Move <strong>Torso twist</strong>. The chest and arms turn, but the legs stay where they are.</li>
+          <li data-show="reach; left_shoulder_roll=-0.33, right_shoulder_roll=0.33">Press <strong>Reach forward</strong>, then bring the arms together with the <strong>Shoulder (side)</strong> sliders. They stop just before the elbows touch.</li>
           <li>Press <strong>Play motion</strong> to see the robot wave and move through its poses.</li>
         </ul>
       </section>

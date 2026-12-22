@@ -69,6 +69,7 @@
   <link rel="modulepreload" href="../../assets/js/motion.js">
   <link rel="modulepreload" href="../../assets/js/share.js">
   <link rel="modulepreload" href="../../assets/js/panels.js">
+  <link rel="modulepreload" href="../../assets/js/show-me.js">
   <link rel="modulepreload" href="../../assets/js/robot-page.js">
   <script src="../../assets/js/site.js" defer></script>
 </head>
@@ -182,10 +183,10 @@
       <section class="card" aria-labelledby="try">
         <h2 id="try">Try this</h2>
         <ul>
-          <li>Press <strong>Spread</strong>. The <strong>Knuckle side</strong> joints move the fingers apart.</li>
+          <li data-show="spread">Press <strong>Spread</strong>. The <strong>Knuckle side</strong> joints move the fingers apart.</li>
           <li>Press <strong>Fist</strong>, then drag the view to turn the hand and see how the fingers fold.</li>
-          <li>Move the three thumb base joints one by one and watch how each moves the thumb.</li>
-          <li>Move a <strong>Middle joint</strong>. The tip joint bends with it.</li>
+          <li data-show="thumb_cmc_yaw=0.55; thumb_cmc_yaw=0, thumb_cmc_roll=1; thumb_cmc_roll=0, thumb_cmc_pitch=0.44; thumb_cmc_pitch=0">Move the three thumb base joints one by one and watch how each moves the thumb.</li>
+          <li data-show="index_pip=1.4; index_pip=0">Move a <strong>Middle joint</strong>. The tip joint bends with it.</li>
         </ul>
       </section>
 

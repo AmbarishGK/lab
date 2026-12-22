@@ -79,6 +79,7 @@
 .view-options summary { font-size: .92rem; font-weight: 600; color: var(--brand); cursor: pointer; }
 .view-options[open] summary { margin-bottom: .6rem; }
 @media (min-width: 861px) { .view-options summary { display: none; } }
+.view-options[hidden] { display: none; }
 .view-options-body { display: grid; gap: .55rem; }
 .opt-row { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; align-items: center; }
 .opt-actions { padding-top: .55rem; border-top: 1px solid var(--line); gap: .5rem 1.2rem; }
@@ -214,6 +215,12 @@ html.is-embed .viewer-hint { display: none; }
    stuck above it, the list takes the room that is left on the screen. */
 @media (max-width: 860px) { #sliders { max-height: 60vh; } }
 @media (max-width: 860px) and (min-height: 600px) { #sliders { max-height: max(12rem, calc(54vh - 7rem)); } }
+
+/* The "Start here" guide (guide.js) and the "Show me" buttons on the tips (show-me.js). */
+.guide { display: grid; gap: .6rem; padding: .8rem .95rem; scroll-margin-top: 5rem; border: 2px solid var(--brand); }
+.guide-text { margin: .3rem 0 0; font-size: .95rem; max-width: 70ch; }
+.guide-close { margin-left: auto; }
+.show-me { white-space: nowrap; margin-left: .2rem; }
 
 /* Try panels: Teach mode and Game controller (their code loads when they open). */
 .tool-panel { display: grid; gap: .55rem; padding: .8rem .95rem; margin-top: .9rem; }

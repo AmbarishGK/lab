@@ -69,6 +69,7 @@
   <link rel="modulepreload" href="../../assets/js/motion.js">
   <link rel="modulepreload" href="../../assets/js/share.js">
   <link rel="modulepreload" href="../../assets/js/panels.js">
+  <link rel="modulepreload" href="../../assets/js/show-me.js">
   <link rel="modulepreload" href="../../assets/js/robot-page.js">
   <script src="../../assets/js/site.js" defer></script>
 </head>
@@ -101,7 +102,7 @@
           <div class="view-options-body">
             <div class="opt-row" role="group" aria-label="View options">
               <label class="check"><input type="checkbox" id="blockCollisions" checked> Stop before a finger hits the palm or another finger</label>
-              <label class="check"><input type="checkbox" id="showNumbers" checked> Show joint numbers on the robot</label>
+              <label class="check"><input type="checkbox" id="showNumbers"> Show joint numbers on the robot</label>
               <label class="check"><input type="checkbox" id="showFloor"> Show a solid floor</label>
               <label class="check"><input type="checkbox" id="dragParts"> Drag a part of the robot to move its joint</label>
             </div>
@@ -182,10 +183,10 @@
       <section class="card" aria-labelledby="try">
         <h2 id="try">Try this</h2>
         <ul>
-          <li>Press <strong>Scissors</strong> and <strong>Point</strong>. These poses come with the MuJoCo Menagerie model.</li>
-          <li>Move the little finger <strong>Palm fold</strong>. The side of the palm cups toward the thumb.</li>
-          <li>Move the two <strong>Wrist</strong> sliders. The whole hand tilts, the way your wrist does.</li>
-          <li>Press <strong>Hold a ball</strong>. All fingers and the thumb curve around an imaginary ball.</li>
+          <li data-show="scissors; point">Press <strong>Scissors</strong> and <strong>Point</strong>. These poses come with the MuJoCo Menagerie model.</li>
+          <li data-show="rh_LFJ5=0.75; rh_LFJ5=0">Move the little finger <strong>Palm fold</strong>. The side of the palm cups toward the thumb.</li>
+          <li data-show="rh_WRJ2=-0.45; rh_WRJ2=0, rh_WRJ1=-0.6; rh_WRJ1=0.45; rh_WRJ1=0">Move the two <strong>Wrist</strong> sliders. The whole hand tilts, the way your wrist does.</li>
+          <li data-show="sphere">Press <strong>Hold a ball</strong>. All fingers and the thumb curve around an imaginary ball.</li>
           <li>Pick a pose, then try to make it again by hand.</li>
         </ul>
       </section>

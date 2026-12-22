@@ -62,7 +62,7 @@ export default {
   presets: [
     { id: 'fist', label: 'Fist', values: { pinky_mcp_pitch: 1.3, pinky_pip: 1.4, ring_mcp_pitch: 1.3, ring_pip: 1.4, middle_mcp_pitch: 1.3, middle_pip: 1.4, index_mcp_pitch: 1.3, index_pip: 1.4, thumb_cmc_yaw: 0.535, thumb_cmc_roll: 0.891, thumb_cmc_pitch: 0.446, thumb_mcp: 0.713 } },
     { id: 'point', label: 'Point', values: { pinky_mcp_pitch: 1.3, pinky_pip: 1.4, ring_mcp_pitch: 1.3, ring_pip: 1.4, middle_mcp_pitch: 1.3, middle_pip: 1.4, thumb_cmc_yaw: 0.535, thumb_cmc_roll: 0.891, thumb_cmc_pitch: 0.446, thumb_mcp: 0.713 } },
-    { id: 'pinch', label: 'Pinch', values: { index_mcp_pitch: 0.628, index_pip: 0.677, thumb_cmc_yaw: 0.846, thumb_cmc_roll: 0.246, thumb_mcp: 0.635 } },
+    { id: 'pinch', label: 'Pinch', values: { index_mcp_pitch: 0.503, index_pip: 0.755, thumb_cmc_pitch: 0.157, thumb_cmc_roll: 0.246, thumb_cmc_yaw: 1.356, thumb_mcp: 0.059 } },
     { id: 'rock', label: 'Rock on', values: { ring_mcp_pitch: 1.3, ring_pip: 1.4, middle_mcp_pitch: 1.3, middle_pip: 1.4, thumb_cmc_yaw: 0.535, thumb_cmc_roll: 0.891, thumb_cmc_pitch: 0.446, thumb_mcp: 0.713 } },
     { id: 'spread', label: 'Spread', values: { pinky_mcp_roll: 0.17, ring_mcp_roll: 0.12, index_mcp_roll: -0.17 } },
   ],

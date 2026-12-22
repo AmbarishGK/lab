@@ -69,6 +69,7 @@
   <link rel="modulepreload" href="../../assets/js/motion.js">
   <link rel="modulepreload" href="../../assets/js/share.js">
   <link rel="modulepreload" href="../../assets/js/panels.js">
+  <link rel="modulepreload" href="../../assets/js/show-me.js">
   <link rel="modulepreload" href="../../assets/js/robot-page.js">
   <script src="../../assets/js/site.js" defer></script>
 </head>
@@ -185,9 +186,9 @@
       <section class="card" aria-labelledby="try">
         <h2 id="try">Try this</h2>
         <ul>
-          <li>Press <strong>Point down</strong>, then move <strong>J3</strong> a little. The elbow stays where it is, and the forearm and the tool swing around it. To keep the tool still while only the elbow moves, the robot has to turn several joints together. A seventh joint is what makes that possible: a six joint arm like the <a href="../ur5e/">UR5e</a> has no such free move.</li>
-          <li>Move <strong>J1</strong>. Everything above it turns too. Each joint carries all the joints after it.</li>
-          <li>Press <strong>Reach forward</strong>, then tilt <strong>J2</strong> (shoulder) further forward. The arm stops just before its tip touches the table.</li>
+          <li data-show="pick; joint3=0.4; joint3=-0.4; joint3=0">Press <strong>Point down</strong>, then move <strong>J3</strong> a little. The elbow stays where it is, and the forearm and the tool swing around it. To keep the tool still while only the elbow moves, the robot has to turn several joints together. A seventh joint is what makes that possible: a six joint arm like the <a href="../ur5e/">UR5e</a> has no such free move.</li>
+          <li data-show="joint1=1; joint1=-1; joint1=0">Move <strong>J1</strong>. Everything above it turns too. Each joint carries all the joints after it.</li>
+          <li data-show="reach; joint2=2">Press <strong>Reach forward</strong>, then tilt <strong>J2</strong> (shoulder) further forward. The arm stops just before its tip touches the table.</li>
           <li>Pick a pose, then try to make it again by hand.</li>
         </ul>
       </section>

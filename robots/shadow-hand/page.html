@@ -7,6 +7,7 @@ name: Shadow Hand
 intro: A robot hand from Shadow Robot, made close to the size and shape of a human hand. Use the sliders to move each joint.
 collision-label: Stop before a finger hits the palm or another finger
 floor-label: Show a solid floor
+numbers: off
 dof: 24 joints, 20 DOF
 dof-note: 2 joints in the wrist, 4 in each of the first three fingers, 5 in the little finger and 5 in the thumb: 24 joints. In the real hand, the top two joints of each finger share one motor, so it has 20 degrees of freedom (DOF). Here every joint has its own slider. The forearm is held still.
 ---
@@ -20,10 +21,10 @@ dof-note: 2 joints in the wrist, 4 in each of the first three fingers, 5 in the 
 <section class="card" aria-labelledby="try">
   <h2 id="try">Try this</h2>
   <ul>
-    <li>Press <strong>Scissors</strong> and <strong>Point</strong>. These poses come with the MuJoCo Menagerie model.</li>
-    <li>Move the little finger <strong>Palm fold</strong>. The side of the palm cups toward the thumb.</li>
-    <li>Move the two <strong>Wrist</strong> sliders. The whole hand tilts, the way your wrist does.</li>
-    <li>Press <strong>Hold a ball</strong>. All fingers and the thumb curve around an imaginary ball.</li>
+    <li data-show="scissors; point">Press <strong>Scissors</strong> and <strong>Point</strong>. These poses come with the MuJoCo Menagerie model.</li>
+    <li data-show="rh_LFJ5=0.75; rh_LFJ5=0">Move the little finger <strong>Palm fold</strong>. The side of the palm cups toward the thumb.</li>
+    <li data-show="rh_WRJ2=-0.45; rh_WRJ2=0, rh_WRJ1=-0.6; rh_WRJ1=0.45; rh_WRJ1=0">Move the two <strong>Wrist</strong> sliders. The whole hand tilts, the way your wrist does.</li>
+    <li data-show="sphere">Press <strong>Hold a ball</strong>. All fingers and the thumb curve around an imaginary ball.</li>
     <li>Pick a pose, then try to make it again by hand.</li>
   </ul>
 </section>

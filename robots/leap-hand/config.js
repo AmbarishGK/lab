@@ -46,7 +46,7 @@ export default {
     { id: 'fist', label: 'Fist', values: { if_mcp: 1.324, if_pip: 1.402, if_dip: 1.091, mf_mcp: 1.324, mf_pip: 1.402, mf_dip: 1.091, rf_mcp: 1.324, rf_pip: 1.402, rf_dip: 1.091, th_cmc: 0.965, th_axl: 0.302, th_mcp: 0.362, th_ipl: 0.543 } },
     { id: 'thumb', label: 'Thumb out', values: { if_mcp: 1.324, if_pip: 1.402, if_dip: 1.091, mf_mcp: 1.324, mf_pip: 1.402, mf_dip: 1.091, rf_mcp: 1.324, rf_pip: 1.402, rf_dip: 1.091 } },
     { id: 'point', label: 'Point', values: { mf_mcp: 1.324, mf_pip: 1.402, mf_dip: 1.091, rf_mcp: 1.324, rf_pip: 1.402, rf_dip: 1.091, th_cmc: 0.965, th_axl: 0.302, th_mcp: 0.362, th_ipl: 0.543 } },
-    { id: 'pinch', label: 'Pinch', values: { if_mcp: 0.9, if_pip: 0.6, if_dip: 0.5, th_cmc: 1.7, th_axl: 0.6, th_mcp: 0.5, th_ipl: 0.3 } },
+    { id: 'pinch', label: 'Pinch', values: { if_mcp: 0.957, if_pip: 0.524, if_dip: 0.747, th_cmc: 1.5, th_axl: 0.27, th_mcp: 0.464, th_ipl: 0.475 } },
     { id: 'spread', label: 'Spread', values: { if_rot: -0.4, rf_rot: 0.4 } },
   ],
 };

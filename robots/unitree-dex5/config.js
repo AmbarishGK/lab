@@ -67,7 +67,7 @@ export default {
   presets: [
     { id: 'fist', label: 'Fist', values: { Yaw_11R: 0.3, Roll_12R: 1.6, Pitch_13R: 0.6, Pitch_14R: 0.6, Pitch_22R: 1.4, Pitch_23R: 1.5, Pitch_24R: 1.2, Pitch_32R: 1.4, Pitch_33R: 1.5, Pitch_34R: 1.2, Pitch_42R: 1.4, Pitch_43R: 1.5, Pitch_44R: 1.2, Pitch_52R: 1.4, Pitch_53R: 1.5, Pitch_54R: 1.2 } },
     { id: 'point', label: 'Point', values: { Yaw_11R: 0.3, Roll_12R: 1.6, Pitch_13R: 0.6, Pitch_14R: 0.6, Pitch_32R: 1.4, Pitch_33R: 1.5, Pitch_34R: 1.2, Pitch_42R: 1.4, Pitch_43R: 1.5, Pitch_44R: 1.2, Pitch_52R: 1.4, Pitch_53R: 1.5, Pitch_54R: 1.2 } },
-    { id: 'pinch', label: 'Pinch', values: { Yaw_11R: 0.032, Roll_12R: 1.233, Pitch_13R: 0.9, Pitch_14R: 0.279, Pitch_22R: 0.713, Pitch_23R: 0.764, Pitch_24R: 0.612 } },
+    { id: 'pinch', label: 'Pinch', values: { Yaw_11R: 0.153, Roll_12R: 1.383, Pitch_13R: 0.9, Pitch_14R: 0.275, Pitch_22R: 0.969, Pitch_23R: 0.766, Pitch_24R: 0.613 } },
     { id: 'rock', label: 'Rock on', values: { Yaw_11R: 0.3, Roll_12R: 1.6, Pitch_13R: 0.6, Pitch_14R: 0.6, Pitch_32R: 1.4, Pitch_33R: 1.5, Pitch_34R: 1.2, Pitch_42R: 1.4, Pitch_43R: 1.5, Pitch_44R: 1.2 } },
     { id: 'spread', label: 'Spread', values: { Roll_21R: -0.38, Roll_41R: 0.25, Roll_51R: 0.38 } },
   ],
