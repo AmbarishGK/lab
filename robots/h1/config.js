@@ -19,7 +19,7 @@ export default {
     hFov: [-180, 180], vFov: [-7, 52],
     range: 40, blind: 0.1,
     rays: { around: 180, rings: 24 }, raysPhone: { around: 120, rings: 12 },
-    fovText: 'It sees 360° around, from 7° below its flat plane to 52° above, and here it is tilted forward about 14°.',
+    fovText: 'It sees 360° around, from 7° below its flat plane to 52° above, and here it is tilted forward about 14°. It sits 1.7 m up and looks ahead, so it misses low things near the robot: move the box 3 m forward to see it get dots.',
     rangeText: 'Livox gives 40 m on dark surfaces (70 m on bright ones) and a 10 cm blind zone.',
     realPattern: 'the MID-360 uses a pattern that does not repeat',
     sourceName: 'Livox MID-360 specs', sourceUrl: 'https://www.livoxtech.com/mid-360/specs',

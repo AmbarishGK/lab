@@ -32,7 +32,7 @@ const KINDS = {
 // What is there when the panel first opens: a box in front, a pole to the front left, a wall to the right.
 const START = [['box', 1.5, 0], ['pole', 1, 0.8], ['wall', 0, -2]];
 // Where "Add" puts a new obstacle: the first spot here that no obstacle is near, so new ones do not land on top of each other.
-const SPOTS = [[1, 0], [1, -1], [-1, 0], [0, 1.2], [-1, 1], [-1, -1], [2, 1], [2, -1], [0, -1.2], [-2, 0]];
+const SPOTS = [[1, 0], [1, -1], [-1.5, 0], [0, 1.2], [-1, 1], [-1, -1], [2, 1], [2, -1], [0, -1.2], [-2, 0]];
 
 // Dot color for a distance: red near, then yellow, then blue far away.
 function colorAt(d, out, i) {
@@ -66,7 +66,7 @@ export function openLidar(viewer, panel, s) {
     <h2 class="panel-title">LiDAR view</h2>
     <p class="panel-note"><strong>Simulated, not real sensor data.</strong>
       This ${s.name} sits ${s.where}, where ${s.mountSource} puts it. ${s.fovText} ${s.rangeText}
-      Here it sends ${rayCount.toLocaleString('en-US')} rays on an even grid; each dot is where one ray hit something. Zoom out to see the dots far away.</p>
+      Here it sends ${rayCount.toLocaleString('en-US')} rays on an even grid; each dot is where one ray hit something: red is near, blue is far. Zoom out to see the dots far away.</p>
     <p class="panel-note">Not shown: the real scan pattern${s.realPattern ? ` (${s.realPattern})` : ''}, noise, and surfaces
       that are dark, shiny or see-through. The part the sensor is mounted on is left out.
       The obstacles only stop the rays: the robot can still move through them. Source: <a href="${s.sourceUrl}" rel="noopener">${s.sourceName}</a>.</p>
@@ -130,8 +130,12 @@ export function openLidar(viewer, panel, s) {
   function removeObstacle(o) {
     floorFrame.remove(o.mesh);
     o.mesh.geometry.dispose();
-    obstacles.splice(obstacles.indexOf(o), 1);
+    const at = obstacles.indexOf(o);
+    obstacles.splice(at, 1);
     drawList();
+    // The button that had the focus is gone: go to the next obstacle's Remove, or to Add.
+    const left = list.querySelectorAll('[data-remove]');
+    (left[Math.min(at, left.length - 1)] || panel.querySelector('[data-add]')).focus();
     changed();
   }
 

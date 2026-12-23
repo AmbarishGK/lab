@@ -36,17 +36,19 @@ export function firstStop(robot, name, checker, from, to, sliding) {
   return { free, hit };
 }
 
+// Where along a move to look for a touch (0 = start, 1 = end). The first looks are close together,
+// because a finger pushed against another part touches again right after the start.
+const LOOKS = [0.001, 0.01, 0.03, 0.055, ...Array.from({ length: 12 }, (_, i) => (i + 1) / 12)];
+
 /**
  * Does the straight move from pose a to pose b stay clear of collisions?
- * 12 steps is enough for the presets and keeps phones quick. Leaves the robot at pose a.
+ * These few looks are enough for the presets and keep phones quick. Leaves the robot at pose a.
  */
-export function pathFree(robot, names, checker, a, b, steps = 12) {
-  let free = true;
-  for (let i = 1; i <= steps && free; i++) {
-    const t = i / steps;
+export function pathFree(robot, names, checker, a, b) {
+  const free = LOOKS.every((t) => {
     for (const name of names) robot.setJointValue(name, a[name] + (b[name] - a[name]) * t);
-    free = !checker.collides();
-  }
+    return !checker.collides();
+  });
   for (const name of names) robot.setJointValue(name, a[name]);
   return free;
 }
@@ -69,11 +71,11 @@ export function wayHome(robot, names, checker, lastMoved, from, home, ms = 150) 
     return !checker.collides();
   };
   // Same as pathFree, but looks at the end pose first and stops when time is up.
-  const free = (a, b, steps = 12) => {
+  const free = (a, b) => {
     if (!clear(b)) return false;
-    for (let i = 1; i < steps; i++) {
+    for (const t of LOOKS) {
       if (late()) return false;
-      const t = i / steps, p = {};
+      const p = {};
       for (const name of names) p[name] = a[name] + (b[name] - a[name]) * t;
       if (!clear(p)) return false;
     }
