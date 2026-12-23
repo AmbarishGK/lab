@@ -5,17 +5,17 @@ description: Move the leg joints of the Unitree Go2 four legged robot in your br
 group: Quadrupeds
 name: Unitree Go2
 intro: A small robot dog from Unitree, sold in versions for consumers and for research. Use the sliders to move each joint.
-lidar-note: The real Go2 has a 3D LiDAR under its chin. Press <strong>Show LiDAR</strong> on the 3D view to see a simulated point cloud.
+lidar-note: The real Go2 has a 3D LiDAR under its chin. Press <strong>Show LiDAR</strong> on the 3D view to see a simulated point cloud, and hold the arrow buttons to walk it around the room.
 collision-label: Stop before a leg hits the body, another leg or the floor
 floor-label: Show a solid floor
 dof: 12 DOF
-dof-note: Each leg has 3 joints: 2 at the hip and 1 at the knee. 4 legs × 3 = 12 degrees of freedom (DOF). The body is held still in the air so you can move the legs freely.
+dof-note: Each leg has 3 joints: 2 at the hip and 1 at the knee. 4 legs × 3 = 12 degrees of freedom (DOF). The body is held in the air so you can move the legs freely.
 ---
 <section class="card" aria-labelledby="seeing">
   <h2 id="seeing">What you are seeing</h2>
   <p>This is the Go2, a small four legged robot. Each leg has a hip that swings out to the side, a hip that swings forward and back, and a knee.</p>
   <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
-  <p>A real Go2 stands on its feet and balances. Here the body is fixed in the air (a fixed base), so moving a leg never makes the robot fall. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the leg stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 3 cm into the floor before the leg stops.</p>
+  <p>A real Go2 stands on its feet and balances. Here the body is fixed in the air (a fixed base), so moving a leg never makes the robot fall. The room is made up, and the walk is a simple picture of a trot, not Unitree's own way of walking. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the leg stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 3 cm into the floor before the leg stops.</p>
 </section>
 
 <section class="card" aria-labelledby="try">

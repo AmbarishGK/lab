@@ -1,7 +1,8 @@
 // Share and embed links for a robot page.
 //
 // A shared link keeps the pose, the camera and the view options in the part after "#":
-//   #pose=3:0.52,7:-1.2&view=1.2,0.9,1.4,0,0.5,0&floor=1&nums=0&play=1&lidar=1
+//   #pose=3:0.52,7:-1.2&at=0.8,-0.5,0.4&view=1.2,0.9,1.4,0,0.5,0&floor=1&nums=0&play=1&lidar=1
+// "at" is where the robot stands, on robots that can move in a room (move.js): x, y (meters) and turn (radians).
 // "lidar=1" opens the LiDAR view, on robots that have one (panels.js does it).
 // "play=1" starts Play motion when the page opens (not when the reader has asked for less motion).
 // "pose" lists only the joints that are not at the start pose, as joint number (J3 is 3)
@@ -36,16 +37,15 @@ export function readPoseText(text) {
   return out;
 }
 
-/** Reads the part after "#" into { pose, view, floor, nums, play, lidar }. Unknown parts are ignored. */
+/** Reads the part after "#" into { pose, at, view, floor, nums, play, lidar }. Unknown parts are ignored. */
 export function parseShareHash(hash) {
   const out = {};
   const q = new URLSearchParams(String(hash || '').replace(/^#/, ''));
   const pose = q.get('pose');
   if (pose) out.pose = readPoseText(pose);
-  const view = q.get('view');
-  if (view) {
-    const v = view.split(',').map(Number);
-    if (v.length === 6 && v.every(Number.isFinite)) out.view = v;
+  for (const [key, count] of [['at', 3], ['view', 6]]) {
+    const v = (q.get(key) || '').split(',').map(Number);
+    if (v.length === count && v.every(Number.isFinite)) out[key] = v;
   }
   if (q.has('floor')) out.floor = q.get('floor') === '1';
   if (q.has('nums')) out.nums = q.get('nums') !== '0';
@@ -59,6 +59,10 @@ export function shareHash(viewer, { floor, nums, lidar } = {}) {
   const pose = poseText(viewer.pose(), viewer.jointNames(), viewer.homePose());
   const q = [];
   if (pose) q.push(`pose=${pose}`);
+  if (viewer.room) {
+    const { x, y, turn } = viewer.place();
+    if (x || y || turn) q.push(`at=${[x, y, turn].map(fmt).join(',')}`);
+  }
   q.push(`view=${viewer.getView().map(fmt).join(',')}`);
   if (floor) q.push('floor=1');
   // Both ways are written, because joint numbers start on for some robots and off for others.
@@ -83,6 +87,7 @@ export function applyShareHash(viewer, hash, { numbersToggle } = {}) {
     for (const [n, x] of Object.entries(s.pose)) if (names[n - 1]) values[names[n - 1]] = x;
     viewer.setPose(values);
   }
+  if (s.at && viewer.room) viewer.room.putRobot(...s.at); // before the view, because the camera goes along
   if (s.view) viewer.setView(s.view);
   if (s.play && viewer.play && !prefersLessMotion()) viewer.play();
   return s;

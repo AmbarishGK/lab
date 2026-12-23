@@ -7,6 +7,7 @@
 //   viewer-drag.js    drag a part of the robot to move its joint
 //   viewer-tags.js    joint numbers drawn over the 3D view
 //   viewer-blink.js   parts that blink red when a move is stopped or a lock holds them
+//   viewer-body.js    points on the robot's surface (to stop it before it drives into something)
 //   viewer-paths.js   collision checks along a move, and the way back to the start pose
 //   viewer-format.js  joint values as text (degrees, millimeters) and the start pose
 //   collision.js      the self-collision check itself
@@ -21,6 +22,7 @@ import { createBlinker, BLINK_HIT, BLINK_LOCK } from './viewer-blink.js';
 import { firstStop, pathFree, wayHome, legsOf } from './viewer-paths.js';
 import { createJointTags } from './viewer-tags.js';
 import { setupPartDrag } from './viewer-drag.js';
+import { bodyPoints } from './viewer-body.js';
 
 // Padlock icons for the lock buttons (the button's aria-label says what it does).
 const LOCK_PATH = 'M5 11h14v10H5z';
@@ -768,7 +770,7 @@ export function createRobotViewer(o) {
   const round3 = (x) => Math.round(x * 1000) / 1000;
   const api = {
     get robot() { return robot; },
-    // The three.js scene (Y-up). The LiDAR view adds its dots and obstacles here.
+    // The three.js scene (Y-up). The room and the LiDAR view's dots go in here.
     get scene() { return scene; },
     // f() runs just before each frame is drawn, after the robot has moved for that frame.
     onFrame: (f) => { frameListeners.push(f); },
@@ -825,12 +827,17 @@ export function createRobotViewer(o) {
     setFloor: (on) => { if (o.floorToggle) { o.floorToggle.checked = !!on; stage.updateStage(); } },
     // Run f(api) once the model is loaded and framed (now, if it already is).
     onReady: (f) => { if (isReady) runReady(f); else readyCallbacks.push(f); },
-    // A wider stage with no floor, for the LiDAR view's room (see viewer-stage.js showRoom).
-    showRoom: stage.showRoom,
+    // For the pages with a LiDAR view (room.js, move.js, lidar.js): the room around the robot, the dark look,
+    // and where the robot stands: { x, y, turn }. See viewer-stage.js. `room` is set by room.js.
+    openRoom: stage.openRoom, setDark: stage.setDark, setPlace: stage.setPlace, place: stage.place,
+    room: null,
+    bodyPoints: (poses) => bodyPoints(robot, holder, poses),
+    stopAll, showNote,
+    redraw: requestRender,
     // Hide the robot's parts, so the LiDAR dots can be seen without it. Joints still move.
     showRobot: (on) => { holder.visible = on; requestRender(); },
     // Hide the floor grid, shadow and solid floor, for clean images of the robot.
-    showStage: (on) => stage.setStageOn(on),
+    showStage: (on) => { stage.setStageOn(on); if (api.room) api.room.show(on); },
     render: () => renderer.render(scene, camera),
   };
   return api;

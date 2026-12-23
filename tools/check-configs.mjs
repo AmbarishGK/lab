@@ -38,6 +38,10 @@ for (const slug of fs.readdirSync(robotsDir).sort()) {
     else if (step.pose !== 'home' && !presetIds.has(step.pose)) bad(slug, `motion: no preset "${step.pose}"`);
   }
   if (cfg.lidar && !links.has(cfg.lidar.parent)) bad(slug, `lidar.parent: "${cfg.lidar.parent}" is not a link in the URDF`);
+  if (!!cfg.lidar !== !!cfg.room) bad(slug, 'a robot with a `lidar` entry needs a `room` entry too, and the other way round');
+  for (const leg of (cfg.room && cfg.room.walk && cfg.room.walk.legs) || []) {
+    checkJoints('room.walk', Object.fromEntries([leg.hip, leg.knee, leg.ankle].filter(Boolean).map((name) => [name, 0])));
+  }
   // An extra link label does no harm (some pages make labels in a loop), so it is only counted.
   for (const name of Object.keys(cfg.linkLabels || {})) if (!links.has(name)) notes++;
   for (const pair of (cfg.collision && cfg.collision.ignore) || []) {

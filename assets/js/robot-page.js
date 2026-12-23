@@ -5,7 +5,11 @@ import { setupShare } from './share.js';
 import { setupPanels } from './panels.js';
 import { setupShowMe } from './show-me.js';
 
-export function startRobotPage(config) {
+/**
+ * @param {object} config       the robot's config.js
+ * @param {Function} [addRoom]  puts the robot in a room where it can move (room.js), on pages with a LiDAR view
+ */
+export function startRobotPage(config, addRoom) {
   const $ = (id) => document.getElementById(id);
   const viewer = createRobotViewer({
     viewport: $('viewport'),
@@ -33,6 +37,7 @@ export function startRobotPage(config) {
   }
   // Small read-only handle for testing in the browser console.
   window.labViewer = viewer;
+  if (addRoom) addRoom(viewer, config); // before setupShare, which can put the robot somewhere in the room
   setupShare(viewer);
   setupPanels(viewer, config);
   setupShowMe(viewer, config);

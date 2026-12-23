@@ -93,7 +93,7 @@
     <div class="robot-head">
       <h1>Unitree H1 humanoid robot</h1>
       <p>The first full size humanoid robot from Unitree, about 1.8 m tall. Use the sliders to move each joint.</p>
-      <p class="lidar-note"><span class="badge badge-lidar">LiDAR</span> The real H1 has a 3D LiDAR in its head. Press <strong>Show LiDAR</strong> on the 3D view to see a simulated point cloud.</p>
+      <p class="lidar-note"><span class="badge badge-lidar">LiDAR</span> The real H1 has a 3D LiDAR in its head. Press <strong>Show LiDAR</strong> on the 3D view to see a simulated point cloud, and hold the arrow buttons to walk it around the room.</p>
     </div>
 
     <div class="robot-layout">
@@ -164,7 +164,7 @@
 
       <section class="card controls" aria-labelledby="joints-title">
         <h2 id="joints-title">Joints <span class="dof-badge" id="dofCount">19 DOF</span></h2>
-        <p class="dof-note">5 joints in each leg, 1 in the torso and 4 in each arm: 19 degrees of freedom (DOF). This model has no hands. The pelvis is held still in the air.</p>
+        <p class="dof-note">5 joints in each leg, 1 in the torso and 4 in each arm: 19 degrees of freedom (DOF). This model has no hands. The pelvis is held in the air.</p>
         <div class="pose-actions is-top">
           <span class="label">Poses</span>
           <button type="button" class="button" id="resetPose">Reset</button>
@@ -181,7 +181,7 @@
         <p>This is the H1, the first full size humanoid from Unitree, about 1.8 m tall. Each leg has three joints at the hip, one at the knee and one at the ankle. The torso can twist, and each arm has three joints at the shoulder and one at the elbow.</p>
         <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
         <p>Many research groups have trained H1 robots to walk and run with reinforcement learning in simulation.</p>
-        <p>A real H1 has to balance on its feet. Here the pelvis is fixed in the air (a fixed base), so you can move any joint without the robot falling. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 3 cm into the floor before the robot stops.</p>
+        <p>A real H1 has to balance on its feet. Here the pelvis is fixed in the air (a fixed base), so you can move any joint without the robot falling. The room is made up, and the walk is a simple picture of walking, not Unitree's own way of walking. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 3 cm into the floor before the robot stops.</p>
       </section>
 
       <section class="card" aria-labelledby="try">
@@ -251,7 +251,8 @@
   <script type="module">
     import config from './config.js';
     import { startRobotPage } from '../../assets/js/robot-page.js';
-    startRobotPage(config);
+    import { addRoom } from '../../assets/js/room.js';
+    startRobotPage(config, addRoom);
   </script>
 
   <footer class="site-footer">

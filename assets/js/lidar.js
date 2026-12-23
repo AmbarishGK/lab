@@ -2,7 +2,8 @@
 //
 // What it shows:
 // - The sensor sits where the maker's robot file puts it (config.js `lidar`: parent link, xyz, rpy).
-// - Rays go out inside the sensor's real field of view, up to its real range, into a made-up room (lidar-room.js).
+// - Rays go out inside the sensor's real field of view, up to its real range, into the made-up room around the robot (room.js).
+//   The view only makes that room dark: the shapes and the camera stay as they were, so each dot is on something you see.
 // - Each ray stops at the first thing it hits, and leaves a dot there. The color is the height of the dot
 //   or its distance from the sensor. Dots on the robot itself are light grey.
 // - Dots add up over several sweeps, as in robot tools that keep the last second or so of points.
@@ -12,12 +13,11 @@
 // What it does NOT show, so the page says "simulated": the sensor's real scan pattern and number of
 // points, noise, and dark, shiny or see-through surfaces that send back little or no light.
 // The part the sensor is mounted on (the head or the body) is left out of the scan.
-// The shapes only stop the rays: the robot's collision check does not know about them.
 //
 // The math is in lidar-scan.js. Used by assets/js/panels.js (the "Show LiDAR" button).
-import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, MeshStandardMaterial, Points, PointsMaterial, BufferGeometry, BufferAttribute, Matrix4, Color, SRGBColorSpace } from '../../vendor/lab-vendor.min.js';
-import { sensorRays, isFlat, mountMatrix, meshGroups, scan, HIT_ROBOT, HIT_FLOOR } from './lidar-scan.js';
-import { ROOM, ROOM_SHAPES } from './lidar-room.js';
+import { Group, Mesh, SphereGeometry, MeshStandardMaterial, Points, PointsMaterial, BufferGeometry, BufferAttribute, Matrix4, Color, SRGBColorSpace } from '../../vendor/lab-vendor.min.js';
+import { sensorRays, isFlat, mountMatrix, meshGroups, scan, HIT_ROBOT } from './lidar-scan.js';
+import { KINDS } from './room.js';
 
 // How many rays in one sweep, and how many sweeps stay on screen. A phone gets fewer.
 const COMPUTER = { rays: 5000, sweeps: 15 };
@@ -30,16 +30,6 @@ const FAR = 5;             // meters: the top of the color scale when the color 
 // The color scale from low (or near) to high (or far), as sRGB hex colors.
 const SCALE = ['#3644c4', '#00b7ff', '#1fe08a', '#ffe02e', '#ff4b2b'];
 const ROBOT_COLOR = '#c9ced8';
-
-// The obstacles you can add, in meters (see lidar-scan.js for the shapes).
-const MAX_OBSTACLES = 8;
-const KINDS = {
-  box: { label: 'Box', make: (x, y) => ({ shape: 'box', x, y, z: 0, sx: 0.5, sy: 0.5, sz: 0.5 }) },
-  pole: { label: 'Pole', make: (x, y) => ({ shape: 'pole', x, y, z: 0, r: 0.05, h: 1.5 }) },
-  wall: { label: 'Wall', make: (x, y) => ({ shape: 'box', x, y, z: 0, sx: 0.1, sy: 1.5, sz: 1 }) }, // across the robot's path; Turn swaps
-};
-// Where "Add" puts a new obstacle: the first spot here that no other obstacle is near.
-const SPOTS = [[1.3, 0], [1.2, -1.1], [1.2, 1.2], [-1.3, 0], [2.6, -1.5], [-1.2, -1.5], [-1, 1.5], [0, 1.6]];
 
 const colorOf = (hex) => new Color().setStyle(hex, SRGBColorSpace);
 // 64 steps of the color scale, mixed in sRGB (as the legend's CSS gradient does), then ready for three.js.
@@ -63,11 +53,10 @@ function visibleMeshes(robot, parentName) {
  * @param {object} viewer    the robot viewer (robot-viewer.js)
  * @param {HTMLElement} panel
  * @param {object} s         the robot's `lidar` settings from config.js (see robots/go2/config.js)
- * @param {number[]} [view]  camera from a shared link, instead of the room's own start view
  */
-export function openLidar(viewer, panel, s, view) {
+export function openLidar(viewer, panel, s) {
   if (panel.lidar) { panel.lidar.show(); return panel.lidar; }
-  const robot = viewer.robot;
+  const { robot, room } = viewer;
   const viewport = document.getElementById('viewport');
   const phone = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   const flat = isFlat(s);
@@ -85,7 +74,7 @@ export function openLidar(viewer, panel, s, view) {
         <button type="button" class="button-outline is-small" data-color="distance" aria-pressed="false">Distance</button>
       </span>`}
       <label class="check"><input type="checkbox" data-show="robot" checked> Show the robot</label>
-      <label class="check"><input type="checkbox" data-show="room"${flat ? ' checked' : ''}> Show the room itself</label>
+      <label class="check"><input type="checkbox" data-show="room" checked> Show the objects</label>
     </div>
     <div class="opt-group" role="group" aria-label="Add an obstacle">
       <span class="opt-label">Add an obstacle</span>
@@ -100,7 +89,7 @@ export function openLidar(viewer, panel, s, view) {
         ? 'This view sends one ring of 360 rays.'
         : `This view sends ${rayCount.toLocaleString('en-US')} rays in a sweep and keeps the last ${keep} sweeps. ${s.realPoints}`}
         Not shown: noise, and surfaces that are dark, shiny or see-through. The part the sensor is mounted on is left out.
-        The robot can move through the room's shapes.</p>
+        The robot's speed and its steps are made up too.</p>
     </details>
     <p class="lidar-result"></p>`;
   // The count is not a live region on purpose: it changes many times a second, which a screen reader would read out again and again.
@@ -134,67 +123,29 @@ export function openLidar(viewer, panel, s, view) {
   floorFrame.add(dots);
 
   // A small orange ball where the sensor is, drawn on top so it shows through the head.
-  const marker = new Mesh(new SphereGeometry(0.025, 12, 8), new MeshStandardMaterial({ color: 0xff8a00, emissive: 0xff8a00, depthTest: false }));
+  const marker = new Mesh(new SphereGeometry(0.025, 12, 8), new MeshStandardMaterial({ color: 0x000000, emissive: 0xff8a00, depthTest: false }));
   marker.renderOrder = 10;
   marker.raycast = () => {};
   floorFrame.add(marker);
 
-  // The shapes themselves, see-through. The room is off at the start for a 3D sensor, so the dots stand out.
-  // Obstacles you add always show, because the sensor may not see them (the H1 looks over low things near it).
-  const shapeMat = new MeshStandardMaterial({ color: 0x9aa6bd, roughness: 0.9, transparent: true, opacity: 0.14, depthWrite: false });
-  const roomGroup = new Group(), obstacleGroup = new Group();
-  roomGroup.visible = flat;
-  floorFrame.add(roomGroup, obstacleGroup);
-  function placeMesh(mesh, sh) {
-    if (sh.shape === 'box') { mesh.scale.set(sh.sx, sh.sy, sh.sz); mesh.position.set(sh.x, sh.y, sh.z + sh.sz / 2); }
-    else if (sh.shape === 'pole') { mesh.scale.set(sh.r, sh.r, sh.h); mesh.position.set(sh.x, sh.y, sh.z + sh.h / 2); }
-    else { mesh.scale.setScalar(sh.r); mesh.position.set(sh.x, sh.y, sh.z); }
-  }
-  // Unit-size models, scaled to each shape's size. The cylinder is turned to stand up (z).
-  const UNIT = { box: new BoxGeometry(1, 1, 1), pole: new CylinderGeometry(1, 1, 1, 24).rotateX(Math.PI / 2), ball: new SphereGeometry(1, 24, 16) };
-  function addShapeMesh(sh, group) {
-    const mesh = new Mesh(UNIT[sh.shape], shapeMat);
-    mesh.raycast = () => {}; // shapes do not catch a drag (the view turns instead)
-    placeMesh(mesh, sh);
-    group.add(mesh);
-    return mesh;
-  }
-
-  // ---------- the room and the obstacles ----------
-  // Every shape has an id. The dots on it carry the same id, so they can be taken away when it moves.
-  let lastId = HIT_FLOOR;
-  const roomShapes = ROOM_SHAPES.map((sh) => ({ ...sh, id: ++lastId }));
-  roomShapes.forEach((sh) => addShapeMesh(sh, roomGroup));
-  const obstacles = []; // { kind, name, shape, mesh }
-  const count = { box: 0, pole: 0, wall: 0 };
-
-  function addObstacle(kind) {
-    const near = ([x, y]) => obstacles.some((o) => Math.hypot(o.shape.x - x, o.shape.y - y) < 0.6);
-    const [x, y] = SPOTS.find((p) => !near(p)) || SPOTS[0];
-    const shape = { ...KINDS[kind].make(x, y), id: ++lastId };
-    obstacles.push({ kind, name: `${KINDS[kind].label} ${++count[kind]}`, shape, mesh: addShapeMesh(shape, obstacleGroup) });
-    drawList();
-    moved(shape.id);
-  }
+  // ---------- the obstacles (they belong to the room, see room.js) ----------
   function removeObstacle(o) {
-    obstacleGroup.remove(o.mesh);
-    const at = obstacles.indexOf(o);
-    obstacles.splice(at, 1);
+    const at = room.obstacles.indexOf(o);
+    room.removeObstacle(o);
     drawList();
     // The button that had the focus is gone: go to the next obstacle's Remove, or to Add.
     const left = list.querySelectorAll('[data-remove]');
     (left[Math.min(at, left.length - 1)] || panel.querySelector('[data-add]')).focus();
-    moved(o.shape.id);
   }
 
   // The obstacle list: two sliders each (forward and left), Turn for walls, Remove.
   const fmt = (v) => `${v >= 0 ? '' : '−'}${Math.abs(v).toFixed(2)} m`;
   function drawList() {
     list.innerHTML = '';
-    for (const o of obstacles) {
-      const slider = (label, axis) => `<label>${label} <input type="range" min="${ROOM[axis][0]}" max="${ROOM[axis][1]}" step="0.05" value="${o.shape[axis]}" data-axis="${axis}"> <output>${fmt(o.shape[axis])}</output></label>`;
+    for (const o of room.obstacles) {
+      const slider = (label, axis) => `<label>${label} <input type="range" min="${room.size[axis][0]}" max="${room.size[axis][1]}" step="0.05" value="${o.shape[axis]}" data-axis="${axis}"> <output>${fmt(o.shape[axis])}</output></label>`;
       const li = document.createElement('li');
-      li.innerHTML = `<span class="lidar-name">${o.name}</span>
+      li.innerHTML = `<span class="lidar-name">${o.label}</span>
         ${slider('Forward', 'x')}
         ${slider('Left', 'y')}
         <span class="lidar-buttons">
@@ -203,22 +154,21 @@ export function openLidar(viewer, panel, s, view) {
         </span>`;
       li.querySelectorAll('input[type=range]').forEach((input) => {
         const axis = input.dataset.axis;
-        input.setAttribute('aria-label', `${o.name}: ${axis === 'x' ? 'forward' : 'left'} (meters from the robot)`);
+        input.setAttribute('aria-label', `${o.label}: ${axis === 'x' ? 'forward' : 'left'} (meters from the robot's start spot)`);
         input.addEventListener('input', () => {
           o.shape[axis] = parseFloat(input.value);
           input.nextElementSibling.textContent = fmt(o.shape[axis]);
-          placeMesh(o.mesh, o.shape);
-          moved(o.shape.id);
+          room.changed(o.shape);
         });
       });
       const turn = li.querySelector('[data-turn]');
-      if (turn) turn.addEventListener('click', () => { [o.shape.sx, o.shape.sy] = [o.shape.sy, o.shape.sx]; placeMesh(o.mesh, o.shape); moved(o.shape.id); });
+      if (turn) turn.addEventListener('click', () => { [o.shape.sx, o.shape.sy] = [o.shape.sy, o.shape.sx]; room.changed(o.shape); });
       li.querySelector('[data-remove]').addEventListener('click', () => removeObstacle(o));
       list.append(li);
     }
-    panel.querySelectorAll('[data-add]').forEach((b) => { b.disabled = obstacles.length >= MAX_OBSTACLES; });
+    panel.querySelectorAll('[data-add]').forEach((b) => { b.disabled = room.full; });
   }
-  panel.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => addObstacle(b.dataset.add)));
+  panel.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => { room.addObstacle(b.dataset.add); drawList(); }));
 
   // ---------- sweeps ----------
   const sensorLink = robot.links[s.parent];
@@ -250,7 +200,8 @@ export function openLidar(viewer, panel, s, view) {
     lastMove = sweepNo;
     next();
   }
-  const poseKey = () => viewer.jointNames().map((n) => robot.joints[n].angle.toFixed(4)).join(',');
+  room.onChange(moved);
+  const poseKey = () => [...Object.values(viewer.place()), ...viewer.jointNames().map((n) => robot.joints[n].angle)].map((v) => v.toFixed(4)).join(',');
   function checkPose() {
     if (!open || !parts) return;
     const key = poseKey();
@@ -280,8 +231,7 @@ export function openLidar(viewer, panel, s, view) {
     robot.parent.updateMatrixWorld(true);
     const sensor = new Matrix4().multiplyMatrices(floorFromWorld, sensorLink.matrixWorld).multiply(mount);
     const now = parts.map((g) => ({ groups: g, toFloor: new Matrix4().multiplyMatrices(floorFromWorld, g.mesh.matrixWorld) }));
-    const shapes = [...roomShapes, ...obstacles.map((o) => o.shape)];
-    const n = scan(sensorRays(s, rayCount, sweepNo), sensor, now, shapes, s, hitBuf);
+    const n = scan(sensorRays(s, rayCount, sweepNo), sensor, now, room.shapes, s, hitBuf);
     const e = sensor.elements;
     marker.position.set(e[12], e[13], e[14]);
     sweeps.push({ no: sweepNo++, n, hits: hitBuf.slice(0, n * 4), from: [e[12], e[13], e[14]] });
@@ -328,26 +278,20 @@ export function openLidar(viewer, panel, s, view) {
   }));
   const showRobot = panel.querySelector('[data-show="robot"]'), showRoom = panel.querySelector('[data-show="room"]');
   showRobot.addEventListener('change', () => { viewer.showRobot(showRobot.checked); });
-  showRoom.addEventListener('change', () => { roomGroup.visible = showRoom.checked; viewer.render(); });
+  showRoom.addEventListener('change', () => { room.show(showRoom.checked); });
 
   // ---------- open and close ----------
-  // The room's start view: from behind the robot, to its right and above. A narrow screen looks from farther away.
-  function roomView() {
-    const aspect = viewport.clientWidth / viewport.clientHeight || 1.5;
-    return { target: [1.3, flat ? 0.4 : s.colorTop * 0.35, -0.1], dir: [-0.62, 0.68, 0.72], distance: 7.2 * Math.max(1, 1.45 / aspect), light: s.light || 1 };
-  }
-  let viewBefore = null;
   const api = {
-    show(from = null) {
+    show() {
       if (open) return;
       open = true;
-      viewBefore = from ? null : viewer.getView();
       floorFrame.visible = true;
       legend.hidden = false;
       viewport.classList.add('is-lidar'); // dark background, no joint numbers (robot.css)
-      viewer.showRoom(roomView());
+      viewer.setDark(s.light || 1);
+      room.setLidar(true);
+      room.show(showRoom.checked);
       viewer.showRobot(showRobot.checked);
-      if (from) viewer.setView(from); else viewer.resetView();
       checkPose(); // the robot may have moved while the view was closed
       next();      // go on if the cloud was not full yet
     },
@@ -358,15 +302,16 @@ export function openLidar(viewer, panel, s, view) {
       floorFrame.visible = false;
       legend.hidden = true;
       viewport.classList.remove('is-lidar');
+      viewer.setDark(0);
+      room.setLidar(false);
+      room.show(true);
       viewer.showRobot(true);
-      viewer.showRoom(null);
-      if (viewBefore) viewer.setView(viewBefore); else viewer.resetView();
     },
   };
   panel.lidar = api;
   drawList();
   drawLegend();
-  api.show(view);
+  api.show();
   prepare().then(checkPose).catch((err) => {
     console.error(err);
     result.textContent = 'The LiDAR view could not start on this device.';

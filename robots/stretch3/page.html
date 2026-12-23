@@ -5,18 +5,18 @@ description: Move the lift, the sliding arm, the wrist and the camera head of th
 group: Arms
 name: Hello Robot Stretch 3
 intro: A light robot on wheels from Hello Robot, with an arm that rides up a tall mast and slides out, made to help people at home. Use the sliders to move each joint.
-lidar-note: The real Stretch 3 has a 2D LiDAR on its base. Press <strong>Show LiDAR</strong> on the 3D view to see its flat ring of dots, simulated.
+lidar-note: The real Stretch 3 has a 2D LiDAR on its base. Press <strong>Show LiDAR</strong> on the 3D view to see its flat ring of dots, simulated, and hold the arrow buttons to move it around the room.
 collision-label: Stop before a part hits another part or the floor
 floor-label: Show a solid floor
 dof: 7 DOF + gripper
-dof-note: 1 lift, 1 arm that slides out, 3 wrist joints, a gripper and 2 joints in the camera head: 8 sliders. The small navigation camera on top of the head is fixed to the head, as on the real robot. The base is held still, so its two wheels do not turn.
+dof-note: 1 lift, 1 arm that slides out, 3 wrist joints, a gripper and 2 joints in the camera head: 8 sliders. The small navigation camera on top of the head is fixed to the head, as on the real robot. The two wheels do not turn in this model.
 ---
 <section class="card" aria-labelledby="seeing">
   <h2 id="seeing">What you are seeing</h2>
   <p>This is Stretch 3 from Hello Robot. It is a simple and light robot made to work in homes, for example to help people who cannot easily move pick things up. Research labs also use it to study robots at home.</p>
   <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
   <p>Stretch does not have an arm with an elbow. Instead, the arm rides up and down a tall mast, and slides straight out like a telescope. A wrist with three joints and a gripper sit at the end. A camera head on top of the mast can look around.</p>
-  <p>The real Stretch drives on two wheels, with a small caster that rolls freely. Here the base is held still, so the wheels do not turn. The four arm sections are linked, so one slider slides them all. The two fingers are linked too. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 2 cm into the floor before the robot stops.</p>
+  <p>The real Stretch drives on two wheels, with a small caster that rolls freely. Here the arrow buttons move it around a made-up room, and the wheels do not turn. The four arm sections are linked, so one slider slides them all. The two fingers are linked too. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. Parts joined by a joint always touch there, so they are not checked against each other. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 2 cm into the floor before the robot stops.</p>
 </section>
 
 <section class="card" aria-labelledby="try">

@@ -1,4 +1,5 @@
-// Checks the LiDAR view (assets/js/lidar-scan.js and lidar.js) on every robot page that has one.
+// Checks the LiDAR view (assets/js/lidar-scan.js and lidar.js), the room and moving in it (room.js, move.js)
+// on every robot page that has them.
 // Usage (from this folder, after `npm install`): node check-lidar.mjs      Exits with 1 when a check fails.
 //
 // For each robot with a `lidar` entry in its config.js, it loads the real model (URDF and meshes)
@@ -11,6 +12,9 @@
 //   shadow   no dot lands on the floor behind a wall (where the wall blocks the sensor's line of sight).
 //   box      a box put straight in front of the sensor, at the sensor's height, is hit at the right distance.
 //   room     nothing in the made-up room is inside the robot, or closer to it than the sensor's blind zone.
+//   walk     the steps stay inside the joint limits, no part hits another part, the feet reach the floor and do
+//            not go through it, and a foot on the floor does not slide.
+//   move     holding an arrow button moves the robot, a box stops it before it touches, and Reset brings it back.
 //   panel    the panel opens, fills up and then stops; dots on a thing that moved are taken away (in a fake page).
 //   time     how long one sweep takes here (for information).
 import fs from 'node:fs';
@@ -29,7 +33,10 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const lab = path.resolve(here, '..');
 const V = await import(pathToFileURL(path.join(lab, 'vendor/lab-vendor.min.js')));
 const S = await import(pathToFileURL(path.join(lab, 'assets/js/lidar-scan.js')));
-const { ROOM_SHAPES } = await import(pathToFileURL(path.join(lab, 'assets/js/lidar-room.js')));
+const { ROOM_SHAPES, addRoom } = await import(pathToFileURL(path.join(lab, 'assets/js/room.js')));
+const { walkPose, stepsFor } = await import(pathToFileURL(path.join(lab, 'assets/js/move.js')));
+const { bodyPoints } = await import(pathToFileURL(path.join(lab, 'assets/js/viewer-body.js')));
+const { createCollisionChecker } = await import(pathToFileURL(path.join(lab, 'assets/js/collision.js')));
 
 // Joint origins (xyz, meters) on the sensor's parent link in the maker's file the mount numbers come from.
 // If the lab model's numbers match, the mount numbers can be used as they are.
@@ -67,7 +74,7 @@ async function loadRobot(cfgFile, cfg) {
   holder.updateMatrixWorld(true);
   holder.position.y -= new V.Box3().setFromObject(holder).min.y;
   scene.updateMatrixWorld(true);
-  return { robot, scene };
+  return { robot, scene, holder };
 }
 
 let fails = 0;
@@ -107,7 +114,7 @@ for (const slug of fs.readdirSync(path.join(lab, 'robots')).sort()) {
   if (!cfg.lidar) continue;
   const s = cfg.lidar;
   console.log(`${slug}: ${s.name}`);
-  const { robot, scene } = await loadRobot(cfgFile, cfg);
+  const { robot, scene, holder } = await loadRobot(cfgFile, cfg);
   const link = robot.links[s.parent];
   if (!link) { report(false, `no link named "${s.parent}"`); continue; }
 
@@ -228,19 +235,87 @@ for (const slug of fs.readdirSync(path.join(lab, 'robots')).sort()) {
   if (Math.abs(fwd.y) > 1e-3) report(false, 'box: the sensor does not face along x, so this check does not apply');
   report(Math.abs(got - want) < 0.002, `box: hit at ${got.toFixed(3)} m, geometry says ${want.toFixed(3)} m`);
 
-  // panel: open it in a fake page with a small stand-in for the viewer.
-  const { document, window } = parseHTML('<!doctype html><html><body><div id="viewport"></div><div id="p"></div></body></html>');
+  const jointNames = () => Object.keys(robot.joints).filter((n) => robot.joints[n].jointType !== 'fixed');
+  const pose = () => Object.fromEntries(jointNames().map((n) => [n, robot.joints[n].angle]));
+  const homePose = pose();
+
+  // walk: a whole step in small parts, at the full stride.
+  const walk = cfg.room.walk;
+  if (walk) {
+    const checker = createCollisionChecker(robot, cfg.collision || {});
+    const stand = holder.position.y, foot = robot.joints[walk.legs[0].ankle || walk.legs[0].knee];
+    const footSize = new V.Box3(), N = 40;
+    let hits = 0, limits = 0, low = 0, high = 0, slide = 0, first = null;
+    for (let i = 0; i < N; i++) {
+      const { joints, sink } = walkPose(walk, homePose, i / N, 1, 1);
+      for (const [name, v] of Object.entries(joints)) {
+        const { lower, upper } = robot.joints[name].limit;
+        if (v < lower || v > upper) limits++;
+        robot.setJointValue(name, v);
+      }
+      holder.position.y = stand - sink;
+      scene.updateMatrixWorld(true);
+      if (checker.check().pairs.length) hits++;
+      const z = new V.Box3().setFromObject(holder).min.y;
+      low = Math.min(low, z); high = Math.max(high, z);
+      // Leg 0 is on the floor in the first half of a step. Its foot must stay where it is while the body moves on.
+      if (i < N / 2 && !walk.legs[0].phase) {
+        footSize.setFromObject(foot);
+        const x = footSize.min.x + (footSize.max.x - footSize.min.x) / 2 * (walk.legs[0].ankle ? 1 : 0) + i / N / stepsFor(walk, 1);
+        first ??= x;
+        if (walk.legs[0].ankle) slide = Math.max(slide, Math.abs(x - first));
+      }
+    }
+    for (const [name, v] of Object.entries(homePose)) robot.setJointValue(name, v);
+    holder.position.y = stand;
+    scene.updateMatrixWorld(true);
+    report(!hits && !limits, `walk: ${hits} poses where parts hit, ${limits} joint values past a limit`);
+    report(low > -0.02 && high < 0.02, `walk: the lowest foot is between ${(low * 100).toFixed(1)} and ${(high * 100).toFixed(1)} cm from the floor`);
+    if (walk.legs[0].ankle) report(slide < 0.04, `walk: a foot on the floor slides ${(slide * 100).toFixed(1)} cm at most`);
+  }
+
+  // move and panel: the room, the arrow buttons and the panel in a fake page, with a small stand-in for the viewer.
+  const { document, window } = parseHTML('<!doctype html><html><body><button id="resetPose"></button><div id="viewport"><span class="viewer-actions"></span></div><div id="p"></div></body></html>');
   globalThis.document = document;
   globalThis.window = Object.assign(window, { matchMedia: () => ({ matches: false }) });
+  globalThis.MutationObserver = class { observe() {} };
   const L = await import(pathToFileURL(path.join(lab, 'assets/js/lidar.js')));
-  const frameFns = [], seen = { robot: true, room: false };
+  const frameFns = [], seen = { robot: true, dark: 0, note: '' };
+  let place = { x: 0, y: 0, turn: 0 }, wanted = false;
+  const frame = () => { wanted = false; frameFns.forEach((fn) => fn()); };
+  const standing = holder.position.y;
   const viewer = {
-    robot, scene,
-    jointNames: () => Object.keys(robot.joints).filter((n) => robot.joints[n].jointType !== 'fixed'),
-    onFrame: (fn) => frameFns.push(fn),
-    showRobot: (on) => { seen.robot = on; }, showRoom: (v) => { seen.room = !!v; },
-    getView: () => [1, 1, 1, 0, 0, 0], setView: () => {}, resetView: () => {}, render: () => {},
+    robot, scene, room: null, jointNames, pose, homePose: () => homePose,
+    onReady: (fn) => fn(viewer), onFrame: (fn) => frameFns.push(fn), redraw: () => { wanted = true; }, render: () => {},
+    openRoom: () => {}, getView: () => [-3, 3, 3, 0, 0, 0], stopAll: () => {},
+    showNote: (text) => { seen.note = text; }, showRobot: (on) => { seen.robot = on; }, setDark: (light) => { seen.dark = light; },
+    setPose: (values) => { for (const [n, v] of Object.entries(values)) robot.setJointValue(n, v); },
+    bodyPoints: (poses) => bodyPoints(robot, holder, poses),
+    place: () => ({ ...place }),
+    setPlace: ({ x, y, turn, drop = 0 }) => { place = { x, y, turn }; holder.position.set(x, standing - drop, -y); holder.rotation.z = turn; scene.updateMatrixWorld(true); wanted = true; },
   };
+  addRoom(viewer, cfg);
+
+  // move
+  {
+    const send = (way, type) => { const e = new window.Event(type); Object.assign(e, { button: 0, pointerId: 1 }); document.querySelector(`.move-${way}`).dispatchEvent(e); };
+    const frames = async (until) => { for (let i = 0; i < 1000 && !until(); i++) { frame(); await new Promise((res) => setTimeout(res, 4)); } };
+    const { room } = viewer;
+    const wait = (ms) => { const end = performance.now() + ms; return () => performance.now() > end; };
+    send('left', 'pointerdown'); await frames(wait(300)); send('left', 'pointerup'); await frames(() => !wanted);
+    report(place.turn > 0.1 && !place.x, `move: Turn left turns it (${place.turn.toFixed(2)} rad)`);
+    document.getElementById('resetPose').dispatchEvent(new window.Event('click')); await frames(() => !wanted);
+    report(!place.x && !place.y && !place.turn, 'move: Reset brings it back');
+    room.addObstacle('box'); // 1.3 m in front, 0.5 m wide
+    const front = Math.max(...bodyPoints(robot, holder).filter((_, i) => i % 3 === 0));
+    send('forward', 'pointerdown'); await frames(() => seen.note); send('forward', 'pointerup'); await frames(() => !wanted);
+    const gap = 1.05 - (front + place.x);
+    report(place.x > 0 && gap > 0 && /Box 1/.test(seen.note), `move: a box ahead stops it after ${place.x.toFixed(2)} m, ${(gap * 100).toFixed(0)} cm before it touches`);
+    room.removeObstacle(room.obstacles[0]);
+    viewer.setPlace({ x: 0, y: 0, turn: 0 });
+  }
+
+  // panel
   const panel = document.getElementById('p');
   const api = L.openLidar(viewer, panel, s);
   const group = scene.getObjectByName('lidar');
@@ -268,12 +343,12 @@ for (const slug of fs.readdirSync(path.join(lab, 'robots')).sort()) {
   // After a joint moves, the next frame starts new sweeps.
   const movable = viewer.jointNames()[0], v0 = geo.attributes.position.version, was = robot.joints[movable].angle;
   robot.setJointValue(movable, was + 0.2);
-  frameFns.forEach((fn) => fn()); await settle();
+  frame(); await settle();
   report(geo.attributes.position.version > v0, `panel: new sweeps after ${movable} moves`);
   robot.setJointValue(movable, was);
   api.hide();
-  report(!group.visible && !seen.room && seen.robot, 'panel: Hide takes the dots away and brings the robot and its floor back');
-  delete globalThis.document; delete globalThis.window;
+  report(!group.visible && !seen.dark && seen.robot, 'panel: Hide takes the dots away and brings the normal view back');
+  delete globalThis.document; delete globalThis.window; delete globalThis.MutationObserver;
 }
 console.log(fails ? `${fails} check(s) failed.` : 'All LiDAR checks pass.');
 process.exit(fails ? 1 : 0);
