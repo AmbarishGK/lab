@@ -1,8 +1,10 @@
 // The "Try" buttons on a robot page: Teach mode, Game controller, (on arm pages) Show reach
 // and (on robots that carry a LiDAR) Show LiDAR.
 // Each panel's code loads only when it opens, so the page itself stays small.
+// A link with "#lidar=1" opens the LiDAR view (the cards on the home page and "Copy link" use it).
 // A shared Teach mode link ("#teach=...") opens Teach mode and plays the motion.
 import { prefersLessMotion } from './motion.js';
+import { parseShareHash } from './share.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -74,7 +76,8 @@ export function setupPanels(viewer, config = {}) {
   }
 
   // LiDAR view (robots that carry a LiDAR: the page's config.js has a `lidar` entry).
-  async function showLidar(open = true) {
+  // view: the camera from a shared link, or nothing for the room's own start view.
+  async function showLidar(open = true, view = null) {
     if (!lidarP || !config.lidar) return;
     setOpen(lidarB, lidarP, open);
     if (lidarB) lidarB.textContent = open ? 'Hide LiDAR' : 'Show LiDAR';
@@ -82,7 +85,7 @@ export function setupPanels(viewer, config = {}) {
     try {
       const m = await loadLidar();
       if (lidarP.hidden) return;
-      m.openLidar(viewer, lidarP, config.lidar);
+      m.openLidar(viewer, lidarP, config.lidar, view);
     } catch (err) {
       console.error(err);
       lidarP.textContent = 'The LiDAR view could not load. Check your connection and try again.';
@@ -98,12 +101,15 @@ export function setupPanels(viewer, config = {}) {
   if (teachB) teachB.addEventListener('click', async () => { await showTeach(teachP.hidden); reveal(teachP); });
   if (padB) padB.addEventListener('click', async () => { await showPad(padP.hidden); reveal(padP); });
   if (reachB) reachB.addEventListener('click', async () => { await showReach(reachP.hidden); reveal(reachP); });
-  if (lidarB) lidarB.addEventListener('click', async () => { await showLidar(lidarP.hidden); reveal(lidarP); });
+  // The LiDAR button sits on the 3D view and changes what is in it, so the page stays where it is.
+  if (lidarB) lidarB.addEventListener('click', () => showLidar(lidarP.hidden));
   // Load the controller code early when a real controller is plugged in.
   window.addEventListener('gamepadconnected', () => { if (padP && !padP.hidden) return; loadPad().catch(() => { padMod = null; }); }, { once: true });
 
   viewer.onReady(async () => {
     [teachB, padB, reachB, lidarB].forEach((b) => { if (b) b.disabled = false; });
+    const shared = parseShareHash(location.hash);
+    if (shared.lidar) showLidar(true, shared.view);
     const q = new URLSearchParams(location.hash.replace(/^#/, ''));
     if (!q.has('teach')) return;
     try {

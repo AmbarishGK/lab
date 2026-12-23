@@ -22,10 +22,11 @@ export default {
     // 360 degrees around and 90 up from its flat plane (a half ball). Turned over, it looks down and forward.
     hFov: [-180, 180], vFov: [0, 90],
     range: 30, blind: 0.05,
-    rays: { around: 180, rings: 24 }, raysPhone: { around: 120, rings: 12 },
+    colorTop: 1, // meters: the top of the height colors. From under the chin it does not see much higher.
+    sees: 'From under the chin it sees the floor, and things in front up to about 1 m high. That is why the dots stop part of the way up the walls and the person.',
     fovText: 'It sees 360° around and 90° up from its flat plane (a half ball); turned over under the chin, that half ball looks down and forward.',
     rangeText: 'Unitree gives up to 30 m on bright surfaces (15 m on dark ones) and a 5 cm blind zone.',
-    realPattern: 'the L2 uses a pattern that does not repeat',
+    realPoints: 'The real L2 measures 64,000 points a second, in its own pattern that does not repeat.',
     sourceName: 'Unitree L2', sourceUrl: 'https://unitree.com/L2/',
   },
   meshColors: true,

@@ -1,7 +1,8 @@
 // Share and embed links for a robot page.
 //
 // A shared link keeps the pose, the camera and the view options in the part after "#":
-//   #pose=3:0.52,7:-1.2&view=1.2,0.9,1.4,0,0.5,0&floor=1&nums=0&play=1
+//   #pose=3:0.52,7:-1.2&view=1.2,0.9,1.4,0,0.5,0&floor=1&nums=0&play=1&lidar=1
+// "lidar=1" opens the LiDAR view, on robots that have one (panels.js does it).
 // "play=1" starts Play motion when the page opens (not when the reader has asked for less motion).
 // "pose" lists only the joints that are not at the start pose, as joint number (J3 is 3)
 // and value. "?embed=1" shows only the 3D view, for an <iframe> on another site.
@@ -35,7 +36,7 @@ export function readPoseText(text) {
   return out;
 }
 
-/** Reads the part after "#" into { pose, view, floor, nums, play }. Unknown parts are ignored. */
+/** Reads the part after "#" into { pose, view, floor, nums, play, lidar }. Unknown parts are ignored. */
 export function parseShareHash(hash) {
   const out = {};
   const q = new URLSearchParams(String(hash || '').replace(/^#/, ''));
@@ -49,11 +50,12 @@ export function parseShareHash(hash) {
   if (q.has('floor')) out.floor = q.get('floor') === '1';
   if (q.has('nums')) out.nums = q.get('nums') !== '0';
   if (q.get('play') === '1') out.play = true;
+  if (q.get('lidar') === '1') out.lidar = true;
   return out;
 }
 
 /** Builds the part after "#" for the viewer's current state. */
-export function shareHash(viewer, { floor, nums } = {}) {
+export function shareHash(viewer, { floor, nums, lidar } = {}) {
   const pose = poseText(viewer.pose(), viewer.jointNames(), viewer.homePose());
   const q = [];
   if (pose) q.push(`pose=${pose}`);
@@ -63,6 +65,7 @@ export function shareHash(viewer, { floor, nums } = {}) {
   if (nums !== undefined) q.push(`nums=${nums ? 1 : 0}`);
   // A Teach mode motion has its own link (Teach mode, Copy link), so only the robot's own motion counts here.
   if (viewer.playingOwn ?? viewer.playing) q.push('play=1');
+  if (lidar) q.push('lidar=1');
   return '#' + q.join('&');
 }
 
@@ -101,7 +104,7 @@ async function copyText(text) {
 export function setupShare(viewer) {
   const linkButton = $('copyLink'), embedButton = $('showEmbed');
   const panel = $('embedPanel'), code = $('embedCode'), copyCode = $('copyEmbed');
-  const status = $('shareStatus');
+  const status = $('shareStatus'), lidarPanel = $('lidarPanel');
   const floorToggle = $('showFloor'), numbersToggle = $('showNumbers');
   const embedded = document.documentElement.classList.contains('is-embed');
   const pageUrl = () => location.origin + location.pathname;
@@ -117,6 +120,7 @@ export function setupShare(viewer) {
   const currentHash = () => shareHash(viewer, {
     floor: !!(floorToggle && floorToggle.checked),
     nums: numbersToggle ? numbersToggle.checked : true,
+    lidar: !!lidarPanel && !lidarPanel.hidden,
   });
   const embedHtml = () => {
     const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? '&theme=dark' : '';

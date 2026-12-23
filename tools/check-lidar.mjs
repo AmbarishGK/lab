@@ -6,11 +6,13 @@
 //   frame    the lab model's parent link is the same frame as in the maker's file the mount numbers
 //            come from: a few joint origins on that link are compared with the maker's numbers (FRAMES below).
 //   rays     every hit is inside the sensor's field of view, past its blind zone and inside its range.
+//   robot    the hits on the robot are where three.js's own (slower) ray test finds them.
 //   2D       a 2D sensor's hits are all at the sensor's height.
 //   shadow   no dot lands on the floor behind a wall (where the wall blocks the sensor's line of sight).
 //   box      a box put straight in front of the sensor, at the sensor's height, is hit at the right distance.
-//   panel    the panel opens, adds, moves and removes obstacles, and draws dots (in a fake page).
-//   time     how long one scan takes here, on a computer grid and a phone grid (for information).
+//   room     nothing in the made-up room is inside the robot, or closer to it than the sensor's blind zone.
+//   panel    the panel opens, fills up and then stops; dots on a thing that moved are taken away (in a fake page).
+//   time     how long one sweep takes here (for information).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -27,6 +29,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const lab = path.resolve(here, '..');
 const V = await import(pathToFileURL(path.join(lab, 'vendor/lab-vendor.min.js')));
 const S = await import(pathToFileURL(path.join(lab, 'assets/js/lidar-scan.js')));
+const { ROOM_SHAPES } = await import(pathToFileURL(path.join(lab, 'assets/js/lidar-room.js')));
 
 // Joint origins (xyz, meters) on the sensor's parent link in the maker's file the mount numbers come from.
 // If the lab model's numbers match, the mount numbers can be used as they are.
@@ -71,6 +74,33 @@ let fails = 0;
 const report = (ok, text) => { if (!ok) fails++; console.log(`  ${ok ? 'PASS' : 'FAIL'} ${text}`); };
 const floorFromWorld = new V.Matrix4().makeRotationX(Math.PI / 2);
 
+// shapes: rays with a known answer against each kind of shape, also when it hangs above the floor.
+{
+  console.log('shapes');
+  const at = (x, y, z) => new V.Matrix4().makeTranslation(x, y, z);
+  const one = new Float32Array(4);
+  const hit = (from, dir, shape) => {
+    const d = new V.Vector3(...dir).normalize();
+    const n = S.scan(Float32Array.of(d.x, d.y, d.z), at(...from), [], [{ ...shape, id: 7 }], { range: 50, blind: 0 }, one);
+    return n && one[3] === 7 ? Math.hypot(one[0] - from[0], one[1] - from[1], one[2] - from[2]) : Infinity;
+  };
+  const box = { shape: 'box', x: 2, y: 0, z: 0.5, sx: 1, sy: 1, sz: 0.5 };
+  const pole = { shape: 'pole', x: 2, y: 0, z: 0.5, r: 0.25, h: 0.5 };
+  const ball = { shape: 'ball', x: 2, y: 0, z: 1, r: 0.25 };
+  for (const [name, got, want] of [
+    ['box, side', hit([0, 0, 0.75], [1, 0, 0], box), 1.5],
+    ['box, passes under it', hit([0, 0, 0.4], [1, 0, 0], box), Infinity],
+    ['box, from below', hit([2, 0, 0.1], [0, 0, 1], box), 0.4],
+    ['pole, side', hit([0, 0, 0.75], [1, 0, 0], pole), 1.75],
+    ['pole, passes over it', hit([0, 0, 1.1], [1, 0, 0], pole), Infinity],
+    ['pole, top', hit([2, 0, 2], [0, 0, -1], pole), 1],
+    ['pole, bottom', hit([2, 0, 0.1], [0, 0, 1], pole), 0.4],
+    ['ball, side', hit([0, 0, 1], [1, 0, 0], ball), 1.75],
+    ['ball, passes beside it', hit([0, 0.3, 1], [1, 0, 0], ball), Infinity],
+    ['ball, behind the ray', hit([4, 0, 1], [1, 0, 0], ball), Infinity],
+  ]) report(got === want || Math.abs(got - want) < 1e-4, `${name}: ${got}, geometry says ${want}`);
+}
+
 for (const slug of fs.readdirSync(path.join(lab, 'robots')).sort()) {
   const cfgFile = path.join(lab, 'robots', slug, 'config.js');
   const cfg = (await import(pathToFileURL(cfgFile))).default;
@@ -104,38 +134,67 @@ for (const slug of fs.readdirSync(path.join(lab, 'robots')).sort()) {
   const origin = new V.Vector3().setFromMatrixPosition(sensor);
   console.log(`  INFO sensor ${(origin.z * 100).toFixed(1)} cm above the floor, ${(origin.x * 100).toFixed(1)} cm in front of the base`);
 
-  // rays: run one scan with two obstacles, then check every hit in the sensor's own frame.
-  const obstacles = [{ shape: 'box', x: 1.5, y: 0, sx: 0.5, sy: 0.5, sz: 0.5 }, { shape: 'pole', x: 1, y: 0.8, r: 0.05, h: 1.5 }];
-  for (const phone of [false, true]) {
-    const dirs = S.sensorRays(s, phone);
-    const out = new Float32Array((dirs.length / 3) * 4);
+  // rays: run sweeps in the room, then check every hit in the sensor's own frame.
+  const flat = S.isFlat(s);
+  const room = ROOM_SHAPES.map((sh, i) => ({ ...sh, id: i + 1 }));
+  for (const [size, count] of flat ? [['2D', 360]] : [['computer', 5000], ['phone', 2000]]) {
+    const dirs = S.sensorRays(s, count, 3);
+    const out = new Float32Array(count * 4);
     let n = 0, ms = Infinity;
     for (let rep = 0; rep < 3; rep++) { // the first run warms up the JavaScript engine
       const t0 = performance.now();
-      n = S.scan(dirs, sensor, parts, obstacles, s, out);
+      n = S.scan(dirs, sensor, parts, room, s, out);
       ms = Math.min(ms, performance.now() - t0);
     }
-    const kinds = [0, 0, 0];
-    let bad = 0, off2d = 0;
+    let bad = 0, off2d = 0, onRobot = 0, onFloor = 0;
     const p = new V.Vector3();
     for (let i = 0; i < n; i++) {
-      kinds[out[i * 4 + 3]]++;
+      if (out[i * 4 + 3] === S.HIT_ROBOT) onRobot++; else if (out[i * 4 + 3] === S.HIT_FLOOR) onFloor++;
       p.set(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]).applyMatrix4(toSensor);
       const d = p.length(), el = Math.asin(p.z / d) / (Math.PI / 180);
       if (d < s.blind - 1e-4 || d > s.range + 1e-4 || el < s.vFov[0] - 0.01 || el > s.vFov[1] + 0.01) bad++;
       if (s.vFov[0] === s.vFov[1] && Math.abs(out[i * 4 + 2] - origin.z) > 0.001) off2d++;
     }
-    const grid = phone ? 'phone' : 'computer';
-    report(bad === 0, `rays (${grid} grid): ${n} of ${dirs.length / 3} hit something (robot ${kinds[S.HIT_ROBOT]}, obstacles ${kinds[S.HIT_OBSTACLE]}, floor ${kinds[S.HIT_FLOOR]}), ${bad} outside the field of view, blind zone or range`);
-    if (s.vFov[0] === s.vFov[1]) report(off2d === 0, `2D (${grid} grid): ${off2d} hits off the sensor's height`);
-    console.log(`  INFO time (${grid} grid): ${ms.toFixed(1)} ms per scan here`);
+    report(bad === 0, `rays (${size}): ${n} of ${count} hit something (robot ${onRobot}, floor ${onFloor}, room ${n - onRobot - onFloor}), ${bad} outside the field of view, blind zone or range`);
+    if (flat) report(off2d === 0, `2D: ${off2d} hits off the sensor's height`);
+    console.log(`  INFO time (${size}): ${ms.toFixed(1)} ms per sweep here`);
+  }
+
+  // robot: the same rays with three.js's Raycaster, against the robot only.
+  {
+    const dirs = S.sensorRays(s, flat ? 360 : 1500, 1), out = new Float32Array(4);
+    const caster = new V.Raycaster();
+    const worldFromFloor = floorFromWorld.clone().invert();
+    const from = origin.clone().applyMatrix4(worldFromFloor);
+    let same = 0, other = 0;
+    for (let i = 0; i < dirs.length; i += 3) {
+      const d = new V.Vector3(dirs[i], dirs[i + 1], dirs[i + 2]).transformDirection(sensor);
+      const n = S.scan(dirs.slice(i, i + 3), sensor, parts, [], { ...s, blind: 0 }, out);
+      const mine = n && out[3] === S.HIT_ROBOT ? Math.hypot(out[0] - origin.x, out[1] - origin.y, out[2] - origin.z) : null;
+      caster.set(from, d.transformDirection(worldFromFloor));
+      for (const m of meshes) m.material.side = 2; // both sides, as the scan does
+      const theirs = caster.intersectObjects(meshes, false)[0];
+      const floor = out[3] === S.HIT_FLOOR && n; // the scan stops at the floor, the Raycaster does not know about it
+      if (mine === null ? !theirs || floor : theirs && Math.abs(theirs.distance - mine) < 1e-3) same++; else other++;
+    }
+    report(other === 0, `robot: ${same} of ${same + other} rays end where three.js finds them`);
+  }
+
+  // room: every shape is clear of the robot at its start pose.
+  {
+    const body = new V.Box3().setFromObject(robot).applyMatrix4(floorFromWorld);
+    const inside = ROOM_SHAPES.filter((sh) => {
+      const [hx, hy] = sh.shape === 'box' ? [sh.sx / 2, sh.sy / 2] : [sh.r, sh.r];
+      return sh.x + hx > body.min.x && sh.x - hx < body.max.x && sh.y + hy > body.min.y && sh.y - hy < body.max.y;
+    });
+    report(inside.length === 0, `room: ${inside.length} of ${ROOM_SHAPES.length} shapes touch the robot`);
   }
 
   // shadow: a 1 m high wall 1.5 m to the right, 2 m long. A floor dot past it whose line of sight
   // crosses the wall's face would mean a ray went through the wall.
   {
-    const wall = { shape: 'box', x: origin.x, y: origin.y - 1.5, sx: 2, sy: 0.1, sz: 1 };
-    const dirs = S.sensorRays(s, false);
+    const wall = { shape: 'box', id: 1, x: origin.x, y: origin.y - 1.5, sx: 2, sy: 0.1, sz: 1 };
+    const dirs = S.sensorRays(s, flat ? 360 : 5000);
     const out = new Float32Array((dirs.length / 3) * 4);
     const face = wall.y + wall.sy / 2; // the side facing the sensor
     // Count floor dots past the wall whose line of sight crosses its face.
@@ -159,7 +218,7 @@ for (const slug of fs.readdirSync(path.join(lab, 'robots')).sort()) {
   fwd.z = 0; fwd.normalize();
   const dist = 1.2, half = 0.15;
   const c = origin.clone().addScaledVector(fwd, dist + half);
-  const box = { shape: 'box', x: c.x, y: c.y, sx: 0.3, sy: 0.3, sz: origin.z + 0.3 };
+  const box = { shape: 'box', id: 1, x: c.x, y: c.y, sx: 0.3, sy: 0.3, sz: origin.z + 0.3 };
   // One ray, aimed at the box's near face, in the sensor's frame.
   const aim = fwd.clone().transformDirection(toSensor);
   const one = new Float32Array(4);
@@ -170,42 +229,50 @@ for (const slug of fs.readdirSync(path.join(lab, 'robots')).sort()) {
   report(Math.abs(got - want) < 0.002, `box: hit at ${got.toFixed(3)} m, geometry says ${want.toFixed(3)} m`);
 
   // panel: open it in a fake page with a small stand-in for the viewer.
-  const { document, window } = parseHTML('<!doctype html><html><body><div id="p"></div></body></html>');
+  const { document, window } = parseHTML('<!doctype html><html><body><div id="viewport"></div><div id="p"></div></body></html>');
   globalThis.document = document;
   globalThis.window = Object.assign(window, { matchMedia: () => ({ matches: false }) });
   const L = await import(pathToFileURL(path.join(lab, 'assets/js/lidar.js')));
-  const frameFns = [];
+  const frameFns = [], seen = { robot: true, room: false };
   const viewer = {
     robot, scene,
     jointNames: () => Object.keys(robot.joints).filter((n) => robot.joints[n].jointType !== 'fixed'),
     onFrame: (fn) => frameFns.push(fn),
-    render: () => {},
+    showRobot: (on) => { seen.robot = on; }, showRoom: (v) => { seen.room = !!v; },
+    getView: () => [1, 1, 1, 0, 0, 0], setView: () => {}, resetView: () => {}, render: () => {},
   };
   const panel = document.getElementById('p');
   const api = L.openLidar(viewer, panel, s);
-  for (let i = 0; i < 100 && !/rays hit/.test(panel.querySelector('.lidar-result').textContent); i++) await new Promise((r) => setTimeout(r, 20));
-  const text = () => panel.querySelector('.lidar-result').textContent;
-  const rows = () => panel.querySelectorAll('.lidar-list li').length;
-  const first = text();
-  const startRows = rows();
-  panel.querySelector('[data-add="box"]').dispatchEvent(new window.Event('click'));
-  const added = rows();
-  const slider = panel.querySelector('.lidar-list li input[data-axis="x"]');
-  slider.value = '-2'; slider.dispatchEvent(new window.Event('input'));
-  panel.querySelector('.lidar-list li [data-remove]').dispatchEvent(new window.Event('click'));
-  const removed = rows();
-  // moves: after a joint moves (and the 1/10 s wait), the next frame scans again.
-  const dotsPos = () => scene.getObjectByName('lidar').children[0].geometry.attributes.position.version;
-  const movable = viewer.jointNames()[0], before = text(), v0 = dotsPos();
-  robot.setJointValue(movable, robot.joints[movable].angle + 0.2);
-  await new Promise((r) => setTimeout(r, 150));
-  frameFns.forEach((fn) => fn());
-  const rescanned = dotsPos() > v0;
-  report(rescanned, `moves: scan runs again after ${movable} moves ("${before}" then "${text()}")`);
-  api.hide();
   const group = scene.getObjectByName('lidar');
-  report(/rays hit/.test(first) && startRows === 3 && added === 4 && removed === 3 && group && !group.visible,
-    `panel: "${first}", obstacles ${startRows} -> add ${added} -> remove ${removed}, hidden after Hide`);
+  const geo = group.children[0].geometry;
+  const dotCount = () => geo.drawRange.count;
+  const click = (sel) => panel.querySelector(sel).dispatchEvent(new window.Event('click'));
+  // Wait until no new sweep has come for a while.
+  const settle = async () => {
+    for (let v = -1; v !== geo.attributes.position.version;) { v = geo.attributes.position.version; await new Promise((res) => setTimeout(res, 400)); }
+  };
+  // Dots on the top half of a new box straight in front of the robot (1.3 m ahead).
+  const onBox = () => {
+    const p = geo.attributes.position.array; let c = 0;
+    for (let i = 0; i < dotCount(); i++) if (Math.abs(p[i * 3] - 1.3) < 0.27 && Math.abs(p[i * 3 + 1]) < 0.27 && p[i * 3 + 2] > 0.1) c++;
+    return c;
+  };
+  await settle();
+  const filled = dotCount();
+  report(filled > (flat ? 200 : 15000), `panel: fills up to ${filled} dots, then stops`);
+  const before = onBox();
+  click('[data-add="box"]'); await settle();
+  const with1 = onBox();
+  click('.lidar-list li [data-remove]'); await settle();
+  report(before === 0 && onBox() === 0 && (slug === 'h1' || with1 > 5), `panel: dots on a new box ${before} -> ${with1}, and ${onBox()} after Remove (the H1 looks over it)`);
+  // After a joint moves, the next frame starts new sweeps.
+  const movable = viewer.jointNames()[0], v0 = geo.attributes.position.version, was = robot.joints[movable].angle;
+  robot.setJointValue(movable, was + 0.2);
+  frameFns.forEach((fn) => fn()); await settle();
+  report(geo.attributes.position.version > v0, `panel: new sweeps after ${movable} moves`);
+  robot.setJointValue(movable, was);
+  api.hide();
+  report(!group.visible && !seen.room && seen.robot, 'panel: Hide takes the dots away and brings the robot and its floor back');
   delete globalThis.document; delete globalThis.window;
 }
 console.log(fails ? `${fails} check(s) failed.` : 'All LiDAR checks pass.');

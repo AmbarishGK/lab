@@ -18,10 +18,12 @@ export default {
     parent: 'torso_link', xyz: [0.0472999018, 0, 0.67492878653], rpy: [0, 0.243124, 0],
     hFov: [-180, 180], vFov: [-7, 52],
     range: 40, blind: 0.1,
-    rays: { around: 180, rings: 24 }, raysPhone: { around: 120, rings: 12 },
-    fovText: 'It sees 360° around, from 7° below its flat plane to 52° above, and here it is tilted forward about 14°. It sits 1.7 m up and looks ahead, so it misses low things near the robot: move the box 3 m forward to see it get dots.',
+    colorTop: 2.5, // meters: the top of the height colors (the height of the room)
+    light: 5, // this robot is dark, so it gets more light on the view's dark background
+    sees: 'From the head, 1.7 m up, it sees the walls, the shelves and the top of the person. It looks ahead and up, so it misses the floor and low things near the robot.',
+    fovText: 'It sees 360° around, from 7° below its flat plane to 52° above, and here it is tilted forward about 14°.',
     rangeText: 'Livox gives 40 m on dark surfaces (70 m on bright ones) and a 10 cm blind zone.',
-    realPattern: 'the MID-360 uses a pattern that does not repeat',
+    realPoints: 'The real MID-360 measures 200,000 points a second, in its own pattern that does not repeat.',
     sourceName: 'Livox MID-360 specs', sourceUrl: 'https://www.livoxtech.com/mid-360/specs',
   },
   meshColors: true,
