@@ -69,6 +69,7 @@
   <link rel="modulepreload" href="../../assets/js/motion.js">
   <link rel="modulepreload" href="../../assets/js/share.js">
   <link rel="modulepreload" href="../../assets/js/panels.js">
+  <link rel="modulepreload" href="../../assets/js/show-me.js">
   <link rel="modulepreload" href="../../assets/js/robot-page.js">
   <script src="../../assets/js/site.js" defer></script>
 </head>
@@ -101,7 +102,7 @@
           <div class="view-options-body">
             <div class="opt-row" role="group" aria-label="View options">
               <label class="check"><input type="checkbox" id="blockCollisions" checked> Stop before a part hits another part or the floor</label>
-              <label class="check"><input type="checkbox" id="showNumbers" checked> Show joint numbers on the robot</label>
+              <label class="check"><input type="checkbox" id="showNumbers"> Show joint numbers on the robot</label>
               <label class="check"><input type="checkbox" id="showFloor"> Show a solid floor</label>
               <label class="check"><input type="checkbox" id="dragParts"> Drag a part of the robot to move its joint</label>
             </div>
@@ -183,10 +184,10 @@
       <section class="card" aria-labelledby="try">
         <h2 id="try">Try this</h2>
         <ul>
-          <li>Press <strong>Wave</strong>. The arm lifts out to the side and the upper arm turns so the forearm points up.</li>
-          <li>Press <strong>Look around</strong>. The waist twists and leans while the head turns.</li>
-          <li>Press <strong>Knee up</strong>. The hip and knee bend together, like taking a high step.</li>
-          <li>Move an <strong>Elbow</strong> slider. At 0° the forearm points forward, near 86° the arm is straight, and higher values bend the forearm backward, past straight.</li>
+          <li data-show="wave">Press <strong>Wave</strong>. The arm lifts out to the side and the upper arm turns so the forearm points up.</li>
+          <li data-show="look">Press <strong>Look around</strong>. The waist twists and leans while the head turns.</li>
+          <li data-show="kick">Press <strong>Knee up</strong>. The hip and knee bend together, like taking a high step.</li>
+          <li data-show="left_elbow_joint=0; left_elbow_joint=1.5; left_elbow_joint=2.1">Move an <strong>Elbow</strong> slider. At 0° the forearm points forward, near 86° the arm is straight, and higher values bend the forearm backward, past straight.</li>
           <li>Compare it with the <a href="../r1-air/">R1 Air</a>, which has no waist, head or wrist joints, and with the larger <a href="../h2/">H2</a>.</li>
         </ul>
       </section>

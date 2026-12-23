@@ -1,7 +1,7 @@
 // Builds every robot page, robots/<name>/index.html, from two files:
 //   tools/robot-page-template.mjs  the parts every robot page shares (head, header, 3D view, footer)
 //   robots/<name>/page.html        this robot's own text (settings at the top, then the info cards)
-// The URDF path and whether the page has "Show reach" come from robots/<name>/config.js.
+// The URDF path and whether the page has "Show reach" and "Show LiDAR" come from robots/<name>/config.js.
 //
 // The built pages are committed, so GitHub Pages serves plain HTML files and the site has no build step.
 //
@@ -20,6 +20,7 @@
 //   collision-label  text next to the collision check box
 //   floor-label      text next to the solid floor check box ("Show a solid table" or "... floor")
 //   numbers-label    (optional) text next to the joint numbers check box
+//   numbers          (optional) `off` starts with the joint numbers hidden (robots with more than 20 joints)
 //   dof              DOF text shown next to "Joints" until the page code has loaded
 //   dof-note         the line under "Joints"
 //   poses            (optional) `below` puts the pose buttons under the sliders
@@ -35,7 +36,7 @@ const robotsDir = path.join(lab, 'robots');
 const checkOnly = process.argv.includes('--check');
 
 const REQUIRED = ['title', 'description', 'group', 'name', 'intro', 'collision-label', 'floor-label', 'dof', 'dof-note'];
-const OPTIONAL = ['heading', 'numbers-label', 'poses'];
+const OPTIONAL = ['heading', 'numbers-label', 'numbers', 'poses'];
 const INFO_INDENT = '      '; // the info cards sit 6 spaces in, inside <div class="info-grid">
 
 // Reads page.html into { settings: { key: value }, info: 'html' }.
@@ -71,6 +72,7 @@ for (const slug of fs.readdirSync(robotsDir).sort()) {
     slug,
     urdf: config.urdf.replace(/^\.\.\/\.\.\//, ''), // config.js gives it from the page's folder
     reach: !!config.reach,
+    lidar: !!config.lidar,
     title: s.title,
     heading: s.heading || s.title,
     description: s.description,
@@ -79,6 +81,7 @@ for (const slug of fs.readdirSync(robotsDir).sort()) {
     intro: s.intro,
     collisionLabel: s['collision-label'],
     numbersLabel: s['numbers-label'] || 'Show joint numbers on the robot',
+    numbersOff: s.numbers === 'off',
     floorLabel: s['floor-label'],
     dof: s.dof,
     dofNote: s['dof-note'],

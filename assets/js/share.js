@@ -59,7 +59,8 @@ export function shareHash(viewer, { floor, nums } = {}) {
   if (pose) q.push(`pose=${pose}`);
   q.push(`view=${viewer.getView().map(fmt).join(',')}`);
   if (floor) q.push('floor=1');
-  if (nums === false) q.push('nums=0');
+  // Both ways are written, because joint numbers start on for some robots and off for others.
+  if (nums !== undefined) q.push(`nums=${nums ? 1 : 0}`);
   // A Teach mode motion has its own link (Teach mode, Copy link), so only the robot's own motion counts here.
   if (viewer.playingOwn ?? viewer.playing) q.push('play=1');
   return '#' + q.join('&');

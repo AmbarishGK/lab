@@ -69,6 +69,7 @@
   <link rel="modulepreload" href="../../assets/js/motion.js">
   <link rel="modulepreload" href="../../assets/js/share.js">
   <link rel="modulepreload" href="../../assets/js/panels.js">
+  <link rel="modulepreload" href="../../assets/js/show-me.js">
   <link rel="modulepreload" href="../../assets/js/robot-page.js">
   <script src="../../assets/js/site.js" defer></script>
 </head>
@@ -183,9 +184,9 @@
       <section class="card" aria-labelledby="try">
         <h2 id="try">Try this</h2>
         <ul>
-          <li>Press <strong>Arm out</strong>. The arm unfolds from the back. Then open the jaw with <strong>Gripper jaw</strong>.</li>
-          <li>Press <strong>Raise a paw</strong>, then bend the front left <strong>Knee</strong> to wave.</li>
-          <li>Press <strong>Lie down</strong>. All four legs fold up under the body.</li>
+          <li data-show="reach; arm_f1x=-1.2">Press <strong>Arm out</strong>. The arm unfolds from the back. Then open the jaw with <strong>Gripper jaw</strong>.</li>
+          <li data-show="paw; fl_kn=-1; fl_kn=-2.2; fl_kn=-1">Press <strong>Raise a paw</strong>, then bend the front left <strong>Knee</strong> to wave.</li>
+          <li data-show="fold">Press <strong>Lie down</strong>. All four legs fold up under the body.</li>
           <li>Press <strong>Play motion</strong> to see Spot step in place, reach with its arm and wave a paw.</li>
         </ul>
       </section>

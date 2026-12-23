@@ -21,10 +21,10 @@ dof-note: 6 joints move the arm, so the WidowX 250 S is a 6 DOF arm (DOF means d
 <section class="card" aria-labelledby="try">
   <h2 id="try">Try this</h2>
   <ul>
-    <li>Move <strong>J1</strong> (waist). Everything above it turns too. Each joint carries all the joints after it. This is called a kinematic chain.</li>
-    <li>Press <strong>Pick from table</strong>, then turn <strong>J6</strong>. The gripper turns, but its tip stays in place.</li>
-    <li>Press <strong>Stand tall</strong>, then bend <strong>J3</strong> (elbow) forward. The gripper stops just before it touches the table.</li>
-    <li>Open and close the gripper with <strong>J7</strong>.</li>
+    <li data-show="waist=1; waist=-1; waist=0">Move <strong>J1</strong> (waist). Everything above it turns too. Each joint carries all the joints after it. This is called a kinematic chain.</li>
+    <li data-show="pick; wrist_rotate=1.5; wrist_rotate=-1.5; wrist_rotate=0">Press <strong>Pick from table</strong>, then turn <strong>J6</strong>. The gripper turns, but its tip stays in place.</li>
+    <li data-show="tall; elbow=1.6">Press <strong>Stand tall</strong>, then bend <strong>J3</strong> (elbow) forward. The gripper stops just before it touches the table.</li>
+    <li data-show="left_finger=0.037; left_finger=0.015">Open and close the gripper with <strong>J7</strong>.</li>
   </ul>
 </section>
 

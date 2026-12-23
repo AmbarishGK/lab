@@ -69,6 +69,7 @@
   <link rel="modulepreload" href="../../assets/js/motion.js">
   <link rel="modulepreload" href="../../assets/js/share.js">
   <link rel="modulepreload" href="../../assets/js/panels.js">
+  <link rel="modulepreload" href="../../assets/js/show-me.js">
   <link rel="modulepreload" href="../../assets/js/robot-page.js">
   <script src="../../assets/js/site.js" defer></script>
 </head>
@@ -183,9 +184,9 @@
       <section class="card" aria-labelledby="try">
         <h2 id="try">Try this</h2>
         <ul>
-          <li>Press <strong>Wave</strong>, then <strong>Arms out</strong>. The shoulder (side) joints lift the arms.</li>
-          <li>Press <strong>Look to the side</strong>. Only the head turns.</li>
-          <li>Press <strong>Knee up</strong>, then bend the left <strong>Knee</strong> further. The foot stops just before it runs into the hip.</li>
+          <li data-show="wave; tpose">Press <strong>Wave</strong>, then <strong>Arms out</strong>. The shoulder (side) joints lift the arms.</li>
+          <li data-show="look">Press <strong>Look to the side</strong>. Only the head turns.</li>
+          <li data-show="kick; l_knee=3">Press <strong>Knee up</strong>, then bend the left <strong>Knee</strong> further. The foot stops just before it runs into the hip.</li>
           <li>Press <strong>Play motion</strong> to see the robot wave and move through its poses.</li>
         </ul>
       </section>

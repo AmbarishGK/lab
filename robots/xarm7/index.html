@@ -69,6 +69,7 @@
   <link rel="modulepreload" href="../../assets/js/motion.js">
   <link rel="modulepreload" href="../../assets/js/share.js">
   <link rel="modulepreload" href="../../assets/js/panels.js">
+  <link rel="modulepreload" href="../../assets/js/show-me.js">
   <link rel="modulepreload" href="../../assets/js/robot-page.js">
   <script src="../../assets/js/site.js" defer></script>
 </head>
@@ -185,9 +186,9 @@
       <section class="card" aria-labelledby="try">
         <h2 id="try">Try this</h2>
         <ul>
-          <li>Press <strong>Pick from table</strong>, then move <strong>J3</strong> a little. The forearm and the gripper swing to the side, because J3 turns every part after it. To keep the gripper still while only the elbow moves, the robot has to turn several joints together. A seventh joint is what makes that possible: a six joint arm like the <a href="../ur5e/">UR5e</a> has no such free move.</li>
-          <li>Close the gripper with <strong>J8</strong> and watch the linkage. The fingers stay parallel as they close.</li>
-          <li>Press <strong>Stand tall</strong>, then turn <strong>J1</strong>. The whole arm turns on its base.</li>
+          <li data-show="pick; joint3=0.4; joint3=-0.4; joint3=0">Press <strong>Pick from table</strong>, then move <strong>J3</strong> a little. The forearm and the gripper swing to the side, because J3 turns every part after it. To keep the gripper still while only the elbow moves, the robot has to turn several joints together. A seventh joint is what makes that possible: a six joint arm like the <a href="../ur5e/">UR5e</a> has no such free move.</li>
+          <li data-show="left_driver_joint=0.85; left_driver_joint=0">Close the gripper with <strong>J8</strong> and watch the linkage. The fingers stay parallel as they close.</li>
+          <li data-show="tall; joint1=1.5; joint1=-1.5; joint1=0">Press <strong>Stand tall</strong>, then turn <strong>J1</strong>. The whole arm turns on its base.</li>
           <li>Pick a pose, then try to make it again by hand.</li>
         </ul>
       </section>

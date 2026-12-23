@@ -13,6 +13,25 @@ export default {
   // Reach view (assets/js/reach.js): the link whose position is recorded.
   reach: { tip: 'link_SG3_gripper_body' },
   urdf: '../../assets/robots/stretch3/stretch3.urdf',
+  // LiDAR view (assets/js/lidar.js). Hello Robot's hardware overview lists a Slamtec RPLIDAR A1
+  // 2D lidar on the mobile base, 0.15 to 12 m, 1 degree apart
+  // (https://docs-arch.hello-robot.com/0.3/getting_started/stretch_hardware_overview/, checked 2026-12-22;
+  // the same numbers are on https://www.slamtec.com/en/Lidar/A1Spec).
+  // Mount: joint_laser in Hello Robot's stretch_urdf (SE3 model): on top of the base, 16.6 cm up, turned around.
+  // The lab's Stretch base frame matches that file (the wheels sit at the same places).
+  lidar: {
+    name: 'Slamtec RPLIDAR A1', where: 'on top of the base', mountSource: "Hello Robot's own robot file",
+    parent: 'base_link', xyz: [0.004, 0, 0.1664], rpy: [0, 0, 3.1416],
+    // A 2D LiDAR: one flat ring of rays, 1 degree apart.
+    hFov: [-180, 180], vFov: [0, 0],
+    range: 12, blind: 0.15,
+    rays: { around: 360, rings: 1 }, raysPhone: { around: 360, rings: 1 },
+    pointSize: 5, // one ring gives few dots, so draw them bigger
+    fovText: 'It is a 2D LiDAR: one flat ring, 360° around, 16.6 cm above the floor, so it only sees things at that height.',
+    rangeText: 'Hello Robot gives 0.15 to 12 m, with rays 1° apart.',
+    realPattern: '',
+    sourceName: 'Stretch hardware overview', sourceUrl: 'https://docs-arch.hello-robot.com/0.3/getting_started/stretch_hardware_overview/',
+  },
   dofText: '7 DOF + gripper',
   meshColors: true,
   viewDir: [0.6, 0.45, 1],

@@ -69,6 +69,7 @@
   <link rel="modulepreload" href="../../assets/js/motion.js">
   <link rel="modulepreload" href="../../assets/js/share.js">
   <link rel="modulepreload" href="../../assets/js/panels.js">
+  <link rel="modulepreload" href="../../assets/js/show-me.js">
   <link rel="modulepreload" href="../../assets/js/robot-page.js">
   <script src="../../assets/js/site.js" defer></script>
 </head>
@@ -184,10 +185,10 @@
       <section class="card" aria-labelledby="try">
         <h2 id="try">Try this</h2>
         <ul>
-          <li>Move <strong>J1</strong>. Everything above it turns too. Each joint carries all the joints after it. This is called a kinematic chain.</li>
-          <li>Press <strong>Pick ready</strong>, then move <strong>J3</strong> a little. The forearm and the gripper swing to the side, because J3 turns every part after it. To keep the gripper still while only the elbow moves, the robot has to turn several joints together. A seventh joint is what makes that possible: a six joint arm like the <a href="../ur5e/">UR5e</a> has no such free move.</li>
-          <li>Push <strong>J4</strong> (elbow) toward its end with <strong>J6</strong> bent. The arm stops before the hand runs into the forearm.</li>
-          <li>Open the gripper with <strong>J8</strong>, then turn <strong>J7</strong>. The fingers turn with the flange.</li>
+          <li data-show="joint1=1; joint1=-1; joint1=0">Move <strong>J1</strong>. Everything above it turns too. Each joint carries all the joints after it. This is called a kinematic chain.</li>
+          <li data-show="pick; joint3=0.4; joint3=-0.4; joint3=0">Press <strong>Pick ready</strong>, then move <strong>J3</strong> a little. The forearm and the gripper swing to the side, because J3 turns every part after it. To keep the gripper still while only the elbow moves, the robot has to turn several joints together. A seventh joint is what makes that possible: a six joint arm like the <a href="../ur5e/">UR5e</a> has no such free move.</li>
+          <li data-show="joint4=-3.07">Push <strong>J4</strong> (elbow) toward its low end. The arm stops before the gripper runs into the shoulder.</li>
+          <li data-show="finger_joint1=0; finger_joint1=0.04; joint7=0.8; joint7=-0.785">Open the gripper with <strong>J8</strong>, then turn <strong>J7</strong>. The fingers turn with the flange.</li>
           <li>Pick a pose, then try to make it again by hand.</li>
         </ul>
       </section>

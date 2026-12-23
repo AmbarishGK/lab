@@ -79,6 +79,7 @@
 .view-options summary { font-size: .92rem; font-weight: 600; color: var(--brand); cursor: pointer; }
 .view-options[open] summary { margin-bottom: .6rem; }
 @media (min-width: 861px) { .view-options summary { display: none; } }
+.view-options[hidden] { display: none; }
 .view-options-body { display: grid; gap: .55rem; }
 .opt-row { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; align-items: center; }
 .opt-actions { padding-top: .55rem; border-top: 1px solid var(--line); gap: .5rem 1.2rem; }
@@ -150,6 +151,27 @@ html.is-embed .viewer-hint { display: none; }
 .unlock-all { grid-column: 1 / -1; }
 .unlock-all[hidden] { display: none; }
 .reach-result { margin: 0; font-weight: 600; }
+/* LiDAR view (assets/js/lidar.js): Add buttons, then one row per obstacle:
+   name | Forward slider | Left slider | buttons. On a phone: name and buttons, then each slider on its own line. */
+.lidar-add { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.lidar-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.lidar-list li {
+  display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-areas: "name fwd left btn"; gap: .3rem .9rem; align-items: center;
+  padding: .4rem 0; border-top: 1px solid var(--line); font-size: .88rem;
+}
+.lidar-name { grid-area: name; font-weight: 600; }
+.lidar-list label { display: grid; grid-template-columns: 3.9rem minmax(0, 1fr) 4.3rem; gap: .4rem; align-items: center; }
+.lidar-list label:nth-of-type(1) { grid-area: fwd; }
+.lidar-list label:nth-of-type(2) { grid-area: left; }
+.lidar-list input[type=range] { width: 100%; margin: 0; accent-color: #3c58a6; height: 26px; cursor: pointer; }
+:root[data-theme="dark"] .lidar-list input[type=range] { accent-color: #8bb8ff; }
+.lidar-list output { font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; }
+.lidar-buttons { grid-area: btn; display: flex; gap: .35rem; justify-content: flex-end; }
+@media (max-width: 700px) {
+  .lidar-list li { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name btn" "fwd fwd" "left left"; }
+}
+.lidar-result { margin: 0; font-weight: 600; }
 .joint-limits { display: flex; justify-content: space-between; font-size: .72rem; line-height: 1.3; color: var(--muted); font-variant-numeric: tabular-nums; }
 .joint input[type="range"] { width: 100%; margin: .2rem 0 0; accent-color: #3c58a6; height: 26px; cursor: pointer; }
 :root[data-theme="dark"] .joint input[type="range"] { accent-color: #8bb8ff; }
@@ -214,6 +236,12 @@ html.is-embed .viewer-hint { display: none; }
    stuck above it, the list takes the room that is left on the screen. */
 @media (max-width: 860px) { #sliders { max-height: 60vh; } }
 @media (max-width: 860px) and (min-height: 600px) { #sliders { max-height: max(12rem, calc(54vh - 7rem)); } }
+
+/* The "Start here" guide (guide.js) and the "Show me" buttons on the tips (show-me.js). */
+.guide { display: grid; gap: .6rem; padding: .8rem .95rem; scroll-margin-top: 5rem; border: 2px solid var(--brand); }
+.guide-text { margin: .3rem 0 0; font-size: .95rem; max-width: 70ch; }
+.guide-close { margin-left: auto; }
+.show-me { white-space: nowrap; margin-left: .2rem; }
 
 /* Try panels: Teach mode and Game controller (their code loads when they open). */
 .tool-panel { display: grid; gap: .55rem; padding: .8rem .95rem; margin-top: .9rem; }

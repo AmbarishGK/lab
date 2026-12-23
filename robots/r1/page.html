@@ -7,6 +7,7 @@ name: Unitree R1
 intro: A small and light humanoid robot from Unitree, about 1.23 m tall. Use the sliders to move each joint.
 collision-label: Stop before a part hits another part or the floor
 floor-label: Show a solid floor
+numbers: off
 dof: 26 DOF
 dof-note: 6 joints in each leg, 2 in the waist, 5 in each arm and 2 in the neck: 26 degrees of freedom (DOF). The hands in this model do not move. The pelvis is held still in the air.
 ---
@@ -21,10 +22,10 @@ dof-note: 6 joints in each leg, 2 in the waist, 5 in each arm and 2 in the neck:
 <section class="card" aria-labelledby="try">
   <h2 id="try">Try this</h2>
   <ul>
-    <li>Press <strong>Wave</strong>. The arm lifts out to the side and the upper arm turns so the forearm points up.</li>
-    <li>Press <strong>Look around</strong>. The waist twists and leans while the head turns.</li>
-    <li>Press <strong>Knee up</strong>. The hip and knee bend together, like taking a high step.</li>
-    <li>Move an <strong>Elbow</strong> slider. At 0° the forearm points forward, near 86° the arm is straight, and higher values bend the forearm backward, past straight.</li>
+    <li data-show="wave">Press <strong>Wave</strong>. The arm lifts out to the side and the upper arm turns so the forearm points up.</li>
+    <li data-show="look">Press <strong>Look around</strong>. The waist twists and leans while the head turns.</li>
+    <li data-show="kick">Press <strong>Knee up</strong>. The hip and knee bend together, like taking a high step.</li>
+    <li data-show="left_elbow_joint=0; left_elbow_joint=1.5; left_elbow_joint=2.1">Move an <strong>Elbow</strong> slider. At 0° the forearm points forward, near 86° the arm is straight, and higher values bend the forearm backward, past straight.</li>
     <li>Compare it with the <a href="../r1-air/">R1 Air</a>, which has no waist, head or wrist joints, and with the larger <a href="../h2/">H2</a>.</li>
   </ul>
 </section>

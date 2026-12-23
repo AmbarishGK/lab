@@ -1,10 +1,12 @@
 // Checks every robot page's config.js against its URDF, so a typo cannot hide.
 // A joint name that is not in the URDF is skipped without a word by the viewer,
 // and so is a Play motion step that names a preset that does not exist.
+// It also checks the "Show me" steps: data-show in page.html, and `guide` in config.js.
 // Usage (from this folder): node check-configs.mjs     Exits with 1 when something is wrong.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readSteps } from '../assets/js/show-me.js';
 
 const robotsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../robots');
 let problems = 0, notes = 0;
@@ -32,10 +34,29 @@ for (const slug of fs.readdirSync(robotsDir).sort()) {
     if (step.values) checkJoints('motion step', step.values);
     else if (step.pose !== 'home' && !presetIds.has(step.pose)) bad(slug, `motion: no preset "${step.pose}"`);
   }
+  if (cfg.lidar && !links.has(cfg.lidar.parent)) bad(slug, `lidar.parent: "${cfg.lidar.parent}" is not a link in the URDF`);
   // An extra link label does no harm (some pages make labels in a loop), so it is only counted.
   for (const name of Object.keys(cfg.linkLabels || {})) if (!links.has(name)) notes++;
   for (const pair of (cfg.collision && cfg.collision.ignore) || []) {
     for (const name of pair) if (!links.has(name)) bad(slug, `collision.ignore: "${name}" is not a link in the URDF`);
+  }
+  // "Show me" steps: the text reads well, every joint has a slider, and the value is inside its limits.
+  const limits = new Map();
+  for (const m of urdf.matchAll(/<joint\s+name="([^"]+)"[\s\S]*?<\/joint>/g)) {
+    const limit = /<limit[^>]*>/.exec(m[0]);
+    const read = (key) => Number((new RegExp(`${key}="([^"]+)"`).exec(limit ? limit[0] : '') || [])[1]);
+    if (moving.has(m[1]) && !m[0].includes('<mimic')) limits.set(m[1], [read('lower'), read('upper')]);
+  }
+  const page = fs.readFileSync(path.join(robotsDir, slug, 'page.html'), 'utf8');
+  const shows = [...page.matchAll(/data-show="([^"]*)"/g)].map((m) => m[1]).concat((cfg.guide || []).map((h) => h.show));
+  for (const text of shows) {
+    let steps = [];
+    try { steps = readSteps(text, cfg.presets || []); } catch (err) { bad(slug, `Show me "${text}": ${err.message}`); }
+    for (const [name, value] of steps.flatMap((s) => Object.entries(s.values))) {
+      const [low, high] = limits.get(name) || [];
+      if (!limits.has(name)) bad(slug, `Show me "${text}": "${name}" has no slider`);
+      else if (value < low - 1e-3 || value > high + 1e-3) bad(slug, `Show me "${text}": ${name}=${value} is outside ${low} to ${high}`);
+    }
   }
 }
 if (notes) console.log(`(${notes} link labels name links that are not in the URDF. They are not used, so this is fine.)`);

@@ -250,7 +250,7 @@ export default {
   presets: [
     { id: 'fist', label: 'Fist', values: { right_thumb_j0: 0.718, right_thumb_j2: 0.359, right_thumb_j3: 0.359, right_index_j1: 1.4, right_index_j2: 1.5, right_middle_j1: 1.4, right_middle_j2: 1.5, right_ring_j1: 1.4, right_ring_j2: 1.5, right_pinky_j1: 1.4, right_pinky_j2: 1.5 } },
     { id: 'point', label: 'Point', values: { right_thumb_j0: 0.718, right_thumb_j2: 0.359, right_thumb_j3: 0.359, right_middle_j1: 1.4, right_middle_j2: 1.5, right_ring_j1: 1.4, right_ring_j2: 1.5, right_pinky_j1: 1.4, right_pinky_j2: 1.5 } },
-    { id: 'pinch', label: 'Pinch', values: { right_thumb_j0: 0.403, right_thumb_j1: 0.336, right_thumb_j2: 0.537, right_thumb_j3: 1.074, right_index_j1: 0.862, right_index_j2: 0.923 } },
+    { id: 'pinch', label: 'Pinch', values: { right_thumb_j0: 0.623, right_thumb_j1: 0.421, right_thumb_j2: 0.614, right_thumb_j3: 1.195, right_index_j1: 1.047, right_index_j2: 1.104 } },
     { id: 'rock', label: 'Rock on', values: { right_thumb_j0: 0.718, right_thumb_j2: 0.359, right_thumb_j3: 0.359, right_middle_j1: 1.4, right_middle_j2: 1.5, right_ring_j1: 1.4, right_ring_j2: 1.5 } },
     { id: 'spread', label: 'Spread', values: { right_index_j0: 0.35, right_ring_j0: -0.25, right_pinky_j0: -0.4 } },
   ],

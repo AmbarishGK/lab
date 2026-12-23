@@ -8,6 +8,7 @@ name: Unitree H2 Plus
 intro: The Unitree H2 Plus humanoid, shown with the optional Sharpa Wave robot hand on each arm. Use the sliders to move each joint.
 collision-label: Stop before a part hits another part or the floor
 floor-label: Show a solid floor
+numbers: off
 dof: 75 DOF
 dof-note: 31 joints in the body, the same as the H2, and 22 in each hand: 75 degrees of freedom (DOF). The pelvis is held still in the air.
 ---
@@ -22,11 +23,11 @@ dof-note: 31 joints in the body, the same as the H2, and 22 in each hand: 75 deg
 <section class="card" aria-labelledby="try">
   <h2 id="try">Try this</h2>
   <ul>
-    <li>Press <strong>Make fists</strong>. Each finger bends at three joints, and the thumb folds over the fingers.</li>
-    <li>Press <strong>Point</strong>. The arm reaches forward and only the index finger stays straight.</li>
-    <li>Press <strong>Wave</strong>. The fingers of the waving hand spread apart.</li>
-    <li>Move the <strong>Index spread</strong> and <strong>Pinky palm fold</strong> sliders to see the smaller hand joints.</li>
-    <li>Zoom in on a hand and read the joint numbers: J25 to J46 are the left hand and J54 to J75 the right hand.</li>
+    <li data-show="fists">Press <strong>Make fists</strong>. Each finger bends at three joints, and the thumb folds over the fingers.</li>
+    <li data-show="point">Press <strong>Point</strong>. The arm reaches forward and only the index finger stays straight.</li>
+    <li data-show="wave">Press <strong>Wave</strong>. The fingers of the waving hand spread apart.</li>
+    <li data-show="left_index_MCP_AA=-0.33; left_index_MCP_AA=0, left_pinky_CMC=0.26; left_pinky_CMC=0">Move the <strong>Index spread</strong> and <strong>Pinky palm fold</strong> sliders to see the smaller hand joints.</li>
+    <li>Tick <strong>Show joint numbers</strong> above the 3D view, then zoom in on a hand: J25 to J46 are the left hand and J54 to J75 the right hand.</li>
   </ul>
 </section>
 

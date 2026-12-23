@@ -108,12 +108,14 @@ export function createRobotViewer(o) {
   let tween = null;
   let motion = null; // the Play motion loop, see "Play motion" below
   const requestRender = () => { if (!frameReq) frameReq = requestAnimationFrame(frame); };
+  const frameListeners = []; // f() runs just before each frame is drawn (the LiDAR view uses it, see lidar.js)
   function frame(now) {
     frameReq = 0;
     if (!inView()) { /* paused: draw, but do not move */ }
     else if (tween) stepTween(now);
     else if (motion) stepMotion(now);
     const moving = controls.update();
+    for (const f of frameListeners) { try { f(); } catch (err) { console.error(err); } }
     renderer.render(scene, camera);
     tags.update(robot, camera);
     // While the robot holds a pose in Play motion, a timer wakes the loop instead of drawing every frame.
@@ -683,7 +685,7 @@ export function createRobotViewer(o) {
     goTo(step.values, step.ms, {
       quiet: true,
       check: !known,
-      detour: !fromLastStep,
+      detour: !fromLastStep || step.detour,
       onEnd: (ok) => {
         if (motion !== m) return;
         m.atStep = ok;
@@ -692,15 +694,17 @@ export function createRobotViewer(o) {
     });
   }
   // play() runs the robot's own motion; play(list) runs a list of { values, ms, hold } (Teach mode).
-  function play(list) {
+  // play(list, { once: true }) stops at the last step instead of going round again ("Show me" buttons).
+  // A step with detour: true may go through the start pose when the straight way would hit, as a pose button does.
+  function play(list, { once = false } = {}) {
     const own = Array.isArray(list) ? list.filter((st) => st && st.values) : steps;
-    if (own.length < 2 || !robot) return;
+    if (own.length < (once ? 1 : 2) || !robot) return;
     if (motion) stopMotion();
     showNote('');
     if (locks.size && own.some((st) => lockConflicts(st.values).length)) {
       showNote('Locked joints stay where they are while the motion plays. They blink when the motion wants to turn them.');
     }
-    motion = { steps: own.map((st) => ({ values: st.values, ms: st.ms ?? MOVE_MS, hold: st.hold ?? HOLD_MS })), i: 0, holdUntil: null, timer: 0, atStep: false, clean: new Set(), custom: own !== steps };
+    motion = { steps: own.map((st) => ({ values: st.values, ms: st.ms ?? MOVE_MS, hold: st.hold ?? HOLD_MS, detour: !!st.detour })), i: 0, holdUntil: null, timer: 0, atStep: false, clean: new Set(), custom: own !== steps, once };
     playStep(0, false);
     syncPlay();
     requestRender();
@@ -723,6 +727,7 @@ export function createRobotViewer(o) {
       motion.timer = setTimeout(requestRender, motion.holdUntil - now);
       return;
     }
+    if (motion.once && motion.i === motion.steps.length - 1) { stopMotion(); return; }
     const fromLastStep = motion.atStep;
     motion.i = (motion.i + 1) % motion.steps.length;
     motion.holdUntil = null;
@@ -759,10 +764,14 @@ export function createRobotViewer(o) {
   if (o.viewButtons) {
     o.viewButtons.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => stage.showView(b.dataset.view)));
   }
-  // ---------- what other files can use (robot-page.js, share.js, teach.js, gamepad.js, reach.js) ----------
+  // ---------- what other files can use (robot-page.js, share.js, teach.js, gamepad.js, reach.js, show-me.js) ----------
   const round3 = (x) => Math.round(x * 1000) / 1000;
   const api = {
     get robot() { return robot; },
+    // The three.js scene (Y-up). The LiDAR view adds its dots and obstacles here.
+    get scene() { return scene; },
+    // f() runs just before each frame is drawn, after the robot has moved for that frame.
+    onFrame: (f) => { frameListeners.push(f); },
     setJoint, setPose, goTo, resetView: stage.resetView,
     // Joint locks: setLock(name, on), locks() -> Map(name -> value), onLockChange(f(map)).
     setLock,
@@ -771,7 +780,7 @@ export function createRobotViewer(o) {
     // Play motion: start, stop, and whether it is playing.
     play, stop: stopMotion,
     get playing() { return !!motion; },
-    // True only for the robot's own motion (not a Teach mode list), for share links.
+    // True only for the robot's own motion (not a Teach mode list or a "Show me"), for share links.
     get playingOwn() { return !!motion && !motion.custom; },
     // f(playing) runs when Play motion starts or stops.
     onPlayChange: (f) => { playListeners.push(f); },

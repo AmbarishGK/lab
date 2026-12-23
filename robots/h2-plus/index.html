@@ -69,6 +69,7 @@
   <link rel="modulepreload" href="../../assets/js/motion.js">
   <link rel="modulepreload" href="../../assets/js/share.js">
   <link rel="modulepreload" href="../../assets/js/panels.js">
+  <link rel="modulepreload" href="../../assets/js/show-me.js">
   <link rel="modulepreload" href="../../assets/js/robot-page.js">
   <script src="../../assets/js/site.js" defer></script>
 </head>
@@ -101,7 +102,7 @@
           <div class="view-options-body">
             <div class="opt-row" role="group" aria-label="View options">
               <label class="check"><input type="checkbox" id="blockCollisions" checked> Stop before a part hits another part or the floor</label>
-              <label class="check"><input type="checkbox" id="showNumbers" checked> Show joint numbers on the robot</label>
+              <label class="check"><input type="checkbox" id="showNumbers"> Show joint numbers on the robot</label>
               <label class="check"><input type="checkbox" id="showFloor"> Show a solid floor</label>
               <label class="check"><input type="checkbox" id="dragParts"> Drag a part of the robot to move its joint</label>
             </div>
@@ -183,11 +184,11 @@
       <section class="card" aria-labelledby="try">
         <h2 id="try">Try this</h2>
         <ul>
-          <li>Press <strong>Make fists</strong>. Each finger bends at three joints, and the thumb folds over the fingers.</li>
-          <li>Press <strong>Point</strong>. The arm reaches forward and only the index finger stays straight.</li>
-          <li>Press <strong>Wave</strong>. The fingers of the waving hand spread apart.</li>
-          <li>Move the <strong>Index spread</strong> and <strong>Pinky palm fold</strong> sliders to see the smaller hand joints.</li>
-          <li>Zoom in on a hand and read the joint numbers: J25 to J46 are the left hand and J54 to J75 the right hand.</li>
+          <li data-show="fists">Press <strong>Make fists</strong>. Each finger bends at three joints, and the thumb folds over the fingers.</li>
+          <li data-show="point">Press <strong>Point</strong>. The arm reaches forward and only the index finger stays straight.</li>
+          <li data-show="wave">Press <strong>Wave</strong>. The fingers of the waving hand spread apart.</li>
+          <li data-show="left_index_MCP_AA=-0.33; left_index_MCP_AA=0, left_pinky_CMC=0.26; left_pinky_CMC=0">Move the <strong>Index spread</strong> and <strong>Pinky palm fold</strong> sliders to see the smaller hand joints.</li>
+          <li>Tick <strong>Show joint numbers</strong> above the 3D view, then zoom in on a hand: J25 to J46 are the left hand and J54 to J75 the right hand.</li>
         </ul>
       </section>
 
