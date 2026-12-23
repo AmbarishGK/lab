@@ -1,5 +1,6 @@
 // Unitree A2: joint text, start pose and preset poses. Values are radians.
-// The body is held still in the air (a fixed base), so the legs move but the body does not.
+// The body is held still in the air (a fixed base), so the legs move but the body does not. In the LiDAR mode
+// the arrow buttons move the whole robot.
 import { repeat } from '../../assets/js/motion.js';
 
 // Trot: two diagonal legs lift (front left and back right), then the other two.
@@ -10,6 +11,35 @@ const paw = { FL_hip_joint: 0.2, FL_thigh_joint: -0.6, FL_calf_joint: -1.0, FR_h
 
 export default {
   urdf: '../../assets/robots/a2/a2.urdf',
+  // The LiDAR (assets/js/lidar.js). Unitree's A2 developer guide says it is a Hesai JT128, one at the front of
+  // the A2 and a second one at the back of the A2 Pro. This is the front one.
+  // (https://support.unitree.com/home/en/A2_SDK_Development_Guide/about_a2, checked 2026-12-23)
+  // Mount: the numbers in that guide, which are also the front_lidar_joint in Unitree's a2_description URDF
+  // (unitree_ros): on the nose, with the dome to the front. The lab's body frame matches that file (the four
+  // hip joints sit at the same places).
+  // Field of view and range from Hesai's JT128 user manual (July 2026): -4.4 to 90 degrees from its flat plane.
+  lidar: {
+    name: 'Hesai JT128', where: 'on the nose, facing forward', mountSource: "Unitree's own robot file",
+    parent: 'base_link', xyz: [0.33767, 0, 0.08134], rpy: [Math.PI / 2, 0, Math.PI / 2],
+    hFov: [-180, 180], vFov: [-4.4, 90],
+    range: 40, blind: 0, // Hesai lists no blind zone: some of its lasers measure from 0 m, and all of them from 0.5 m
+    colorTop: 2.5, // meters: the top of the height colors (the height of the room)
+    sees: 'From the nose it sees everything in front of the robot, from the floor to the top of the walls, but nothing behind it. The A2 Pro has a second one at the back, which is not shown here.',
+    fovText: 'It sees 360° around and 189° from side to side: a little more than a half ball, and here that half ball faces forward.',
+    rangeText: 'Hesai gives 40 m on dark surfaces. Closer than half a meter the real one uses only about half of its lasers.',
+    realPoints: 'The real JT128 measures 1,152,000 points a second, in 128 rings.',
+    sourceName: 'Hesai JT128', sourceUrl: 'https://www.hesaitech.com/product/jt128/',
+  },
+  // The LiDAR mode's room, where it can walk (assets/js/move.js explains these).
+  room: {
+    view: { target: [0.85, 0.55, 0], dir: [-0.85, 0.5, 0.75], distance: 3.9 },
+    speed: 0.7, turn: 1.2,
+    // A trot: two diagonal legs at a time.
+    walk: {
+      length: 0.342, swing: 0.3, lift: 0.3, bend: 1,
+      legs: [['FL', 0], ['RR', 0], ['FR', 0.5], ['RL', 0.5]].map(([leg, phase]) => ({ hip: `${leg}_thigh_joint`, knee: `${leg}_calf_joint`, phase })),
+    },
+  },
   meshColors: true,
   viewDir: [0.9, 0.55, 1],
   // A standing pose. The Unitree model has no start pose of its own, so this one uses the same leg angles as the Go2.

@@ -110,12 +110,13 @@ export function createRobotViewer(o) {
   let tween = null;
   let motion = null; // the Play motion loop, see "Play motion" below
   const requestRender = () => { if (!frameReq) frameReq = requestAnimationFrame(frame); };
-  const frameListeners = []; // f() runs just before each frame is drawn (the LiDAR view uses it, see lidar.js)
+  const frameListeners = []; // f() runs just before each frame is drawn (the room and the LiDAR use it)
   function frame(now) {
     frameReq = 0;
     if (!inView()) { /* paused: draw, but do not move */ }
     else if (tween) stepTween(now);
     else if (motion) stepMotion(now);
+    stage.stepGlide();
     const moving = controls.update();
     for (const f of frameListeners) { try { f(); } catch (err) { console.error(err); } }
     renderer.render(scene, camera);
@@ -770,7 +771,7 @@ export function createRobotViewer(o) {
   const round3 = (x) => Math.round(x * 1000) / 1000;
   const api = {
     get robot() { return robot; },
-    // The three.js scene (Y-up). The room and the LiDAR view's dots go in here.
+    // The three.js scene (Y-up). The room and the LiDAR's dots go in here.
     get scene() { return scene; },
     // f() runs just before each frame is drawn, after the robot has moved for that frame.
     onFrame: (f) => { frameListeners.push(f); },
@@ -813,10 +814,14 @@ export function createRobotViewer(o) {
     // Current pose and start pose, { jointName: value }.
     pose: () => Object.fromEntries([...sliders].map(([n, sl]) => [n, sl.joint.angle])),
     homePose: () => Object.fromEntries([...sliders].map(([n, sl]) => [n, homeValue(o, sl.joint)])),
-    // Camera as [x, y, z, targetX, targetY, targetZ], and back.
-    getView: () => [...camera.position.toArray(), ...controls.target.toArray()].map(round3),
+    // Camera as [x, y, z, targetX, targetY, targetZ], and back. `goal` true gives the end of a glide that is on its way.
+    getView: (goal = false) => {
+      const { pos, target } = (goal && stage.glidingTo()) || { pos: camera.position, target: controls.target };
+      return [...pos.toArray(), ...target.toArray()].map(round3);
+    },
     setView: (v) => {
       if (!Array.isArray(v) || v.length !== 6 || !v.every(Number.isFinite)) return;
+      stage.stopGlide();
       camera.position.set(v[0], v[1], v[2]);
       controls.target.set(v[3], v[4], v[5]);
       controls.update();
@@ -827,9 +832,9 @@ export function createRobotViewer(o) {
     setFloor: (on) => { if (o.floorToggle) { o.floorToggle.checked = !!on; stage.updateStage(); } },
     // Run f(api) once the model is loaded and framed (now, if it already is).
     onReady: (f) => { if (isReady) runReady(f); else readyCallbacks.push(f); },
-    // For the pages with a LiDAR view (room.js, move.js, lidar.js): the room around the robot, the dark look,
-    // and where the robot stands: { x, y, turn }. See viewer-stage.js. `room` is set by room.js.
-    openRoom: stage.openRoom, setDark: stage.setDark, setPlace: stage.setPlace, place: stage.place,
+    // For the LiDAR mode (room.js, move.js, lidar.js): the stage for a room, the dark look, and where the
+    // robot stands: { x, y, turn }. See viewer-stage.js. `room` is set by room.js.
+    openRoom: stage.openRoom, closeRoom: stage.closeRoom, setDark: stage.setDark, setPlace: stage.setPlace, place: stage.place,
     room: null,
     bodyPoints: (poses) => bodyPoints(robot, holder, poses),
     stopAll, showNote,

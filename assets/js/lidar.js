@@ -1,9 +1,12 @@
-// LiDAR view: a simulated laser scanner on the robots that really carry one, shown as a point cloud.
+// The LiDAR: a simulated laser scanner on the robots that really carry one, shown as a point cloud.
+//
+// "LiDAR mode" opens the room (room.js) with the robot in it, and this file's panel. The "Point cloud"
+// check box on the 3D view turns the dots on and off. Without them you see the room in its normal colors.
 //
 // What it shows:
 // - The sensor sits where the maker's robot file puts it (config.js `lidar`: parent link, xyz, rpy).
 // - Rays go out inside the sensor's real field of view, up to its real range, into the made-up room around the robot (room.js).
-//   The view only makes that room dark: the shapes and the camera stay as they were, so each dot is on something you see.
+//   The point cloud only makes that room dark: the shapes and the camera stay as they were, so each dot is on something you see.
 // - Each ray stops at the first thing it hits, and leaves a dot there. The color is the height of the dot
 //   or its distance from the sensor. Dots on the robot itself are light grey.
 // - Dots add up over several sweeps, as in robot tools that keep the last second or so of points.
@@ -14,7 +17,7 @@
 // points, noise, and dark, shiny or see-through surfaces that send back little or no light.
 // The part the sensor is mounted on (the head or the body) is left out of the scan.
 //
-// The math is in lidar-scan.js. Used by assets/js/panels.js (the "Show LiDAR" button).
+// The math is in lidar-scan.js. Used by assets/js/panels.js (the "LiDAR mode" button).
 import { Group, Mesh, SphereGeometry, MeshStandardMaterial, Points, PointsMaterial, BufferGeometry, BufferAttribute, Matrix4, Color, SRGBColorSpace } from '../../vendor/lab-vendor.min.js';
 import { sensorRays, isFlat, mountMatrix, meshGroups, scan, HIT_ROBOT } from './lidar-scan.js';
 import { KINDS } from './room.js';
@@ -53,8 +56,9 @@ function visibleMeshes(robot, parentName) {
  * @param {object} viewer    the robot viewer (robot-viewer.js)
  * @param {HTMLElement} panel
  * @param {object} s         the robot's `lidar` settings from config.js (see robots/go2/config.js)
+ * @param {boolean} [cloud]  false starts with the point cloud off
  */
-export function openLidar(viewer, panel, s) {
+export function openLidar(viewer, panel, s, cloud = true) {
   if (panel.lidar) { panel.lidar.show(); return panel.lidar; }
   const { robot, room } = viewer;
   const viewport = document.getElementById('viewport');
@@ -65,8 +69,9 @@ export function openLidar(viewer, panel, s) {
   const keep = flat ? 1 : size.sweeps; // every ring of a 2D sensor is the same, so one is enough
 
   panel.innerHTML = `
-    <h2 class="panel-title">LiDAR view</h2>
+    <h2 class="panel-title">LiDAR</h2>
     <p class="panel-note"><strong>Simulated, not real sensor data.</strong> ${s.sees}</p>
+    <p class="panel-note">Use the <strong>Point cloud</strong> check box on the 3D view to turn the dots on or off. The orange ball is the sensor.</p>
     <div class="lidar-options">
       ${flat ? '' : `<span class="opt-group" role="group" aria-label="Color of the dots">
         <span class="opt-label">Color</span>
@@ -96,13 +101,15 @@ export function openLidar(viewer, panel, s) {
   const list = panel.querySelector('.lidar-list');
   const result = panel.querySelector('.lidar-result');
 
-  // The color legend, over the 3D view.
+  // The check box on the 3D view, and the color legend under it.
+  const cloudSwitch = room.addSwitch('Point cloud', () => { update(); });
+  cloudSwitch.input.checked = cloud;
   const legend = document.createElement('div');
   legend.className = 'lidar-legend';
-  legend.innerHTML = `<strong>Simulated LiDAR</strong>
+  legend.innerHTML = `<span>Simulated LiDAR</span>
     <span class="lidar-scale" style="background: linear-gradient(to right, ${SCALE.join(', ')})"></span>
     <span class="lidar-ends"><span></span><span></span></span>`;
-  viewport.append(legend);
+  cloudSwitch.el.append(legend);
 
   // ---------- 3D objects ----------
   // A group in the floor frame (z up, floor at z = 0), so shapes and dots use the same numbers as lidar-scan.js.
@@ -174,7 +181,8 @@ export function openLidar(viewer, panel, s) {
   const sensorLink = robot.links[s.parent];
   const mount = mountMatrix(s);
   let parts = null;             // the robot's mesh groups, built once (lidar-scan.js meshGroups)
-  let open = false;
+  let open = false;             // the LiDAR is on
+  let cloudOn = false;          // and so is its point cloud
   let sweepNo = 0;              // the next sweep's number
   let sweeps = [];              // the last `keep` sweeps: { no, n, hits (x, y, z, what), from (the sensor's place) }
   let lastMove = 0;             // the first sweep made after the last move
@@ -203,7 +211,8 @@ export function openLidar(viewer, panel, s) {
   room.onChange(moved);
   const poseKey = () => [...Object.values(viewer.place()), ...viewer.jointNames().map((n) => robot.joints[n].angle)].map((v) => v.toFixed(4)).join(',');
   function checkPose() {
-    if (!open || !parts) return;
+    if (open) placeMarker();
+    if (!cloudOn || !parts) return;
     const key = poseKey();
     if (key !== lastPose) moved(HIT_ROBOT);
     lastPose = key;
@@ -212,10 +221,10 @@ export function openLidar(viewer, panel, s) {
 
   // Plan the next sweep, until the cloud is full of sweeps made after the last move.
   function next() {
-    if (!open || !parts || timer || sweepNo - lastMove >= keep) return;
+    if (!cloudOn || !parts || timer || sweepNo - lastMove >= keep) return;
     timer = setTimeout(() => {
       timer = 0;
-      if (!open) return;
+      if (!cloudOn) return;
       const start = performance.now();
       sweep();
       drawDots();
@@ -227,13 +236,18 @@ export function openLidar(viewer, panel, s) {
     }, Math.max(0, nextAt - performance.now()));
   }
 
-  function sweep() {
+  // The sensor's pose in the floor frame, right now.
+  function sensorPose() {
     robot.parent.updateMatrixWorld(true);
-    const sensor = new Matrix4().multiplyMatrices(floorFromWorld, sensorLink.matrixWorld).multiply(mount);
+    return new Matrix4().multiplyMatrices(floorFromWorld, sensorLink.matrixWorld).multiply(mount);
+  }
+  const placeMarker = () => { marker.position.setFromMatrixPosition(sensorPose()); };
+
+  function sweep() {
+    const sensor = sensorPose();
     const now = parts.map((g) => ({ groups: g, toFloor: new Matrix4().multiplyMatrices(floorFromWorld, g.mesh.matrixWorld) }));
     const n = scan(sensorRays(s, rayCount, sweepNo), sensor, now, room.shapes, s, hitBuf);
     const e = sensor.elements;
-    marker.position.set(e[12], e[13], e[14]);
     sweeps.push({ no: sweepNo++, n, hits: hitBuf.slice(0, n * 4), from: [e[12], e[13], e[14]] });
     if (sweeps.length > keep) sweeps.shift();
   }
@@ -280,33 +294,32 @@ export function openLidar(viewer, panel, s) {
   showRobot.addEventListener('change', () => { viewer.showRobot(showRobot.checked); });
   showRoom.addEventListener('change', () => { room.show(showRoom.checked); });
 
-  // ---------- open and close ----------
+  // ---------- on and off ----------
+  /** Shows what should be on the 3D view now: the LiDAR on or off, with or without its point cloud. */
+  function update() {
+    const was = cloudOn;
+    cloudOn = open && cloudSwitch.input.checked;
+    floorFrame.visible = open;
+    dots.visible = cloudOn;
+    legend.hidden = !cloudOn;
+    panel.querySelector('.lidar-options').hidden = !cloudOn;
+    result.hidden = !cloudOn;
+    if (cloudOn !== was) {
+      viewport.classList.toggle('is-lidar', cloudOn); // dark background, no joint numbers (robot.css)
+      viewer.setDark(cloudOn ? s.light || 1 : 0);
+      room.setLidar(cloudOn);
+    }
+    // The dots can be seen without the robot or the objects. Without the dots, those are always there.
+    room.show(!cloudOn || showRoom.checked);
+    viewer.showRobot(!cloudOn || showRobot.checked);
+    clearTimeout(timer); timer = 0;
+    checkPose(); // the robot may have moved while the point cloud was off
+    next();      // go on if the cloud was not full yet
+  }
   const api = {
-    show() {
-      if (open) return;
-      open = true;
-      floorFrame.visible = true;
-      legend.hidden = false;
-      viewport.classList.add('is-lidar'); // dark background, no joint numbers (robot.css)
-      viewer.setDark(s.light || 1);
-      room.setLidar(true);
-      room.show(showRoom.checked);
-      viewer.showRobot(showRobot.checked);
-      checkPose(); // the robot may have moved while the view was closed
-      next();      // go on if the cloud was not full yet
-    },
-    hide() {
-      if (!open) return;
-      open = false;
-      clearTimeout(timer); timer = 0;
-      floorFrame.visible = false;
-      legend.hidden = true;
-      viewport.classList.remove('is-lidar');
-      viewer.setDark(0);
-      room.setLidar(false);
-      room.show(true);
-      viewer.showRobot(true);
-    },
+    show() { open = true; update(); },
+    hide() { open = false; update(); },
+    get cloudOn() { return cloudSwitch.input.checked; },
   };
   panel.lidar = api;
   drawList();
@@ -314,7 +327,7 @@ export function openLidar(viewer, panel, s) {
   api.show();
   prepare().then(checkPose).catch((err) => {
     console.error(err);
-    result.textContent = 'The LiDAR view could not start on this device.';
+    result.textContent = 'The LiDAR could not start on this device.';
   });
   return api;
 }

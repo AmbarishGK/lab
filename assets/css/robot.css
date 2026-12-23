@@ -152,19 +152,23 @@ html.is-embed .viewer-hint { display: none; }
 .unlock-all { grid-column: 1 / -1; }
 .unlock-all[hidden] { display: none; }
 .reach-result { margin: 0; font-weight: 600; }
-/* LiDAR view (assets/js/lidar.js). A dark 3D view, so the colored dots stand out (in the light theme too). */
+/* The LiDAR mode: a room (assets/js/room.js) with a box on the 3D view that has a check box for each sensor. */
+.room-switches {
+  position: absolute; left: .6rem; top: .6rem; z-index: 1; width: 9.5rem; padding: .15rem .55rem; border-radius: 8px;
+  background: var(--card); border: 1px solid var(--line);
+}
+.room-switches .check { min-height: 32px; font-weight: 600; }
+@media (max-width: 600px) { .room-switches { top: 2.6rem; } } /* under the short hint */
+html.is-embed .room-switches { top: 2.9rem; }                 /* under "Open in Robot Lab" */
+/* The point cloud (assets/js/lidar.js): a dark 3D view, so the colored dots stand out (in the light theme too). */
 .viewer.is-lidar, :root[data-theme="dark"] .viewer.is-lidar { background: #0d1017; }
 .viewer.is-lidar .joint-tags { display: none; }
-.lidar-legend {
-  position: absolute; left: .6rem; top: .6rem; width: 9.5rem; padding: .4rem .55rem; border-radius: 8px;
-  display: grid; gap: .25rem; font-size: .76rem; line-height: 1.2; color: #e8ecf5; background: rgba(13, 16, 23, .8);
-  border: 1px solid #39415a; pointer-events: none;
-}
-.lidar-legend[hidden] { display: none; }
+.viewer.is-lidar .room-switches { color: #e8ecf5; background: rgba(13, 16, 23, .8); border-color: #39415a; }
+.viewer.is-lidar .room-switches .check input { accent-color: #8bb8ff; }
+.lidar-legend { display: grid; gap: .25rem; padding-bottom: .3rem; font-size: .76rem; line-height: 1.2; }
+.lidar-legend[hidden], .lidar-options[hidden], .room-switches[hidden] { display: none; }
 .lidar-scale { height: .5rem; border-radius: 3px; }
 .lidar-ends { display: flex; justify-content: space-between; }
-@media (max-width: 600px) { .lidar-legend { top: 2.6rem; } } /* under the short hint */
-html.is-embed .lidar-legend { top: 2.9rem; }                 /* under "Open in Robot Lab" */
 .robot-head .lidar-note { margin-top: .5rem; }
 .lidar-options { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; align-items: center; }
 .lidar-about summary { font-size: .88rem; font-weight: 600; color: var(--brand); cursor: pointer; }

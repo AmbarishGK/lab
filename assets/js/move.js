@@ -1,4 +1,4 @@
-// Moves the robot around its room (room.js), on the pages of robots with a LiDAR view.
+// Moves the robot around the room of the LiDAR mode (room.js).
 // Four arrow buttons on the 3D view: hold one to go forward or back, or to turn. With a button in focus the
 // arrow keys work too. Reset (the pose button) also brings the robot back to where it started.
 //
@@ -56,7 +56,8 @@ export function walkPose(walk, home, step, stride, up) {
 /** How many steps it takes to go this many meters without the feet skating. */
 export const stepsFor = (walk, meters) => meters / (4 * walk.swing * walk.length);
 
-export function setupMove(viewer, room, config) {
+/** Makes the arrow buttons, hidden. show(true) when the room opens and show(false) when it closes. */
+export function setupMove(viewer, config) {
   const { speed, turn: turnSpeed, walk } = config.room;
   const held = new Set();    // the arrows that are held down now
   let last = 0;              // time of the last frame while moving, or 0
@@ -66,7 +67,8 @@ export function setupMove(viewer, room, config) {
   let home = null;           // while Reset brings the robot back: { x, y, turn, start }
 
   function start() {
-    if (last) return;
+    if (last || pad.hidden) return;
+    const { room } = viewer;
     viewer.stopAll(); // Play motion, or a pose on its way
     home = null;
     // With legs, also the two ends of a step, so a foot does not go through something.
@@ -78,7 +80,7 @@ export function setupMove(viewer, room, config) {
     viewer.redraw();
   }
 
-  setTimeout(() => viewer.bodyPoints(), 500); // the first time is slow, so do it before the first press
+  const legsHome = () => Object.fromEntries(walk.legs.flatMap((leg) => [leg.hip, leg.knee, leg.ankle]).filter(Boolean).map((name) => [name, viewer.homePose()[name]]));
 
   // One frame of moving. Runs just before the frame is drawn.
   viewer.onFrame(() => {
@@ -93,7 +95,7 @@ export function setupMove(viewer, room, config) {
     if (go || spin) {
       const turn = at.turn + spin * turnSpeed * dt, meters = go * speed * dt;
       const to = { x: at.x + Math.cos(turn) * meters, y: at.y + Math.sin(turn) * meters, turn };
-      const hit = room.touching(body, to, GAP, ignore);
+      const { room } = viewer, hit = room.touching(body, to, GAP, ignore);
       const { x, y } = room.size;
       const out = to.x < x[0] || to.x > x[1] || to.y < y[0] || to.y > y[1]; // the doorway is not a way out
       if (hit) viewer.showNote(`Stopped here: ${hit.name} is in the way.`);
@@ -137,6 +139,7 @@ export function setupMove(viewer, room, config) {
   // ---------- the arrow buttons ----------
   const pad = document.createElement('div');
   pad.className = 'move-pad';
+  pad.hidden = true;
   pad.setAttribute('role', 'group');
   pad.setAttribute('aria-label', 'Move the robot (hold a button, or use the arrow keys)');
   const press = (way) => { held.add(way); start(); };
@@ -167,4 +170,15 @@ export function setupMove(viewer, room, config) {
   pad.addEventListener('focusout', () => held.clear());
   window.addEventListener('blur', () => held.clear());
   document.querySelector('.viewer-actions').append(pad);
+
+  return {
+    show(on) {
+      pad.hidden = !on;
+      if (on) { setTimeout(() => viewer.bodyPoints(), 1000); return; } // the first time is slow, so do it before the first press
+      if (last && walk) viewer.setPose(legsHome(), false); // closed in the middle of a step
+      held.clear();
+      last = stride = up = 0;
+      home = null;
+    },
+  };
 }

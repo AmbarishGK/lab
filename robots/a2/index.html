@@ -93,7 +93,7 @@
     <div class="robot-head">
       <h1>Unitree A2 robot dog</h1>
       <p>A large robot dog from Unitree, made for industrial work like inspection and carrying loads. Use the sliders to move each joint.</p>
-      <p class="lidar-note"><span class="badge badge-lidar">LiDAR</span> The real A2 has one LiDAR, and the A2 Pro has two. There is no LiDAR view here yet, because Unitree does not say which LiDAR it is or exactly where it sits.</p>
+      <p class="lidar-note"><span class="badge badge-lidar">LiDAR</span> The real A2 has a 3D LiDAR on its nose, and the A2 Pro has a second one at the back. Press <strong>LiDAR mode</strong> on the 3D view to put the robot in a room with a simulated point cloud from the front one, and hold the arrow buttons to walk it around.</p>
     </div>
 
     <div class="robot-layout">
@@ -152,12 +152,14 @@
             <span class="viewer-hint"><span class="hint-long">Drag to turn · Pinch or scroll to zoom · Two fingers or right-drag to pan</span><span class="hint-short">Drag to turn · Pinch to zoom</span></span>
             <span class="viewer-actions">
               <button type="button" class="button-outline" id="playMotion" hidden><span aria-hidden="true">▶</span> Play motion</button>
+              <button type="button" class="button-outline" id="showLidar" aria-expanded="false" aria-controls="lidarPanel">LiDAR mode</button>
               <button type="button" class="button-outline" id="resetView">Reset view</button>
             </span>
           </div>
         </div>
         <div class="card tool-panel" id="teachPanel" hidden></div>
         <div class="card tool-panel" id="padPanel" hidden></div>
+        <div class="card tool-panel" id="lidarPanel" hidden></div>
       </div>
 
       <section class="card controls" aria-labelledby="joints-title">
@@ -241,7 +243,8 @@
   <script type="module">
     import config from './config.js';
     import { startRobotPage } from '../../assets/js/robot-page.js';
-    startRobotPage(config);
+    import { addRoom } from '../../assets/js/room.js';
+    startRobotPage(config, addRoom);
   </script>
 
   <footer class="site-footer">

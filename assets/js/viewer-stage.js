@@ -1,7 +1,7 @@
 // The 3D stage around the robot: scene, camera, lights, floor, grid, camera controls and
 // the named camera views (Front, Side, Top, Under). Used by robot-viewer.js.
-// On the pages of robots with a LiDAR view, openRoom() makes it as big as the room (room.js), setPlace()
-// moves the robot in it, and setDark() gives it the LiDAR view's dark look.
+// For the LiDAR mode, openRoom() makes it as big as the room (room.js) and closeRoom() makes it small again,
+// setPlace() moves the robot in the room, and setDark() gives it the point cloud's dark look.
 // It does not know about joints; robot-viewer.js puts the robot model in `holder`.
 import {
   Scene, PerspectiveCamera, Color, Group, Box3, Vector3,
@@ -9,12 +9,14 @@ import {
   MeshStandardMaterial, OrbitControls,
 } from '../../vendor/lab-vendor.min.js';
 import { isDark } from './viewer-format.js';
+import { prefersLessMotion } from './motion.js';
 
 // Named camera views. URDF x points to the robot's front and y to its left;
 // in the 3D scene they are +x and -z (y is up).
 const VIEW_DIRS = { front: [1, 0, 0], side: [0, 0, -1], top: [0.001, 1, 0], under: [0.001, -1, 0] };
 // How bright: the sky light, the main lamp and the second lamp.
 const LIGHTS = [1.6, 2.2, 0.6];
+const GLIDE_MS = 700; // time for the camera to go to the room and back
 // The "Show a solid floor" choice is remembered in this browser under this key.
 const FLOOR_KEY = 'lab-solid-floor';
 
@@ -40,7 +42,9 @@ export function createStage({ canvas, requestRender, floorToggle, underButton, v
   scene.add(fill);
 
   const shadowMat = new ShadowMaterial({ opacity: 0.18 });
-  const ground = new Mesh(new PlaneGeometry(4, 4), shadowMat);
+  // Floor shapes: for the shadows of the robot alone, for its solid floor, and for both in a room.
+  const WIDE = new PlaneGeometry(4, 4), ROUND = new CircleGeometry(1, 96), SQUARE = new PlaneGeometry(2, 2);
+  const ground = new Mesh(WIDE, shadowMat);
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
@@ -49,12 +53,12 @@ export function createStage({ canvas, requestRender, floorToggle, underButton, v
   // Optional solid floor (the "Show a solid floor" check box). When it is on,
   // it takes the shadows and the see-through shadow plane is hidden.
   const floorMat = new MeshStandardMaterial({ color: 0xdde1e9, roughness: 0.95, metalness: 0 });
-  const solidFloor = new Mesh(new CircleGeometry(1, 96), floorMat);
+  const solidFloor = new Mesh(ROUND, floorMat);
   solidFloor.rotation.x = -Math.PI / 2;
   solidFloor.receiveShadow = true;
   solidFloor.visible = false;
   scene.add(solidFloor);
-  let darkLook = false; // the LiDAR view, see setDark
+  let darkLook = false; // the point cloud's look, see setDark
   let stageOn = true; // false hides the floor, grid and shadow (for clean images)
   const solidOn = () => !!floorToggle && floorToggle.checked;
   function updateStage() {
@@ -104,16 +108,54 @@ export function createStage({ canvas, requestRender, floorToggle, underButton, v
   holder.rotation.x = -Math.PI / 2; // URDF is Z-up, three.js is Y-up
   scene.add(holder);
 
-  // Fit the camera, lights and floor to the robot. Call it with the robot at its start pose.
+  // ---------- how big the stage is: the robot alone, or a room ----------
   let homeView = null;          // where Reset view looks from: { target, pos }
   let robotView = null;         // the same for the robot alone; the named views (Front, Side, ...) use it
-  function makeGrid(size, lines, height) {
+  let robotStage = null;        // the stage's size for the robot alone, see setStage
+  let standing = 0;             // the holder's height with the robot standing on the floor
+
+  /**
+   * Fits the floor, grid, lights and zoom to what is on the stage.
+   * @param {object} v
+   * @param {number[]} v.center    the middle of the floor, x and z in the scene
+   * @param {number[]} v.floor     half the solid floor's size, along x and z
+   * @param {number[]} v.grid      the grid's size, its number of lines, and its height (just above the solid floor, so the lines stay sharp)
+   * @param {number[]} v.lamp      the main lamp's place
+   * @param {number[]} v.lampTo    where it shines on the floor, x and z
+   * @param {number} v.shadow      half the size of the area with shadows
+   * @param {number} v.zoomOut     how far away the camera can go
+   * @param {boolean} [v.inRoom]   a room's square floor, and sharper shadows
+   */
+  function setStage({ center: [x, z], floor, grid: [size, lines, height], lamp, lampTo, shadow, zoomOut, inRoom }) {
+    if (grid) { scene.remove(grid); grid.dispose(); }
     grid = new GridHelper(size, lines);
     grid.material.transparent = true;
     grid.material.depthWrite = false;
-    grid.position.y = height; // just above the solid floor, so the lines stay sharp
+    grid.position.set(x, height, z);
     scene.add(grid);
+
+    solidFloor.geometry = inRoom ? SQUARE : ROUND;
+    ground.geometry = inRoom ? SQUARE : WIDE;
+    for (const m of [ground, solidFloor]) { m.position.set(x, 0, z); m.scale.set(floor[0], floor[1], 1); }
+
+    key.position.set(...lamp);
+    key.target.position.set(lampTo[0], 0, lampTo[1]);
+    key.shadow.mapSize.setScalar(inRoom ? 2048 : 1024);
+    if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; } // made again, at the new size
+    key.shadow.normalBias = inRoom ? 0.01 : 0;
+    const s = key.shadow.camera;
+    s.left = s.bottom = -shadow; s.right = s.top = shadow;
+    s.near = 0.01; s.far = shadow * 5;
+    s.updateProjectionMatrix();
+
+    controls.maxDistance = zoomOut;
+    camera.far = zoomOut * 5;
+    camera.updateProjectionMatrix();
+    updateStage();
+    applyTheme();
   }
+
+  // Fit the stage to the robot. Call it with the robot at its start pose.
   function frameRobot() {
     holder.updateMatrixWorld(true);
     const box = new Box3().setFromObject(holder);
@@ -123,70 +165,74 @@ export function createStage({ canvas, requestRender, floorToggle, underButton, v
     const size = box.getSize(new Vector3());
     const center = box.getCenter(new Vector3());
     const radius = Math.max(size.x, size.y, size.z);
-
     standing = holder.position.y;
-    makeGrid(radius * 4, 16, radius * 0.001);
-    ground.scale.setScalar(radius * 2);
-    solidFloor.scale.setScalar(radius * 2);
-    updateStage();
 
-    key.position.set(radius * 1.5, radius * 3, radius * 2);
-    key.target.position.set(center.x, 0, center.z);
-    const s = key.shadow.camera;
-    s.left = s.bottom = -radius * 1.6; s.right = s.top = radius * 1.6;
-    s.near = 0.01; s.far = radius * 8;
-    s.updateProjectionMatrix();
     fill.position.set(-radius * 2, radius, -radius);
-
+    controls.minDistance = radius * 0.6;
+    camera.near = radius / 100;
     const target = new Vector3(center.x, size.y * 0.42, center.z);
     const dir = new Vector3(...(viewDir || [1, 0.6, 1])).normalize();
     const dist = radius / Math.tan((camera.fov * Math.PI / 180) / 2) * 0.78;
     homeView = robotView = { target, pos: target.clone().addScaledVector(dir, dist) };
-    controls.minDistance = radius * 0.6;
-    controls.maxDistance = radius * 8;
-    camera.near = radius / 100; camera.far = radius * 40;
-    camera.updateProjectionMatrix();
+    robotStage = {
+      center: [0, 0], floor: [radius * 2, radius * 2], grid: [radius * 4, 16, radius * 0.001],
+      lamp: [radius * 1.5, radius * 3, radius * 2], lampTo: [center.x, center.z], shadow: radius * 1.6, zoomOut: radius * 8,
+    };
+    setStage(robotStage);
     resetView();
-    applyTheme();
   }
-  // ---------- a room around the robot (only on pages with a LiDAR view, see room.js) ----------
+
   /**
-   * Makes the floor, grid, shadows and zoom big enough for a room, and starts the camera with the room in view.
+   * Makes the stage big enough for a room, and moves the camera to see it.
    * @param {object} r
    * @param {number[]} r.x, r.y   the room's floor from and to, in meters (x to the robot's front, y to its left)
-   * @param {number[]} r.target   where the start view looks, in three.js (Y-up) axes
+   * @param {number[]} r.target   where the room's start view looks, in three.js (Y-up) axes
    * @param {number[]} r.dir      where it looks from: direction from the target
    * @param {number} r.distance   and how far away
    */
   function openRoom({ x, y, target, dir, distance }) {
     const w = x[1] - x[0], d = y[1] - y[0], cx = (x[0] + x[1]) / 2, cz = -(y[0] + y[1]) / 2;
-    scene.remove(grid);
-    grid.dispose();
-    makeGrid(Math.max(w, d), Math.max(w, d) * 2, 0.002); // lines every half meter
-    grid.position.x = cx; grid.position.z = cz;
-    solidFloor.geometry = new PlaneGeometry(2, 2);
-    for (const m of [ground, solidFloor]) { m.position.set(cx, 0, cz); m.scale.set(w / 2, d / 2, 1); }
-    ground.scale.multiplyScalar(0.5); // its model is 4 m wide
-    const half = Math.hypot(w, d) / 2;
-    key.target.position.set(cx, 0, cz);
-    key.position.set(cx + half, half * 2, cz + half * 1.33);
-    key.shadow.mapSize.set(2048, 2048);
-    if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; } // make it again, at the new size
-    key.shadow.normalBias = 0.01;
-    const s = key.shadow.camera;
-    s.left = s.bottom = -half; s.right = s.top = half;
-    s.far = half * 5;
-    s.updateProjectionMatrix();
-    controls.maxDistance = 20;
-    camera.far = 50;
-    camera.updateProjectionMatrix();
+    const half = Math.hypot(w, d) / 2, side = Math.max(w, d);
+    setStage({
+      center: [cx, cz], floor: [w / 2, d / 2], grid: [side, side * 2, 0.002], // lines every half meter
+      lamp: [cx + half, half * 2, cz + half * 1.33], lampTo: [cx, cz], shadow: half, zoomOut: 20, inRoom: true,
+    });
     const at = new Vector3(...target);
     homeView = { target: at, pos: at.clone().addScaledVector(new Vector3(...dir).normalize(), distance) };
-    updateStage();
-    applyTheme();
-    resetView();
+    glideTo(homeView);
   }
-  // The LiDAR view's dark look: no solid floor or shadow, only the grid, and `light` times brighter lamps
+  /** Back to the robot alone, at its start spot, with the camera at `view` ([x, y, z, targetX, targetY, targetZ]). */
+  function closeRoom(view) {
+    setStage(robotStage);
+    setPlace({ x: 0, y: 0, turn: 0 });
+    homeView = robotView;
+    glideTo({ pos: new Vector3(...view.slice(0, 3)), target: new Vector3(...view.slice(3)) });
+  }
+
+  // ---------- the camera ----------
+  // Moves the camera to a view in a short glide, so you can follow where it goes. Anything else that moves
+  // the camera (a drag, a view button, a shared link) stops the glide.
+  let glide = null; // { from, to, start }
+  function glideTo(to) {
+    if (prefersLessMotion()) { look(to.target, to.pos); return; }
+    glide = { from: { pos: camera.position.clone(), target: controls.target.clone() }, to, start: performance.now() };
+    requestRender();
+  }
+  const stopGlide = () => { glide = null; };
+  controls.addEventListener('start', stopGlide);
+  canvas.addEventListener('wheel', stopGlide, { passive: true });
+  /** Call this before each frame. */
+  function stepGlide() {
+    if (!glide) return;
+    const { from, to, start } = glide, t = Math.min(1, (performance.now() - start) / GLIDE_MS), k = t * t * (3 - 2 * t);
+    camera.position.lerpVectors(from.pos, to.pos, k);
+    controls.target.lerpVectors(from.target, to.target, k);
+    if (t === 1) glide = null;
+    requestRender();
+  }
+
+  // ---------- the point cloud's look, and the robot's place ----------
+  // The point cloud's dark look: no solid floor or shadow, only the grid, and `light` times brighter lamps
   // (so a dark robot shows on the dark background). 0 goes back to the normal look.
   function setDark(light) {
     darkLook = !!light;
@@ -197,9 +243,9 @@ export function createStage({ canvas, requestRender, floorToggle, underButton, v
   // Where the robot stands on the floor: x and y in meters from the start spot, turn in radians to the left.
   // The camera goes along with it.
   let place = { x: 0, y: 0, turn: 0 };
-  let standing = 0; // the holder's height with the robot standing on the floor
   function setPlace({ x, y, turn, drop = 0 }) { // drop: how far the body sinks, in meters (while walking)
     const dx = x - place.x, dz = place.y - y;
+    if (glide) for (const v of [glide.from.pos, glide.from.target, glide.to.pos, glide.to.target]) { v.x += dx; v.z += dz; }
     place = { x, y, turn };
     holder.position.set(x, standing - drop, -y);
     holder.rotation.z = turn;
@@ -210,6 +256,7 @@ export function createStage({ canvas, requestRender, floorToggle, underButton, v
   }
   // Moves the camera to a view that was made for the robot at its start spot.
   function look(target, pos, turn = 0) {
+    stopGlide();
     const up = new Vector3(0, 1, 0), here = new Vector3(place.x, 0, -place.y);
     controls.target.copy(target).applyAxisAngle(up, turn).add(here);
     camera.position.copy(pos).applyAxisAngle(up, turn).add(here);
@@ -230,7 +277,8 @@ export function createStage({ canvas, requestRender, floorToggle, underButton, v
 
   return {
     scene, camera, controls, holder,
-    frameRobot, resetView, showView, openRoom, setDark, setPlace, updateStage,
+    frameRobot, resetView, showView, openRoom, closeRoom, setDark, setPlace, updateStage, stepGlide, stopGlide,
+    glidingTo: () => glide && glide.to,
     place: () => ({ ...place }),
     /** Show or hide the floor, grid and shadow. */
     setStageOn(on) { stageOn = on; updateStage(); },

@@ -13,7 +13,7 @@ export default {
   // Reach view (assets/js/reach.js): the link whose position is recorded.
   reach: { tip: 'link_SG3_gripper_body' },
   urdf: '../../assets/robots/stretch3/stretch3.urdf',
-  // LiDAR view (assets/js/lidar.js). Hello Robot's hardware overview lists a Slamtec RPLIDAR A1
+  // The LiDAR (assets/js/lidar.js). Hello Robot's hardware overview lists a Slamtec RPLIDAR A1
   // 2D lidar on the mobile base, 0.15 to 12 m, 1 degree apart
   // (https://docs-arch.hello-robot.com/0.3/getting_started/stretch_hardware_overview/, checked 2026-12-22;
   // the same numbers are on https://www.slamtec.com/en/Lidar/A1Spec).
@@ -31,7 +31,7 @@ export default {
     rangeText: 'Hello Robot gives 0.15 to 12 m, with rays 1° apart.',
     sourceName: 'Stretch hardware overview', sourceUrl: 'https://docs-arch.hello-robot.com/0.3/getting_started/stretch_hardware_overview/',
   },
-  // The room around the robot, where it can roll (assets/js/move.js explains these).
+  // The LiDAR mode's room, where it can roll (assets/js/move.js explains these).
   room: {
     view: { target: [0.75, 0.55, 0], dir: [-0.72, 0.5, 0.85], distance: 4.2 },
     speed: 0.4, turn: 0.9,

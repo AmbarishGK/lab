@@ -1,9 +1,9 @@
 // Share and embed links for a robot page.
 //
 // A shared link keeps the pose, the camera and the view options in the part after "#":
-//   #pose=3:0.52,7:-1.2&at=0.8,-0.5,0.4&view=1.2,0.9,1.4,0,0.5,0&floor=1&nums=0&play=1&lidar=1
+//   #pose=3:0.52,7:-1.2&at=0.8,-0.5,0.4&view=1.2,0.9,1.4,0,0.5,0&floor=1&nums=0&play=1&lidar=1&cloud=0
 // "at" is where the robot stands, on robots that can move in a room (move.js): x, y (meters) and turn (radians).
-// "lidar=1" opens the LiDAR view, on robots that have one (panels.js does it).
+// "lidar=1" turns the LiDAR on, on robots that have one (panels.js does it), and "cloud=0" leaves its point cloud off.
 // "play=1" starts Play motion when the page opens (not when the reader has asked for less motion).
 // "pose" lists only the joints that are not at the start pose, as joint number (J3 is 3)
 // and value. "?embed=1" shows only the 3D view, for an <iframe> on another site.
@@ -37,7 +37,7 @@ export function readPoseText(text) {
   return out;
 }
 
-/** Reads the part after "#" into { pose, at, view, floor, nums, play, lidar }. Unknown parts are ignored. */
+/** Reads the part after "#" into { pose, at, view, floor, nums, play, lidar, cloud }. Unknown parts are ignored. */
 export function parseShareHash(hash) {
   const out = {};
   const q = new URLSearchParams(String(hash || '').replace(/^#/, ''));
@@ -51,11 +51,14 @@ export function parseShareHash(hash) {
   if (q.has('nums')) out.nums = q.get('nums') !== '0';
   if (q.get('play') === '1') out.play = true;
   if (q.get('lidar') === '1') out.lidar = true;
+  if (q.get('cloud') === '0') out.cloud = false;
+  // A link from the short time when these robots always stood in the room: the room without the dots.
+  if (out.at && !out.lidar) { out.lidar = true; out.cloud = false; }
   return out;
 }
 
 /** Builds the part after "#" for the viewer's current state. */
-export function shareHash(viewer, { floor, nums, lidar } = {}) {
+export function shareHash(viewer, { floor, nums, lidar, cloud } = {}) {
   const pose = poseText(viewer.pose(), viewer.jointNames(), viewer.homePose());
   const q = [];
   if (pose) q.push(`pose=${pose}`);
@@ -63,13 +66,14 @@ export function shareHash(viewer, { floor, nums, lidar } = {}) {
     const { x, y, turn } = viewer.place();
     if (x || y || turn) q.push(`at=${[x, y, turn].map(fmt).join(',')}`);
   }
-  q.push(`view=${viewer.getView().map(fmt).join(',')}`);
+  q.push(`view=${viewer.getView(true).map(fmt).join(',')}`);
   if (floor) q.push('floor=1');
   // Both ways are written, because joint numbers start on for some robots and off for others.
   if (nums !== undefined) q.push(`nums=${nums ? 1 : 0}`);
   // A Teach mode motion has its own link (Teach mode, Copy link), so only the robot's own motion counts here.
   if (viewer.playingOwn ?? viewer.playing) q.push('play=1');
   if (lidar) q.push('lidar=1');
+  if (lidar && cloud === false) q.push('cloud=0');
   return '#' + q.join('&');
 }
 
@@ -87,7 +91,10 @@ export function applyShareHash(viewer, hash, { numbersToggle } = {}) {
     for (const [n, x] of Object.entries(s.pose)) if (names[n - 1]) values[names[n - 1]] = x;
     viewer.setPose(values);
   }
-  if (s.at && viewer.room) viewer.room.putRobot(...s.at); // before the view, because the camera goes along
+  if (s.lidar && viewer.room) {
+    viewer.room.open(); // panels.js turns the sensor on
+    if (s.at) viewer.room.putRobot(...s.at); // before the view, because the camera goes along
+  }
   if (s.view) viewer.setView(s.view);
   if (s.play && viewer.play && !prefersLessMotion()) viewer.play();
   return s;
@@ -126,6 +133,7 @@ export function setupShare(viewer) {
     floor: !!(floorToggle && floorToggle.checked),
     nums: numbersToggle ? numbersToggle.checked : true,
     lidar: !!lidarPanel && !lidarPanel.hidden,
+    cloud: lidarPanel && lidarPanel.lidar ? lidarPanel.lidar.cloudOn : undefined,
   });
   const embedHtml = () => {
     const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? '&theme=dark' : '';
