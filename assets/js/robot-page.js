@@ -7,7 +7,7 @@ import { setupShowMe } from './show-me.js';
 
 /**
  * @param {object} config       the robot's config.js
- * @param {Function} [addRoom]  puts the robot in a room where it can move (room.js), on pages with a LiDAR view
+ * @param {Function} [addRoom]  puts the robot in a room where it can move (room.js), on the pages of LiDAR robots
  */
 export function startRobotPage(config, addRoom) {
   const $ = (id) => document.getElementById(id);

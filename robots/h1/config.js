@@ -8,7 +8,7 @@ const wave = { ...stand, right_shoulder_roll: -1.4, right_shoulder_yaw: -1.57, r
 
 export default {
   urdf: '../../assets/robots/h1/h1.urdf',
-  // LiDAR view (assets/js/lidar.js). Unitree lists "3D LIDAR + Depth Camera" for the H1
+  // The LiDAR (assets/js/lidar.js). Unitree lists "3D LIDAR + Depth Camera" for the H1
   // (https://unitree.com/h1, checked 2026-12-22). The model name comes from Unitree's h1 URDF
   // (unitree_ros, robots/h1_description), which has a mid360_joint: Livox MID-360.
   // Numbers from https://www.livoxtech.com/mid-360/specs. Mount: that mid360_joint, in the head,
@@ -26,7 +26,7 @@ export default {
     realPoints: 'The real MID-360 measures 200,000 points a second, in its own pattern that does not repeat.',
     sourceName: 'Livox MID-360 specs', sourceUrl: 'https://www.livoxtech.com/mid-360/specs',
   },
-  // The room around the robot, where it can walk (assets/js/move.js explains these).
+  // The LiDAR mode's room, where it can walk (assets/js/move.js explains these).
   room: {
     view: { target: [0.75, 0.8, 0], dir: [-0.72, 0.4, 0.85], distance: 4.6 },
     speed: 0.6, turn: 1,

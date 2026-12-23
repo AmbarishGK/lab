@@ -1,7 +1,7 @@
 // Builds every robot page, robots/<name>/index.html, from two files:
 //   tools/robot-page-template.mjs  the parts every robot page shares (head, header, 3D view, footer)
 //   robots/<name>/page.html        this robot's own text (settings at the top, then the info cards)
-// The URDF path and whether the page has "Show reach" and "Show LiDAR" come from robots/<name>/config.js.
+// The URDF path and whether the page has "Show reach" and "LiDAR mode" come from robots/<name>/config.js.
 //
 // The built pages are committed, so GitHub Pages serves plain HTML files and the site has no build step.
 //

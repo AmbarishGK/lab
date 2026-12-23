@@ -12,9 +12,9 @@
 const REACH_BUTTON = '                <button type="button" class="button-outline is-small" id="showReach" aria-expanded="false" aria-controls="reachPanel">Show reach</button>\n';
 const REACH_PANEL = '        <div class="card tool-panel" id="reachPanel" hidden></div>\n';
 
-// "Show LiDAR" button (on the 3D view, so it is easy to find on a phone) and its panel: only on pages whose
+// "LiDAR mode" button (on the 3D view, so it is easy to find on a phone) and its panel: only on pages whose
 // config.js has a `lidar` entry (robots that really carry a LiDAR whose model and mount spot the maker publishes).
-const LIDAR_BUTTON = '              <button type="button" class="button-outline" id="showLidar" aria-expanded="false" aria-controls="lidarPanel">Show LiDAR</button>\n';
+const LIDAR_BUTTON = '              <button type="button" class="button-outline" id="showLidar" aria-expanded="false" aria-controls="lidarPanel">LiDAR mode</button>\n';
 const LIDAR_PANEL = '        <div class="card tool-panel" id="lidarPanel" hidden></div>\n';
 
 // The pose buttons sit above the sliders, or below them with `poses: below` (SO-101).

@@ -2,7 +2,7 @@
 // Without JavaScript the page shows every robot and the type links jump to each group
 // (the "js" class set in the page head swaps the links for the search box).
 // "With LiDAR" shows the cards that have a data-lidar attribute, from every type:
-//   data-lidar="view" has a LiDAR view in the lab, data-lidar="no-view" only carries one in real life.
+//   data-lidar="view" shows its point cloud in the lab, data-lidar="no-view" only carries one in real life.
 // State is kept in the address as ?type=hands&q=unitree, so a filtered list can be shared.
 (function () {
   // Lower case, accents removed. The second form also drops spaces and dashes, so "so101" finds "SO-101".

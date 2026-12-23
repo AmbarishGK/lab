@@ -10,7 +10,7 @@ const paw = { FL_hip_joint: 0.2, FL_thigh_joint: -0.6, FL_calf_joint: -1.0, FR_h
 
 export default {
   urdf: '../../assets/robots/go2/go2.urdf',
-  // LiDAR view (assets/js/lidar.js). The sensor and its numbers come from Unitree:
+  // The LiDAR (assets/js/lidar.js). The sensor and its numbers come from Unitree:
   // model from https://www.unitree.com/go2/ (current Go2 units list the 4D LiDAR L2; older ones came with
   // the L1), field of view, range and blind zone from https://unitree.com/L2/ (checked 2026-12-23).
   // Mount: the radar_joint in Unitree's go2_description URDF (unitree_ros, robots/go2_description):
@@ -30,7 +30,7 @@ export default {
     realPoints: 'The real L2 measures 64,000 points a second, in its own pattern that does not repeat.',
     sourceName: 'Unitree L2', sourceUrl: 'https://unitree.com/L2/',
   },
-  // The room around the robot, where it can walk (assets/js/move.js explains these).
+  // The LiDAR mode's room, where it can walk (assets/js/move.js explains these).
   room: {
     view: { target: [0.85, 0.55, 0], dir: [-0.85, 0.5, 0.75], distance: 3.6 },
     speed: 0.6, turn: 1.2,

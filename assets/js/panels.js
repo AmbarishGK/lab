@@ -1,7 +1,7 @@
 // The "Try" buttons on a robot page: Teach mode, Game controller, (on arm pages) Show reach
-// and (on robots that carry a LiDAR) Show LiDAR.
+// and (on robots that carry a LiDAR) LiDAR mode.
 // Each panel's code loads only when it opens, so the page itself stays small.
-// A link with "#lidar=1" opens the LiDAR view (the cards on the home page and "Copy link" use it).
+// A link with "#lidar=1" turns the LiDAR on (the cards on the home page and "Copy link" use it).
 // A shared Teach mode link ("#teach=...") opens Teach mode and plays the motion.
 import { prefersLessMotion } from './motion.js';
 import { parseShareHash } from './share.js';
@@ -75,19 +75,25 @@ export function setupPanels(viewer, config = {}) {
     }
   }
 
-  // LiDAR view (robots that carry a LiDAR: the page's config.js has a `lidar` entry).
-  async function showLidar(open = true) {
+  // LiDAR mode (robots that carry a LiDAR: the page's config.js has a `lidar` and a `room` entry).
+  // It opens the room (room.js), with the LiDAR in it (lidar.js). `cloud` false starts without the dots.
+  async function showLidar(open = true, cloud = true) {
     if (!lidarP || !config.lidar) return;
     setOpen(lidarB, lidarP, open);
-    if (lidarB) lidarB.textContent = open ? 'Hide LiDAR' : 'Show LiDAR';
-    if (!open) { if (lidarP.lidar) lidarP.lidar.hide(); return; }
+    if (lidarB) lidarB.textContent = open ? 'Exit LiDAR' : 'LiDAR mode';
+    if (!open) {
+      if (lidarP.lidar) lidarP.lidar.hide();
+      viewer.room.close();
+      return;
+    }
+    viewer.room.open();
     try {
       const m = await loadLidar();
       if (lidarP.hidden) return;
-      m.openLidar(viewer, lidarP, config.lidar);
+      m.openLidar(viewer, lidarP, config.lidar, cloud);
     } catch (err) {
       console.error(err);
-      lidarP.textContent = 'The LiDAR view could not load. Check your connection and try again.';
+      lidarP.textContent = 'The LiDAR could not load. Check your connection and try again.';
       lidarMod = null;
     }
   }
@@ -108,7 +114,7 @@ export function setupPanels(viewer, config = {}) {
   viewer.onReady(async () => {
     [teachB, padB, reachB, lidarB].forEach((b) => { if (b) b.disabled = false; });
     const shared = parseShareHash(location.hash);
-    if (shared.lidar) showLidar();
+    if (shared.lidar) showLidar(true, shared.cloud);
     const q = new URLSearchParams(location.hash.replace(/^#/, ''));
     if (!q.has('teach')) return;
     try {

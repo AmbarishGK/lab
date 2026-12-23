@@ -1,5 +1,6 @@
 // Unitree G1 (29 joints, the version in MuJoCo Menagerie): joint text, start pose and presets.
 // Values are radians. The pelvis is held still in the air (a fixed base); the legs and the upper body move.
+// In the LiDAR mode the arrow buttons move the whole robot.
 import { repeat } from '../../assets/js/motion.js';
 
 const stand = {
@@ -11,6 +12,34 @@ const wave = { ...stand, right_shoulder_pitch_joint: 0, right_shoulder_roll_join
 
 export default {
   urdf: '../../assets/robots/g1/g1.urdf',
+  // The LiDAR (assets/js/lidar.js). Unitree's G1 developer guide says it is a Livox MID-360 in the head
+  // (https://support.unitree.com/home/en/G1_developer/lidar_Instructions, checked 2026-12-23).
+  // Mount: the mid360_joint in Unitree's g1_29dof_rev_1_0.urdf (unitree_ros, robots/g1_description), the same
+  // version as the lab's model: upside down (roll 180 degrees), so it looks down and around. Older files that
+  // Unitree's README marks as deprecated had it the right way up. A real G1 was looked at too: it faces down.
+  // The lab's torso frame matches that file (the shoulder joints sit at the same places).
+  // Numbers from https://www.livoxtech.com/mid-360/specs.
+  lidar: {
+    name: 'Livox MID-360', where: 'in the head, upside down', mountSource: "Unitree's own robot file",
+    parent: 'torso_link', xyz: [0.0002835, 0.00003, 0.428434], rpy: [Math.PI, 0.0511207, 0],
+    hFov: [-180, 180], vFov: [-7, 52],
+    range: 40, blind: 0.1,
+    colorTop: 1.8, // meters: the top of the height colors. It does not see much higher in this room.
+    sees: 'It hangs upside down in the head, 1.3 m up, so it looks down and all around: it sees the floor from about 1 m away, the furniture and the person, but not the top of the walls.',
+    fovText: 'It sees 360° around, from 7° on one side of its flat plane to 52° on the other. Upside down, that is from 7° above to 52° below, tilted about 3°.',
+    rangeText: 'Livox gives 40 m on dark surfaces (70 m on bright ones) and a 10 cm blind zone.',
+    realPoints: 'The real MID-360 measures 200,000 points a second, in its own pattern that does not repeat.',
+    sourceName: 'Livox MID-360 specs', sourceUrl: 'https://www.livoxtech.com/mid-360/specs',
+  },
+  // The LiDAR mode's room, where it can walk (assets/js/move.js explains these).
+  room: {
+    view: { target: [0.75, 0.65, 0], dir: [-0.72, 0.4, 0.85], distance: 4.2 },
+    speed: 0.5, turn: 1,
+    walk: {
+      length: 0.63, swing: 0.28, lift: 0.4, bend: -1,
+      legs: [['left', 0], ['right', 0.5]].map(([leg, phase]) => ({ hip: `${leg}_hip_pitch_joint`, knee: `${leg}_knee_joint`, ankle: `${leg}_ankle_pitch_joint`, phase })),
+    },
+  },
   meshColors: true,
   viewDir: [0.85, 0.35, 1],
   // The "stand" pose from the MuJoCo Menagerie model (all other joints at 0).

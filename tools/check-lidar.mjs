@@ -1,4 +1,4 @@
-// Checks the LiDAR view (assets/js/lidar-scan.js and lidar.js), the room and moving in it (room.js, move.js)
+// Checks the LiDAR mode: the point cloud (assets/js/lidar-scan.js and lidar.js), the room and moving in it (room.js, move.js)
 // on every robot page that has them.
 // Usage (from this folder, after `npm install`): node check-lidar.mjs      Exits with 1 when a check fails.
 //
@@ -14,8 +14,10 @@
 //   room     nothing in the made-up room is inside the robot, or closer to it than the sensor's blind zone.
 //   walk     the steps stay inside the joint limits, no part hits another part, the feet reach the floor and do
 //            not go through it, and a foot on the floor does not slide.
+//   mode     the room is closed at first, opens and closes, and a closed room keeps nothing on screen.
 //   move     holding an arrow button moves the robot, a box stops it before it touches, and Reset brings it back.
-//   panel    the panel opens, fills up and then stops; dots on a thing that moved are taken away (in a fake page).
+//   panel    the panel opens, fills up and then stops; dots on a thing that moved are taken away; the
+//            "Point cloud" check box takes only the dots away (in a fake page).
 //   time     how long one sweep takes here (for information).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,9 +43,12 @@ const { createCollisionChecker } = await import(pathToFileURL(path.join(lab, 'as
 // Joint origins (xyz, meters) on the sensor's parent link in the maker's file the mount numbers come from.
 // If the lab model's numbers match, the mount numbers can be used as they are.
 const FRAMES = {
+  a2: { file: 'unitree_ros robots/a2_description/urdf/a2.urdf', joints: { FL_hip_joint: [0.25944, 0.075113, 0], RR_hip_joint: [-0.25944, -0.075113, 0] } },
+  g1: { file: 'unitree_ros robots/g1_description/g1_29dof_rev_1_0.urdf', joints: { left_shoulder_pitch_joint: [0.0039563, 0.10022, 0.24778], right_shoulder_pitch_joint: [0.0039563, -0.10021, 0.24778] } },
   go2: { file: 'unitree_ros robots/go2_description/urdf/go2_description.urdf', joints: { FL_hip_joint: [0.1934, 0.0465, 0], RR_hip_joint: [-0.1934, -0.0465, 0] } },
   // The lab H1 (from MuJoCo Menagerie) names its joints without "_joint" at the end.
   h1: { file: 'unitree_ros robots/h1_description/urdf/h1.urdf', joints: { left_shoulder_pitch: [0.0055, 0.15535, 0.42999], right_shoulder_pitch: [0.0055, -0.15535, 0.42999] } },
+  'r1-d': { file: 'unitree_ros robots/r1d_description/r1d.urdf', joints: { lift_mount_joint: [-0.13328, 0, 0.3288], front_left_caster_Yaw_joint: [0.17272, 0.13024, -0.0847] } },
   stretch3: { file: 'hello-robot stretch_urdf SE3 stretch_description_SE3_eoa_wrist_dw3_tool_sg3.urdf', joints: { joint_right_wheel: [0, -0.17035, 0.0508], joint_left_wheel: [0, 0.17035, 0.0508] } },
 };
 
@@ -220,9 +225,8 @@ for (const slug of fs.readdirSync(path.join(lab, 'robots')).sort()) {
     report(through === 0, `shadow: ${through} floor dots seen through a wall (${without} land there with no wall, so the check can see a mistake${without ? '' : '; this sensor does not reach that floor'})`);
   }
 
-  // box: straight in front of the sensor (along its own x, flattened to the floor), at its height.
-  const fwd = new V.Vector3(1, 0, 0).transformDirection(sensor);
-  fwd.z = 0; fwd.normalize();
+  // box: straight in front of the sensor (toward the robot's front), at its height.
+  const fwd = new V.Vector3(1, 0, 0);
   const dist = 1.2, half = 0.15;
   const c = origin.clone().addScaledVector(fwd, dist + half);
   const box = { shape: 'box', id: 1, x: c.x, y: c.y, sx: 0.3, sy: 0.3, sz: origin.z + 0.3 };
@@ -231,8 +235,7 @@ for (const slug of fs.readdirSync(path.join(lab, 'robots')).sort()) {
   const one = new Float32Array(4);
   const hits = S.scan(Float32Array.of(aim.x, aim.y, aim.z), sensor, [], [box], s, one);
   const got = hits ? Math.hypot(one[0] - origin.x, one[1] - origin.y, one[2] - origin.z) : NaN;
-  const want = dist; // fwd is along the floor frame's x axis for these robots (to within 0.1%), so the near face is `dist` away
-  if (Math.abs(fwd.y) > 1e-3) report(false, 'box: the sensor does not face along x, so this check does not apply');
+  const want = dist;
   report(Math.abs(got - want) < 0.002, `box: hit at ${got.toFixed(3)} m, geometry says ${want.toFixed(3)} m`);
 
   const jointNames = () => Object.keys(robot.joints).filter((n) => robot.joints[n].jointType !== 'fixed');
@@ -280,14 +283,15 @@ for (const slug of fs.readdirSync(path.join(lab, 'robots')).sort()) {
   globalThis.window = Object.assign(window, { matchMedia: () => ({ matches: false }) });
   globalThis.MutationObserver = class { observe() {} };
   const L = await import(pathToFileURL(path.join(lab, 'assets/js/lidar.js')));
-  const frameFns = [], seen = { robot: true, dark: 0, note: '' };
+  const frameFns = [], seen = { robot: true, dark: 0, note: '', stage: 'robot' };
   let place = { x: 0, y: 0, turn: 0 }, wanted = false;
   const frame = () => { wanted = false; frameFns.forEach((fn) => fn()); };
   const standing = holder.position.y;
   const viewer = {
     robot, scene, room: null, jointNames, pose, homePose: () => homePose,
     onReady: (fn) => fn(viewer), onFrame: (fn) => frameFns.push(fn), redraw: () => { wanted = true; }, render: () => {},
-    openRoom: () => {}, getView: () => [-3, 3, 3, 0, 0, 0], stopAll: () => {},
+    openRoom: () => { seen.stage = 'room'; }, closeRoom: () => { seen.stage = 'robot'; viewer.setPlace({ x: 0, y: 0, turn: 0 }); },
+    getView: () => [-3, 3, 3, 0, 0, 0], stopAll: () => {},
     showNote: (text) => { seen.note = text; }, showRobot: (on) => { seen.robot = on; }, setDark: (light) => { seen.dark = light; },
     setPose: (values) => { for (const [n, v] of Object.entries(values)) robot.setJointValue(n, v); },
     bodyPoints: (poses) => bodyPoints(robot, holder, poses),
@@ -295,6 +299,13 @@ for (const slug of fs.readdirSync(path.join(lab, 'robots')).sort()) {
     setPlace: ({ x, y, turn, drop = 0 }) => { place = { x, y, turn }; holder.position.set(x, standing - drop, -y); holder.rotation.z = turn; scene.updateMatrixWorld(true); wanted = true; },
   };
   addRoom(viewer, cfg);
+
+  // mode
+  const pad = document.querySelector('.move-pad'), box3D = document.querySelector('.room-switches'), shapes3D = scene.getObjectByName('room');
+  const allHidden = () => pad.hidden && box3D.hidden && !shapes3D.visible && seen.stage === 'robot';
+  const closedAtFirst = allHidden();
+  viewer.room.open();
+  report(closedAtFirst && !pad.hidden && !box3D.hidden && shapes3D.visible && seen.stage === 'room', 'mode: the room is closed at first, and opens');
 
   // move
   {
@@ -346,8 +357,21 @@ for (const slug of fs.readdirSync(path.join(lab, 'robots')).sort()) {
   frame(); await settle();
   report(geo.attributes.position.version > v0, `panel: new sweeps after ${movable} moves`);
   robot.setJointValue(movable, was);
+  // The check box: only the dots go away, the room stays.
+  const dots = group.children[0], cloud = box3D.querySelector('input');
+  const tick = (on) => { cloud.checked = on; cloud.dispatchEvent(new window.Event('change')); };
+  tick(false);
+  report(!dots.visible && !seen.dark && !api.cloudOn && shapes3D.visible && seen.robot, 'panel: with the point cloud off, the room is there in its normal colors');
+  const still = geo.attributes.position.version;
+  robot.setJointValue(movable, was + 0.1); frame(); await settle();
+  report(geo.attributes.position.version === still, 'panel: no sweeps while it is off');
+  tick(true); await settle();
+  report(dots.visible && seen.dark && dotCount() > filled * 0.9, `panel: and on again, with ${dotCount()} dots`);
+  robot.setJointValue(movable, was);
   api.hide();
-  report(!group.visible && !seen.dark && seen.robot, 'panel: Hide takes the dots away and brings the normal view back');
+  viewer.setPlace({ x: 0.5, y: 0, turn: 1 });
+  viewer.room.close();
+  report(!group.visible && !seen.dark && seen.robot && allHidden() && !place.x && !place.turn, 'mode: turning it off brings the robot alone back, at its start spot');
   delete globalThis.document; delete globalThis.window; delete globalThis.MutationObserver;
 }
 console.log(fails ? `${fails} check(s) failed.` : 'All LiDAR checks pass.');

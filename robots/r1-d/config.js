@@ -1,6 +1,7 @@
 // Unitree R1-D (20 sliders, the model in unitreerobotics/unitree_ros): two 7 joint arms with grippers,
 // a waist, a head and a lifting column on a wheeled base. Values are radians, and meters for the
-// column and the grippers. The base is held still, so its wheels and casters do not turn.
+// column and the grippers. The base is held still, so its wheels and casters do not turn. In the LiDAR mode the
+// arrow buttons move the whole robot.
 import { armJoints, armsOut, waveHello } from '../r1/config.js';
 
 const joints = {
@@ -55,6 +56,32 @@ const presets = [
 
 export default {
   urdf: '../../assets/robots/r1d/r1d.urdf',
+  // The LiDAR (assets/js/lidar.js). Unitree's R1-A-D developer guide says: a Livox MID-360 on the Flagship
+  // edition and a Unitree L2 on the Standard and Smart editions, on the base, tilted 30 degrees.
+  // (https://support.unitree.com/home/en/R1-A-D_SDK_Development_Guide/lidar_services, checked 2026-12-23)
+  // This is the MID-360, because the model's base has that sensor's dome on it, as in the guide's drawing of the
+  // Flagship edition.
+  // Mount: the guide gives (-133.184, -0.016, -47.115) mm and a pitch of -30 degrees "relative to the robot".
+  // With the signs turned around, that is the dome on the front of the model's base, to within 6 mm, and the
+  // 30 degree slope that it sits on. With the signs as written it would be inside the base, under the column.
+  // Numbers from https://www.livoxtech.com/mid-360/specs.
+  lidar: {
+    name: 'Livox MID-360', where: 'on the front of the base, tilted forward 30°', mountSource: "Unitree's developer guide",
+    parent: 'base_link', xyz: [0.133184, 0.000016, 0.047115], rpy: [0, Math.PI / 6, 0],
+    hFov: [-180, 180], vFov: [-7, 52],
+    range: 40, blind: 0.1,
+    colorTop: 2.5, // meters: the top of the height colors (the height of the room)
+    sees: 'From the front of the base, 20 cm up, it sees the floor and the things ahead. Behind it, it mostly sees the robot itself. The Flagship edition has this sensor; the Standard and Smart editions have a Unitree L2 in the same place.',
+    fovText: 'It sees 360° around, from 7° below its flat plane to 52° above, and here that plane is tilted forward 30°.',
+    rangeText: 'Livox gives 40 m on dark surfaces (70 m on bright ones) and a 10 cm blind zone.',
+    realPoints: 'The real MID-360 measures 200,000 points a second, in its own pattern that does not repeat.',
+    sourceName: 'Livox MID-360 specs', sourceUrl: 'https://www.livoxtech.com/mid-360/specs',
+  },
+  // The LiDAR mode's room, where it can drive (assets/js/move.js explains these).
+  room: {
+    view: { target: [0.75, 0.6, 0], dir: [-0.75, 0.45, 0.82], distance: 4 },
+    speed: 0.4, turn: 0.9,
+  },
   meshColors: true,
   viewDir: [0.85, 0.35, 1],
   home: rest,
