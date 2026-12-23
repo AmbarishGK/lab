@@ -1,5 +1,5 @@
 // Unitree H1: joint text, start pose and preset poses. Values are radians.
-// The pelvis is held still in the air (a fixed base); the legs, the torso and the arms move.
+// The pelvis is held in the air (a fixed base); the legs, the torso and the arms move. The arrow buttons move it all.
 import { repeat } from '../../assets/js/motion.js';
 
 // At 0 the elbow is bent at a right angle. Near 1.57 the arm hangs straight.
@@ -25,6 +25,15 @@ export default {
     rangeText: 'Livox gives 40 m on dark surfaces (70 m on bright ones) and a 10 cm blind zone.',
     realPoints: 'The real MID-360 measures 200,000 points a second, in its own pattern that does not repeat.',
     sourceName: 'Livox MID-360 specs', sourceUrl: 'https://www.livoxtech.com/mid-360/specs',
+  },
+  // The room around the robot, where it can walk (assets/js/move.js explains these).
+  room: {
+    view: { target: [0.75, 0.8, 0], dir: [-0.72, 0.4, 0.85], distance: 4.6 },
+    speed: 0.6, turn: 1,
+    walk: {
+      length: 0.8, swing: 0.28, lift: 0.4, bend: -1,
+      legs: [['left', 0], ['right', 0.5]].map(([leg, phase]) => ({ hip: `${leg}_hip_pitch`, knee: `${leg}_knee`, ankle: `${leg}_ankle`, phase })),
+    },
   },
   meshColors: true,
   viewDir: [0.85, 0.35, 1],

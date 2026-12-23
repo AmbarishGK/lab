@@ -293,3 +293,20 @@ html.is-embed .lidar-legend { top: 2.9rem; }                 /* under "Open in R
 .pad-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pad-actions { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); color: var(--muted); }
 .pad-actions strong { color: var(--text); font-weight: 600; }
+
+/* The arrow buttons that move the robot in its room (assets/js/move.js): a row of its own above the 3D view's other buttons. */
+.move-pad {
+  order: -1; flex: 1 0 100%; justify-content: end; display: grid; gap: .25rem;
+  grid-template: ". forward ." 44px "left back right" 44px / 44px 44px 44px;
+}
+.viewer-bar .move-pad button {
+  display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 10px;
+  color: var(--brand); background: var(--card); cursor: pointer;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.viewer-bar .move-pad button:active { color: #fff; background: #3c58a6; }
+.move-forward { grid-area: forward; }
+.move-left { grid-area: left; }
+.move-back { grid-area: back; }
+.move-right { grid-area: right; }
+.viewer:not(.is-ready) .move-pad { display: none; }

@@ -1,5 +1,5 @@
 // Unitree Go2: joint text, start pose and preset poses. Values are radians.
-// The body is held still in the air (a fixed base), so the legs move but the body does not.
+// The body is held in the air (a fixed base), so moving a leg does not move the body. The arrow buttons do.
 import { repeat } from '../../assets/js/motion.js';
 
 // Trot: two diagonal legs lift (front left and back right), then the other two.
@@ -29,6 +29,16 @@ export default {
     rangeText: 'Unitree gives up to 30 m on bright surfaces (15 m on dark ones) and a 5 cm blind zone.',
     realPoints: 'The real L2 measures 64,000 points a second, in its own pattern that does not repeat.',
     sourceName: 'Unitree L2', sourceUrl: 'https://unitree.com/L2/',
+  },
+  // The room around the robot, where it can walk (assets/js/move.js explains these).
+  room: {
+    view: { target: [0.85, 0.55, 0], dir: [-0.85, 0.5, 0.75], distance: 3.6 },
+    speed: 0.6, turn: 1.2,
+    // A trot: two diagonal legs at a time.
+    walk: {
+      length: 0.265, swing: 0.3, lift: 0.3, bend: 1,
+      legs: [['FL', 0], ['RR', 0], ['FR', 0.5], ['RL', 0.5]].map(([leg, phase]) => ({ hip: `${leg}_thigh_joint`, knee: `${leg}_calf_joint`, phase })),
+    },
   },
   meshColors: true,
   viewDir: [0.9, 0.55, 1],

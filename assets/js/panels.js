@@ -76,8 +76,7 @@ export function setupPanels(viewer, config = {}) {
   }
 
   // LiDAR view (robots that carry a LiDAR: the page's config.js has a `lidar` entry).
-  // view: the camera from a shared link, or nothing for the room's own start view.
-  async function showLidar(open = true, view = null) {
+  async function showLidar(open = true) {
     if (!lidarP || !config.lidar) return;
     setOpen(lidarB, lidarP, open);
     if (lidarB) lidarB.textContent = open ? 'Hide LiDAR' : 'Show LiDAR';
@@ -85,7 +84,7 @@ export function setupPanels(viewer, config = {}) {
     try {
       const m = await loadLidar();
       if (lidarP.hidden) return;
-      m.openLidar(viewer, lidarP, config.lidar, view);
+      m.openLidar(viewer, lidarP, config.lidar);
     } catch (err) {
       console.error(err);
       lidarP.textContent = 'The LiDAR view could not load. Check your connection and try again.';
@@ -109,7 +108,7 @@ export function setupPanels(viewer, config = {}) {
   viewer.onReady(async () => {
     [teachB, padB, reachB, lidarB].forEach((b) => { if (b) b.disabled = false; });
     const shared = parseShareHash(location.hash);
-    if (shared.lidar) showLidar(true, shared.view);
+    if (shared.lidar) showLidar();
     const q = new URLSearchParams(location.hash.replace(/^#/, ''));
     if (!q.has('teach')) return;
     try {

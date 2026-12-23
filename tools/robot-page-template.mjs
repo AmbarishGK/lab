@@ -208,7 +208,7 @@ ${p.info}    </div>
   <script type="module">
     import config from './config.js';
     import { startRobotPage } from '../../assets/js/robot-page.js';
-    startRobotPage(config);
+${p.lidar ? "    import { addRoom } from '../../assets/js/room.js';\n    startRobotPage(config, addRoom);" : '    startRobotPage(config);'}
   </script>
 
   <footer class="site-footer">

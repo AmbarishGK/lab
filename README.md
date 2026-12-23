@@ -129,19 +129,26 @@ Each robot folder in `assets/robots/` has the upstream license and a
   place; the G1 has none, because sources disagree on which way its sensor faces. The home page marks all
   six (`data-lidar="view"` or `"no-view"` on the card, checked by `check-configs.mjs`), "With LiDAR"
   lists them, and each robot page says it under the intro (`lidar-note` in `page.html`).
-- LiDAR view (`assets/js/lidar.js`, `lidar-scan.js` and `lidar-room.js`): "Show LiDAR" on the 3D view puts a
+- LiDAR view (`assets/js/lidar.js` and `lidar-scan.js`): "Show LiDAR" on the 3D view puts a
   simulated laser scanner where the maker's own robot file mounts the real one (the Go2's Unitree L2 under
   the chin, the H1's Livox MID-360 in the head, the Stretch's 2D RPLIDAR A1 on the base), with the real
-  sensor's field of view, range and blind zone, in a made-up room. Each ray leaves a dot on the first
+  sensor's field of view, range and blind zone, in the room around the robot (see below). The camera stays
+  where it is; the room turns dark, so the dots stand out on the things they hit. Each ray leaves a dot on the first
   thing it hits. The dots of the last sweeps stay on screen (15 sweeps of 5,000 rays on a computer, 12 of
   2,000 on a phone) and are colored by height or by distance. When something moves, its old dots are taken
   away and new sweeps fill in; when nothing moves, the sweeps stop. The Stretch's sensor is 2D, so it draws
-  one flat ring. Boxes, poles and walls can be added, moved and removed. They only stop the rays: the
-  collision check does not know about them. While the view is open the floor, the grid and the joint
-  numbers are hidden. The panel says it is simulated: no real scan pattern, fewer points than the real
+  one flat ring. Boxes, poles and walls can be added, moved and removed, and they stay in the room. While
+  the view is open the solid floor and the joint numbers are hidden. The panel says it is simulated: no real scan pattern, fewer points than the real
   sensor, no noise, no dark or shiny surfaces, and the part the sensor is mounted on is left out.
   `#lidar=1` in a link opens the view. Each robot's `config.js` has a `lidar` entry with the numbers and
   where they come from. Test: `cd tools && npm install && node check-lidar.mjs`.
+- The room (`assets/js/room.js`, `move.js`): the robots with a LiDAR view stand in a made-up room with walls,
+  a person, a table, a chair, shelves, boxes and a sofa. It is the same in the normal view and in the LiDAR
+  view. Arrow buttons on the 3D view (or the arrow keys, with a button in focus) move the robot, and it stops
+  before it drives into something. The Go2 and the H1 take steps: a simple picture of walking, not the
+  maker's own way. The speeds are not the real robots' speeds. Moving a joint does not check the room. Reset
+  brings the robot back, and `at=x,y,turn` in a link keeps its place. A robot gets the room with a `room`
+  entry next to `lidar` in its `config.js`; the shapes are the lists at the top of `room.js`.
 - Teach mode (`assets/js/teach.js`): save poses one by one, then play them back
   in a loop, the way many real robot arms are taught a job. "Copy link" keeps
   the taught motion after `#`, as `#teach=3:0.52,7:-1.2~1:0.3~&tspeed=1`: one
@@ -207,13 +214,15 @@ What runs on a robot page, in `assets/js/`:
 | `viewer-tags.js` | Joint numbers drawn over the 3D view. |
 | `viewer-blink.js` | Parts that blink red when a move is stopped or a lock holds them. |
 | `viewer-paths.js` | Collision checks along a move, and the way back to the start pose. |
+| `viewer-body.js` | Points on the robot's surface, to stop it before it drives into something. |
 | `viewer-format.js` | Joint values as text (degrees, millimeters) and the start pose value. |
 | `collision.js` | The self-collision check (meshes turned into small cubes). |
 | `motion.js` | The steps of Play motion. |
 | `share.js` | "Copy link", "Embed code" and opening a shared link. |
 | `panels.js` | The "Try" buttons. Loads `teach.js`, `gamepad.js`, `reach.js` and `lidar.js` only when their panel opens. |
 | `teach.js`, `gamepad.js`, `reach.js` | Teach mode, the game controller, the reach view. |
-| `lidar.js`, `lidar-scan.js`, `lidar-room.js` | The LiDAR view: the panel and the dots, the ray math, and the room it scans. |
+| `room.js`, `move.js` | The room around the robots with a LiDAR view, and the arrow buttons that move the robot in it. Only on those pages. |
+| `lidar.js`, `lidar-scan.js` | The LiDAR view: the panel and the dots, and the ray math. |
 | `site.js` | Theme toggle, phone menu and footer year, on every page. |
 | `show-me.js` | The "Show me" buttons on the "Try this" tips. |
 | `guide.js` | The "Start here" guide. Loads only with `?guide=1`. |
@@ -234,7 +243,7 @@ Checks to run before a change goes live (from the lab folder):
 node tools/build-robot-pages.mjs --check   # every robot page is built from its page.html
 node tools/check-configs.mjs               # every config.js and "Show me" step matches its URDF
 cd tools && npm install && node check-reach.mjs   # reach view numbers (arm pages)
-node check-lidar.mjs                              # LiDAR view (still in tools/)
+node check-lidar.mjs                              # LiDAR view, the room and moving in it (still in tools/)
 node check-no-3d.mjs                              # robot page on a device with no 3D graphics (still in tools/)
 ```
 

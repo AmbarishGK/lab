@@ -1,6 +1,6 @@
 // Hello Robot Stretch 3: a mobile robot with a lift, a telescoping arm, a wrist with a gripper, and a
 // head with cameras. Values are meters for the lift, the arm and the gripper, and radians for the rest.
-// The base is held still, so its wheels do not turn.
+// The arrow buttons move the base; the wheels are fixed to it in this model, so they do not turn.
 import { repeat } from '../../assets/js/motion.js';
 
 // Lift half way up, arm in, gripper a little open.
@@ -30,6 +30,11 @@ export default {
     fovText: 'It is a 2D LiDAR: one flat ring, 360° around.',
     rangeText: 'Hello Robot gives 0.15 to 12 m, with rays 1° apart.',
     sourceName: 'Stretch hardware overview', sourceUrl: 'https://docs-arch.hello-robot.com/0.3/getting_started/stretch_hardware_overview/',
+  },
+  // The room around the robot, where it can roll (assets/js/move.js explains these).
+  room: {
+    view: { target: [0.75, 0.55, 0], dir: [-0.72, 0.5, 0.85], distance: 4.2 },
+    speed: 0.4, turn: 0.9,
   },
   dofText: '7 DOF + gripper',
   meshColors: true,
