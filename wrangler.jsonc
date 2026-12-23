@@ -1,0 +1,14 @@
+// Cloudflare settings for the lab (a Worker that only serves files, no code).
+// Cloudflare publishes the main branch by itself after every merge.
+// Docs: https://developers.cloudflare.com/workers/static-assets/
+{
+  "name": "lab",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    // The files sit at the top of this repo but are shown under /lab/.
+    "base_path": "/lab",
+    // Keep addresses as they are. The default would cut off ".html".
+    "html_handling": "none"
+  }
+}
