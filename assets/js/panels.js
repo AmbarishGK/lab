@@ -44,6 +44,7 @@ export function setupPanels(viewer, config = {}) {
     if (!open) { if (padP.pad) padP.pad.pause(); return; }
     try {
       const m = await loadPad();
+      if (padP.hidden) return; // closed again while the code loaded
       m.openGamepad(viewer, padP, {
         // The controller's left button saves a pose in Teach mode (and opens Teach mode first).
         teach: async () => { const t = await showTeach(true); if (t) t.addPose(); },
@@ -63,6 +64,7 @@ export function setupPanels(viewer, config = {}) {
     if (!open) { if (reachP.reach) reachP.reach.hide(); return; }
     try {
       const m = await loadReach();
+      if (reachP.hidden) return;
       m.openReach(viewer, reachP, config.reach);
     } catch (err) {
       console.error(err);
@@ -79,6 +81,7 @@ export function setupPanels(viewer, config = {}) {
     if (!open) { if (lidarP.lidar) lidarP.lidar.hide(); return; }
     try {
       const m = await loadLidar();
+      if (lidarP.hidden) return;
       m.openLidar(viewer, lidarP, config.lidar);
     } catch (err) {
       console.error(err);
