@@ -53,7 +53,7 @@ export default {
   presets: [
     { id: 'fist', label: 'Fist', values: { right_thumb_metacarpal_joint: 0.817, right_thumb_proximal_joint: 0.436, right_index_proximal_joint: 1.3, right_middle_proximal_joint: 1.024, right_ring_proximal_joint: 0.778, right_pinky_proximal_joint: 1.3 } },
     { id: 'point', label: 'Point', values: { right_thumb_metacarpal_joint: 1.168, right_thumb_proximal_joint: 0.623, right_middle_proximal_joint: 1.3, right_ring_proximal_joint: 1.006, right_pinky_proximal_joint: 0.696 } },
-    { id: 'pinch', label: 'Pinch', values: { right_thumb_metacarpal_joint: 0.34, right_thumb_proximal_joint: 0.801, right_index_proximal_joint: 0.482 } },
+    { id: 'pinch', label: 'Pinch', values: { right_thumb_metacarpal_joint: 0.784, right_thumb_proximal_joint: 0.605, right_index_proximal_joint: 0.882 } },
     { id: 'rock', label: 'Rock on', values: { right_thumb_metacarpal_joint: 1.168, right_thumb_proximal_joint: 0.623, right_middle_proximal_joint: 1.3, right_ring_proximal_joint: 1.006 } },
   ],
 };

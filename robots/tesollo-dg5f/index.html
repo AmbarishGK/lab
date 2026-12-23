@@ -69,6 +69,7 @@
   <link rel="modulepreload" href="../../assets/js/motion.js">
   <link rel="modulepreload" href="../../assets/js/share.js">
   <link rel="modulepreload" href="../../assets/js/panels.js">
+  <link rel="modulepreload" href="../../assets/js/show-me.js">
   <link rel="modulepreload" href="../../assets/js/robot-page.js">
   <script src="../../assets/js/site.js" defer></script>
 </head>
@@ -182,10 +183,10 @@
       <section class="card" aria-labelledby="try">
         <h2 id="try">Try this</h2>
         <ul>
-          <li>Move the little finger <strong>Palm fold</strong> slider and watch the side of the palm fold in.</li>
+          <li data-show="joint_5_1=0.37; joint_5_1=0">Move the little finger <strong>Palm fold</strong> slider and watch the side of the palm fold in.</li>
           <li>Press <strong>Fist</strong>, then drag the view to turn the hand and see how the fingers fold.</li>
-          <li>Press <strong>Pinch</strong>, then move <strong>Thumb tip</strong> or the index <strong>Tip joint</strong> to bring the tips together. The page stops them just before they touch.</li>
-          <li>Press <strong>Spread</strong>. The <strong>Knuckle side</strong> joints move the fingers apart.</li>
+          <li data-show="pinch; joint_1_4=1.5">Press <strong>Pinch</strong>. The thumb and the index fingertip come together. Then bend <strong>Thumb tip</strong> more. The page stops it just before they touch.</li>
+          <li data-show="spread">Press <strong>Spread</strong>. The <strong>Knuckle side</strong> joints move the fingers apart.</li>
         </ul>
       </section>
 

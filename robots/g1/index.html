@@ -69,6 +69,7 @@
   <link rel="modulepreload" href="../../assets/js/motion.js">
   <link rel="modulepreload" href="../../assets/js/share.js">
   <link rel="modulepreload" href="../../assets/js/panels.js">
+  <link rel="modulepreload" href="../../assets/js/show-me.js">
   <link rel="modulepreload" href="../../assets/js/robot-page.js">
   <script src="../../assets/js/site.js" defer></script>
 </head>
@@ -101,7 +102,7 @@
           <div class="view-options-body">
             <div class="opt-row" role="group" aria-label="View options">
               <label class="check"><input type="checkbox" id="blockCollisions" checked> Stop before a part hits another part or the floor</label>
-              <label class="check"><input type="checkbox" id="showNumbers" checked> Show joint numbers on the robot</label>
+              <label class="check"><input type="checkbox" id="showNumbers"> Show joint numbers on the robot</label>
               <label class="check"><input type="checkbox" id="showFloor"> Show a solid floor</label>
               <label class="check"><input type="checkbox" id="dragParts"> Drag a part of the robot to move its joint</label>
             </div>
@@ -182,10 +183,10 @@
       <section class="card" aria-labelledby="try">
         <h2 id="try">Try this</h2>
         <ul>
-          <li>Press <strong>Wave</strong>. It uses the shoulder, the upper arm twist and the elbow together.</li>
-          <li>Move <strong>Waist twist</strong>. The chest, arms and head turn, but the legs stay where they are.</li>
-          <li>Press <strong>Knee up</strong>, then push the hip further. The thigh stops before it runs into the pelvis.</li>
-          <li>Press <strong>Reach forward</strong>, then bring the hands together with the <strong>Shoulder (side)</strong> sliders. They stop just before they touch.</li>
+          <li data-show="wave">Press <strong>Wave</strong>. It uses the shoulder, the upper arm twist and the elbow together.</li>
+          <li data-show="waist_yaw_joint=1; waist_yaw_joint=-1; waist_yaw_joint=0">Move <strong>Waist twist</strong>. The chest, arms and head turn, but the legs stay where they are.</li>
+          <li data-show="kick; left_hip_pitch_joint=-2.5">Press <strong>Knee up</strong>, then push the hip further. The thigh stops before it runs into the pelvis.</li>
+          <li data-show="reach; left_shoulder_roll_joint=-0.6, right_shoulder_roll_joint=0.6">Press <strong>Reach forward</strong>, then bring the hands together with the <strong>Shoulder (side)</strong> sliders. They stop just before they touch.</li>
           <li>Pick a pose, then try to make it again by hand.</li>
         </ul>
       </section>

@@ -25,6 +25,24 @@ export default {
   },
   // The two fingers close onto each other by design, so that pair is not checked.
   collision: { voxel: 0.004, ignore: [['left_finger', 'right_finger']] },
+  // The "Start here" guide (assets/js/guide.js), opened from the home page with ?guide=1.
+  guide: [
+    {
+      title: 'Turn one joint',
+      text: 'A robot arm is a chain of parts. A joint is the place where two parts meet and one can move. Press Show me, then try the slider J1 yourself. J1 is at the bottom, so everything above it turns too.',
+      show: 'joint1=0.9; joint1=-0.9; joint1=0',
+    },
+    {
+      title: 'Use several joints together',
+      text: 'To reach for something, the arm turns several joints at once. Press Show me and watch the sliders move. The Poses buttons work the same way.',
+      show: 'reach; pick',
+    },
+    {
+      title: 'See it stop before it hits itself',
+      text: 'Press Show me. The elbow (J4) bends until the gripper would hit the shoulder. The page stops it there, and the two parts flash red.',
+      show: 'joint4=-3.07',
+    },
+  ],
   presets: [
     { id: 'reach', label: 'Reach forward', values: { joint1: 0, joint2: 0.9, joint3: 0, joint4: -1.3, joint5: 0, joint6: 2.2, joint7: 0.785, finger_joint1: 0.04 } },
     { id: 'pick', label: 'Pick ready', values: { joint1: 0, joint2: 0.55, joint3: 0, joint4: -2.2, joint5: 0, joint6: 2.75, joint7: 0.785, finger_joint1: 0.04 } },

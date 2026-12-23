@@ -7,6 +7,7 @@ name: Unitree G1
 intro: A humanoid robot from Unitree, about 1.3 m tall, with legs, a waist and arms. Use the sliders to move each joint.
 collision-label: Stop before a part hits another part or the floor
 floor-label: Show a solid floor
+numbers: off
 dof: 29 DOF
 dof-note: 6 joints in each leg, 3 in the waist and 7 in each arm: 29 degrees of freedom (DOF). The hands in this model do not move. The pelvis is held still in the air.
 ---
@@ -20,10 +21,10 @@ dof-note: 6 joints in each leg, 3 in the waist and 7 in each arm: 29 degrees of 
 <section class="card" aria-labelledby="try">
   <h2 id="try">Try this</h2>
   <ul>
-    <li>Press <strong>Wave</strong>. It uses the shoulder, the upper arm twist and the elbow together.</li>
-    <li>Move <strong>Waist twist</strong>. The chest, arms and head turn, but the legs stay where they are.</li>
-    <li>Press <strong>Knee up</strong>, then push the hip further. The thigh stops before it runs into the pelvis.</li>
-    <li>Press <strong>Reach forward</strong>, then bring the hands together with the <strong>Shoulder (side)</strong> sliders. They stop just before they touch.</li>
+    <li data-show="wave">Press <strong>Wave</strong>. It uses the shoulder, the upper arm twist and the elbow together.</li>
+    <li data-show="waist_yaw_joint=1; waist_yaw_joint=-1; waist_yaw_joint=0">Move <strong>Waist twist</strong>. The chest, arms and head turn, but the legs stay where they are.</li>
+    <li data-show="kick; left_hip_pitch_joint=-2.5">Press <strong>Knee up</strong>, then push the hip further. The thigh stops before it runs into the pelvis.</li>
+    <li data-show="reach; left_shoulder_roll_joint=-0.6, right_shoulder_roll_joint=0.6">Press <strong>Reach forward</strong>, then bring the hands together with the <strong>Shoulder (side)</strong> sliders. They stop just before they touch.</li>
     <li>Pick a pose, then try to make it again by hand.</li>
   </ul>
 </section>

@@ -106,6 +106,7 @@ export function robotPage(p) {
   <link rel="modulepreload" href="../../assets/js/motion.js">
   <link rel="modulepreload" href="../../assets/js/share.js">
   <link rel="modulepreload" href="../../assets/js/panels.js">
+  <link rel="modulepreload" href="../../assets/js/show-me.js">
   <link rel="modulepreload" href="../../assets/js/robot-page.js">
   <script src="../../assets/js/site.js" defer></script>
 </head>
@@ -138,7 +139,7 @@ export function robotPage(p) {
           <div class="view-options-body">
             <div class="opt-row" role="group" aria-label="View options">
               <label class="check"><input type="checkbox" id="blockCollisions" checked> ${p.collisionLabel}</label>
-              <label class="check"><input type="checkbox" id="showNumbers" checked> ${p.numbersLabel}</label>
+              <label class="check"><input type="checkbox" id="showNumbers"${p.numbersOff ? '' : ' checked'}> ${p.numbersLabel}</label>
               <label class="check"><input type="checkbox" id="showFloor"> ${p.floorLabel}</label>
               <label class="check"><input type="checkbox" id="dragParts"> Drag a part of the robot to move its joint</label>
             </div>
