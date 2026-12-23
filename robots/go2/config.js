@@ -11,8 +11,8 @@ const paw = { FL_hip_joint: 0.2, FL_thigh_joint: -0.6, FL_calf_joint: -1.0, FR_h
 export default {
   urdf: '../../assets/robots/go2/go2.urdf',
   // LiDAR view (assets/js/lidar.js). The sensor and its numbers come from Unitree:
-  // model and field of view from https://www.unitree.com/go2/ (current Go2 units list the 4D LiDAR L2;
-  // older ones came with the L1), range and blind zone from https://unitree.com/L2/ (checked 2026-12-22).
+  // model from https://www.unitree.com/go2/ (current Go2 units list the 4D LiDAR L2; older ones came with
+  // the L1), field of view, range and blind zone from https://unitree.com/L2/ (checked 2026-12-23).
   // Mount: the radar_joint in Unitree's go2_description URDF (unitree_ros, robots/go2_description):
   // under the chin, turned over (pitch 2.8782 rad). The lab's Go2 body frame matches that file
   // (the four hip joints sit at the same places).
@@ -20,11 +20,12 @@ export default {
     name: 'Unitree 4D LiDAR L2', where: 'under the chin', mountSource: "Unitree's own robot file",
     parent: 'base', xyz: [0.28945, 0, -0.046825], rpy: [0, 2.8782, 0],
     // 360 degrees around and 90 up from its flat plane (a half ball). Turned over, it looks down and forward.
+    // Unitree lists 360 x 96: a note on the L2 page says the extra 6 degrees come from its "negative angle mode".
     hFov: [-180, 180], vFov: [0, 90],
     range: 30, blind: 0.05,
     colorTop: 1, // meters: the top of the height colors. From under the chin it does not see much higher.
     sees: 'From under the chin it sees the floor, and things in front up to about 1 m high. That is why the dots stop part of the way up the walls and the person.',
-    fovText: 'It sees 360° around and 90° up from its flat plane (a half ball); turned over under the chin, that half ball looks down and forward.',
+    fovText: 'It sees 360° around and 90° up from its flat plane (a half ball); turned over under the chin, that half ball looks down and forward. Unitree lists 96°: the extra 6° come from a special mode, which this view leaves out.',
     rangeText: 'Unitree gives up to 30 m on bright surfaces (15 m on dark ones) and a 5 cm blind zone.',
     realPoints: 'The real L2 measures 64,000 points a second, in its own pattern that does not repeat.',
     sourceName: 'Unitree L2', sourceUrl: 'https://unitree.com/L2/',

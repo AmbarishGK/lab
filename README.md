@@ -235,6 +235,7 @@ node tools/build-robot-pages.mjs --check   # every robot page is built from its 
 node tools/check-configs.mjs               # every config.js and "Show me" step matches its URDF
 cd tools && npm install && node check-reach.mjs   # reach view numbers (arm pages)
 node check-lidar.mjs                              # LiDAR view (still in tools/)
+node check-no-3d.mjs                              # robot page on a device with no 3D graphics (still in tools/)
 ```
 
 ## Run locally
