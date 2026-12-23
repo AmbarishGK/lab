@@ -23,6 +23,7 @@
 //   numbers          (optional) `off` starts with the joint numbers hidden (robots with more than 20 joints)
 //   dof              DOF text shown next to "Joints" until the page code has loaded
 //   dof-note         the line under "Joints"
+//   lidar-note       (optional) for robots whose real hardware has a LiDAR: a line under the intro
 //   poses            (optional) `below` puts the pose buttons under the sliders
 // Everything after the second "---" is the HTML of the info cards under the 3D view
 // ("What you are seeing", "Try this", the joint table and the credits).
@@ -36,7 +37,7 @@ const robotsDir = path.join(lab, 'robots');
 const checkOnly = process.argv.includes('--check');
 
 const REQUIRED = ['title', 'description', 'group', 'name', 'intro', 'collision-label', 'floor-label', 'dof', 'dof-note'];
-const OPTIONAL = ['heading', 'numbers-label', 'numbers', 'poses'];
+const OPTIONAL = ['heading', 'numbers-label', 'numbers', 'lidar-note', 'poses'];
 const INFO_INDENT = '      '; // the info cards sit 6 spaces in, inside <div class="info-grid">
 
 // Reads page.html into { settings: { key: value }, info: 'html' }.
@@ -73,6 +74,7 @@ for (const slug of fs.readdirSync(robotsDir).sort()) {
     urdf: config.urdf.replace(/^\.\.\/\.\.\//, ''), // config.js gives it from the page's folder
     reach: !!config.reach,
     lidar: !!config.lidar,
+    lidarNote: s['lidar-note'] || '',
     title: s.title,
     heading: s.heading || s.title,
     description: s.description,

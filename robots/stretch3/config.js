@@ -25,11 +25,10 @@ export default {
     // A 2D LiDAR: one flat ring of rays, 1 degree apart.
     hFov: [-180, 180], vFov: [0, 0],
     range: 12, blind: 0.15,
-    rays: { around: 360, rings: 1 }, raysPhone: { around: 360, rings: 1 },
-    pointSize: 5, // one ring gives few dots, so draw them bigger
-    fovText: 'It is a 2D LiDAR: one flat ring, 360° around, 16.6 cm above the floor, so it only sees things at that height.',
+    light: 3, // this robot has dark parts, so it gets more light on the view's dark background
+    sees: 'This is a 2D LiDAR: it sees one flat ring, 16.6 cm above the floor, and nothing above or below. So it draws the outline of the walls and of the legs around it, like a map, and not a full 3D cloud.',
+    fovText: 'It is a 2D LiDAR: one flat ring, 360° around.',
     rangeText: 'Hello Robot gives 0.15 to 12 m, with rays 1° apart.',
-    realPattern: '',
     sourceName: 'Stretch hardware overview', sourceUrl: 'https://docs-arch.hello-robot.com/0.3/getting_started/stretch_hardware_overview/',
   },
   dofText: '7 DOF + gripper',

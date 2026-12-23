@@ -1,6 +1,8 @@
 // Home page: search box and type filters for the robot cards.
 // Without JavaScript the page shows every robot and the type links jump to each group
 // (the "js" class set in the page head swaps the links for the search box).
+// "With LiDAR" shows the cards that have a data-lidar attribute, from every type:
+//   data-lidar="view" has a LiDAR view in the lab, data-lidar="no-view" only carries one in real life.
 // State is kept in the address as ?type=hands&q=unitree, so a filtered list can be shared.
 (function () {
   // Lower case, accents removed. The second form also drops spaces and dashes, so "so101" finds "SO-101".
@@ -17,6 +19,7 @@
     var count = document.getElementById("finderCount");
     var empty = document.getElementById("finderEmpty");
     var clear = document.getElementById("finderClear");
+    var lidarNote = document.getElementById("finderLidar");
     if (!finder || !input) return;
 
     var groups = Array.prototype.slice.call(document.querySelectorAll("section.robot-group"));
@@ -32,16 +35,19 @@
         // give false matches: "leg 12 DOF" holds "g1".
         var name = norm(card.querySelector("h3").textContent + " " + (card.getAttribute("data-tags") || ""));
         // "Coming soon" cards can be found, but only robots you can open are counted.
-        cards.push({ el: card, group: sec.id, text: text, flat: squash(name), soon: card.classList.contains("is-soon") });
+        cards.push({ el: card, group: sec.id, text: text, flat: squash(name), soon: card.classList.contains("is-soon"), lidar: card.hasAttribute("data-lidar") });
       });
     });
 
+    function isType(c, t) {
+      return t === "all" || c.group === t || (t === "lidar" && c.lidar);
+    }
     var ready = cards.filter(function (c) { return !c.soon; });
-    // Type buttons: one per group, with the number of robots in it.
+    // Type buttons: one per group and one for LiDAR, with the number of robots in it.
     var buttons = Array.prototype.slice.call(finder.querySelectorAll("[data-type]"));
     buttons.forEach(function (b) {
       var t = b.getAttribute("data-type");
-      var n = t === "all" ? ready.length : ready.filter(function (c) { return c.group === t; }).length;
+      var n = ready.filter(function (c) { return isType(c, t); }).length;
       var num = document.createElement("span");
       num.className = "type-count";
       num.textContent = String(n);
@@ -58,7 +64,7 @@
       var terms = norm(input.value).split(/\s+/).filter(Boolean);
       var shown = 0, shownReady = 0, shownSoon = 0;
       cards.forEach(function (c) {
-        var ok = (type === "all" || c.group === type) && terms.every(function (t) {
+        var ok = isType(c, type) && terms.every(function (t) {
           return c.text.indexOf(t) !== -1 || (squash(t) && c.flat.indexOf(squash(t)) !== -1);
         });
         c.el.hidden = !ok;
@@ -76,6 +82,7 @@
       if (filtered && shownSoon) text += ", plus " + shownSoon + " coming soon";
       count.textContent = text;
       empty.hidden = shown > 0;
+      if (lidarNote) lidarNote.hidden = type !== "lidar";
       if (updateUrl) {
         var p = new URLSearchParams(location.search);
         if (type === "all") p.delete("type"); else p.set("type", type);

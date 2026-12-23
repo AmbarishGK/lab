@@ -2,12 +2,15 @@
 // A joint name that is not in the URDF is skipped without a word by the viewer,
 // and so is a Play motion step that names a preset that does not exist.
 // It also checks the "Show me" steps: data-show in page.html, and `guide` in config.js.
+// And the LiDAR marks on the home page: a card has data-lidar="view" when that robot's config.js has a
+// LiDAR view, and data-lidar="no-view" when its page.html only says that the real robot carries one.
 // Usage (from this folder): node check-configs.mjs     Exits with 1 when something is wrong.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readSteps } from '../assets/js/show-me.js';
 
+const home = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../index.html'), 'utf8');
 const robotsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../robots');
 let problems = 0, notes = 0;
 const bad = (slug, text) => { problems++; console.log(`${slug}: ${text}`); };
@@ -48,6 +51,11 @@ for (const slug of fs.readdirSync(robotsDir).sort()) {
     if (moving.has(m[1]) && !m[0].includes('<mimic')) limits.set(m[1], [read('lower'), read('upper')]);
   }
   const page = fs.readFileSync(path.join(robotsDir, slug, 'page.html'), 'utf8');
+  const card = home.split('<li class="card').find((c) => c.includes(`href="robots/${slug}/"`)) || '';
+  const mark = (/data-lidar="([^"]+)"/.exec(card) || [])[1];
+  const wanted = cfg.lidar ? 'view' : /^lidar-note:/m.test(page) ? 'no-view' : undefined;
+  if (mark !== wanted) bad(slug, `its card in index.html has data-lidar="${mark}", but its own files say "${wanted}"`);
+  if (cfg.lidar && !/^lidar-note:/m.test(page)) bad(slug, 'has a LiDAR view, but no lidar-note in page.html');
   const shows = [...page.matchAll(/data-show="([^"]*)"/g)].map((m) => m[1]).concat((cfg.guide || []).map((h) => h.show));
   for (const text of shows) {
     let steps = [];

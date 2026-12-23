@@ -124,24 +124,24 @@ Each robot folder in `assets/robots/` has the upstream license and a
   check-reach.mjs` checks each arm's reach against the maker's published number
   (within 15%, since makers measure from different points) and that two runs
   with different random numbers agree (the error the page states).
-- LiDAR view (`assets/js/lidar.js` and `lidar-scan.js`, on the Go2, H1 and
-  Stretch 3 pages only): "Show LiDAR" puts a simulated laser scanner where the
-  maker's own robot file mounts the real one (the Go2's Unitree L2 under the
-  chin, the H1's Livox MID-360 in the head, the Stretch's 2D RPLIDAR A1 on the
-  base), with the real sensor's field of view, range and blind zone. Rays on an
-  even grid stop at the first thing they hit: the robot (grey dots), the floor
-  or an obstacle (red near, blue far). The scan runs again when the robot or an
-  obstacle moves, up to 10 times a second, with fewer rays on a phone. Boxes,
-  poles and walls can be added, moved with two sliders and removed. The
-  obstacles only stop the rays; the collision check does not know about them.
-  The panel says it is simulated, not real sensor data: no real scan pattern,
-  no noise, no dark or shiny surfaces, and the part the sensor is mounted on is
-  left out. Each robot's `config.js` has a `lidar` entry with the numbers and
-  where they come from. Only robots whose maker publishes the sensor model and
-  where it is mounted have it (of the 38 robots, the Go2, A2, G1, H1, Stretch 3 and R1-D carry a LiDAR; the A2 and R1-D makers do not publish the model and mount, and the G1's mount direction is still being checked). Test: `cd tools &&
-  node check-lidar.mjs` loads each model with its meshes and checks the mount
-  frame against the maker's file, that every hit is inside the field of view,
-  blind zone and range, a box hit at a known distance, and the panel.
+- LiDAR robots: 6 of the 38 robots carry a LiDAR in real life. The LiDAR view works on the Go2, H1 and
+  Stretch 3. The A2 and the R1-D have none, because Unitree does not publish the sensor's model and
+  place; the G1 has none, because sources disagree on which way its sensor faces. The home page marks all
+  six (`data-lidar="view"` or `"no-view"` on the card, checked by `check-configs.mjs`), "With LiDAR"
+  lists them, and each robot page says it under the intro (`lidar-note` in `page.html`).
+- LiDAR view (`assets/js/lidar.js`, `lidar-scan.js` and `lidar-room.js`): "Show LiDAR" on the 3D view puts a
+  simulated laser scanner where the maker's own robot file mounts the real one (the Go2's Unitree L2 under
+  the chin, the H1's Livox MID-360 in the head, the Stretch's 2D RPLIDAR A1 on the base), with the real
+  sensor's field of view, range and blind zone, in a made-up room. Each ray leaves a dot on the first
+  thing it hits. The dots of the last sweeps stay on screen (15 sweeps of 5,000 rays on a computer, 12 of
+  2,000 on a phone) and are colored by height or by distance. When something moves, its old dots are taken
+  away and new sweeps fill in; when nothing moves, the sweeps stop. The Stretch's sensor is 2D, so it draws
+  one flat ring. Boxes, poles and walls can be added, moved and removed. They only stop the rays: the
+  collision check does not know about them. While the view is open the floor, the grid and the joint
+  numbers are hidden. The panel says it is simulated: no real scan pattern, fewer points than the real
+  sensor, no noise, no dark or shiny surfaces, and the part the sensor is mounted on is left out.
+  `#lidar=1` in a link opens the view. Each robot's `config.js` has a `lidar` entry with the numbers and
+  where they come from. Test: `cd tools && npm install && node check-lidar.mjs`.
 - Teach mode (`assets/js/teach.js`): save poses one by one, then play them back
   in a loop, the way many real robot arms are taught a job. "Copy link" keeps
   the taught motion after `#`, as `#teach=3:0.52,7:-1.2~1:0.3~&tspeed=1`: one
@@ -213,7 +213,7 @@ What runs on a robot page, in `assets/js/`:
 | `share.js` | "Copy link", "Embed code" and opening a shared link. |
 | `panels.js` | The "Try" buttons. Loads `teach.js`, `gamepad.js`, `reach.js` and `lidar.js` only when their panel opens. |
 | `teach.js`, `gamepad.js`, `reach.js` | Teach mode, the game controller, the reach view. |
-| `lidar.js`, `lidar-scan.js` | The LiDAR view: the panel and obstacles, and the ray math. |
+| `lidar.js`, `lidar-scan.js`, `lidar-room.js` | The LiDAR view: the panel and the dots, the ray math, and the room it scans. |
 | `site.js` | Theme toggle, phone menu and footer year, on every page. |
 | `show-me.js` | The "Show me" buttons on the "Try this" tips. |
 | `guide.js` | The "Start here" guide. Loads only with `?guide=1`. |

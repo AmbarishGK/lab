@@ -27,7 +27,7 @@ export function setupPartDrag(v) {
   }
   // The movable joint that moves the part under the pointer, or null (base, empty space).
   function pickPart(e) {
-    if (!v.robot() || !v.ready()) return null;
+    if (!v.robot() || !v.ready() || !holder.visible) return null;
     rayFrom(e);
     const hit = raycaster.intersectObject(holder, true).find((h) => h.object.isMesh);
     if (!hit) return null;

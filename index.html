@@ -64,16 +64,18 @@
       </ul>
       <div class="robot-finder" id="finder">
         <label class="visually-hidden" for="robotSearch">Search robots</label>
-        <input class="robot-search" type="search" id="robotSearch" placeholder="Search by name, maker or type" autocomplete="off" spellcheck="false" enterkeyhint="search">
-        <div class="type-filters" role="group" aria-label="Show one robot type">
+        <input class="robot-search" type="search" id="robotSearch" placeholder="Search by name, maker, type or LiDAR" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <div class="type-filters" role="group" aria-label="Show one kind of robot">
           <button type="button" class="type-filter" data-type="all" aria-pressed="true">All</button>
           <button type="button" class="type-filter" data-type="arms" aria-pressed="false">Arms</button>
           <button type="button" class="type-filter" data-type="quadrupeds" aria-pressed="false">Quadrupeds</button>
           <button type="button" class="type-filter" data-type="humanoids" aria-pressed="false">Humanoids</button>
           <button type="button" class="type-filter" data-type="bipeds" aria-pressed="false">Bipeds</button>
           <button type="button" class="type-filter" data-type="hands" aria-pressed="false">Hands</button>
+          <button type="button" class="type-filter" data-type="lidar" aria-pressed="false">With LiDAR</button>
         </div>
         <p class="finder-count" id="finderCount" aria-live="polite"></p>
+        <p class="finder-lidar" id="finderLidar" hidden>These robots carry a LiDAR (a laser scanner) in real life. The Go2 and the H1 show a simulated 3D point cloud here, and the Stretch 3 shows a flat ring, because its LiDAR is 2D. The others have no LiDAR view yet.</p>
       </div>
     </section>
 
@@ -140,10 +142,11 @@
           <p>Two arm setup for teaching robots tasks that need two hands.</p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">12 DOF + 2 grippers</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="Hello Robot mobile manipulator wheels home">
+        <li class="card robot-card is-available" data-lidar="view" data-tags="laser scanner 2D point cloud Hello Robot mobile manipulator wheels home">
           <div class="card-media"><img src="assets/img/stretch3-card.webp" width="800" height="600" loading="lazy" alt="Hello Robot Stretch 3 with its arm raised up the mast and reaching out"></div>
           <h3><a class="stretched" href="robots/stretch3/">Hello Robot Stretch 3</a></h3>
           <p>Light robot on wheels with a lift and a sliding arm, made for homes.</p>
+          <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/stretch3/#lidar=1">See its flat scan</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">7 DOF + gripper</span></div>
         </li>
       </ul>
@@ -152,16 +155,18 @@
       <h2 id="quadrupeds-title">Quadrupeds</h2>
       <p class="group-intro">Four legged robots. The body is held still here so you can move each leg.</p>
       <ul class="robot-grid" role="list">
-        <li class="card robot-card is-available" data-tags="robot dogs">
+        <li class="card robot-card is-available" data-lidar="view" data-tags="laser scanner point cloud robot dogs">
           <div class="card-media"><img src="assets/img/go2-card.webp" width="800" height="600" loading="lazy" alt="Grey Unitree Go2 four legged robot standing"></div>
           <h3><a class="stretched" href="robots/go2/">Unitree Go2 robot dog</a></h3>
           <p>Small four legged robot with three joints in each leg.</p>
+          <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/go2/#lidar=1">See its point cloud</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">12 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="robot dogs">
+        <li class="card robot-card is-available" data-lidar="no-view" data-tags="laser scanner robot dogs">
           <div class="card-media"><img src="assets/img/a2-card.webp" width="800" height="600" loading="lazy" alt="Grey Unitree A2 four legged robot standing"></div>
           <h3><a class="stretched" href="robots/a2/">Unitree A2 robot dog</a></h3>
           <p>Large four legged robot with three joints in each leg.</p>
+          <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <span class="meta">No LiDAR view yet</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">12 DOF</span></div>
         </li>
         <li class="card robot-card is-available" data-tags="Boston Dynamics inspection robot dogs">
@@ -176,10 +181,11 @@
       <h2 id="humanoids-title">Humanoids</h2>
       <p class="group-intro">Robots with a human shape: a body, arms and a head. Most walk on two legs, and one rolls on wheels. Some also have moving hands.</p>
       <ul class="robot-grid" role="list">
-        <li class="card robot-card is-available">
+        <li class="card robot-card is-available" data-lidar="no-view" data-tags="laser scanner">
           <div class="card-media"><img src="assets/img/g1-card.webp" width="800" height="600" loading="lazy" alt="Grey Unitree G1 humanoid robot waving with its right hand"></div>
           <h3><a class="stretched" href="robots/g1/">Unitree G1 humanoid robot</a></h3>
           <p>Small humanoid, about 1.3 m tall, with legs, a waist and two arms.</p>
+          <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <span class="meta">No LiDAR view yet</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">29 DOF</span></div>
         </li>
         <li class="card robot-card is-available">
@@ -206,16 +212,18 @@
           <p>The simplest R1: six joints in each leg, four in each arm, and no waist or head joints.</p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">20 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="R1-A7-D dual arm wheeled gripper">
+        <li class="card robot-card is-available" data-lidar="no-view" data-tags="laser scanner R1-A7-D dual arm wheeled gripper">
           <div class="card-media"><img src="assets/img/r1-d-card.webp" width="800" height="600" loading="lazy" alt="Unitree R1-D: a silver humanoid upper body with two arms and grippers on a lifting column and a dark wheeled base"></div>
           <h3><a class="stretched" href="robots/r1-d/">Unitree R1-D</a></h3>
           <p>An R1 style upper body on wheels, with two 7 joint arms, grippers and a lifting column.</p>
+          <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <span class="meta">No LiDAR view yet</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">20 DOF</span></div>
         </li>
-        <li class="card robot-card is-available">
+        <li class="card robot-card is-available" data-lidar="view" data-tags="laser scanner point cloud">
           <div class="card-media"><img src="assets/img/h1-card.webp" width="800" height="600" loading="lazy" alt="Dark Unitree H1 humanoid robot waving with its right hand"></div>
           <h3><a class="stretched" href="robots/h1/">Unitree H1 humanoid robot</a></h3>
           <p>Full size humanoid, about 1.8 m tall, with legs, a torso and arms.</p>
+          <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/h1/#lidar=1">See its point cloud</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">19 DOF</span></div>
         </li>
         <li class="card robot-card is-available" data-tags="Booster RoboCup">

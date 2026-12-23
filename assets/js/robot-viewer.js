@@ -825,6 +825,10 @@ export function createRobotViewer(o) {
     setFloor: (on) => { if (o.floorToggle) { o.floorToggle.checked = !!on; stage.updateStage(); } },
     // Run f(api) once the model is loaded and framed (now, if it already is).
     onReady: (f) => { if (isReady) runReady(f); else readyCallbacks.push(f); },
+    // A wider stage with no floor, for the LiDAR view's room (see viewer-stage.js showRoom).
+    showRoom: stage.showRoom,
+    // Hide the robot's parts, so the LiDAR dots can be seen without it. Joints still move.
+    showRobot: (on) => { holder.visible = on; requestRender(); },
     // Hide the floor grid, shadow and solid floor, for clean images of the robot.
     showStage: (on) => stage.setStageOn(on),
     render: () => renderer.render(scene, camera),
