@@ -18,7 +18,7 @@ import { motionSteps, MOVE_MS, HOLD_MS, prefersLessMotion } from './motion.js';
 import { DEG, isSliding, fmtJoint, homeValue, isDark } from './viewer-format.js';
 import { createStage } from './viewer-stage.js';
 import { createBlinker, BLINK_HIT, BLINK_LOCK } from './viewer-blink.js';
-import { pathFree, wayHome, legsOf } from './viewer-paths.js';
+import { firstStop, pathFree, wayHome, legsOf } from './viewer-paths.js';
 import { createJointTags } from './viewer-tags.js';
 import { setupPartDrag } from './viewer-drag.js';
 
@@ -371,28 +371,17 @@ export function createRobotViewer(o) {
     let v = Math.min(hi, Math.max(lo, rad));
     const prev = s.joint.angle;
     if (v !== prev) lastMoved.set(name, ++moveCount);
-    robot.setJointValue(name, v);
-    if (blocking() && v !== prev && checker.collides()) {
-      // Was the robot already touching before this move? Then do not trap it there.
-      robot.setJointValue(name, prev);
-      const wasFree = !checker.collides();
-      if (wasFree) {
-        // Find the last free angle between prev and v.
-        let free = prev, bad = v;
-        for (let i = 0; i < 14; i++) {
-          const mid = (free + bad) / 2;
-          robot.setJointValue(name, mid);
-          if (checker.collides()) bad = mid; else free = mid;
-        }
-        // Name the parts that touch first, just past the stop.
-        robot.setJointValue(name, bad);
-        const hit = checker.check();
-        robot.setJointValue(name, free);
-        reportHit(hit);
-      } else {
-        robot.setJointValue(name, v);
+    // If parts already touch before this move, skip the check, so the robot is not trapped there.
+    if (blocking() && v !== prev && !checker.collides()) {
+      const stop = firstStop(robot, name, checker, prev, v, isSliding(s.joint));
+      if (stop) {
+        // Name the parts that touch, just past the stop.
+        robot.setJointValue(name, stop.hit);
+        reportHit(checker.check());
+        v = stop.free;
       }
     }
+    robot.setJointValue(name, v);
     syncSlider(name);
     requestRender();
   }

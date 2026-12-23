@@ -106,6 +106,7 @@ export function openTeach(viewer, panel, start = null) {
   function play() {
     if (isMine()) { viewer.stop(); return; }
     if (poses.length < 2) { sayCount(); return; }
+    viewer.stop(); // end any other motion first: stopping sets playingMine to false
     playingMine = true;
     viewer.play(steps());
     render();
@@ -118,7 +119,7 @@ export function openTeach(viewer, panel, start = null) {
   clearB.addEventListener('click', () => { if (isMine()) viewer.stop(); poses = []; render(); sayCount(); });
   speedS.addEventListener('change', () => {
     speed = Number(speedS.value) || 0;
-    if (isMine()) { playingMine = true; viewer.play(steps()); }
+    if (isMine()) { viewer.stop(); play(); } // start again at the new speed
   });
   linkB.addEventListener('click', async () => {
     const hash = `#teach=${encodeTeach(poses, names, home)}&tspeed=${speed}&view=${viewer.getView().map(fmt).join(',')}`;

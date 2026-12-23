@@ -288,7 +288,7 @@ export function openGamepad(viewer, panel, { teach } = {}) {
   // ----- the on-screen controller as input -----
   const virt = { axes: [0, 0, 0, 0], buttons: {} };
   const ray = new Raycaster(), ndc = new Vector2();
-  let held = null;
+  const held = new Map(); // finger (pointerId) -> { id, x, y }: the control it holds and where it pressed
   function pick(e) {
     const r = renderer.domElement.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -301,27 +301,30 @@ export function openGamepad(viewer, panel, { teach } = {}) {
     el.style.touchAction = 'none';
     el.addEventListener('pointerdown', (e) => {
       const id = pick(e);
-      if (!id) return;
+      // One finger per control: a second finger on the same stick does nothing.
+      if (!id || [...held.values()].some((h) => h.id === id)) return;
       e.preventDefault();
       el.setPointerCapture(e.pointerId);
-      held = { id, x: e.clientX, y: e.clientY, pid: e.pointerId };
+      held.set(e.pointerId, { id, x: e.clientX, y: e.clientY });
       if (id[0] === 'b') virt.buttons[+id.slice(1)] = 1;
       wake();
     });
     el.addEventListener('pointermove', (e) => {
-      if (!held) { if (e.pointerType === 'mouse') el.style.cursor = pick(e) ? 'pointer' : ''; return; }
-      if (e.pointerId !== held.pid || held.id[0] === 'b') return;
-      const k = held.id === 'ls' ? 0 : 2;
-      const dx = (e.clientX - held.x) / 45, dy = (e.clientY - held.y) / 45;
+      const h = held.get(e.pointerId);
+      if (!h) { if (e.pointerType === 'mouse') el.style.cursor = pick(e) ? 'pointer' : ''; return; }
+      if (h.id[0] === 'b') return;
+      const k = h.id === 'ls' ? 0 : 2;
+      const dx = (e.clientX - h.x) / 45, dy = (e.clientY - h.y) / 45;
       const len = Math.hypot(dx, dy), s = len > 1 ? 1 / len : 1;
       virt.axes[k] = dx * s; virt.axes[k + 1] = dy * s;
       wake();
     });
     const up = (e) => {
-      if (!held || e.pointerId !== held.pid) return;
-      if (held.id[0] === 'b') virt.buttons[+held.id.slice(1)] = 0;
-      else { const k = held.id === 'ls' ? 0 : 2; virt.axes[k] = 0; virt.axes[k + 1] = 0; }
-      held = null;
+      const h = held.get(e.pointerId);
+      if (!h) return;
+      if (h.id[0] === 'b') virt.buttons[+h.id.slice(1)] = 0;
+      else { const k = h.id === 'ls' ? 0 : 2; virt.axes[k] = 0; virt.axes[k + 1] = 0; }
+      held.delete(e.pointerId);
       wake();
     };
     el.addEventListener('pointerup', up);
@@ -389,7 +392,7 @@ export function openGamepad(viewer, panel, { teach } = {}) {
     // Draw the small 3D controller only when something on it moved.
     const shown = ax.map((x) => x.toFixed(2)).join() + Object.keys(ctl.parts).map((k) => (k[0] === 'b' ? Math.max(virt.buttons[+k.slice(1)] || 0, real ? real.buttons[+k.slice(1)] || 0 : 0).toFixed(2) : '')).join();
     if (shown !== drawn) { drawn = shown; draw(); }
-    const active = real || held || moving.size;
+    const active = real || held.size || moving.size;
     if (active) raf = requestAnimationFrame(tick);
   }
   window.addEventListener('gamepadconnected', wake);
@@ -401,6 +404,8 @@ export function openGamepad(viewer, panel, { teach } = {}) {
       open = false;
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
+      // Let go of the on-screen controls, so nothing is still pushed when the panel opens again.
+      held.clear(); virt.axes.fill(0); virt.buttons = {};
       lit.forEach((n) => viewer.highlight(n, false)); lit.clear();
     },
   };
