@@ -8,6 +8,22 @@ const wave = { ...stand, right_shoulder_roll: -1.4, right_shoulder_yaw: -1.57, r
 
 export default {
   urdf: '../../assets/robots/h1/h1.urdf',
+  // LiDAR view (assets/js/lidar.js). Unitree lists "3D LIDAR + Depth Camera" for the H1
+  // (https://unitree.com/h1, checked 2026-12-22). The model name comes from Unitree's h1 URDF
+  // (unitree_ros, robots/h1_description), which has a mid360_joint: Livox MID-360.
+  // Numbers from https://www.livoxtech.com/mid-360/specs. Mount: that mid360_joint, in the head,
+  // tilted forward 0.243 rad. The lab's H1 torso frame matches that file (the shoulder joints sit at the same places).
+  lidar: {
+    name: 'Livox MID-360', where: 'in the head', mountSource: "Unitree's own robot file",
+    parent: 'torso_link', xyz: [0.0472999018, 0, 0.67492878653], rpy: [0, 0.243124, 0],
+    hFov: [-180, 180], vFov: [-7, 52],
+    range: 40, blind: 0.1,
+    rays: { around: 180, rings: 24 }, raysPhone: { around: 120, rings: 12 },
+    fovText: 'It sees 360° around, from 7° below its flat plane to 52° above, and here it is tilted forward about 14°.',
+    rangeText: 'Livox gives 40 m on dark surfaces (70 m on bright ones) and a 10 cm blind zone.',
+    realPattern: 'the MID-360 uses a pattern that does not repeat',
+    sourceName: 'Livox MID-360 specs', sourceUrl: 'https://www.livoxtech.com/mid-360/specs',
+  },
   meshColors: true,
   viewDir: [0.85, 0.35, 1],
   home: stand,

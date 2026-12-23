@@ -32,6 +32,7 @@ for (const slug of fs.readdirSync(robotsDir).sort()) {
     if (step.values) checkJoints('motion step', step.values);
     else if (step.pose !== 'home' && !presetIds.has(step.pose)) bad(slug, `motion: no preset "${step.pose}"`);
   }
+  if (cfg.lidar && !links.has(cfg.lidar.parent)) bad(slug, `lidar.parent: "${cfg.lidar.parent}" is not a link in the URDF`);
   // An extra link label does no harm (some pages make labels in a loop), so it is only counted.
   for (const name of Object.keys(cfg.linkLabels || {})) if (!links.has(name)) notes++;
   for (const pair of (cfg.collision && cfg.collision.ignore) || []) {

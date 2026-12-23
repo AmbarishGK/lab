@@ -108,12 +108,14 @@ export function createRobotViewer(o) {
   let tween = null;
   let motion = null; // the Play motion loop, see "Play motion" below
   const requestRender = () => { if (!frameReq) frameReq = requestAnimationFrame(frame); };
+  const frameListeners = []; // f() runs just before each frame is drawn (the LiDAR view uses it, see lidar.js)
   function frame(now) {
     frameReq = 0;
     if (!inView()) { /* paused: draw, but do not move */ }
     else if (tween) stepTween(now);
     else if (motion) stepMotion(now);
     const moving = controls.update();
+    for (const f of frameListeners) { try { f(); } catch (err) { console.error(err); } }
     renderer.render(scene, camera);
     tags.update(robot, camera);
     // While the robot holds a pose in Play motion, a timer wakes the loop instead of drawing every frame.
@@ -763,6 +765,10 @@ export function createRobotViewer(o) {
   const round3 = (x) => Math.round(x * 1000) / 1000;
   const api = {
     get robot() { return robot; },
+    // The three.js scene (Y-up). The LiDAR view adds its dots and obstacles here.
+    get scene() { return scene; },
+    // f() runs just before each frame is drawn, after the robot has moved for that frame.
+    onFrame: (f) => { frameListeners.push(f); },
     setJoint, setPose, goTo, resetView: stage.resetView,
     // Joint locks: setLock(name, on), locks() -> Map(name -> value), onLockChange(f(map)).
     setLock,

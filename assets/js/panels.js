@@ -1,4 +1,5 @@
-// The "Try" buttons on a robot page: Teach mode, Game controller and (on arm pages) Show reach.
+// The "Try" buttons on a robot page: Teach mode, Game controller, (on arm pages) Show reach
+// and (on robots that carry a LiDAR) Show LiDAR.
 // Each panel's code loads only when it opens, so the page itself stays small.
 // A shared Teach mode link ("#teach=...") opens Teach mode and plays the motion.
 import { prefersLessMotion } from './motion.js';
@@ -6,15 +7,16 @@ import { prefersLessMotion } from './motion.js';
 const $ = (id) => document.getElementById(id);
 
 export function setupPanels(viewer, config = {}) {
-  const teachB = $('showTeach'), padB = $('showPad'), reachB = $('showReach');
-  const teachP = $('teachPanel'), padP = $('padPanel'), reachP = $('reachPanel');
+  const teachB = $('showTeach'), padB = $('showPad'), reachB = $('showReach'), lidarB = $('showLidar');
+  const teachP = $('teachPanel'), padP = $('padPanel'), reachP = $('reachPanel'), lidarP = $('lidarPanel');
   if (!teachP && !padP) return;
-  [teachB, padB, reachB].forEach((b) => { if (b) b.disabled = true; });
+  [teachB, padB, reachB, lidarB].forEach((b) => { if (b) b.disabled = true; });
 
-  let teachMod = null, padMod = null, reachMod = null;
+  let teachMod = null, padMod = null, reachMod = null, lidarMod = null;
   const loadTeach = () => (teachMod ||= import('./teach.js'));
   const loadPad = () => (padMod ||= import('./gamepad.js'));
   const loadReach = () => (reachMod ||= import('./reach.js'));
+  const loadLidar = () => (lidarMod ||= import('./lidar.js'));
 
   function setOpen(button, panel, open) {
     panel.hidden = !open;
@@ -69,6 +71,22 @@ export function setupPanels(viewer, config = {}) {
     }
   }
 
+  // LiDAR view (robots that carry a LiDAR: the page's config.js has a `lidar` entry).
+  async function showLidar(open = true) {
+    if (!lidarP || !config.lidar) return;
+    setOpen(lidarB, lidarP, open);
+    if (lidarB) lidarB.textContent = open ? 'Hide LiDAR' : 'Show LiDAR';
+    if (!open) { if (lidarP.lidar) lidarP.lidar.hide(); return; }
+    try {
+      const m = await loadLidar();
+      m.openLidar(viewer, lidarP, config.lidar);
+    } catch (err) {
+      console.error(err);
+      lidarP.textContent = 'The LiDAR view could not load. Check your connection and try again.';
+      lidarMod = null;
+    }
+  }
+
   // The panels open under the 3D view; scroll just enough to show the one that opened.
   const reveal = (panel) => {
     if (panel.hidden || !panel.scrollIntoView) return;
@@ -77,11 +95,12 @@ export function setupPanels(viewer, config = {}) {
   if (teachB) teachB.addEventListener('click', async () => { await showTeach(teachP.hidden); reveal(teachP); });
   if (padB) padB.addEventListener('click', async () => { await showPad(padP.hidden); reveal(padP); });
   if (reachB) reachB.addEventListener('click', async () => { await showReach(reachP.hidden); reveal(reachP); });
+  if (lidarB) lidarB.addEventListener('click', async () => { await showLidar(lidarP.hidden); reveal(lidarP); });
   // Load the controller code early when a real controller is plugged in.
   window.addEventListener('gamepadconnected', () => { if (padP && !padP.hidden) return; loadPad().catch(() => { padMod = null; }); }, { once: true });
 
   viewer.onReady(async () => {
-    [teachB, padB, reachB].forEach((b) => { if (b) b.disabled = false; });
+    [teachB, padB, reachB, lidarB].forEach((b) => { if (b) b.disabled = false; });
     const q = new URLSearchParams(location.hash.replace(/^#/, ''));
     if (!q.has('teach')) return;
     try {

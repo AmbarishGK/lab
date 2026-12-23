@@ -124,6 +124,24 @@ Each robot folder in `assets/robots/` has the upstream license and a
   check-reach.mjs` checks each arm's reach against the maker's published number
   (within 15%, since makers measure from different points) and that two runs
   with different random numbers agree (the error the page states).
+- LiDAR view (`assets/js/lidar.js` and `lidar-scan.js`, on the Go2, H1 and
+  Stretch 3 pages only): "Show LiDAR" puts a simulated laser scanner where the
+  maker's own robot file mounts the real one (the Go2's Unitree L2 under the
+  chin, the H1's Livox MID-360 in the head, the Stretch's 2D RPLIDAR A1 on the
+  base), with the real sensor's field of view, range and blind zone. Rays on an
+  even grid stop at the first thing they hit: the robot (grey dots), the floor
+  or an obstacle (red near, blue far). The scan runs again when the robot or an
+  obstacle moves, up to 10 times a second, with fewer rays on a phone. Boxes,
+  poles and walls can be added, moved with two sliders and removed. The
+  obstacles only stop the rays; the collision check does not know about them.
+  The panel says it is simulated, not real sensor data: no real scan pattern,
+  no noise, no dark or shiny surfaces, and the part the sensor is mounted on is
+  left out. Each robot's `config.js` has a `lidar` entry with the numbers and
+  where they come from. Only robots whose maker publishes the sensor model and
+  where it is mounted have it (of the 38 robots, the Go2, A2, G1, H1, Stretch 3 and R1-D carry a LiDAR; the A2 and R1-D makers do not publish the model and mount, and the G1's mount direction is still being checked). Test: `cd tools &&
+  node check-lidar.mjs` loads each model with its meshes and checks the mount
+  frame against the maker's file, that every hit is inside the field of view,
+  blind zone and range, a box hit at a known distance, and the panel.
 - Teach mode (`assets/js/teach.js`): save poses one by one, then play them back
   in a loop, the way many real robot arms are taught a job. "Copy link" keeps
   the taught motion after `#`, as `#teach=3:0.52,7:-1.2~1:0.3~&tspeed=1`: one
@@ -181,8 +199,9 @@ What runs on a robot page, in `assets/js/`:
 | `collision.js` | The self-collision check (meshes turned into small cubes). |
 | `motion.js` | The steps of Play motion. |
 | `share.js` | "Copy link", "Embed code" and opening a shared link. |
-| `panels.js` | The "Try" buttons. Loads `teach.js`, `gamepad.js` and `reach.js` only when their panel opens. |
+| `panels.js` | The "Try" buttons. Loads `teach.js`, `gamepad.js`, `reach.js` and `lidar.js` only when their panel opens. |
 | `teach.js`, `gamepad.js`, `reach.js` | Teach mode, the game controller, the reach view. |
+| `lidar.js`, `lidar-scan.js` | The LiDAR view: the panel and obstacles, and the ray math. |
 | `site.js` | Theme toggle, phone menu and footer year, on every page. |
 
 Where to change what:
@@ -200,6 +219,7 @@ Checks to run before a change goes live (from the lab folder):
 node tools/build-robot-pages.mjs --check   # every robot page is built from its page.html
 node tools/check-configs.mjs               # every config.js matches its URDF
 cd tools && npm install && node check-reach.mjs   # reach view numbers (arm pages)
+node check-lidar.mjs                              # LiDAR view (still in tools/)
 ```
 
 ## Run locally

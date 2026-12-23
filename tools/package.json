@@ -7,7 +7,8 @@
     "vendor": "node build-vendor.mjs",
     "meshes": "node convert-meshes.mjs",
     "check": "node check-configs.mjs",
-    "check-reach": "node check-reach.mjs"
+    "check-reach": "node check-reach.mjs",
+    "check-lidar": "node check-lidar.mjs"
   },
   "devDependencies": {
     "@gltf-transform/core": "4.5.1",

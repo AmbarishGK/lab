@@ -10,6 +10,24 @@ const paw = { FL_hip_joint: 0.2, FL_thigh_joint: -0.6, FL_calf_joint: -1.0, FR_h
 
 export default {
   urdf: '../../assets/robots/go2/go2.urdf',
+  // LiDAR view (assets/js/lidar.js). The sensor and its numbers come from Unitree:
+  // model and field of view from https://www.unitree.com/go2/ (current Go2 units list the 4D LiDAR L2;
+  // older ones came with the L1), range and blind zone from https://unitree.com/L2/ (checked 2026-12-22).
+  // Mount: the radar_joint in Unitree's go2_description URDF (unitree_ros, robots/go2_description):
+  // under the chin, turned over (pitch 2.8782 rad). The lab's Go2 body frame matches that file
+  // (the four hip joints sit at the same places).
+  lidar: {
+    name: 'Unitree 4D LiDAR L2', where: 'under the chin', mountSource: "Unitree's own robot file",
+    parent: 'base', xyz: [0.28945, 0, -0.046825], rpy: [0, 2.8782, 0],
+    // 360 degrees around and 90 up from its flat plane (a half ball). Turned over, it looks down and forward.
+    hFov: [-180, 180], vFov: [0, 90],
+    range: 30, blind: 0.05,
+    rays: { around: 180, rings: 24 }, raysPhone: { around: 120, rings: 12 },
+    fovText: 'It sees 360° around and 90° up from its flat plane (a half ball); turned over under the chin, that half ball looks down and forward.',
+    rangeText: 'Unitree gives up to 30 m on bright surfaces (15 m on dark ones) and a 5 cm blind zone.',
+    realPattern: 'the L2 uses a pattern that does not repeat',
+    sourceName: 'Unitree L2', sourceUrl: 'https://unitree.com/L2/',
+  },
   meshColors: true,
   viewDir: [0.9, 0.55, 1],
   // The standing "home" pose from the MuJoCo Menagerie model.
