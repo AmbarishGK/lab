@@ -26,6 +26,11 @@ export function startRobotPage(config) {
     dragToggle: $('dragParts'),
     ...config,
   });
+  // No 3D graphics on this device: the page already says so. Turn off the controls that need the robot.
+  if (!viewer) {
+    document.querySelectorAll('.viewer-col button, .viewer-col input, #resetPose').forEach((c) => { c.disabled = true; });
+    return null;
+  }
   // Small read-only handle for testing in the browser console.
   window.labViewer = viewer;
   setupShare(viewer);
