@@ -159,9 +159,36 @@ Each robot folder in `assets/robots/` has the upstream license and a
 - To give a robot the LiDAR mode, add a `lidar` entry (the sensor's numbers, and where they come from) and a
   `room` entry (the start view, speed and steps) to its `config.js`, a `lidar-note` to its `page.html`, its
   card's marks in `index.html`, and its frame check in `tools/check-lidar.mjs`.
+- Stereo camera robots: 11 of the 38 robots carry a pair of cameras, or a depth camera, in real life. 8 have the
+  Camera mode. Spot, Booster T1 and H2 Plus do not, because no maker file says where the camera sits
+  (`data-cameras="view"` or `"no-view"` on the card, `camera-note` in `page.html`, "With stereo camera" on the
+  home page).
+- Camera mode (`assets/js/stereo.js`, `stereo-math.js`): the same room as the LiDAR mode, seen by the robot's own
+  cameras. It shows the pictures of both cameras, live, or both in one for red and cyan paper glasses; the depth
+  picture; and the same spots as points in the 3D view, in their own colors ("Point cloud" turns them on and
+  off). Press a picture to measure the distance of a spot. LiDAR mode and Camera mode take turns, and the robot
+  stays where it is. In a link, `camera=<id>` opens it; `cloud=0` and `at=` work as above.
+
+  | Robot | Camera | Where, and who says so |
+  | --- | --- | --- |
+  | Stretch 3 | RealSense D435if, RealSense D405 | head, gripper (Hello Robot) |
+  | G1, H1 | RealSense D435 | head (Unitree) |
+  | H2 | Unitree's own pair | head (Unitree's part) |
+  | R1, R1-D | Unitree's own pair | head (Unitree's part; the R1-D has the same head) |
+  | Apollo | Luxonis OAK-D Pro W | front and back of the waist (MuJoCo Menagerie) |
+  | ALOHA 2 | RealSense D405, four of them | both wrists, above and low in front (MuJoCo Menagerie) |
+
+  The depth is worked out from the 3D shapes by casting rays from both cameras: a spot that only one of them sees
+  has no depth, and far things are rougher, as with a real pair. It does not compare the two pictures. The panel
+  says it is simulated, and what is left out. Unitree publishes no picture size or depth range for the pair in the
+  H2 and R1, so those two numbers are assumed, and the panel says so. ALOHA 2 stands still, on a table with
+  small things (`room-table.js`). Test: `cd tools && npm install && node check-stereo.mjs [robot ...]`.
+- To give a robot the Camera mode, add a `cameras` list (the camera from `camera-models.js`, its place, and where
+  that comes from) and a `room` entry to its `config.js`, a `camera-note` to its `page.html`, its card's marks in
+  `index.html`, and its rows in `FRAMES` and `LOOKS` in `tools/check-stereo.mjs`.
 - To add another kind of sensor to the room: open it with `viewer.room.open()`, add a check box to the box on
   the 3D view with `viewer.room.addSwitch(label, onChange)`, and draw what it sees from `viewer.room.shapes`.
-  `lidar.js` is the example, and `panels.js` turns it on and off.
+  `lidar.js` and `stereo.js` are the examples, and `panels.js` turns them on and off.
 - Teach mode (`assets/js/teach.js`): save poses one by one, then play them back
   in a loop, the way many real robot arms are taught a job. "Copy link" keeps
   the taught motion after `#`, as `#teach=3:0.52,7:-1.2~1:0.3~&tspeed=1`: one
@@ -232,10 +259,12 @@ What runs on a robot page, in `assets/js/`:
 | `collision.js` | The self-collision check (meshes turned into small cubes). |
 | `motion.js` | The steps of Play motion. |
 | `share.js` | "Copy link", "Embed code" and opening a shared link. |
-| `panels.js` | The "Try" buttons. Loads `teach.js`, `gamepad.js`, `reach.js` and `lidar.js` only when their panel opens. |
+| `panels.js` | The "Try" buttons. Loads `teach.js`, `gamepad.js`, `reach.js`, `lidar.js` and `stereo.js` only when their panel opens. |
 | `teach.js`, `gamepad.js`, `reach.js` | Teach mode, the game controller, the reach view. |
-| `room.js`, `move.js` | The LiDAR mode's room, and the arrow buttons that move the robot in it. Only on the LiDAR robots' pages. |
+| `room.js`, `move.js` | The room of the LiDAR mode and the Camera mode, and the arrow buttons that move the robot in it. Only on those robots' pages. |
 | `lidar.js`, `lidar-scan.js` | The LiDAR: its panel and the point cloud, and the ray math. |
+| `stereo.js`, `stereo-math.js` | The stereo cameras: the panel with both pictures, and the depth math. |
+| `camera-models.js`, `room-table.js` | The numbers of each camera model, and the things on ALOHA 2's table. |
 | `site.js` | Theme toggle, phone menu and footer year, on every page. |
 | `show-me.js` | The "Show me" buttons on the "Try this" tips. |
 | `guide.js` | The "Start here" guide. Loads only with `?guide=1`. |
@@ -257,6 +286,7 @@ node tools/build-robot-pages.mjs --check   # every robot page is built from its 
 node tools/check-configs.mjs               # every config.js and "Show me" step matches its URDF
 cd tools && npm install && node check-reach.mjs   # reach view numbers (arm pages)
 node check-lidar.mjs                              # LiDAR mode: point cloud, room, moving (still in tools/)
+node check-stereo.mjs                             # Camera mode: both cameras, depth, points (still in tools/)
 node check-no-3d.mjs                              # robot page on a device with no 3D graphics (still in tools/)
 ```
 

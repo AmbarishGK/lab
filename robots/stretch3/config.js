@@ -2,6 +2,7 @@
 // head with cameras. Values are meters for the lift, the arm and the gripper, and radians for the rest.
 // The arrow buttons move the base; the wheels are fixed to it in this model, so they do not turn.
 import { repeat } from '../../assets/js/motion.js';
+import { D435, D405 } from '../../assets/js/camera-models.js';
 
 // Lift half way up, arm in, gripper a little open.
 const rest = { joint_lift: 0.55, joint_gripper_slide: 0.01 };
@@ -31,6 +32,24 @@ export default {
     rangeText: 'Hello Robot gives 0.15 to 12 m, with rays 1° apart.',
     sourceName: 'Stretch hardware overview', sourceUrl: 'https://docs-arch.hello-robot.com/0.3/getting_started/stretch_hardware_overview/',
   },
+  // Camera view (assets/js/stereo.js). Hello Robot's Stretch 3 hardware guide lists a RealSense D435if on the head
+  // and a D405 on the gripper (https://docs-arch.hello-robot.com/0.3/hardware/hardware_guide_stretch_3/, checked 2026-12-23).
+  // Mounts: camera_link and gripper_camera_link in Hello Robot's stretch_urdf (SE3 model, sg3 tool), the left camera of each pair.
+  // The head camera is mounted on its side, so its two cameras sit one above the other and its picture is tall.
+  cameras: [
+    {
+      ...D435, id: 'head', label: 'Head', names: ['Upper camera', 'Lower camera'],
+      name: 'RealSense D435if', where: 'on the head, turned on its side', mountSource: "Hello Robot's own robot file",
+      parent: 'link_head_tilt', xyz: [0.0406, 0.0053, 0.0307], rpy: [0, 0, 0], roll: -90, view: [58, 87], pixels: 480, light: 3,
+      sees: 'Move <strong>Head turn</strong> and <strong>Head (up/down)</strong> to look around the room. This camera is mounted on its side, so its two cameras sit one above the other.',
+      fovText: 'It sees 58° across and 87° up and down here, with 5 cm between its two cameras.',
+    },
+    {
+      ...D405, id: 'gripper', label: 'Gripper', where: 'above the gripper, looking at the finger tips', mountSource: "Hello Robot's own robot file",
+      parent: 'link_SG3_gripper_body', xyz: [0.009, 0.06294, 0.0564], rpy: [0, -1.3963, -1.5708], light: 3,
+      sees: 'It looks at the finger tips from close by. Move <strong>Gripper</strong> and see the fingers come together in the depth picture.',
+    },
+  ],
   // The LiDAR mode's room, where it can roll (assets/js/move.js explains these).
   room: {
     view: { target: [0.75, 0.55, 0], dir: [-0.72, 0.5, 0.85], distance: 4.2 },

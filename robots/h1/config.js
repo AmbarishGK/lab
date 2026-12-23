@@ -1,6 +1,7 @@
 // Unitree H1: joint text, start pose and preset poses. Values are radians.
 // The pelvis is held in the air (a fixed base); the legs, the torso and the arms move. The arrow buttons move it all.
 import { repeat } from '../../assets/js/motion.js';
+import { D435 } from '../../assets/js/camera-models.js';
 
 // At 0 the elbow is bent at a right angle. Near 1.57 the arm hangs straight.
 const stand = { left_elbow: 1.2, right_elbow: 1.2, left_shoulder_roll: 0.1, right_shoulder_roll: -0.1 };
@@ -26,6 +27,13 @@ export default {
     realPoints: 'The real MID-360 measures 200,000 points a second, in its own pattern that does not repeat.',
     sourceName: 'Livox MID-360 specs', sourceUrl: 'https://www.livoxtech.com/mid-360/specs',
   },
+  // Camera view (assets/js/stereo.js). The model name and the mount come from the same h1 URDF: d435_left_imager_joint
+  // (turned there so that z looks forward; here x does). It looks 50.8 degrees down.
+  cameras: [{
+    ...D435, id: 'head', label: 'Head', where: 'in the head, looking 51° down', mountSource: "Unitree's own robot file",
+    parent: 'torso_link', xyz: [0.10848474394, 0.0175, 0.69317107367], rpy: [0, 0.886554, 0], light: 5,
+    sees: 'It looks down at the floor in front of the feet, where the robot is about to step. Walk toward something and see it come into the pictures.',
+  }],
   // The LiDAR mode's room, where it can walk (assets/js/move.js explains these).
   room: {
     view: { target: [0.75, 0.8, 0], dir: [-0.72, 0.4, 0.85], distance: 4.6 },

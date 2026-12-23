@@ -3,6 +3,7 @@
 // column and the grippers. The base is held still, so its wheels and casters do not turn. In the LiDAR mode the
 // arrow buttons move the whole robot.
 import { armJoints, armsOut, waveHello } from '../r1/config.js';
+import { UNITREE_BINOCULAR } from '../../assets/js/camera-models.js';
 
 const joints = {
   lift_stage1_joint: { group: 'Body', label: 'Lift', help: 'Raises and lowers the upper body on the column. The two parts of the column slide together.' },
@@ -82,6 +83,17 @@ export default {
     view: { target: [0.75, 0.6, 0], dir: [-0.75, 0.45, 0.82], distance: 4 },
     speed: 0.4, turn: 0.9,
   },
+  // Camera view (assets/js/stereo.js). Unitree lists a "Binocular Camera" with "Binocular FOV: Horizontal 146, Vertical 124"
+  // (https://www.unitree.com/R1-D, checked 2026-12-23). Its r1d.urdf has no camera, but its head part is the same as the
+  // R1's, point for point, so the camera sits where Unitree's R1.urdf has it (see ../r1/config.js).
+  cameras: [{
+    ...UNITREE_BINOCULAR, id: 'head', label: 'Head', where: 'in the head, looking 20° down', mountSource: "Unitree's own file of the R1, which has the same head,",
+    parent: 'head_yaw_Link', skip: ['head_pitch_Link'], xyz: [0.079, 0.03, -0.02601], rpy: [0, 0.34907, 0], light: 1,
+    sees: 'Its two lenses sit about as far apart as your eyes and look a little down. Raise the <strong>Lift</strong> and see the pictures change.',
+    fovText: 'Unitree gives 146° across and 124° up and down for this camera. This view shows the middle 100° by 75°, because a flat picture stretches the edges.',
+    rangeText: 'Unitree gives no depth range, so this view starts at 40 cm and the way the depth gets rougher is a guess.',
+    sourceName: 'Unitree R1-D page', sourceUrl: 'https://www.unitree.com/R1-D',
+  }],
   meshColors: true,
   viewDir: [0.85, 0.35, 1],
   home: rest,

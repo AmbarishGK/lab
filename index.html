@@ -64,7 +64,7 @@
       </ul>
       <div class="robot-finder" id="finder">
         <label class="visually-hidden" for="robotSearch">Search robots</label>
-        <input class="robot-search" type="search" id="robotSearch" placeholder="Search by name, maker, type or LiDAR" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <input class="robot-search" type="search" id="robotSearch" placeholder="Search by name, maker, type or sensor" autocomplete="off" spellcheck="false" enterkeyhint="search">
         <div class="type-filters" role="group" aria-label="Show one kind of robot">
           <button type="button" class="type-filter" data-type="all" aria-pressed="true">All</button>
           <button type="button" class="type-filter" data-type="arms" aria-pressed="false">Arms</button>
@@ -73,9 +73,11 @@
           <button type="button" class="type-filter" data-type="bipeds" aria-pressed="false">Bipeds</button>
           <button type="button" class="type-filter" data-type="hands" aria-pressed="false">Hands</button>
           <button type="button" class="type-filter" data-type="lidar" aria-pressed="false">With LiDAR</button>
+          <button type="button" class="type-filter" data-type="stereo" aria-pressed="false">With stereo camera</button>
         </div>
         <p class="finder-count" id="finderCount" aria-live="polite"></p>
         <p class="finder-lidar" id="finderLidar" hidden>These robots carry a LiDAR (a laser scanner) in real life. Here each one shows a simulated point cloud in a made-up room. The Stretch 3 shows a flat ring, because its LiDAR is 2D.</p>
+        <p class="finder-lidar" id="finderStereo" hidden>These robots carry a stereo camera in real life: two cameras side by side that see depth, as your two eyes do. Most show both pictures and the depth here, simulated in a made-up scene.</p>
       </div>
     </section>
 
@@ -136,17 +138,19 @@
           <p>Six joint factory cobot made to work next to people.</p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">6 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="Trossen ViperX bimanual two arm teleoperation Google DeepMind Stanford">
+        <li class="card robot-card is-available" data-tags="stereo depth camera Trossen ViperX bimanual two arm teleoperation Google DeepMind Stanford" data-cameras="view">
           <div class="card-media"><img src="assets/img/aloha-card.webp" width="800" height="600" loading="lazy" alt="Two black ALOHA 2 robot arms facing each other with their grippers meeting in the middle"></div>
           <h3><a class="stretched" href="robots/aloha/">ALOHA 2 two arm robot</a></h3>
           <p>Two arm setup for teaching robots tasks that need two hands.</p>
+          <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/aloha/#camera=overhead">See what it sees</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">12 DOF + 2 grippers</span></div>
         </li>
-        <li class="card robot-card is-available" data-lidar="view" data-tags="laser scanner 2D point cloud Hello Robot mobile manipulator wheels home">
+        <li class="card robot-card is-available" data-lidar="view" data-tags="stereo depth camera laser scanner 2D point cloud Hello Robot mobile manipulator wheels home" data-cameras="view">
           <div class="card-media"><img src="assets/img/stretch3-card.webp" width="800" height="600" loading="lazy" alt="Hello Robot Stretch 3 with its arm raised up the mast and reaching out"></div>
           <h3><a class="stretched" href="robots/stretch3/">Hello Robot Stretch 3</a></h3>
           <p>Light robot on wheels with a lift and a sliding arm, made for homes.</p>
           <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/stretch3/#lidar=1">See its flat scan</a></p>
+          <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/stretch3/#camera=head">See what it sees</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">7 DOF + gripper</span></div>
         </li>
       </ul>
@@ -169,10 +173,11 @@
           <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/a2/#lidar=1">See its point cloud</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">12 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="Boston Dynamics inspection robot dogs">
+        <li class="card robot-card is-available" data-tags="stereo depth camera Boston Dynamics inspection robot dogs" data-cameras="no-view">
           <div class="card-media"><img src="assets/img/spot-card.webp" width="800" height="600" loading="lazy" alt="Yellow Boston Dynamics Spot robot dog with its arm reaching forward"></div>
           <h3><a class="stretched" href="robots/spot/">Boston Dynamics Spot robot dog with arm</a></h3>
           <p>Robot dog that checks machines at work sites, here with its arm.</p>
+          <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <span class="meta">No camera view yet</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">18 DOF + gripper</span></div>
         </li>
       </ul>
@@ -181,29 +186,33 @@
       <h2 id="humanoids-title">Humanoids</h2>
       <p class="group-intro">Robots with a human shape: a body, arms and a head. Most walk on two legs, and one rolls on wheels. Some also have moving hands.</p>
       <ul class="robot-grid" role="list">
-        <li class="card robot-card is-available" data-lidar="view" data-tags="laser scanner point cloud">
+        <li class="card robot-card is-available" data-lidar="view" data-tags="stereo depth camera laser scanner point cloud" data-cameras="view">
           <div class="card-media"><img src="assets/img/g1-card.webp" width="800" height="600" loading="lazy" alt="Grey Unitree G1 humanoid robot waving with its right hand"></div>
           <h3><a class="stretched" href="robots/g1/">Unitree G1 humanoid robot</a></h3>
           <p>Small humanoid, about 1.3 m tall, with legs, a waist and two arms.</p>
           <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/g1/#lidar=1">See its point cloud</a></p>
+          <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/g1/#camera=head">See what it sees</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">29 DOF</span></div>
         </li>
-        <li class="card robot-card is-available">
+        <li class="card robot-card is-available" data-cameras="view" data-tags="stereo depth camera">
           <div class="card-media"><img src="assets/img/h2-card.webp" width="800" height="600" loading="lazy" alt="White Unitree H2 humanoid robot waving with its right hand"></div>
           <h3><a class="stretched" href="robots/h2/">Unitree H2 humanoid robot</a></h3>
           <p>Full size robot with legs, a waist, a moving head and two arms.</p>
+          <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/h2/#camera=head">See what it sees</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">31 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="Sharpa Wave">
+        <li class="card robot-card is-available" data-tags="stereo depth camera Sharpa Wave" data-cameras="no-view">
           <div class="card-media"><img src="assets/img/h2-plus-card.webp" width="800" height="600" loading="lazy" alt="Silver Unitree H2 Plus humanoid robot pointing with its right hand"></div>
           <h3><a class="stretched" href="robots/h2-plus/">Unitree H2 Plus with hands</a></h3>
           <p>The H2 with a moving hand on each arm, 22 joints in each hand.</p>
+          <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <span class="meta">No camera view yet</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">75 DOF</span></div>
         </li>
-        <li class="card robot-card is-available">
+        <li class="card robot-card is-available" data-cameras="view" data-tags="stereo depth camera">
           <div class="card-media"><img src="assets/img/r1-card.webp" width="800" height="600" loading="lazy" alt="Silver Unitree R1 humanoid robot waving with its right arm"></div>
           <h3><a class="stretched" href="robots/r1/">Unitree R1</a></h3>
           <p>A small, light humanoid with 26 joints, a waist that twists and a head that turns.</p>
+          <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/r1/#camera=head">See what it sees</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">26 DOF</span></div>
         </li>
         <li class="card robot-card is-available">
@@ -212,24 +221,27 @@
           <p>The simplest R1: six joints in each leg, four in each arm, and no waist or head joints.</p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">20 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-lidar="view" data-tags="laser scanner point cloud R1-A7-D dual arm wheeled gripper">
+        <li class="card robot-card is-available" data-lidar="view" data-tags="stereo depth camera laser scanner point cloud R1-A7-D dual arm wheeled gripper" data-cameras="view">
           <div class="card-media"><img src="assets/img/r1-d-card.webp" width="800" height="600" loading="lazy" alt="Unitree R1-D: a silver humanoid upper body with two arms and grippers on a lifting column and a dark wheeled base"></div>
           <h3><a class="stretched" href="robots/r1-d/">Unitree R1-D</a></h3>
           <p>An R1 style upper body on wheels, with two 7 joint arms, grippers and a lifting column.</p>
           <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/r1-d/#lidar=1">See its point cloud</a></p>
+          <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/r1-d/#camera=head">See what it sees</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">20 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-lidar="view" data-tags="laser scanner point cloud">
+        <li class="card robot-card is-available" data-lidar="view" data-tags="stereo depth camera laser scanner point cloud" data-cameras="view">
           <div class="card-media"><img src="assets/img/h1-card.webp" width="800" height="600" loading="lazy" alt="Dark Unitree H1 humanoid robot waving with its right hand"></div>
           <h3><a class="stretched" href="robots/h1/">Unitree H1 humanoid robot</a></h3>
           <p>Full size humanoid, about 1.8 m tall, with legs, a torso and arms.</p>
           <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/h1/#lidar=1">See its point cloud</a></p>
+          <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/h1/#camera=head">See what it sees</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">19 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="Booster RoboCup">
+        <li class="card robot-card is-available" data-tags="stereo depth camera Booster RoboCup" data-cameras="no-view">
           <div class="card-media"><img src="assets/img/booster-t1-card.webp" width="800" height="600" loading="lazy" alt="Grey and white Booster T1 humanoid robot waving with its right hand"></div>
           <h3><a class="stretched" href="robots/booster-t1/">Booster T1 humanoid robot</a></h3>
           <p>Child sized humanoid used in robot football, with a moving head.</p>
+          <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <span class="meta">No camera view yet</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">23 DOF</span></div>
         </li>
         <li class="card robot-card is-available" data-tags="ROBOTIS Dynamixel RoboCup">
@@ -238,10 +250,11 @@
           <p>Small open platform humanoid, about half a metre tall.</p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">20 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="Apptronik">
+        <li class="card robot-card is-available" data-tags="stereo depth camera Apptronik" data-cameras="view">
           <div class="card-media"><img src="assets/img/apollo-card.webp" width="800" height="600" loading="lazy" alt="White and black Apptronik Apollo humanoid robot waving with its right hand"></div>
           <h3><a class="stretched" href="robots/apollo/">Apptronik Apollo humanoid robot</a></h3>
           <p>Full size humanoid made for work in factories and warehouses.</p>
+          <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/apollo/#camera=front">See what it sees</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">32 DOF</span></div>
         </li>
       </ul>

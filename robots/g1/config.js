@@ -2,6 +2,7 @@
 // Values are radians. The pelvis is held still in the air (a fixed base); the legs and the upper body move.
 // In the LiDAR mode the arrow buttons move the whole robot.
 import { repeat } from '../../assets/js/motion.js';
+import { D435 } from '../../assets/js/camera-models.js';
 
 const stand = {
   left_shoulder_pitch_joint: 0.2, left_shoulder_roll_joint: 0.2, left_elbow_joint: 1.28,
@@ -40,6 +41,14 @@ export default {
       legs: [['left', 0], ['right', 0.5]].map(([leg, phase]) => ({ hip: `${leg}_hip_pitch_joint`, knee: `${leg}_knee_joint`, ankle: `${leg}_ankle_pitch_joint`, phase })),
     },
   },
+  // Camera view (assets/js/stereo.js). Unitree lists "Depth Camera + 3D LiDAR" for the G1 (https://unitree.com/g1/, checked
+  // 2026-12-23). The model name and the mount come from Unitree's g1_29dof_rev_1_0.urdf (unitree_ros): d435_joint, 47.6 degrees
+  // down. It is 17.5 mm to the left of the middle, which is where a D435 has its left camera.
+  cameras: [{
+    ...D435, id: 'head', label: 'Head', where: 'in the head, looking 48° down', mountSource: "Unitree's own robot file",
+    parent: 'torso_link', xyz: [0.0576235, 0.01753, 0.42987], rpy: [0, 0.8307767239, 0], light: 2,
+    sees: 'It looks down at the floor in front of the feet and at its own hands. Press <strong>Reach forward</strong> and see the hands come into the pictures.',
+  }],
   meshColors: true,
   viewDir: [0.85, 0.35, 1],
   // The "stand" pose from the MuJoCo Menagerie model (all other joints at 0).

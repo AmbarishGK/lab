@@ -21,6 +21,7 @@
 @media (min-width: 861px) {
   .viewer-col:has(#teachPanel:not([hidden])) .viewer { height: min(calc(100vh - 25rem), 620px); }
   .viewer-col:has(#padPanel:not([hidden])) .viewer { height: min(calc(100vh - 36rem), 620px); }
+  .viewer-col:has(#cameraPanel:not([hidden])) .viewer { height: min(calc(100vh - 29rem), 620px); }
 }
 @media (max-width: 860px) { .viewer { height: 46vh; min-height: 300px; } }
 /* On a phone the 3D view stays under the page header while the sliders and panels scroll
@@ -169,6 +170,27 @@ html.is-embed .room-switches { top: 2.9rem; }                 /* under "Open in 
 .lidar-legend[hidden], .lidar-options[hidden], .room-switches[hidden] { display: none; }
 .lidar-scale { height: .5rem; border-radius: 3px; }
 .lidar-ends { display: flex; justify-content: space-between; }
+/* The stereo camera's panel (assets/js/stereo.js): the two pictures and the depth picture. */
+.stereo-pictures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.stereo-pictures.is-tall { grid-template-columns: repeat(3, minmax(0, 11rem)); }
+.stereo-pictures figure { margin: 0; min-width: 0; }
+.stereo-pictures [data-tile="glasses"] { grid-column: span 2; }
+.stereo-pictures [hidden] { display: none; }
+.stereo-frame { position: relative; overflow: hidden; border-radius: 8px; background: #0d1017; }
+.stereo-frame canvas { display: block; width: 100%; height: auto; }
+[data-tile="first"] canvas, [data-tile="depth"] canvas { cursor: crosshair; }
+[data-tile="depth"] canvas { image-rendering: pixelated; }
+.stereo-ring {
+  position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 2px solid #fff; border-radius: 50%;
+  box-shadow: 0 0 0 1.5px #0d1017, inset 0 0 0 1.5px #0d1017; pointer-events: none;
+}
+.stereo-pictures figcaption { margin-top: .25rem; font-size: .8rem; line-height: 1.3; color: var(--muted); }
+.stereo-scale { display: inline-block; width: 3.5rem; height: .5rem; border-radius: 3px; }
+.stereo-spot { margin: 0; font-size: .88rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) {
+  .stereo-pictures:not(.is-tall) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stereo-pictures:not(.is-tall) [data-tile="depth"] { grid-column: 1 / -1; }
+}
 .robot-head .lidar-note { margin-top: .5rem; }
 .lidar-options { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; align-items: center; }
 .lidar-about summary { font-size: .88rem; font-weight: 600; color: var(--brand); cursor: pointer; }
