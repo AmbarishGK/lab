@@ -832,7 +832,7 @@ export function createRobotViewer(o) {
     setFloor: (on) => { if (o.floorToggle) { o.floorToggle.checked = !!on; stage.updateStage(); } },
     // Run f(api) once the model is loaded and framed (now, if it already is).
     onReady: (f) => { if (isReady) runReady(f); else readyCallbacks.push(f); },
-    // For the LiDAR mode (room.js, move.js, lidar.js): the stage for a room, the dark look, and where the
+    // For the LiDAR and Camera modes (room.js, move.js, lidar.js, stereo.js): the stage for a room, the dark look, and where the
     // robot stands: { x, y, turn }. See viewer-stage.js. `room` is set by room.js.
     openRoom: stage.openRoom, closeRoom: stage.closeRoom, setDark: stage.setDark, setPlace: stage.setPlace, place: stage.place,
     room: null,
@@ -844,6 +844,25 @@ export function createRobotViewer(o) {
     // Hide the floor grid, shadow and solid floor, for clean images of the robot.
     showStage: (on) => { stage.setStageOn(on); if (api.room) api.room.show(on); },
     render: () => renderer.render(scene, camera),
+    // For the camera view (stereo.js). Draws the scene as another camera sees it, w by h pixels, and copies it to a
+    // 2D canvas. It uses a corner of the 3D view's own canvas, so call it just before a frame is drawn (onFrame).
+    // sameShadows: nothing moved since the last drawing, so keep its shadows.
+    drawInto(ctx, cam, w, h, sameShadows = false) {
+      const k = renderer.getPixelRatio(), el = renderer.domElement;
+      renderer.setViewport(0, 0, w / k, h / k);
+      renderer.setScissor(0, 0, w / k, h / k);
+      renderer.setScissorTest(true);
+      renderer.shadowMap.autoUpdate = !sameShadows;
+      renderer.render(scene, cam);
+      ctx.drawImage(el, 0, el.height - h, w, h, 0, 0, w, h);
+      renderer.shadowMap.autoUpdate = true;
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, el.width / k, el.height / k);
+    },
+    // Runs f with the normal light and colors and every wall in place, also while the dark look is on.
+    asSeen: (f) => stage.asSeen(() => api.room.asSeen(f)),
+    // The dark look under a point cloud, with the lamps `light` times brighter. 0 is the normal look.
+    sensorLook(light) { o.viewport.classList.toggle('is-lidar', !!light); stage.setDark(light); api.room.setLidar(!!light, light || 1); },
   };
   return api;
 }

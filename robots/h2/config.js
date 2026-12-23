@@ -3,6 +3,7 @@
 // In this model the elbow is already bent at 0, so the start pose straightens the arms a little.
 // The H2 Plus page uses this file too and adds the hands.
 import { repeat } from '../../assets/js/motion.js';
+import { UNITREE_BINOCULAR } from '../../assets/js/camera-models.js';
 
 export const joints = {};
 for (const s of ['left', 'right']) {
@@ -73,6 +74,28 @@ const waveValues = presets.find((p) => p.id === 'wave').values;
 
 export default {
   urdf: '../../assets/robots/h2/h2.urdf',
+  // Camera view (assets/js/stereo.js). Unitree lists a "Humanoid Binocular Camera with Wide Field of View" for the H2
+  // (https://www.unitree.com/H2, checked 2026-12-23). Its H2.urdf has a `camera` joint 3 cm to the left of the head's
+  // middle: the left lens, so the lenses are 6 cm apart. The H2 page gives no numbers; the 140 x 102 degrees and
+  // the 0.4 m are from the H2 Plus page (https://www.unitree.com/H2plus/).
+  cameras: [{
+    ...UNITREE_BINOCULAR, id: 'head', label: 'Head', where: 'in the head', mountSource: "Unitree's own robot file",
+    parent: 'camera', skip: ['head_yaw_link', 'head_pitch_link'], xyz: [0, 0, 0], rpy: [0, 0, 0], light: 1,
+    sees: 'It looks straight ahead from 1.7 m up, with its two lenses about as far apart as your eyes. Move <strong>Head turn</strong> to look around.',
+    fovText: 'Unitree gives 140° across and 102° up and down for the same kind of camera on the H2 Plus. This view shows the middle 100° by 75°, because a flat picture stretches the edges.',
+    rangeText: 'Unitree gives a sharp picture from 40 cm, but no depth range and no picture size, so how rough the depth gets is a guess here.',
+    sourceName: 'Unitree H2 page', sourceUrl: 'https://www.unitree.com/H2',
+  }],
+  // The Camera mode's room, where it can walk (assets/js/move.js explains these).
+  room: {
+    view: { target: [0.75, 0.85, 0], dir: [-0.72, 0.4, 0.85], distance: 4.8 },
+    speed: 0.5, turn: 1,
+    walk: {
+      // Short steps: at 0.17 the ankle touches the shin.
+      length: 0.82, swing: 0.15, lift: 0.3, bend: -1,
+      legs: [['left', 0], ['right', 0.5]].map(([leg, phase]) => ({ hip: `${leg}_hip_pitch_joint`, knee: `${leg}_knee_joint`, ankle: `${leg}_ankle_pitch_joint`, phase })),
+    },
+  },
   meshColors: true,
   viewDir: [0.85, 0.35, 1],
   // Arms down. At all zeros (the pose in the Unitree model) the forearms point forward.

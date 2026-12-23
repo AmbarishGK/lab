@@ -1,7 +1,8 @@
 // The "Try" buttons on a robot page: Teach mode, Game controller, (on arm pages) Show reach
-// and (on robots that carry a LiDAR) LiDAR mode.
+// and, on robots that carry them, LiDAR mode and Camera mode.
 // Each panel's code loads only when it opens, so the page itself stays small.
-// A link with "#lidar=1" turns the LiDAR on (the cards on the home page and "Copy link" use it).
+// A link with "#lidar=1" turns the LiDAR on, and "#camera=head" that stereo camera (the cards on the home page
+// and "Copy link" use them).
 // A shared Teach mode link ("#teach=...") opens Teach mode and plays the motion.
 import { prefersLessMotion } from './motion.js';
 import { parseShareHash } from './share.js';
@@ -9,16 +10,17 @@ import { parseShareHash } from './share.js';
 const $ = (id) => document.getElementById(id);
 
 export function setupPanels(viewer, config = {}) {
-  const teachB = $('showTeach'), padB = $('showPad'), reachB = $('showReach'), lidarB = $('showLidar');
-  const teachP = $('teachPanel'), padP = $('padPanel'), reachP = $('reachPanel'), lidarP = $('lidarPanel');
+  const teachB = $('showTeach'), padB = $('showPad'), reachB = $('showReach'), lidarB = $('showLidar'), cameraB = $('showCamera');
+  const teachP = $('teachPanel'), padP = $('padPanel'), reachP = $('reachPanel'), lidarP = $('lidarPanel'), cameraP = $('cameraPanel');
   if (!teachP && !padP) return;
-  [teachB, padB, reachB, lidarB].forEach((b) => { if (b) b.disabled = true; });
+  [teachB, padB, reachB, lidarB, cameraB].forEach((b) => { if (b) b.disabled = true; });
 
-  let teachMod = null, padMod = null, reachMod = null, lidarMod = null;
+  let teachMod = null, padMod = null, reachMod = null, lidarMod = null, cameraMod = null;
   const loadTeach = () => (teachMod ||= import('./teach.js'));
   const loadPad = () => (padMod ||= import('./gamepad.js'));
   const loadReach = () => (reachMod ||= import('./reach.js'));
   const loadLidar = () => (lidarMod ||= import('./lidar.js'));
+  const loadCamera = () => (cameraMod ||= import('./stereo.js'));
 
   function setOpen(button, panel, open) {
     panel.hidden = !open;
@@ -83,10 +85,11 @@ export function setupPanels(viewer, config = {}) {
     if (lidarB) lidarB.textContent = open ? 'Exit LiDAR' : 'LiDAR mode';
     if (!open) {
       if (lidarP.lidar) lidarP.lidar.hide();
-      viewer.room.close();
+      if (!cameraP || cameraP.hidden) viewer.room.close();
       return;
     }
     viewer.room.open();
+    if (cameraP && !cameraP.hidden) showCamera(false); // one sensor at a time; the room stays open
     try {
       const m = await loadLidar();
       if (lidarP.hidden) return;
@@ -95,6 +98,30 @@ export function setupPanels(viewer, config = {}) {
       console.error(err);
       lidarP.textContent = 'The LiDAR could not load. Check your connection and try again.';
       lidarMod = null;
+    }
+  }
+
+  // Camera mode (robots that carry a stereo camera: the page's config.js has a `cameras` and a `room` entry).
+  // The same room, with what the robot's two cameras see (stereo.js). `start`: { id, cloud }, see openStereo.
+  async function showCamera(open = true, start = {}) {
+    if (!cameraP || !config.cameras) return;
+    setOpen(cameraB, cameraP, open);
+    if (cameraB) cameraB.textContent = open ? 'Exit cameras' : 'Camera mode';
+    if (!open) {
+      if (cameraP.stereo) cameraP.stereo.hide();
+      if (!lidarP || lidarP.hidden) viewer.room.close();
+      return;
+    }
+    viewer.room.open();
+    if (lidarP && !lidarP.hidden) showLidar(false);
+    try {
+      const m = await loadCamera();
+      if (cameraP.hidden) return;
+      m.openStereo(viewer, cameraP, config.cameras, start);
+    } catch (err) {
+      console.error(err);
+      cameraP.textContent = 'The camera view could not load. Check your connection and try again.';
+      cameraMod = null;
     }
   }
 
@@ -108,13 +135,16 @@ export function setupPanels(viewer, config = {}) {
   if (reachB) reachB.addEventListener('click', async () => { await showReach(reachP.hidden); reveal(reachP); });
   // The LiDAR button sits on the 3D view and changes what is in it, so the page stays where it is.
   if (lidarB) lidarB.addEventListener('click', () => showLidar(lidarP.hidden));
+  // The camera's pictures are in its panel, so that one comes into view.
+  if (cameraB) cameraB.addEventListener('click', async () => { await showCamera(cameraP.hidden); reveal(cameraP); });
   // Load the controller code early when a real controller is plugged in.
   window.addEventListener('gamepadconnected', () => { if (padP && !padP.hidden) return; loadPad().catch(() => { padMod = null; }); }, { once: true });
 
   viewer.onReady(async () => {
-    [teachB, padB, reachB, lidarB].forEach((b) => { if (b) b.disabled = false; });
+    [teachB, padB, reachB, lidarB, cameraB].forEach((b) => { if (b) b.disabled = false; });
     const shared = parseShareHash(location.hash);
-    if (shared.lidar) showLidar(true, shared.cloud);
+    if (shared.camera) showCamera(true, { id: shared.camera, cloud: shared.cloud });
+    else if (shared.lidar) showLidar(true, shared.cloud);
     const q = new URLSearchParams(location.hash.replace(/^#/, ''));
     if (!q.has('teach')) return;
     try {

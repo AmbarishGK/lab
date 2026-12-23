@@ -1,6 +1,7 @@
 // Apptronik Apollo: joint text, start pose and preset poses. Values are radians.
 // The pelvis is held still in the air (a fixed base); the legs, the waist, the neck and the arms move.
 import { repeat } from '../../assets/js/motion.js';
+import { OAK_D_PRO_W } from '../../assets/js/camera-models.js';
 
 // The "stand" keyframe of the MuJoCo Menagerie model: knees a little bent, arms a little out.
 const stand = {
@@ -43,6 +44,30 @@ for (const [p, s] of [['l', 'left'], ['r', 'right']]) {
 
 export default {
   urdf: '../../assets/robots/apollo/apollo.urdf',
+  // Camera view (assets/js/stereo.js). The Apollo model in MuJoCo Menagerie names two Luxonis OAK-D Pro W cameras and
+  // their places: torso_oak_d_pro_w_front and _rear on base_link, both 60 degrees down. Apptronik's own pages do not name
+  // the cameras (searched 2026-12-23). The places are taken as the middle between the two lenses.
+  cameras: [
+    {
+      ...OAK_D_PRO_W, id: 'front', label: 'Front', where: 'at the front of the waist, looking 60° down', mountSource: 'the MuJoCo Menagerie model',
+      parent: 'base_link', xyz: [0.087306, 0.0375, 0.0480886], rpy: [0, 1.0472, 0], light: 1,
+      sees: 'It looks down at the floor in front of the feet, where the robot is about to step.',
+    },
+    {
+      ...OAK_D_PRO_W, id: 'rear', label: 'Rear', where: 'at the back of the waist, looking 60° down', mountSource: 'the MuJoCo Menagerie model',
+      parent: 'base_link', xyz: [-0.164306, -0.0375, 0.0140886], rpy: [0, 1.0472, 3.1415927], light: 1,
+      sees: 'It looks down at the floor behind the feet. Walk back toward the wall and see it come closer.',
+    },
+  ],
+  // The Camera mode's room, where it can walk (assets/js/move.js explains these).
+  room: {
+    view: { target: [0.75, 0.85, 0], dir: [-0.72, 0.4, 0.85], distance: 4.8 },
+    speed: 0.6, turn: 1,
+    walk: {
+      length: 0.78, swing: 0.28, lift: 0.4, bend: -1,
+      legs: [['l', 0], ['r', 0.5]].map(([leg, phase]) => ({ hip: `${leg}_hip_fe`, knee: `${leg}_knee_fe`, ankle: `${leg}_ankle_pd`, phase })),
+    },
+  },
   meshColors: true,
   viewDir: [1, 0.3, 0.45],
   home: stand,

@@ -3,6 +3,7 @@
 // (the "js" class set in the page head swaps the links for the search box).
 // "With LiDAR" shows the cards that have a data-lidar attribute, from every type:
 //   data-lidar="view" shows its point cloud in the lab, data-lidar="no-view" only carries one in real life.
+// "With stereo camera" does the same with data-cameras.
 // State is kept in the address as ?type=hands&q=unitree, so a filtered list can be shared.
 (function () {
   // Lower case, accents removed. The second form also drops spaces and dashes, so "so101" finds "SO-101".
@@ -19,7 +20,7 @@
     var count = document.getElementById("finderCount");
     var empty = document.getElementById("finderEmpty");
     var clear = document.getElementById("finderClear");
-    var lidarNote = document.getElementById("finderLidar");
+    var notes = { lidar: document.getElementById("finderLidar"), stereo: document.getElementById("finderStereo") };
     if (!finder || !input) return;
 
     var groups = Array.prototype.slice.call(document.querySelectorAll("section.robot-group"));
@@ -35,15 +36,15 @@
         // give false matches: "leg 12 DOF" holds "g1".
         var name = norm(card.querySelector("h3").textContent + " " + (card.getAttribute("data-tags") || ""));
         // "Coming soon" cards can be found, but only robots you can open are counted.
-        cards.push({ el: card, group: sec.id, text: text, flat: squash(name), soon: card.classList.contains("is-soon"), lidar: card.hasAttribute("data-lidar") });
+        cards.push({ el: card, group: sec.id, text: text, flat: squash(name), soon: card.classList.contains("is-soon"), lidar: card.hasAttribute("data-lidar"), stereo: card.hasAttribute("data-cameras") });
       });
     });
 
     function isType(c, t) {
-      return t === "all" || c.group === t || (t === "lidar" && c.lidar);
+      return t === "all" || c.group === t || (t === "lidar" && c.lidar) || (t === "stereo" && c.stereo);
     }
     var ready = cards.filter(function (c) { return !c.soon; });
-    // Type buttons: one per group and one for LiDAR, with the number of robots in it.
+    // Type buttons: one per group, one for LiDAR and one for stereo cameras, with the number of robots in it.
     var buttons = Array.prototype.slice.call(finder.querySelectorAll("[data-type]"));
     buttons.forEach(function (b) {
       var t = b.getAttribute("data-type");
@@ -82,7 +83,7 @@
       if (filtered && shownSoon) text += ", plus " + shownSoon + " coming soon";
       count.textContent = text;
       empty.hidden = shown > 0;
-      if (lidarNote) lidarNote.hidden = type !== "lidar";
+      for (var t in notes) if (notes[t]) notes[t].hidden = type !== t;
       if (updateUrl) {
         var p = new URLSearchParams(location.search);
         if (type === "all") p.delete("type"); else p.set("type", type);

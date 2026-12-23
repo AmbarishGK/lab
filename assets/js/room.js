@@ -1,10 +1,11 @@
-// The LiDAR mode's room: walls with a doorway, a person, a table and a chair, shelves, two boxes and a sofa.
+// The room of the LiDAR mode and the Camera mode: walls with a doorway, a person, a table and a chair, shelves, two boxes and a sofa.
 // It is not a real place. The page shows the robot alone, as every robot page does. open() puts the robot in
 // the room, with arrow buttons to move it (move.js), and close() brings the robot alone back.
 //
 // A sensor shows what it sees in this room. It adds a check box to the box on the 3D view (addSwitch) to turn
-// its picture on and off. lidar.js does that with the point cloud. The same shapes are drawn here and scanned
-// there, so every dot lands on something you can see.
+// its picture on and off. lidar.js and stereo.js do that with their point clouds. The same shapes are drawn here
+// and scanned there, so every dot lands on something you can see.
+// A robot that stands still can have its own things around it, such as the table of ALOHA 2 (room-table.js).
 // Obstacles that the visitor adds belong to the room, and stay when it closes.
 //
 // Positions are in the floor frame (see lidar-scan.js, also for the shapes): meters, x to the robot's front and
@@ -94,7 +95,7 @@ export function addRoom(viewer, config) {
 // Draws the room and keeps its shapes.
 function createRoom(viewer, config) {
   const viewport = document.getElementById('viewport');
-  const light = (config.lidar && config.lidar.light) || 1; // how much brighter the lamps are under the point cloud
+  let light = 1; // how much brighter the lamps are under the point cloud
   const group = new Group(); // in the floor frame: z up, floor at z = 0
   group.name = 'room';
   group.rotation.x = -Math.PI / 2;
@@ -104,7 +105,8 @@ function createRoom(viewer, config) {
   // ---------- open and close ----------
   let before = null;  // the camera's view before the room opened, or null while the room is closed
   let shown = true;   // false hides the shapes in an open room, see show()
-  const move = setupMove(viewer, config);
+  const size = config.room.size || ROOM;
+  const move = config.room.speed ? setupMove(viewer, config) : null; // null: this robot stands still
   // The box on the 3D view with a check box for each sensor.
   const switches = document.createElement('div');
   switches.className = 'room-switches';
@@ -117,14 +119,14 @@ function createRoom(viewer, config) {
     // The start view: from behind the robot, to its right and above. A narrow screen looks from farther away.
     const { target, dir, distance } = config.room.view;
     const aspect = viewport.clientWidth / viewport.clientHeight || 1.5;
-    viewer.openRoom({ ...ROOM, target, dir, distance: distance * Math.max(1, 1.3 / aspect) });
+    viewer.openRoom({ ...size, target, dir, distance: distance * Math.max(1, 1.3 / aspect) });
     group.visible = shown;
     switches.hidden = false;
-    move.show(true);
+    if (move) move.show(true);
   }
   function close() {
     if (!before) return;
-    move.show(false);
+    if (move) move.show(false);
     switches.hidden = true;
     group.visible = false;
     viewer.closeRoom(before);
@@ -179,7 +181,7 @@ function createRoom(viewer, config) {
     fit(sh);
     group.add(mesh);
   }
-  ROOM_SHAPES.forEach((sh) => put({ ...sh }));
+  (config.room.shapes || ROOM_SHAPES).forEach((sh) => put({ ...sh }));
 
   // Just before each frame: leave out the walls that are seen from outside.
   viewer.onFrame(() => {
@@ -217,12 +219,20 @@ function createRoom(viewer, config) {
 
   return {
     open, close, addSwitch,
-    size: ROOM, shapes, obstacles, addObstacle, removeObstacle, changed,
+    size, shapes, obstacles, addObstacle, removeObstacle, changed,
     get full() { return obstacles.length >= MAX_OBSTACLES; },
     /** f(id) runs when an obstacle is added, moved or removed. */
     onChange: (f) => { listeners.push(f); },
-    /** Dark shapes for the point cloud, or the normal colors. */
-    setLidar(on) { lidarOn = on; paint(); },
+    /** Dark shapes for the point cloud (with lamps this much brighter, see setDark in viewer-stage.js), or the normal colors. */
+    setLidar(on, lamps = 1) { lidarOn = on; light = lamps; paint(); },
+    /** Runs f with the normal colors and all walls showing, as someone in the room sees it. */
+    asSeen(f) {
+      const was = lidarOn, hidden = shapes.map((sh) => meshes.get(sh)).filter((m) => !m.visible), shown = group.visible;
+      lidarOn = false; paint();
+      hidden.forEach((m) => { m.visible = true; });
+      group.visible = true;
+      try { f(); } finally { lidarOn = was; paint(); hidden.forEach((m) => { m.visible = false; }); group.visible = shown; }
+    },
     /**
      * The shape that a robot with these surface points (viewer.bodyPoints) touches at this place, or comes
      * closer to than `gap` (meters): the first one found that is not in `ignore`, or null.
@@ -244,7 +254,7 @@ function createRoom(viewer, config) {
     /** Puts the robot at a place from a shared link, kept inside the room. */
     putRobot(x, y, turn) {
       const inside = (v, [from, to]) => Math.min(to, Math.max(from, v));
-      viewer.setPlace({ x: inside(x, ROOM.x), y: inside(y, ROOM.y), turn });
+      viewer.setPlace({ x: inside(x, size.x), y: inside(y, size.y), turn });
     },
     /** Hides the shapes, or shows them again. */
     show(on) { shown = on; group.visible = on && !!before; viewer.redraw(); },

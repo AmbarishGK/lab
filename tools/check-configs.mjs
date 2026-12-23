@@ -4,6 +4,7 @@
 // It also checks the "Show me" steps: data-show in page.html, and `guide` in config.js.
 // And the LiDAR marks on the home page: a card has data-lidar="view" when that robot's config.js has a
 // `lidar` entry, and data-lidar="no-view" when its page.html only says that the real robot carries one.
+// The stereo camera marks work the same way: data-cameras, `cameras` in config.js and camera-note in page.html.
 // Usage (from this folder): node check-configs.mjs     Exits with 1 when something is wrong.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,7 +39,11 @@ for (const slug of fs.readdirSync(robotsDir).sort()) {
     else if (step.pose !== 'home' && !presetIds.has(step.pose)) bad(slug, `motion: no preset "${step.pose}"`);
   }
   if (cfg.lidar && !links.has(cfg.lidar.parent)) bad(slug, `lidar.parent: "${cfg.lidar.parent}" is not a link in the URDF`);
-  if (!!cfg.lidar !== !!cfg.room) bad(slug, 'a robot with a `lidar` entry needs a `room` entry too, and the other way round');
+  if (!!(cfg.lidar || cfg.cameras) !== !!cfg.room) bad(slug, 'a robot with a `lidar` or a `cameras` entry needs a `room` entry too, and the other way round');
+  for (const c of cfg.cameras || []) {
+    for (const name of [c.parent, ...(c.skip || [])]) if (!links.has(name)) bad(slug, `cameras "${c.id}": "${name}" is not a link in the URDF`);
+    if (!/^[\w-]+$/.test(c.id)) bad(slug, `cameras: the id "${c.id}" cannot go in a link`);
+  }
   for (const leg of (cfg.room && cfg.room.walk && cfg.room.walk.legs) || []) {
     checkJoints('room.walk', Object.fromEntries([leg.hip, leg.knee, leg.ankle].filter(Boolean).map((name) => [name, 0])));
   }
@@ -60,6 +65,12 @@ for (const slug of fs.readdirSync(robotsDir).sort()) {
   const wanted = cfg.lidar ? 'view' : /^lidar-note:/m.test(page) ? 'no-view' : undefined;
   if (mark !== wanted) bad(slug, `its card in index.html has data-lidar="${mark}", but its own files say "${wanted}"`);
   if (cfg.lidar && !/^lidar-note:/m.test(page)) bad(slug, 'has a `lidar` entry, but no lidar-note in page.html');
+  const camera = (/data-cameras="([^"]+)"/.exec(card) || [])[1], cameraNote = /^camera-note:/m.test(page);
+  const expected = cfg.cameras ? 'view' : cameraNote ? 'no-view' : undefined;
+  if (camera !== expected) bad(slug, `its card in index.html has data-cameras="${camera}", but its own files say "${expected}"`);
+  if (cfg.cameras && !cameraNote) bad(slug, 'has a `cameras` entry, but no camera-note in page.html');
+  const linked = (/#camera=([\w-]+)/.exec(card) || [])[1];
+  if (cfg.cameras && !cfg.cameras.some((c) => c.id === linked)) bad(slug, `its card links to the camera "${linked}", which it does not have`);
   const shows = [...page.matchAll(/data-show="([^"]*)"/g)].map((m) => m[1]).concat((cfg.guide || []).map((h) => h.show));
   for (const text of shows) {
     let steps = [];

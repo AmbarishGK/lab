@@ -65,11 +65,15 @@ export function mountMatrix(s) {
 
 // ---------- robot parts: triangles in small groups, so a ray tests few of them ----------
 // A robot mesh has thousands of triangles. Testing every one for every ray is too slow on a phone,
-// so each mesh is cut once into groups of about GROUP triangles that lie close together, each group
-// with a box around it. A ray tests a group's triangles only when it passes through the group's box.
-const GROUP = 32;
+// so each mesh is cut in half again and again, until a part has GROUP triangles or fewer that lie close together.
+// Every half has a box around it. A ray that misses a box skips everything inside it.
+const GROUP = 16;
 
-/** Build the groups for one three.js mesh (once, when the panel opens). Positions stay in the mesh's own frame. */
+/**
+ * Build the boxes for one three.js mesh (once, when the panel opens). Positions stay in the mesh's own frame.
+ * `boxes` is a tree in a list: { box, tris, axis, low, high }. The smallest boxes have triangles (tris). The others
+ * hold two more boxes, at `low` and `high` in the list: the halves with the low and the high numbers along `axis`.
+ */
 export function meshGroups(mesh) {
   const pos = mesh.geometry.attributes.position, idx = mesh.geometry.index;
   const n = idx ? idx.count / 3 : pos.count / 3;
@@ -83,24 +87,34 @@ export function meshGroups(mesh) {
   // Split the triangle list in half along its longest side, again and again, until a part is small enough.
   const order = Array.from({ length: n }, (_, t) => t);
   const center = (t, ax) => (tri[t * 9 + ax] + tri[t * 9 + 3 + ax] + tri[t * 9 + 6 + ax]) / 3;
-  const groups = [];
+  const boxes = [];
   const split = (list) => {
     const box = new Box3();
-    for (const t of list) for (let k = 0; k < 3; k++) box.expandByPoint(new Vector3(tri[t * 9 + k * 3], tri[t * 9 + k * 3 + 1], tri[t * 9 + k * 3 + 2]));
-    if (list.length <= GROUP) { groups.push({ box, tris: list }); return; }
+    const { min, max } = box;
+    for (const t of list) {
+      for (let k = t * 9; k < t * 9 + 9; k += 3) {
+        const x = tri[k], y = tri[k + 1], z = tri[k + 2];
+        if (x < min.x) min.x = x; if (x > max.x) max.x = x;
+        if (y < min.y) min.y = y; if (y > max.y) max.y = y;
+        if (z < min.z) min.z = z; if (z > max.z) max.z = z;
+      }
+    }
+    const node = { box, tris: null, axis: 0, low: 0, high: 0 }, at = boxes.push(node) - 1;
+    if (list.length <= GROUP) { node.tris = list; return at; }
     const size = box.getSize(new Vector3());
     const ax = size.x >= size.y && size.x >= size.z ? 0 : size.y >= size.z ? 1 : 2;
     list.sort((a, b) => center(a, ax) - center(b, ax));
     const half = list.length >> 1;
-    split(list.slice(0, half));
-    split(list.slice(half));
+    node.axis = ax;
+    node.low = split(list.slice(0, half));
+    node.high = split(list.slice(half));
+    return at;
   };
   if (n) split(order);
-  // One box around the whole mesh, tested first: most rays miss most parts.
-  const box = new Box3();
-  for (const g of groups) box.union(g.box);
-  return { mesh, tri, groups, box };
+  return { mesh, tri, boxes, box: n ? boxes[0].box : new Box3() };
 }
+
+const todo = new Int32Array(64); // for scan(): places in a mesh's list of boxes
 
 // Ray against an axis-aligned box: distance where the ray goes in, or Infinity. (o: start, d: direction)
 // Written out per axis, with no arrays, because it runs many times per scan.
@@ -226,10 +240,19 @@ export function scan(dirs, sensor, parts, shapes, s, out) {
       const nx = ldx / ldl, ny = ldy / ldl, nz = ldz / ldl;
       const limit = best * ldl; // the nearest hit so far, in this frame's units
       let near = limit;
-      if (rayBox(lx, ly, lz, nx, ny, nz, p.groups.box.min, p.groups.box.max) >= near) continue;
-      for (const g of p.groups.groups) {
+      // Go down the tree, the half that the ray reaches first before the other one: after a hit, most of the rest is
+      // farther away and can be skipped. `todo` holds the boxes that are still to be looked at.
+      const { boxes, tri } = p.groups;
+      let left = boxes.length ? 1 : 0;
+      todo[0] = 0;
+      while (left) {
+        const g = boxes[todo[--left]];
         if (rayBox(lx, ly, lz, nx, ny, nz, g.box.min, g.box.max) >= near) continue;
-        for (const t of g.tris) { const d = rayTri(lx, ly, lz, nx, ny, nz, p.groups.tri, t * 9); if (d < near) near = d; }
+        if (!g.tris) {
+          const up = (g.axis === 0 ? nx : g.axis === 1 ? ny : nz) > 0;
+          todo[left++] = up ? g.high : g.low;
+          todo[left++] = up ? g.low : g.high;
+        } else for (const t of g.tris) { const d = rayTri(lx, ly, lz, nx, ny, nz, tri, t * 9); if (d < near) near = d; }
       }
       if (near < limit) { best = near / ldl; what = HIT_ROBOT; }
     }

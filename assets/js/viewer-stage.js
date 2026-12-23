@@ -240,6 +240,12 @@ export function createStage({ canvas, requestRender, floorToggle, underButton, v
     updateStage();
     applyTheme();
   }
+  // Runs f with the normal lamps, for a picture of the scene as it is (stereo.js).
+  function asSeen(f) {
+    const lamps = [hemi, key, fill], was = lamps.map((l) => l.intensity);
+    lamps.forEach((l, i) => { l.intensity = LIGHTS[i]; });
+    try { f(); } finally { lamps.forEach((l, i) => { l.intensity = was[i]; }); }
+  }
   // Where the robot stands on the floor: x and y in meters from the start spot, turn in radians to the left.
   // The camera goes along with it.
   let place = { x: 0, y: 0, turn: 0 };
@@ -277,7 +283,7 @@ export function createStage({ canvas, requestRender, floorToggle, underButton, v
 
   return {
     scene, camera, controls, holder,
-    frameRobot, resetView, showView, openRoom, closeRoom, setDark, setPlace, updateStage, stepGlide, stopGlide,
+    frameRobot, resetView, showView, openRoom, closeRoom, setDark, asSeen, setPlace, updateStage, stepGlide, stopGlide,
     glidingTo: () => glide && glide.to,
     place: () => ({ ...place }),
     /** Show or hide the floor, grid and shadow. */

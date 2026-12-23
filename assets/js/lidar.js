@@ -302,12 +302,13 @@ export function openLidar(viewer, panel, s, cloud = true) {
     floorFrame.visible = open;
     dots.visible = cloudOn;
     legend.hidden = !cloudOn;
+    cloudSwitch.el.hidden = !open;
     panel.querySelector('.lidar-options').hidden = !cloudOn;
     result.hidden = !cloudOn;
     if (cloudOn !== was) {
       viewport.classList.toggle('is-lidar', cloudOn); // dark background, no joint numbers (robot.css)
       viewer.setDark(cloudOn ? s.light || 1 : 0);
-      room.setLidar(cloudOn);
+      room.setLidar(cloudOn, s.light);
     }
     // The dots can be seen without the robot or the objects. Without the dots, those are always there.
     room.show(!cloudOn || showRoom.checked);

@@ -1,7 +1,7 @@
 // Builds every robot page, robots/<name>/index.html, from two files:
 //   tools/robot-page-template.mjs  the parts every robot page shares (head, header, 3D view, footer)
 //   robots/<name>/page.html        this robot's own text (settings at the top, then the info cards)
-// The URDF path and whether the page has "Show reach" and "LiDAR mode" come from robots/<name>/config.js.
+// The URDF path and whether the page has "Show reach", "LiDAR mode" and "Camera mode" come from robots/<name>/config.js.
 //
 // The built pages are committed, so GitHub Pages serves plain HTML files and the site has no build step.
 //
@@ -24,6 +24,7 @@
 //   dof              DOF text shown next to "Joints" until the page code has loaded
 //   dof-note         the line under "Joints"
 //   lidar-note       (optional) for robots whose real hardware has a LiDAR: a line under the intro
+//   camera-note      (optional) the same for robots whose real hardware has a stereo camera
 //   poses            (optional) `below` puts the pose buttons under the sliders
 // Everything after the second "---" is the HTML of the info cards under the 3D view
 // ("What you are seeing", "Try this", the joint table and the credits).
@@ -37,7 +38,7 @@ const robotsDir = path.join(lab, 'robots');
 const checkOnly = process.argv.includes('--check');
 
 const REQUIRED = ['title', 'description', 'group', 'name', 'intro', 'collision-label', 'floor-label', 'dof', 'dof-note'];
-const OPTIONAL = ['heading', 'numbers-label', 'numbers', 'lidar-note', 'poses'];
+const OPTIONAL = ['heading', 'numbers-label', 'numbers', 'lidar-note', 'camera-note', 'poses'];
 const INFO_INDENT = '      '; // the info cards sit 6 spaces in, inside <div class="info-grid">
 
 // Reads page.html into { settings: { key: value }, info: 'html' }.
@@ -75,6 +76,8 @@ for (const slug of fs.readdirSync(robotsDir).sort()) {
     reach: !!config.reach,
     lidar: !!config.lidar,
     lidarNote: s['lidar-note'] || '',
+    cameras: !!config.cameras,
+    cameraNote: s['camera-note'] || '',
     title: s.title,
     heading: s.heading || s.title,
     description: s.description,
