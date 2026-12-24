@@ -29,7 +29,7 @@ paths are read from DIR instead of the URDF's folder. With --mount-rpy, a fixed 
 above the root link and turned by these angles (radians), so a hand can face the default camera.
 With --drop-link, the named links and the joints that hold them are left out. With --recolor, a
 mesh color from the URDF is swapped for another one. With --fix-joint, the named joints are written
-as fixed joints. With --mimic JOINT=LEADER, JOINT copies LEADER.
+as fixed joints. With --drop-piece, a loose scrap in a mesh is left out. With --mimic JOINT=LEADER, JOINT copies LEADER.
 """
 import argparse
 import json
@@ -241,6 +241,8 @@ def main():
     ap.add_argument('--drop-link', nargs='+', default=[], help='leave out these links (and the joints that hold them)')
     ap.add_argument('--recolor', nargs='+', default=[], metavar='FROM=TO',
                     help='change a mesh color, e.g. "1 0 0 1=0.3 0.3 0.3 1"')
+    ap.add_argument('--drop-piece', nargs='+', default=[], metavar='LINK=X,Y,Z,R',
+                    help='leave out the triangles of LINK that are within R meters of this point (in the link frame)')
     ap.add_argument('--fix-joint', nargs='+', default=[], help='make these joints fixed (held at 0)')
     ap.add_argument('--mimic', nargs='+', default=[], metavar='JOINT=LEADER',
                     help='make JOINT copy LEADER (multiplier 1), e.g. for the second finger of a gripper')
@@ -258,6 +260,11 @@ def main():
     for pair in a.recolor:
         src, dst = pair.split('=')
         recolor[tuple(round(float(x), 4) for x in src.split())] = [float(x) for x in dst.split()]
+    pieces = {}  # --drop-piece: link -> [(point, radius)]
+    for text in a.drop_piece:
+        lname, numbers = text.split('=')
+        *point, radius = (float(x) for x in numbers.split(','))
+        pieces.setdefault(lname, []).append((point, radius))
     drop = set(a.drop_link)
     fix = set(a.fix_joint)
     mimic = dict(pair.split('=') for pair in a.mimic)
@@ -301,6 +308,9 @@ def main():
             used[kind] += 1
             for tris, col in parts:
                 p = tris.reshape(-1, 3) * scale @ r.T + xyz
+                for point, radius in pieces.get(lname, []):
+                    inside = np.linalg.norm(p - point, axis=1).reshape(-1, 3) < radius
+                    p = p[~np.repeat(inside.all(axis=1), 3)]
                 prims.append((p, list(col)))
         lines.append(f'  <link name="{lname}">')
         if prims:

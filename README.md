@@ -156,7 +156,7 @@ Each robot folder in `assets/robots/` has the upstream license and a
   | Stretch 3 | Slamtec RPLIDAR A1 (2D, so it draws one flat ring) | on the base |
   | TurtleBot 4 | Slamtec RPLIDAR A1 (2D) | on top of the shell |
   | ROSbot XL | Slamtec RPLIDAR S3 (2D) | on top of the body |
-  | MPO-700 | SICK S300, two of them (2D, 270° each) | front left and back right corner (`second` in its `lidar` entry) |
+  | MPO-700 | SICK S300, two of them (2D, 270° each) | front and back (`second` in its `lidar` entry) |
   | RB-WATCHER | RoboSense Helios 16P (16 flat fans of rays, `beams`) | under the top camera |
 
   The room turns dark, so the dots stand out on the things they hit. Each ray leaves a dot on the first thing

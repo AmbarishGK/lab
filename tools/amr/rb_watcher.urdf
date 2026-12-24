@@ -6,7 +6,10 @@
   A wheel turns without an end in real life; here it goes from -180 to 180 degrees, so it can have a slider.
 
   Robotnik RB-WATCHER: robots/rbwatcher/rbwatcher.urdf.xacro in robotnik_description, with the sensors from robotnik_sensors.
-  The small motion sensor inside the body is left out.
+  Left out:
+  - the small motion sensor inside the body
+  - the separate drawing of the GPS mast: the frame's own mesh already has that mast, and the two would sit inside each other
+  - two loose scraps of 3 cm that float next to the body and the frame in the meshes (see build-amr-robots.sh)
 -->
 <robot name="rb_watcher">
   <link name="base_footprint"/>
@@ -123,6 +126,5 @@
   </joint>
   <link name="gps_base_link">
     <visual><geometry><mesh filename="robotnik_sensors/robotnik_sensors/meshes/gps/antenna_ANN_MB.stl"/></geometry><material name="c"><color rgba="0.5 0.5 0.5 1"/></material></visual>
-    <visual><origin xyz="0 0 -0.37" rpy="0 0 0"/><geometry><mesh filename="robotnik_sensors/robotnik_sensors/meshes/gps/mastil_gps.stl"/></geometry><material name="c"><color rgba="0.1 0.1 0.1 1"/></material></visual>
   </link>
 </robot>

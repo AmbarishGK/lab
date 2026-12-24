@@ -53,7 +53,7 @@ const FRAMES = {
   'r1-d': { file: 'unitree_ros robots/r1d_description/r1d.urdf', joints: { lift_mount_joint: [-0.13328, 0, 0.3288], front_left_caster_Yaw_joint: [0.17272, 0.13024, -0.0847] } },
   turtlebot4: { file: 'turtlebot4 turtlebot4_description/urdf/standard/turtlebot4.urdf.xacro', joints: { shell_link_joint: [0, 0, 0.0942], rplidar_joint: [-0.04, 0, 0.098715] } },
   'rosbot-xl': { file: 'rosbot_ros rosbot_description config/rosbot_xl/autonomy.yaml and urdf/rosbot_xl', joints: { body_to_cover_joint: [0, 0, 0.08345], cover_to_rplidar_joint: [-0.01, 0, 0] } },
-  'mpo-700': { file: 'neo_simulation2 robots/mpo_700/mpo_700.urdf.xacro', joints: { lidar_1_joint: [0.338, 0.288, 0.223] }, second: { lidar_2_joint: [-0.338, -0.288, 0.223] } },
+  'mpo-700': { file: 'neobotix-docs.de, MPO-700 mechanical properties, positions of sensors', joints: { lidar_1_joint: [0.36, 0, 0.181] }, second: { lidar_2_joint: [-0.36, 0, 0.181] } },
   'rb-watcher': { file: 'robotnik_description robots/rbwatcher/rbwatcher.urdf.xacro', joints: { top_3d_laser_base_joint: [-0.11924, 0, 0.38609] } },
   stretch3: { file: 'hello-robot stretch_urdf SE3 stretch_description_SE3_eoa_wrist_dw3_tool_sg3.urdf', joints: { joint_right_wheel: [0, -0.17035, 0.0508], joint_left_wheel: [0, 0.17035, 0.0508] } },
 };

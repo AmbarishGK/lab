@@ -11,21 +11,19 @@ const SPIN = Math.atan2(0.24, 0.18);
 
 export default {
   urdf: '../../assets/robots/mpo_700/mpo_700.urdf',
-  // The LiDARs (assets/js/lidar.js): two SICK S300 safety laser scanners. Neobotix's robot file names and draws them.
-  // Its hardware documentation has these two corner places (front left, rear right, turned 45 and 225 degrees) as an
-  // option; the standard robot has one scanner in the middle of the front and one in the middle of the back
-  // (https://neobotix-docs.de/hardware/en/platforms/mpo-700/mechanical.html, checked 2026-12-24).
-  // Mount: lidar_1_joint and lidar_2_joint in Neobotix's neo_simulation2. The documentation has them 1 cm closer in and 2 cm
-  // lower; this uses the robot file, because its drawn scanners sit there.
+  // The LiDARs (assets/js/lidar.js): two SICK S300 safety laser scanners, the ones in Neobotix's robot file.
+  // Mount: the table "Positions of Sensors" for the front and rear center scanner, 360 mm from the middle and 181 mm above
+  // the floor (https://neobotix-docs.de/hardware/en/platforms/mpo-700/mechanical.html, checked 2026-12-24). The robot file
+  // has them on two corners, which that page lists as an option.
   // SICK's S300 data sheets: 270 degrees, 0.5 degrees between rays, a measuring range of 30 m, a warning field up to 8 m.
   // They give no closest distance, so the blind zone is the 0.1 m of Neobotix's simulator settings.
   lidar: {
-    name: 'SICK S300', where: 'on two corners, front left and back right', mountSource: "Neobotix's own robot file",
+    name: 'SICK S300', where: 'in the middle of the front and of the back', mountSource: "Neobotix's hardware documentation",
     parent: 'lidar_1_link', xyz: [0, 0, 0], rpy: [0, 0, 0],
     second: { parent: 'lidar_2_link', xyz: [0, 0, 0], rpy: [0, 0, 0] },
     hFov: [-135, 135], vFov: [0, 0],
     range: 30, blind: 0.1,
-    sees: 'Two 2D LiDARs on opposite corners. Each one sees three quarters of a ring, about 22 cm above the floor, and together they see all the way around the robot.',
+    sees: 'Two 2D LiDARs, front and back. Each one sees a flat ring, 18 cm above the floor, but not behind itself, and the holders of the wheels hide a part of it. Together they see nearly all the way around; only close to the left and right side is a small gap.',
     fovText: 'Each is a 2D LiDAR: one flat ring, 270° around. These are safety scanners: on the real robot they can stop it when someone comes too close.',
     rangeText: 'SICK gives a measuring range of 30 m, and up to 8 m for the warning field.',
     sourceName: 'SICK S300 family overview', sourceUrl: 'https://cdn.sick.com/media/familyoverview/7/27/227/familyOverview_S300_g187227_en.pdf',

@@ -15,12 +15,16 @@ ONLY=" $* "
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROBOTS="$HERE/../assets/robots"
 
+# Two loose scraps in the RB-WATCHER's meshes that touch nothing.
+SCRAPS="base_link=-0.3008,0,0.2216,0.017 top_structure_link=-0.1668,-0.0012,0.2469,0.017"
+
 for name in turtlebot4 rosbot_xl mpo_700 rb_watcher; do
   case "$ONLY" in "  "|*" $name "*) ;; *) continue ;; esac
   out="$ROBOTS/$name"
   rm -rf "$out/meshes" "$out/$name.urdf"
   mkdir -p "$out"
-  python3 "$HERE/urdf_to_web.py" "$HERE/amr/$name.urdf" "$out" "$name" --mesh-base "$SRC" --source "tools/amr/$name.urdf"
+  python3 "$HERE/urdf_to_web.py" "$HERE/amr/$name.urdf" "$out" "$name" --mesh-base "$SRC" --source "tools/amr/$name.urdf" \
+    $([ "$name" = rb_watcher ] && echo --drop-piece $SCRAPS)
   log=$(node "$HERE/compress-glb.mjs" "$out/meshes" 0 0.001)
   echo "$log" | tail -n 1
 done

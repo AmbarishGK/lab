@@ -23,10 +23,11 @@ These are modified versions of the upstream files.
    (https://neobotix-docs.de/hardware/en/platforms/mpo-700/mechanical.html, checked 2026-12-24).
 4. A half turn is written as 3.141593 instead of 3.14, so that the rings of the laser scanners are level.
 5. The left wheels turn around +y instead of -y, so that a positive angle rolls every wheel forward.
-6. Not changed, but good to know: the laser scanners sit on two corners, which the documentation above lists as an option (standard is front and
-   back middle), and the robot file has them 11 mm farther out and 21.5 mm higher than that documentation.
+6. The two laser scanners are moved to the places of the standard robot: the middle of the front and of the back, 360 mm from the
+   middle and 181 mm above the floor (table and drawing on the same page). The robot file has them on two corners, which that page
+   lists as an option, and has no holders for them, so there they float beside the body.
 7. Meshes: 4 mesh files were baked into one GLB file per link with their colors by `tools/urdf_to_web.py`, then simplified
    and compressed with `tools/compress-glb.mjs` (meshoptimizer: weld, simplify, quantize, `EXT_meshopt_compression`).
-   21,402 triangles became 17,174.
+   21,402 triangles became 17,158.
 
 To rebuild: `sh tools/build-amr-robots.sh /path/to/folder mpo_700` (the folder holds a checkout of each repository above)
