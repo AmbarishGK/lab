@@ -1,0 +1,97 @@
+<?xml version="1.0"?>
+<!-- Made by lab/tools/urdf_to_web.py from tools/buildable/lekiwi.urdf. -->
+<robot name="lekiwi">
+  <link name="base">
+    <visual><geometry><mesh filename="meshes/base.glb"/></geometry></visual>
+  </link>
+  <link name="left_wheel">
+    <visual><geometry><mesh filename="meshes/left_wheel.glb"/></geometry></visual>
+  </link>
+  <link name="right_wheel">
+    <visual><geometry><mesh filename="meshes/right_wheel.glb"/></geometry></visual>
+  </link>
+  <link name="back_wheel">
+    <visual><geometry><mesh filename="meshes/back_wheel.glb"/></geometry></visual>
+  </link>
+  <link name="shoulder">
+    <visual><geometry><mesh filename="meshes/shoulder.glb"/></geometry></visual>
+  </link>
+  <link name="upper_arm">
+    <visual><geometry><mesh filename="meshes/upper_arm.glb"/></geometry></visual>
+  </link>
+  <link name="lower_arm">
+    <visual><geometry><mesh filename="meshes/lower_arm.glb"/></geometry></visual>
+  </link>
+  <link name="wrist">
+    <visual><geometry><mesh filename="meshes/wrist.glb"/></geometry></visual>
+  </link>
+  <link name="gripper">
+    <visual><geometry><mesh filename="meshes/gripper.glb"/></geometry></visual>
+  </link>
+  <link name="moving_jaw">
+    <visual><geometry><mesh filename="meshes/moving_jaw.glb"/></geometry></visual>
+  </link>
+  <joint name="left_wheel" type="revolute">
+    <origin xyz="0.049072 0.086215 0.01786" rpy="-1.570796 0 -1.570796"/>
+    <parent link="base"/>
+    <child link="left_wheel"/>
+    <axis xyz="-0.866025 0 0.5"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_wheel" type="revolute">
+    <origin xyz="0.050528 -0.086298 0.01786" rpy="-1.570796 0 -1.570796"/>
+    <parent link="base"/>
+    <child link="right_wheel"/>
+    <axis xyz="0.866025 0 0.5"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <joint name="back_wheel" type="revolute">
+    <origin xyz="-0.1192 -0.00061 0.01786" rpy="-1.570796 0 -1.570796"/>
+    <parent link="base"/>
+    <child link="back_wheel"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <joint name="arm_shoulder_pan" type="revolute">
+    <origin xyz="0.067148 0 0.1194" rpy="3.141593 0 -1.570796"/>
+    <parent link="base"/>
+    <child link="shoulder"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.91986" upper="1.91986" effort="0" velocity="0"/>
+  </joint>
+  <joint name="arm_shoulder_lift" type="revolute">
+    <origin xyz="0.0183 -0.0306 -0.0522" rpy="1.484053 0 0"/>
+    <parent link="shoulder"/>
+    <child link="upper_arm"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-1.74533" upper="1.74533" effort="0" velocity="0"/>
+  </joint>
+  <joint name="arm_elbow_flex" type="revolute">
+    <origin xyz="-0.0015 -0.114582 0.018082" rpy="1.483181 0 0"/>
+    <parent link="upper_arm"/>
+    <child link="lower_arm"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-1.69" upper="1.69" effort="0" velocity="0"/>
+  </joint>
+  <joint name="arm_wrist_flex" type="revolute">
+    <origin xyz="-0.0015 0.132932 0.02872" rpy="1.308473 0 0"/>
+    <parent link="lower_arm"/>
+    <child link="wrist"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-1.65806" upper="1.65806" effort="0" velocity="0"/>
+  </joint>
+  <joint name="arm_wrist_roll" type="revolute">
+    <origin xyz="-0.0201 0.025822 -0.055375" rpy="-0.436332 -0.436332 1.570796"/>
+    <parent link="wrist"/>
+    <child link="gripper"/>
+    <axis xyz="0 -0.422618 0.906308"/>
+    <limit lower="-2.74385" upper="2.84121" effort="0" velocity="0"/>
+  </joint>
+  <joint name="arm_gripper" type="revolute">
+    <origin xyz="-0.0198 -0.007084 -0.028819" rpy="0 0 0"/>
+    <parent link="gripper"/>
+    <child link="moving_jaw"/>
+    <axis xyz="0 -0.906308 -0.422618"/>
+    <limit lower="-0.174533" upper="1.74533" effort="0" velocity="0"/>
+  </joint>
+</robot>

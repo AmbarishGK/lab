@@ -1,0 +1,96 @@
+<?xml version="1.0"?>
+<!--
+  A short copy of the maker's robot file, for build-buildable-robots.sh. Collision shapes, weights and simulator settings
+  are left out, and parts that never move against each other are one link. Mesh paths start in the folder with the checkouts.
+
+  Annin Robotics AR4 (mk3): annin_ar4_description/urdf/ar.urdf.xacro with ar_model:=mk3 and the gripper, in
+  ycheng517/ar4_ros_driver (a ROS 2 driver by the community, not by Annin Robotics).
+  It is written as xacro (URDF with variables); this has the numbers filled in.
+-->
+<robot name="ar4">
+  <link name="base_link">
+    <visual><origin xyz="0 0 0" rpy="0 0 1.570796"/><geometry><mesh filename="ar4_ros_driver/annin_ar4_description/meshes/ar4_mk3/base_link.STL"/></geometry><material name="c"><color rgba="0.8 0.81 0.83 1"/></material></visual>
+  </link>
+  <joint name="joint_1" type="revolute">
+    <origin xyz="0 0 0" rpy="3.141593 0 1.570796"/>
+    <parent link="base_link"/>
+    <child link="link_1"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.96706" upper="2.96706" effort="0" velocity="0"/>
+  </joint>
+  <link name="link_1">
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="ar4_ros_driver/annin_ar4_description/meshes/ar4_mk3/link_1.STL"/></geometry><material name="c"><color rgba="0.8 0.81 0.83 1"/></material></visual>
+  </link>
+  <joint name="joint_2" type="revolute">
+    <origin xyz="0 0.0642 -0.16977" rpy="1.5708 0 -1.5708"/>
+    <parent link="link_1"/>
+    <child link="link_2"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="-0.733038" upper="1.570796" effort="0" velocity="0"/>
+  </joint>
+  <link name="link_2">
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="ar4_ros_driver/annin_ar4_description/meshes/ar4_mk3/link_2.STL"/></geometry><material name="c"><color rgba="0.8 0.81 0.83 1"/></material></visual>
+  </link>
+  <joint name="joint_3" type="revolute">
+    <origin xyz="0 -0.305 0.007" rpy="0 0 -3.141585"/>
+    <parent link="link_2"/>
+    <child link="link_3"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="-1.553343" upper="0.907571" effort="0" velocity="0"/>
+  </joint>
+  <link name="link_3">
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="ar4_ros_driver/annin_ar4_description/meshes/ar4_mk3/link_3.STL"/></geometry><material name="c"><color rgba="0.8 0.81 0.83 1"/></material></visual>
+  </link>
+  <joint name="joint_4" type="revolute">
+    <origin xyz="0 0 0" rpy="1.5708 0 -1.5708"/>
+    <parent link="link_3"/>
+    <child link="link_4"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="link_4">
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="ar4_ros_driver/annin_ar4_description/meshes/ar4_mk3/link_4.STL"/></geometry><material name="c"><color rgba="0.8 0.81 0.83 1"/></material></visual>
+  </link>
+  <joint name="joint_5" type="revolute">
+    <origin xyz="0 0 -0.22263" rpy="3.141593 0 -1.5708"/>
+    <parent link="link_4"/>
+    <child link="link_5"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.832596" upper="1.832596" effort="0" velocity="0"/>
+  </joint>
+  <link name="link_5">
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="ar4_ros_driver/annin_ar4_description/meshes/ar4_mk3/link_5.STL"/></geometry><material name="c"><color rgba="0.8 0.81 0.83 1"/></material></visual>
+  </link>
+  <joint name="joint_6" type="revolute">
+    <origin xyz="0 0 0.041" rpy="0 0 -3.141585"/>
+    <parent link="link_5"/>
+    <child link="link_6"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="link_6">
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="ar4_ros_driver/annin_ar4_description/meshes/ar4_mk3/link_6.STL"/></geometry><material name="c"><color rgba="0.8 0.81 0.83 1"/></material></visual>
+    <visual><origin xyz="0 0 0" rpy="-1.5708 0 0"/><geometry><mesh filename="ar4_ros_driver/annin_ar4_description/meshes/ar4_gripper/gripper_base_link.stl"/></geometry><material name="c"><color rgba="0.2 0.2 0.22 1"/></material></visual>
+  </link>
+  <joint name="gripper_jaw1_joint" type="prismatic">
+    <origin xyz="0 0 0.036" rpy="-1.5708 0 0"/>
+    <parent link="link_6"/>
+    <child link="gripper_jaw1_link"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="0" upper="0.014" effort="0" velocity="0"/>
+  </joint>
+  <link name="gripper_jaw1_link">
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="ar4_ros_driver/annin_ar4_description/meshes/ar4_gripper/gripper_jaw1_link.stl"/></geometry><material name="c"><color rgba="0.2 0.2 0.22 1"/></material></visual>
+  </link>
+  <joint name="gripper_jaw2_joint" type="prismatic">
+    <origin xyz="0 0 0.036" rpy="-1.570793 0 3.141593"/>
+    <parent link="link_6"/>
+    <child link="gripper_jaw2_link"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="0" upper="0.014" effort="0" velocity="0"/>
+    <mimic joint="gripper_jaw1_joint" multiplier="1" offset="0"/>
+  </joint>
+  <link name="gripper_jaw2_link">
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="ar4_ros_driver/annin_ar4_description/meshes/ar4_gripper/gripper_jaw2_link.stl"/></geometry><material name="c"><color rgba="0.2 0.2 0.22 1"/></material></visual>
+  </link>
+</robot>

@@ -1,0 +1,159 @@
+<?xml version="1.0"?>
+<!-- Made by lab/tools/urdf_to_web.py from example-robot-data/robots/solo_description/robots/solo12.urdf. -->
+<robot name="solo12">
+  <link name="base_link">
+    <visual><geometry><mesh filename="meshes/base_link.glb"/></geometry></visual>
+  </link>
+  <link name="FL_SHOULDER">
+    <visual><geometry><mesh filename="meshes/FL_SHOULDER.glb"/></geometry></visual>
+  </link>
+  <link name="FL_UPPER_LEG">
+    <visual><geometry><mesh filename="meshes/FL_UPPER_LEG.glb"/></geometry></visual>
+  </link>
+  <link name="FL_LOWER_LEG">
+    <visual><geometry><mesh filename="meshes/FL_LOWER_LEG.glb"/></geometry></visual>
+  </link>
+  <link name="FL_FOOT">
+    <visual><geometry><mesh filename="meshes/FL_FOOT.glb"/></geometry></visual>
+  </link>
+  <link name="FR_SHOULDER">
+    <visual><geometry><mesh filename="meshes/FR_SHOULDER.glb"/></geometry></visual>
+  </link>
+  <link name="FR_UPPER_LEG">
+    <visual><geometry><mesh filename="meshes/FR_UPPER_LEG.glb"/></geometry></visual>
+  </link>
+  <link name="FR_LOWER_LEG">
+    <visual><geometry><mesh filename="meshes/FR_LOWER_LEG.glb"/></geometry></visual>
+  </link>
+  <link name="FR_FOOT">
+    <visual><geometry><mesh filename="meshes/FR_FOOT.glb"/></geometry></visual>
+  </link>
+  <link name="HL_SHOULDER">
+    <visual><geometry><mesh filename="meshes/HL_SHOULDER.glb"/></geometry></visual>
+  </link>
+  <link name="HL_UPPER_LEG">
+    <visual><geometry><mesh filename="meshes/HL_UPPER_LEG.glb"/></geometry></visual>
+  </link>
+  <link name="HL_LOWER_LEG">
+    <visual><geometry><mesh filename="meshes/HL_LOWER_LEG.glb"/></geometry></visual>
+  </link>
+  <link name="HL_FOOT">
+    <visual><geometry><mesh filename="meshes/HL_FOOT.glb"/></geometry></visual>
+  </link>
+  <link name="HR_SHOULDER">
+    <visual><geometry><mesh filename="meshes/HR_SHOULDER.glb"/></geometry></visual>
+  </link>
+  <link name="HR_UPPER_LEG">
+    <visual><geometry><mesh filename="meshes/HR_UPPER_LEG.glb"/></geometry></visual>
+  </link>
+  <link name="HR_LOWER_LEG">
+    <visual><geometry><mesh filename="meshes/HR_LOWER_LEG.glb"/></geometry></visual>
+  </link>
+  <link name="HR_FOOT">
+    <visual><geometry><mesh filename="meshes/HR_FOOT.glb"/></geometry></visual>
+  </link>
+  <joint name="FL_HAA" type="revolute">
+    <origin xyz="0.1946 0.0875 0" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="FL_SHOULDER"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.570796" upper="1.570796" effort="0" velocity="0"/>
+  </joint>
+  <joint name="FL_HFE" type="revolute">
+    <origin xyz="0 0.014 0" rpy="0 0 0"/>
+    <parent link="FL_SHOULDER"/>
+    <child link="FL_UPPER_LEG"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <joint name="FL_KFE" type="revolute">
+    <origin xyz="0 0.03745 -0.16" rpy="0 0 0"/>
+    <parent link="FL_UPPER_LEG"/>
+    <child link="FL_LOWER_LEG"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <joint name="FL_ANKLE" type="fixed">
+    <origin xyz="0 0.008 -0.16" rpy="0 0 0"/>
+    <parent link="FL_LOWER_LEG"/>
+    <child link="FL_FOOT"/>
+  </joint>
+  <joint name="FR_HAA" type="revolute">
+    <origin xyz="0.1946 -0.0875 0" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="FR_SHOULDER"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.570796" upper="1.570796" effort="0" velocity="0"/>
+  </joint>
+  <joint name="FR_HFE" type="revolute">
+    <origin xyz="0 -0.014 0" rpy="0 0 0"/>
+    <parent link="FR_SHOULDER"/>
+    <child link="FR_UPPER_LEG"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <joint name="FR_KFE" type="revolute">
+    <origin xyz="0 -0.03745 -0.16" rpy="0 0 0"/>
+    <parent link="FR_UPPER_LEG"/>
+    <child link="FR_LOWER_LEG"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <joint name="FR_ANKLE" type="fixed">
+    <origin xyz="0 -0.008 -0.16" rpy="0 0 0"/>
+    <parent link="FR_LOWER_LEG"/>
+    <child link="FR_FOOT"/>
+  </joint>
+  <joint name="HL_HAA" type="revolute">
+    <origin xyz="-0.1946 0.0875 0" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="HL_SHOULDER"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.570796" upper="1.570796" effort="0" velocity="0"/>
+  </joint>
+  <joint name="HL_HFE" type="revolute">
+    <origin xyz="0 0.014 0" rpy="0 0 0"/>
+    <parent link="HL_SHOULDER"/>
+    <child link="HL_UPPER_LEG"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <joint name="HL_KFE" type="revolute">
+    <origin xyz="0 0.03745 -0.16" rpy="0 0 0"/>
+    <parent link="HL_UPPER_LEG"/>
+    <child link="HL_LOWER_LEG"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <joint name="HL_ANKLE" type="fixed">
+    <origin xyz="0 0.008 -0.16" rpy="0 0 0"/>
+    <parent link="HL_LOWER_LEG"/>
+    <child link="HL_FOOT"/>
+  </joint>
+  <joint name="HR_HAA" type="revolute">
+    <origin xyz="-0.1946 -0.0875 0" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="HR_SHOULDER"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.570796" upper="1.570796" effort="0" velocity="0"/>
+  </joint>
+  <joint name="HR_HFE" type="revolute">
+    <origin xyz="0 -0.014 0" rpy="0 0 0"/>
+    <parent link="HR_SHOULDER"/>
+    <child link="HR_UPPER_LEG"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <joint name="HR_KFE" type="revolute">
+    <origin xyz="0 -0.03745 -0.16" rpy="0 0 0"/>
+    <parent link="HR_UPPER_LEG"/>
+    <child link="HR_LOWER_LEG"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <joint name="HR_ANKLE" type="fixed">
+    <origin xyz="0 -0.008 -0.16" rpy="0 0 0"/>
+    <parent link="HR_LOWER_LEG"/>
+    <child link="HR_FOOT"/>
+  </joint>
+</robot>

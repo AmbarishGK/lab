@@ -1,0 +1,181 @@
+<?xml version="1.0"?>
+<!-- Made by lab/tools/urdf_to_web.py from tools/buildable/amazing_hand.urdf. -->
+<robot name="amazing_hand">
+  <link name="palm">
+    <visual><geometry><mesh filename="meshes/palm.glb"/></geometry></visual>
+  </link>
+  <link name="index_base">
+    <visual><geometry><mesh filename="meshes/index_base.glb"/></geometry></visual>
+  </link>
+  <link name="index_lower">
+    <visual><geometry><mesh filename="meshes/index_lower.glb"/></geometry></visual>
+  </link>
+  <link name="index_tip">
+    <visual><geometry><mesh filename="meshes/index_tip.glb"/></geometry></visual>
+  </link>
+  <link name="index_bar">
+    <visual><geometry><mesh filename="meshes/index_bar.glb"/></geometry></visual>
+  </link>
+  <link name="middle_base">
+    <visual><geometry><mesh filename="meshes/middle_base.glb"/></geometry></visual>
+  </link>
+  <link name="middle_lower">
+    <visual><geometry><mesh filename="meshes/middle_lower.glb"/></geometry></visual>
+  </link>
+  <link name="middle_tip">
+    <visual><geometry><mesh filename="meshes/middle_tip.glb"/></geometry></visual>
+  </link>
+  <link name="middle_bar">
+    <visual><geometry><mesh filename="meshes/middle_bar.glb"/></geometry></visual>
+  </link>
+  <link name="ring_base">
+    <visual><geometry><mesh filename="meshes/ring_base.glb"/></geometry></visual>
+  </link>
+  <link name="ring_lower">
+    <visual><geometry><mesh filename="meshes/ring_lower.glb"/></geometry></visual>
+  </link>
+  <link name="ring_tip">
+    <visual><geometry><mesh filename="meshes/ring_tip.glb"/></geometry></visual>
+  </link>
+  <link name="ring_bar">
+    <visual><geometry><mesh filename="meshes/ring_bar.glb"/></geometry></visual>
+  </link>
+  <link name="thumb_base">
+    <visual><geometry><mesh filename="meshes/thumb_base.glb"/></geometry></visual>
+  </link>
+  <link name="thumb_lower">
+    <visual><geometry><mesh filename="meshes/thumb_lower.glb"/></geometry></visual>
+  </link>
+  <link name="thumb_tip">
+    <visual><geometry><mesh filename="meshes/thumb_tip.glb"/></geometry></visual>
+  </link>
+  <link name="thumb_bar">
+    <visual><geometry><mesh filename="meshes/thumb_bar.glb"/></geometry></visual>
+  </link>
+  <link name="mount"/>
+  <joint name="mount_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 -1.570796"/>
+    <parent link="mount"/>
+    <child link="palm"/>
+  </joint>
+  <joint name="index_side" type="revolute">
+    <origin xyz="-0.015 0.0245 0.1022" rpy="0 0 0"/>
+    <parent link="palm"/>
+    <child link="index_base"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-0.35" upper="0.35" effort="0" velocity="0"/>
+  </joint>
+  <joint name="index_bend" type="revolute">
+    <origin xyz="0.0035 -0.005 0.00002" rpy="0 0 0"/>
+    <parent link="index_base"/>
+    <child link="index_lower"/>
+    <axis xyz="-0.000001 0.999992 -0.003953"/>
+    <limit lower="-1.05" upper="0.77" effort="0" velocity="0"/>
+  </joint>
+  <joint name="index_tip_bend" type="revolute">
+    <origin xyz="0.02695 0.000176 0.044471" rpy="0 0 0"/>
+    <parent link="index_lower"/>
+    <child link="index_tip"/>
+    <axis xyz="-0.000001 0.999992 -0.003953"/>
+    <limit lower="-3.14" upper="3.14" effort="0" velocity="0"/>
+    <mimic joint="index_bend" multiplier="0.97" offset="0"/>
+  </joint>
+  <joint name="index_bar_bend" type="revolute">
+    <origin xyz="0.0095 -0.00225 0.000009" rpy="0 0 0"/>
+    <parent link="index_base"/>
+    <child link="index_bar"/>
+    <axis xyz="-0.000001 0.999992 -0.003953"/>
+    <limit lower="-3.14" upper="3.14" effort="0" velocity="0"/>
+    <mimic joint="index_bend" multiplier="1.02" offset="0"/>
+  </joint>
+  <joint name="middle_side" type="revolute">
+    <origin xyz="-0.015 -0.0083 0.096154" rpy="0 0 0"/>
+    <parent link="palm"/>
+    <child link="middle_base"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-0.35" upper="0.35" effort="0" velocity="0"/>
+  </joint>
+  <joint name="middle_bend" type="revolute">
+    <origin xyz="0.0035 -0.004975 -0.000503" rpy="0 0 0"/>
+    <parent link="middle_base"/>
+    <child link="middle_lower"/>
+    <axis xyz="0 0.994927 0.100596"/>
+    <limit lower="-1.05" upper="0.77" effort="0" velocity="0"/>
+  </joint>
+  <joint name="middle_tip_bend" type="revolute">
+    <origin xyz="0.02695 -0.004474 0.044246" rpy="0 0 0"/>
+    <parent link="middle_lower"/>
+    <child link="middle_tip"/>
+    <axis xyz="0 0.994927 0.100596"/>
+    <limit lower="-3.14" upper="3.14" effort="0" velocity="0"/>
+    <mimic joint="middle_bend" multiplier="0.97" offset="0"/>
+  </joint>
+  <joint name="middle_bar_bend" type="revolute">
+    <origin xyz="0.0095 -0.002239 -0.000226" rpy="0 0 0"/>
+    <parent link="middle_base"/>
+    <child link="middle_bar"/>
+    <axis xyz="0 0.994927 0.100596"/>
+    <limit lower="-3.14" upper="3.14" effort="0" velocity="0"/>
+    <mimic joint="middle_bend" multiplier="1.02" offset="0"/>
+  </joint>
+  <joint name="ring_side" type="revolute">
+    <origin xyz="-0.015 -0.0405 0.085142" rpy="0 0 0"/>
+    <parent link="palm"/>
+    <child link="ring_base"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-0.35" upper="0.35" effort="0" velocity="0"/>
+  </joint>
+  <joint name="ring_bend" type="revolute">
+    <origin xyz="0.0035 -0.004866 -0.001148" rpy="0 0 0"/>
+    <parent link="ring_base"/>
+    <child link="ring_lower"/>
+    <axis xyz="0.000001 0.973285 0.229598"/>
+    <limit lower="-1.05" upper="0.77" effort="0" velocity="0"/>
+  </joint>
+  <joint name="ring_tip_bend" type="revolute">
+    <origin xyz="0.02695 -0.010211 0.043283" rpy="0 0 0"/>
+    <parent link="ring_lower"/>
+    <child link="ring_tip"/>
+    <axis xyz="0.000001 0.973285 0.229598"/>
+    <limit lower="-3.14" upper="3.14" effort="0" velocity="0"/>
+    <mimic joint="ring_bend" multiplier="0.97" offset="0"/>
+  </joint>
+  <joint name="ring_bar_bend" type="revolute">
+    <origin xyz="0.0095 -0.00219 -0.000517" rpy="0 0 0"/>
+    <parent link="ring_base"/>
+    <child link="ring_bar"/>
+    <axis xyz="0.000001 0.973285 0.229598"/>
+    <limit lower="-3.14" upper="3.14" effort="0" velocity="0"/>
+    <mimic joint="ring_bend" multiplier="1.02" offset="0"/>
+  </joint>
+  <joint name="thumb_side" type="revolute">
+    <origin xyz="0.028078 0.0245 0.0262" rpy="0 0 0"/>
+    <parent link="palm"/>
+    <child link="thumb_base"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="-0.35" upper="0.35" effort="0" velocity="0"/>
+  </joint>
+  <joint name="thumb_bend" type="revolute">
+    <origin xyz="-0.001691 0.004705 0.0035" rpy="0 0 0"/>
+    <parent link="thumb_base"/>
+    <child link="thumb_lower"/>
+    <axis xyz="0.338305 -0.941036 0"/>
+    <limit lower="-1.05" upper="0.77" effort="0" velocity="0"/>
+  </joint>
+  <joint name="thumb_tip_bend" type="revolute">
+    <origin xyz="0.041849 0.015045 0.02695" rpy="0 0 0"/>
+    <parent link="thumb_lower"/>
+    <child link="thumb_tip"/>
+    <axis xyz="0.338305 -0.941036 0"/>
+    <limit lower="-3.14" upper="3.14" effort="0" velocity="0"/>
+    <mimic joint="thumb_bend" multiplier="0.97" offset="0"/>
+  </joint>
+  <joint name="thumb_bar_bend" type="revolute">
+    <origin xyz="-0.000761 0.002117 0.0095" rpy="0 0 0"/>
+    <parent link="thumb_base"/>
+    <child link="thumb_bar"/>
+    <axis xyz="0.338305 -0.941036 0"/>
+    <limit lower="-3.14" upper="3.14" effort="0" velocity="0"/>
+    <mimic joint="thumb_bend" multiplier="1.02" offset="0"/>
+  </joint>
+</robot>

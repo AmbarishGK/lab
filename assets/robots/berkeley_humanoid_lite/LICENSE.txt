@@ -1,0 +1,12 @@
+Berkeley Humanoid Lite assets
+Copyright (c) 2025, The Berkeley Humanoid Lite Project Developers.
+https://github.com/HybridRobotics/Berkeley-Humanoid-Lite-Assets
+
+Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0).
+Summary: https://creativecommons.org/licenses/by-sa/4.0/
+Full text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+You may share and change these files, also to sell, if you name the makers, link to the license, say what
+you changed, and share your changed files under the same license.
+
+The files in this folder are changed versions (see SOURCE.md) and are shared under the same license, CC BY-SA 4.0.

@@ -1,0 +1,236 @@
+<?xml version="1.0"?>
+<!--
+  The Amazing Hand (right hand) as a plain URDF, for build-buildable-robots.sh. Mesh paths start in the folder with the checkouts.
+  Made from the maker's MuJoCo model, Demo/AHSimulation/AHSimulation/AH_Right/mjcf/robot.xml in pollen-robotics/AmazingHand.
+
+  In the real hand two servos move each finger through two push rods: both the same way swings it sideways, opposite ways
+  bend it. A URDF cannot close such a loop, so here each finger has the two motions themselves as joints:
+  - <finger>_side  the finger swings sideways
+  - <finger>_bend  the finger bends; the fingertip and the thin bar behind it follow (mimic joints)
+  The maker's model was run in MuJoCo to get the numbers: with the servos between -90 and 90 degrees the finger bends from
+  -61 to 44 degrees, and the tip and the bar follow it to within about 5 degrees. A half bent finger swings 38 degrees each way there, less
+  when it is far bent or straight; the side limits here are 20 degrees each way (chosen, so that most mixes are possible).
+  Left out: the push rods and the screws.
+-->
+<robot name="amazing_hand">
+  <link name="palm">
+    <visual><origin xyz="-0.022075 0.03055 0.0698" rpy="0 0 1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/scs0009.stl"/></geometry><material name="c"><color rgba="0.263 0.282 0.302 1"/></material></visual>
+    <visual><origin xyz="-0.0115 0.0245 0.1022" rpy="1.570796 0 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/finger_frame_1.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+    <visual><origin xyz="-0.0115 0.0245 0.1022" rpy="1.570796 0 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/r_hand_plate.stl"/></geometry><material name="c"><color rgba="0.302 0.302 0.302 1"/></material></visual>
+    <visual><origin xyz="-0.004437 0.019104 0.019125" rpy="-1.570796 0 -1.221731"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/scs0009.stl"/></geometry><material name="c"><color rgba="0.263 0.282 0.302 1"/></material></visual>
+    <visual><origin xyz="-0.0115 -0.0083 0.096154" rpy="1.570796 0.10472 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/finger_frame_2.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+    <visual><origin xyz="-0.0115 -0.0405 0.085142" rpy="1.570796 0.235619 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/finger_frame_2.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+    <visual><origin xyz="-0.015 -0.0083 0.096154" rpy="-1.570796 0.10472 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/bushing_0608_04.stl"/></geometry><material name="c"><color rgba="0.302 0.302 0.302 1"/></material></visual>
+    <visual><origin xyz="-0.015 0.0245 0.1022" rpy="-1.570796 0 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/bushing_0608_04.stl"/></geometry><material name="c"><color rgba="0.302 0.302 0.302 1"/></material></visual>
+    <visual><origin xyz="-0.015 -0.0405 0.085142" rpy="-1.570796 0.235619 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/bushing_0608_04.stl"/></geometry><material name="c"><color rgba="0.302 0.302 0.302 1"/></material></visual>
+    <visual><origin xyz="-0.025 -0.0083 0.096154" rpy="1.570796 0.10472 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/bushing_0608_04.stl"/></geometry><material name="c"><color rgba="0.302 0.302 0.302 1"/></material></visual>
+    <visual><origin xyz="0.028078 0.0245 0.0297" rpy="3.141593 0 1.919863"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/finger_frame_2.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+    <visual><origin xyz="-0.022075 -0.01093 0.063299" rpy="0 -0.10472 1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/scs0009.stl"/></geometry><material name="c"><color rgba="0.263 0.282 0.302 1"/></material></visual>
+    <visual><origin xyz="-0.022075 0.01845 0.0698" rpy="0 0 1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/scs0009.stl"/></geometry><material name="c"><color rgba="0.263 0.282 0.302 1"/></material></visual>
+    <visual><origin xyz="-0.0109 0.0245 0.1022" rpy="1.570796 0 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/finger_frame_2.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+    <visual><origin xyz="-0.022075 0.001104 0.064564" rpy="0 -0.10472 1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/scs0009.stl"/></geometry><material name="c"><color rgba="0.263 0.282 0.302 1"/></material></visual>
+    <visual><origin xyz="-0.022075 -0.038819 0.052225" rpy="0 -0.23562 1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/scs0009.stl"/></geometry><material name="c"><color rgba="0.263 0.282 0.302 1"/></material></visual>
+    <visual><origin xyz="-0.0115 -0.0083 0.096154" rpy="1.570796 0.10472 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/finger_frame_1.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+    <visual><origin xyz="0.028078 0.0245 0.0262" rpy="0 0 1.919863"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/bushing_0608_04.stl"/></geometry><material name="c"><color rgba="0.302 0.302 0.302 1"/></material></visual>
+    <visual><origin xyz="-0.022075 -0.027054 0.055049" rpy="0 -0.23562 1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/scs0009.stl"/></geometry><material name="c"><color rgba="0.263 0.282 0.302 1"/></material></visual>
+    <visual><origin xyz="-0.0115 0.0245 0.1022" rpy="1.570796 0 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/r_wrist_interface.stl"/></geometry><material name="c"><color rgba="0.302 0.302 0.302 1"/></material></visual>
+    <visual><origin xyz="-0.000299 0.007733 0.019125" rpy="-1.570796 0 -1.221731"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/scs0009.stl"/></geometry><material name="c"><color rgba="0.263 0.282 0.302 1"/></material></visual>
+    <visual><origin xyz="-0.025 0.0245 0.1022" rpy="1.570796 0 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/bushing_0608_04.stl"/></geometry><material name="c"><color rgba="0.302 0.302 0.302 1"/></material></visual>
+    <visual><origin xyz="-0.025 -0.0405 0.085142" rpy="1.570796 0.235619 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/bushing_0608_04.stl"/></geometry><material name="c"><color rgba="0.302 0.302 0.302 1"/></material></visual>
+    <visual><origin xyz="0.028078 0.0245 0.0162" rpy="3.141593 0 1.919863"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/bushing_0608_04.stl"/></geometry><material name="c"><color rgba="0.302 0.302 0.302 1"/></material></visual>
+    <visual><origin xyz="-0.0115 -0.0405 0.085142" rpy="1.570796 0.235619 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/finger_frame_1.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+    <visual><origin xyz="0.028078 0.0245 0.0297" rpy="3.141593 0 1.919863"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/finger_frame_1.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+    <visual><origin xyz="-0.00505 0.03055 0.0698" rpy="-1.570796 0 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/custom_servo_horn.stl"/></geometry><material name="c"><color rgba="1 1 1 1"/></material></visual>
+    <visual><origin xyz="-0.00505 0.01845 0.0698" rpy="1.570796 0 1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/custom_servo_horn.stl"/></geometry><material name="c"><color rgba="1 1 1 1"/></material></visual>
+    <visual><origin xyz="-0.00505 0.001104 0.064564" rpy="-1.570796 0.10472 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/custom_servo_horn.stl"/></geometry><material name="c"><color rgba="1 1 1 1"/></material></visual>
+    <visual><origin xyz="-0.00505 -0.01093 0.063299" rpy="1.570796 -0.10472 1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/custom_servo_horn.stl"/></geometry><material name="c"><color rgba="1 1 1 1"/></material></visual>
+    <visual><origin xyz="-0.00505 -0.027054 0.055049" rpy="-1.570796 0.235619 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/custom_servo_horn.stl"/></geometry><material name="c"><color rgba="1 1 1 1"/></material></visual>
+    <visual><origin xyz="-0.00505 -0.038819 0.052225" rpy="1.570796 -0.235619 1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/custom_servo_horn.stl"/></geometry><material name="c"><color rgba="1 1 1 1"/></material></visual>
+    <visual><origin xyz="-0.000299 0.007733 0.03615" rpy="0 0 1.91987"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/custom_servo_horn.stl"/></geometry><material name="c"><color rgba="1 1 1 1"/></material></visual>
+    <visual><origin xyz="-0.004437 0.019104 0.03615" rpy="0 0 -1.22173"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/custom_servo_horn.stl"/></geometry><material name="c"><color rgba="1 1 1 1"/></material></visual>
+  </link>
+  <joint name="index_side" type="revolute">
+    <origin xyz="-0.015 0.0245 0.1022" rpy="0 0 0"/>
+    <parent link="palm"/>
+    <child link="index_base"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-0.35" upper="0.35" effort="0" velocity="0"/>
+  </joint>
+  <link name="index_base">
+    <visual><origin xyz="0.0035 0 0" rpy="1.570796 -0.003953 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/gimbal.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+  </link>
+  <joint name="index_bend" type="revolute">
+    <origin xyz="0.0035 -0.005 0.00002" rpy="0 0 0"/>
+    <parent link="index_base"/>
+    <child link="index_lower"/>
+    <axis xyz="-0.000001 0.999992 -0.003953"/>
+    <limit lower="-1.05" upper="0.77" effort="0" velocity="0"/>
+  </joint>
+  <link name="index_lower">
+    <visual><origin xyz="0 0.00515 -0.00002" rpy="1.025975 -0.003953 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/proximal_shell.stl"/></geometry><material name="c"><color rgba="1 1 1 1"/></material></visual>
+    <visual><origin xyz="0 0.00525 -0.000021" rpy="1.025975 -0.003953 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/proximal.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+  </link>
+  <joint name="index_tip_bend" type="revolute">
+    <origin xyz="0.02695 0.000176 0.044471" rpy="0 0 0"/>
+    <parent link="index_lower"/>
+    <child link="index_tip"/>
+    <axis xyz="-0.000001 0.999992 -0.003953"/>
+    <limit lower="-3.14" upper="3.14" effort="0" velocity="0"/>
+    <mimic joint="index_bend" multiplier="0.97" offset="0"/>
+  </joint>
+  <link name="index_tip">
+    <visual><origin xyz="-0.046082 0.004205 -0.02411" rpy="0.481756 -0.003953 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/distal.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+    <visual><origin xyz="-0.046082 0.004205 -0.02411" rpy="0.481756 -0.003953 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/distal_shell.stl"/></geometry><material name="c"><color rgba="1 1 1 1"/></material></visual>
+  </link>
+  <joint name="index_bar_bend" type="revolute">
+    <origin xyz="0.0095 -0.00225 0.000009" rpy="0 0 0"/>
+    <parent link="index_base"/>
+    <child link="index_bar"/>
+    <axis xyz="-0.000001 0.999992 -0.003953"/>
+    <limit lower="-3.14" upper="3.14" effort="0" velocity="0"/>
+    <mimic joint="index_bend" multiplier="1.02" offset="0"/>
+  </joint>
+  <link name="index_bar">
+    <visual><origin xyz="-0.005119 0.001912 0.003122" rpy="1.022012 -0.003954 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/link.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+    <visual><origin xyz="0.006185 0.009952 0.000394" rpy="1.566163 0.54878 -0.002417"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/rotule_ball.stl"/></geometry><material name="c"><color rgba="0.961 0.835 0.471 1"/></material></visual>
+    <visual><origin xyz="0.006185 -0.006148 0.000457" rpy="-1.57543 0.54878 -0.002417"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/rotule_ball.stl"/></geometry><material name="c"><color rgba="0.961 0.835 0.471 1"/></material></visual>
+  </link>
+  <joint name="middle_side" type="revolute">
+    <origin xyz="-0.015 -0.0083 0.096154" rpy="0 0 0"/>
+    <parent link="palm"/>
+    <child link="middle_base"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-0.35" upper="0.35" effort="0" velocity="0"/>
+  </joint>
+  <link name="middle_base">
+    <visual><origin xyz="0.0035 0 0" rpy="1.570797 0.100767 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/gimbal.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+  </link>
+  <joint name="middle_bend" type="revolute">
+    <origin xyz="0.0035 -0.004975 -0.000503" rpy="0 0 0"/>
+    <parent link="middle_base"/>
+    <child link="middle_lower"/>
+    <axis xyz="0 0.994927 0.100596"/>
+    <limit lower="-1.05" upper="0.77" effort="0" velocity="0"/>
+  </joint>
+  <link name="middle_lower">
+    <visual><origin xyz="0 0.005223 0.000528" rpy="1.025976 0.100767 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/proximal.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+    <visual><origin xyz="0 0.005124 0.000518" rpy="1.025976 0.100767 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/proximal_shell.stl"/></geometry><material name="c"><color rgba="1 1 1 1"/></material></visual>
+  </link>
+  <joint name="middle_tip_bend" type="revolute">
+    <origin xyz="0.02695 -0.004474 0.044246" rpy="0 0 0"/>
+    <parent link="middle_lower"/>
+    <child link="middle_tip"/>
+    <axis xyz="0 0.994927 0.100596"/>
+    <limit lower="-3.14" upper="3.14" effort="0" velocity="0"/>
+    <mimic joint="middle_bend" multiplier="0.97" offset="0"/>
+  </joint>
+  <link name="middle_tip">
+    <visual><origin xyz="-0.046082 0.006702 -0.023539" rpy="0.481756 0.100767 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/distal.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+    <visual><origin xyz="-0.046082 0.006702 -0.023539" rpy="0.481756 0.100767 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/distal_shell.stl"/></geometry><material name="c"><color rgba="1 1 1 1"/></material></visual>
+  </link>
+  <joint name="middle_bar_bend" type="revolute">
+    <origin xyz="0.0095 -0.002239 -0.000226" rpy="0 0 0"/>
+    <parent link="middle_base"/>
+    <child link="middle_bar"/>
+    <axis xyz="0 0.994927 0.100596"/>
+    <limit lower="-3.14" upper="3.14" effort="0" velocity="0"/>
+    <mimic joint="middle_bend" multiplier="1.02" offset="0"/>
+  </joint>
+  <link name="middle_bar">
+    <visual><origin xyz="0.006185 -0.006162 -0.000188" rpy="-1.452835 0.545686 0.061431"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/rotule_ball.stl"/></geometry><material name="c"><color rgba="0.961 0.835 0.471 1"/></material></visual>
+    <visual><origin xyz="-0.005119 0.001576 0.003305" rpy="1.022012 0.100767 -1.570797"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/link.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+    <visual><origin xyz="0.006185 0.009856 0.001432" rpy="1.688758 0.545686 0.061431"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/rotule_ball.stl"/></geometry><material name="c"><color rgba="0.961 0.835 0.471 1"/></material></visual>
+  </link>
+  <joint name="ring_side" type="revolute">
+    <origin xyz="-0.015 -0.0405 0.085142" rpy="0 0 0"/>
+    <parent link="palm"/>
+    <child link="ring_base"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-0.35" upper="0.35" effort="0" velocity="0"/>
+  </joint>
+  <link name="ring_base">
+    <visual><origin xyz="0.0035 0 0" rpy="1.570795 0.231665 -1.570797"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/gimbal.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+  </link>
+  <joint name="ring_bend" type="revolute">
+    <origin xyz="0.0035 -0.004866 -0.001148" rpy="0 0 0"/>
+    <parent link="ring_base"/>
+    <child link="ring_lower"/>
+    <axis xyz="0.000001 0.973285 0.229598"/>
+    <limit lower="-1.05" upper="0.77" effort="0" velocity="0"/>
+  </joint>
+  <link name="ring_lower">
+    <visual><origin xyz="0 0.005012 0.001182" rpy="1.025974 0.231665 -1.570797"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/proximal_shell.stl"/></geometry><material name="c"><color rgba="1 1 1 1"/></material></visual>
+    <visual><origin xyz="0 0.00511 0.001205" rpy="1.025974 0.231665 -1.570797"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/proximal.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+  </link>
+  <joint name="ring_tip_bend" type="revolute">
+    <origin xyz="0.02695 -0.010211 0.043283" rpy="0 0 0"/>
+    <parent link="ring_lower"/>
+    <child link="ring_tip"/>
+    <axis xyz="0.000001 0.973285 0.229598"/>
+    <limit lower="-3.14" upper="3.14" effort="0" velocity="0"/>
+    <mimic joint="ring_bend" multiplier="0.97" offset="0"/>
+  </joint>
+  <link name="ring_tip">
+    <visual><origin xyz="-0.046082 0.009717 -0.022463" rpy="0.481754 0.231665 -1.570797"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/distal.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+    <visual><origin xyz="-0.046082 0.009717 -0.022463" rpy="0.481754 0.231665 -1.570797"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/distal_shell.stl"/></geometry><material name="c"><color rgba="1 1 1 1"/></material></visual>
+  </link>
+  <joint name="ring_bar_bend" type="revolute">
+    <origin xyz="0.0095 -0.00219 -0.000517" rpy="0 0 0"/>
+    <parent link="ring_base"/>
+    <child link="ring_bar"/>
+    <axis xyz="0.000001 0.973285 0.229598"/>
+    <limit lower="-3.14" upper="3.14" effort="0" velocity="0"/>
+    <mimic joint="ring_bend" multiplier="1.02" offset="0"/>
+  </joint>
+  <link name="ring_bar">
+    <visual><origin xyz="0.006185 -0.006085 -0.000991" rpy="-1.301034 0.532531 0.139473"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/rotule_ball.stl"/></geometry><material name="c"><color rgba="0.961 0.835 0.471 1"/></material></visual>
+    <visual><origin xyz="0.006185 0.009585 0.002706" rpy="1.840559 0.532531 0.139473"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/rotule_ball.stl"/></geometry><material name="c"><color rgba="0.961 0.835 0.471 1"/></material></visual>
+    <visual><origin xyz="-0.005119 0.001131 0.003483" rpy="1.022012 0.231666 -1.570796"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/link.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+  </link>
+  <joint name="thumb_side" type="revolute">
+    <origin xyz="0.028078 0.0245 0.0262" rpy="0 0 0"/>
+    <parent link="palm"/>
+    <child link="thumb_base"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="-0.35" upper="0.35" effort="0" velocity="0"/>
+  </joint>
+  <link name="thumb_base">
+    <visual><origin xyz="0 0 0.0035" rpy="-3.141592 0 1.915912"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/gimbal.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+  </link>
+  <joint name="thumb_bend" type="revolute">
+    <origin xyz="-0.001691 0.004705 0.0035" rpy="0 0 0"/>
+    <parent link="thumb_base"/>
+    <child link="thumb_lower"/>
+    <axis xyz="0.338305 -0.941036 0"/>
+    <limit lower="-1.05" upper="0.77" effort="0" velocity="0"/>
+  </joint>
+  <link name="thumb_lower">
+    <visual><origin xyz="0.001742 -0.004846 0" rpy="2.596774 0 1.915912"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/proximal_shell.stl"/></geometry><material name="c"><color rgba="1 1 1 1"/></material></visual>
+    <visual><origin xyz="0.001776 -0.00494 0" rpy="2.596774 0 1.915912"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/proximal.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+  </link>
+  <joint name="thumb_tip_bend" type="revolute">
+    <origin xyz="0.041849 0.015045 0.02695" rpy="0 0 0"/>
+    <parent link="thumb_lower"/>
+    <child link="thumb_tip"/>
+    <axis xyz="0.338305 -0.941036 0"/>
+    <limit lower="-3.14" upper="3.14" effort="0" velocity="0"/>
+    <mimic joint="thumb_bend" multiplier="0.97" offset="0"/>
+  </joint>
+  <link name="thumb_tip">
+    <visual><origin xyz="-0.021218 -0.012197 -0.046081" rpy="2.052558 0 1.915912"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/distal_shell.stl"/></geometry><material name="c"><color rgba="1 1 1 1"/></material></visual>
+    <visual><origin xyz="-0.021218 -0.012197 -0.046081" rpy="2.052558 0 1.915912"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/distal.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+  </link>
+  <joint name="thumb_bar_bend" type="revolute">
+    <origin xyz="-0.000761 0.002117 0.0095" rpy="0 0 0"/>
+    <parent link="thumb_base"/>
+    <child link="thumb_bar"/>
+    <axis xyz="0.338305 -0.941036 0"/>
+    <limit lower="-3.14" upper="3.14" effort="0" velocity="0"/>
+    <mimic joint="thumb_bend" multiplier="1.02" offset="0"/>
+  </joint>
+  <link name="thumb_bar">
+    <visual><origin xyz="0.003774 -0.009217 0.006185" rpy="1.570796 -1.022014 -2.796477"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/rotule_ball.stl"/></geometry><material name="c"><color rgba="0.961 0.835 0.471 1"/></material></visual>
+    <visual><origin xyz="0.003588 -0.000729 -0.005119" rpy="2.592811 0 1.915913"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/link.stl"/></geometry><material name="c"><color rgba="0.8 0.8 0.8 1"/></material></visual>
+    <visual><origin xyz="-0.001673 0.005934 0.006185" rpy="-1.570796 -1.022014 -2.796477"/><geometry><mesh filename="AmazingHand/Demo/AHSimulation/AHSimulation/AH_Right/mjcf/assets/rotule_ball.stl"/></geometry><material name="c"><color rgba="0.961 0.835 0.471 1"/></material></visual>
+  </link>
+</robot>
