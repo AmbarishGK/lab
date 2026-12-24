@@ -74,11 +74,13 @@
           <button type="button" class="type-filter" data-type="humanoids" aria-pressed="false">Humanoids</button>
           <button type="button" class="type-filter" data-type="bipeds" aria-pressed="false">Bipeds</button>
           <button type="button" class="type-filter" data-type="hands" aria-pressed="false">Hands</button>
+          <button type="button" class="type-filter" data-type="build" aria-pressed="false">Can be built</button>
           <button type="button" class="type-filter" data-type="lidar" aria-pressed="false">With LiDAR</button>
           <button type="button" class="type-filter" data-type="stereo" aria-pressed="false">With stereo camera</button>
         </div>
         <p class="finder-count" id="finderCount" aria-live="polite"></p>
-        <p class="finder-lidar" id="finderLidar" hidden>These robots carry a LiDAR (a laser scanner) in real life. Here each one shows a simulated point cloud in a made-up room. The Stretch 3 and three of the AMRs show a flat ring, because their LiDARs are 2D.</p>
+        <p class="finder-lidar" id="finderBuild" hidden>You can build these robots yourself: the maker shares the part files, and a parts list or building steps. Prices are the maker's own, mostly for the parts only, and were read on 24 December 2026. Each robot's page says what its price covers.</p>
+        <p class="finder-lidar" id="finderLidar" hidden>These robots carry a LiDAR (a laser scanner) in real life. Here each one shows a simulated point cloud in a made-up room. The Stretch 3 and five of the AMRs show a flat ring, because their LiDARs are 2D.</p>
         <p class="finder-lidar" id="finderStereo" hidden>These robots carry a stereo camera in real life: two cameras side by side that see depth, as your two eyes do. Most show both pictures and the depth here, simulated in a made-up scene.</p>
       </div>
     </section>
@@ -92,68 +94,107 @@
       <h2 id="arms-title">Arms</h2>
       <p class="group-intro">Robot arms reach, turn and grip. Each joint carries the joints after it. Some work in pairs or ride on wheels.</p>
       <ul class="robot-grid" role="list">
-        <li class="card robot-card is-available" data-tags="TheRobotStudio">
+        <li class="card robot-card is-available" data-build="yes" data-tags="TheRobotStudio">
           <div class="card-media"><img src="assets/img/so101-card.webp" width="800" height="600" alt="SO-101 robot arm, yellow 3D printed parts and dark servo motors"></div>
           <h3><a class="stretched" href="robots/so101/">SO-101 robot arm</a></h3>
           <p>Open-source arm with five joints and a gripper, used with Hugging Face LeRobot.</p>
+          <p class="card-build"><span class="badge badge-build">Can be built</span> <span class="meta">about $122 in parts</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">5 DOF + gripper</span></div>
         </li>
-        <li class="card robot-card is-available">
+        <li class="card robot-card is-available" data-build="no">
           <div class="card-media"><img src="assets/img/panda-card.webp" width="800" height="600" loading="lazy" alt="White Franka Panda robot arm reaching forward with its gripper open"></div>
           <h3><a class="stretched" href="robots/panda/">Franka Panda robot arm</a></h3>
           <p>Research arm with seven joints and a two finger gripper.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">7 DOF + gripper</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="I2RT">
+        <li class="card robot-card is-available" data-build="no" data-tags="I2RT">
           <div class="card-media"><img src="assets/img/yam-card.webp" width="800" height="600" loading="lazy" alt="Grey and black I2RT YAM robot arm reaching forward with its gripper"></div>
           <h3><a class="stretched" href="robots/yam/">I2RT YAM robot arm</a></h3>
           <p>Light six joint arm for robot learning, often used in pairs.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">6 DOF + gripper</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="UFACTORY xArm">
+        <li class="card robot-card is-available" data-build="no" data-tags="UFACTORY xArm">
           <div class="card-media"><img src="assets/img/xarm7-card.webp" width="800" height="600" loading="lazy" alt="White UFACTORY xArm7 robot arm reaching forward with its gripper"></div>
           <h3><a class="stretched" href="robots/xarm7/">UFACTORY xArm7 robot arm</a></h3>
           <p>Seven joint arm whose data is widely shared for robot learning.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">7 DOF + gripper</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="Trossen Interbotix WidowX BridgeData">
+        <li class="card robot-card is-available" data-build="no" data-tags="Trossen Interbotix WidowX BridgeData">
           <div class="card-media"><img src="assets/img/wx250s-card.webp" width="800" height="600" loading="lazy" alt="Black Trossen WidowX 250 S robot arm reaching forward with its gripper"></div>
           <h3><a class="stretched" href="robots/wx250s/">Trossen WidowX 250 S robot arm</a></h3>
           <p>Small six joint arm used to record the BridgeData robot dataset.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">6 DOF + gripper</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="AgileX">
+        <li class="card robot-card is-available" data-build="no" data-tags="AgileX">
           <div class="card-media"><img src="assets/img/piper-card.webp" width="800" height="600" loading="lazy" alt="Grey AgileX PiPER robot arm reaching forward with its gripper"></div>
           <h3><a class="stretched" href="robots/piper/">AgileX PiPER robot arm</a></h3>
           <p>Light six joint arm that folds flat when it rests.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">6 DOF + gripper</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="KUKA LBR iiwa">
+        <li class="card robot-card is-available" data-build="no" data-tags="KUKA LBR iiwa">
           <div class="card-media"><img src="assets/img/iiwa14-card.webp" width="800" height="600" loading="lazy" alt="Orange and grey KUKA LBR iiwa 14 robot arm reaching forward"></div>
           <h3><a class="stretched" href="robots/iiwa14/">KUKA LBR iiwa 14 robot arm</a></h3>
           <p>Seven joint industrial arm that feels force in every joint.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">7 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="Universal Robots UR cobot">
+        <li class="card robot-card is-available" data-build="no" data-tags="Universal Robots UR cobot">
           <div class="card-media"><img src="assets/img/ur5e-card.webp" width="800" height="600" loading="lazy" alt="Grey and blue Universal Robots UR5e robot arm reaching out"></div>
           <h3><a class="stretched" href="robots/ur5e/">Universal Robots UR5e robot arm</a></h3>
           <p>Six joint factory cobot made to work next to people.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">6 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="stereo depth camera Trossen ViperX bimanual two arm teleoperation Google DeepMind Stanford" data-cameras="view">
+        <li class="card robot-card is-available" data-build="yes" data-tags="stereo depth camera Trossen ViperX bimanual two arm teleoperation Google DeepMind Stanford" data-cameras="view">
           <div class="card-media"><img src="assets/img/aloha-card.webp" width="800" height="600" loading="lazy" alt="Two black ALOHA 2 robot arms facing each other with their grippers meeting in the middle"></div>
           <h3><a class="stretched" href="robots/aloha/">ALOHA 2 two arm robot</a></h3>
           <p>Two arm setup for teaching robots tasks that need two hands.</p>
+          <p class="card-build"><span class="badge badge-build">Can be built</span> <span class="meta">built around bought arms</span></p>
           <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/aloha/#camera=overhead">See what it sees</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">12 DOF + 2 grippers</span></div>
         </li>
-        <li class="card robot-card is-available" data-lidar="view" data-tags="stereo depth camera laser scanner 2D point cloud Hello Robot mobile manipulator AMR mobile base wheels home" data-cameras="view">
+        <li class="card robot-card is-available" data-build="no" data-lidar="view" data-tags="stereo depth camera laser scanner 2D point cloud Hello Robot mobile manipulator AMR mobile base wheels home" data-cameras="view">
           <div class="card-media"><img src="assets/img/stretch3-card.webp" width="800" height="600" loading="lazy" alt="Hello Robot Stretch 3 with its arm raised up the mast and reaching out"></div>
           <h3><a class="stretched" href="robots/stretch3/">Hello Robot Stretch 3</a></h3>
           <p>Light robot on wheels with a lift and a sliding arm, made for homes.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/stretch3/#lidar=1">See its flat scan</a></p>
           <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/stretch3/#camera=head">See what it sees</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">7 DOF + gripper</span></div>
+        </li>
+        <li class="card robot-card is-available" data-build="yes" data-tags="Alexander Koch Jess Moss LeRobot low cost DYNAMIXEL 3D printed">
+          <div class="card-media"><img src="assets/img/koch-card.webp" width="800" height="600" loading="lazy" alt="Grey and black Koch v1.1 robot arm reaching forward"></div>
+          <h3><a class="stretched" href="robots/koch/">Koch v1.1 robot arm</a></h3>
+          <p>Small five joint arm that people build in pairs to teach robots.</p>
+          <p class="card-build"><span class="badge badge-build">Can be built</span> <span class="meta">about $278 in parts</span></p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">5 DOF + gripper</span></div>
+        </li>
+        <li class="card robot-card is-available" data-build="yes" data-tags="Seeed Studio reBot DevArm LeRobot">
+          <div class="card-media"><img src="assets/img/rebot-b601-card.webp" width="800" height="600" loading="lazy" alt="Black, silver and green Seeed reBot Arm B601 with its gripper open"></div>
+          <h3><a class="stretched" href="robots/rebot-b601/">Seeed reBot Arm B601 robot arm</a></h3>
+          <p>Six joint arm that comes as open files, as a kit or ready made.</p>
+          <p class="card-build"><span class="badge badge-build">Can be built</span> <span class="meta">from open files or a kit</span></p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">6 DOF + gripper</span></div>
+        </li>
+        <li class="card robot-card is-available" data-build="yes" data-cameras="view" data-tags="Enactic stereo depth camera ZED Mini bimanual two arm teleoperation">
+          <div class="card-media"><img src="assets/img/openarm-card.webp" width="800" height="600" loading="lazy" alt="Black OpenArm robot with two arms on a stand, both grippers in front"></div>
+          <h3><a class="stretched" href="robots/openarm/">OpenArm two arm robot</a></h3>
+          <p>Two arms with seven joints each, made for tasks that need two hands.</p>
+          <p class="card-build"><span class="badge badge-build">Can be built</span> <span class="meta">$6,500 for two arms</span></p>
+          <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/openarm/#camera=body">See what it sees</a></p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">14 DOF + 2 grippers</span></div>
+        </li>
+        <li class="card robot-card is-available" data-build="yes" data-tags="Annin Robotics AR3 stepper ROS">
+          <div class="card-media"><img src="assets/img/ar4-card.webp" width="800" height="600" loading="lazy" alt="Grey AR4 desktop robot arm with a black gripper"></div>
+          <h3><a class="stretched" href="robots/ar4/">AR4 robot arm</a></h3>
+          <p>Six joint desktop arm that you print or machine yourself.</p>
+          <p class="card-build"><span class="badge badge-build">Can be built</span> <span class="meta">from open files or a kit</span></p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">6 DOF + gripper</span></div>
         </li>
       </ul>
     </section>
@@ -161,36 +202,64 @@
       <h2 id="amrs-title">Mobile robots (AMRs)</h2>
       <p class="group-intro">Autonomous mobile robots (AMRs) find their own way around on wheels, with a LiDAR or cameras to see where they are. Here you drive them yourself. Each one drives in a different way. Two robots in other groups also ride on wheels: the <a href="robots/stretch3/">Stretch 3</a> and the <a href="robots/r1-d/">R1-D</a>, which carry arms.</p>
       <ul class="robot-grid" role="list">
-        <li class="card robot-card is-available" data-lidar="view" data-tags="stereo depth camera autonomous mobile robot mobile base wheels laser scanner 2D point cloud differential drive ROS education Clearpath iRobot Create 3" data-cameras="view">
+        <li class="card robot-card is-available" data-build="no" data-lidar="view" data-tags="stereo depth camera autonomous mobile robot mobile base wheels laser scanner 2D point cloud differential drive ROS education Clearpath iRobot Create 3" data-cameras="view">
           <div class="card-media"><img src="assets/img/turtlebot4-card.webp" width="800" height="600" loading="lazy" alt="Round black TurtleBot 4 with a small tower, a LiDAR and a camera"></div>
           <h3><a class="stretched" href="robots/turtlebot4/">TurtleBot 4 mobile robot</a></h3>
           <p>Small robot for learning, on two driven wheels.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/turtlebot4/#lidar=1">See its flat scan</a></p>
           <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/turtlebot4/#camera=front">See what it sees</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">2 wheels</span></div>
         </li>
-        <li class="card robot-card is-available" data-lidar="view" data-tags="stereo depth camera autonomous mobile robot mobile base wheels laser scanner 2D point cloud mecanum omnidirectional ROS education" data-cameras="view">
+        <li class="card robot-card is-available" data-build="no" data-lidar="view" data-tags="stereo depth camera autonomous mobile robot mobile base wheels laser scanner 2D point cloud mecanum omnidirectional ROS education" data-cameras="view">
           <div class="card-media"><img src="assets/img/rosbot-xl-card.webp" width="800" height="600" loading="lazy" alt="Husarion ROSbot XL on four mecanum wheels, with a LiDAR and a camera on top"></div>
           <h3><a class="stretched" href="robots/rosbot-xl/">Husarion ROSbot XL mobile robot</a></h3>
           <p>Slides sideways on four mecanum wheels, with small rollers around them.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/rosbot-xl/#lidar=1">See its flat scan</a></p>
           <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/rosbot-xl/#camera=front">See what it sees</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">4 wheels</span></div>
         </li>
-        <li class="card robot-card is-available" data-lidar="view" data-tags="autonomous mobile robot mobile base wheels laser scanner 2D point cloud swerve omnidirectional factory warehouse safety scanner">
+        <li class="card robot-card is-available" data-build="no" data-lidar="view" data-tags="autonomous mobile robot mobile base wheels laser scanner 2D point cloud swerve omnidirectional factory warehouse safety scanner">
           <div class="card-media"><img src="assets/img/mpo-700-card.webp" width="800" height="600" loading="lazy" alt="Flat Neobotix MPO-700 factory robot on four steered wheels"></div>
           <h3><a class="stretched" href="robots/mpo-700/">Neobotix MPO-700 mobile robot</a></h3>
           <p>Factory robot that carries up to 400 kg. Its four wheels can point any way.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/mpo-700/#lidar=1">See its flat scan</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">4 steered wheels</span></div>
         </li>
-        <li class="card robot-card is-available" data-lidar="view" data-tags="stereo depth camera autonomous mobile robot mobile base wheels laser scanner 3D point cloud skid steer security patrol inspection outdoor" data-cameras="view">
+        <li class="card robot-card is-available" data-build="no" data-lidar="view" data-tags="stereo depth camera autonomous mobile robot mobile base wheels laser scanner 3D point cloud skid steer security patrol inspection outdoor" data-cameras="view">
           <div class="card-media"><img src="assets/img/rb-watcher-card.webp" width="800" height="600" loading="lazy" alt="Robotnik RB-WATCHER on four big wheels, with a camera on top of its frame"></div>
           <h3><a class="stretched" href="robots/rb-watcher/">Robotnik RB-WATCHER mobile robot</a></h3>
           <p>Patrol robot on four big wheels, with a 3D LiDAR and a camera that turns.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/rb-watcher/#lidar=1">See its point cloud</a></p>
           <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/rb-watcher/#camera=front">See what it sees</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">4 wheels + camera</span></div>
+        </li>
+        <li class="card robot-card is-available" data-build="yes" data-tags="SIGRobotics UIUC LeRobot SO-101 arm mobile manipulator mobile base wheels omnidirectional omni 3D printed">
+          <div class="card-media"><img src="assets/img/lekiwi-card.webp" width="800" height="600" loading="lazy" alt="LeKiwi robot: a black arm on a round white base with three omni wheels"></div>
+          <h3><a class="stretched" href="robots/lekiwi/">LeKiwi mobile robot</a></h3>
+          <p>Arm on three omni wheels, so it can drive in any direction.</p>
+          <p class="card-build"><span class="badge badge-build">Can be built</span> <span class="meta">about $480 to $500 in parts</span></p>
+          <p class="card-lidar"><span class="badge badge-lidar">Omni wheels</span> <a href="robots/lekiwi/#drive=1">Drive it around</a></p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">3 wheels + 5 DOF arm</span></div>
+        </li>
+        <li class="card robot-card is-available" data-build="yes" data-lidar="view" data-tags="ROBOTIS autonomous mobile robot mobile base wheels laser scanner 2D point cloud differential drive ROS education kit DYNAMIXEL">
+          <div class="card-media"><img src="assets/img/turtlebot3-burger-card.webp" width="800" height="600" loading="lazy" alt="Black TurtleBot3 Burger with its layers, two wheels and a LiDAR on top"></div>
+          <h3><a class="stretched" href="robots/turtlebot3-burger/">TurtleBot3 Burger mobile robot</a></h3>
+          <p>Very small robot for learning ROS, on two driven wheels.</p>
+          <p class="card-build"><span class="badge badge-build">Can be built</span> <span class="meta">sold as a kit</span></p>
+          <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/turtlebot3-burger/#lidar=1">See its flat scan</a></p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">2 wheels</span></div>
+        </li>
+        <li class="card robot-card is-available" data-build="yes" data-lidar="view" data-tags="Ekumen autonomous mobile robot mobile base wheels laser scanner 2D point cloud differential drive ROS education Raspberry Pi 3D printed">
+          <div class="card-media"><img src="assets/img/andino-card.webp" width="800" height="600" loading="lazy" alt="Blue Andino robot with two wheels and a black LiDAR on top"></div>
+          <h3><a class="stretched" href="robots/andino/">Andino mobile robot</a></h3>
+          <p>Small robot for learning ROS 2, with 3D printed blue parts.</p>
+          <p class="card-build"><span class="badge badge-build">Can be built</span> <span class="meta">from open files</span></p>
+          <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/andino/#lidar=1">See its flat scan</a></p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">2 wheels</span></div>
         </li>
       </ul>
     </section>
@@ -198,26 +267,43 @@
       <h2 id="quadrupeds-title">Quadrupeds</h2>
       <p class="group-intro">Four legged robots. The body is held still here so you can move each leg.</p>
       <ul class="robot-grid" role="list">
-        <li class="card robot-card is-available" data-lidar="view" data-tags="laser scanner point cloud robot dogs">
+        <li class="card robot-card is-available" data-build="no" data-lidar="view" data-tags="laser scanner point cloud robot dogs">
           <div class="card-media"><img src="assets/img/go2-card.webp" width="800" height="600" loading="lazy" alt="Grey Unitree Go2 four legged robot standing"></div>
           <h3><a class="stretched" href="robots/go2/">Unitree Go2 robot dog</a></h3>
           <p>Small four legged robot with three joints in each leg.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/go2/#lidar=1">See its point cloud</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">12 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-lidar="view" data-tags="laser scanner point cloud robot dogs">
+        <li class="card robot-card is-available" data-build="no" data-lidar="view" data-tags="laser scanner point cloud robot dogs">
           <div class="card-media"><img src="assets/img/a2-card.webp" width="800" height="600" loading="lazy" alt="Grey Unitree A2 four legged robot standing"></div>
           <h3><a class="stretched" href="robots/a2/">Unitree A2 robot dog</a></h3>
           <p>Large four legged robot with three joints in each leg.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/a2/#lidar=1">See its point cloud</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">12 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="stereo depth camera Boston Dynamics inspection robot dogs" data-cameras="no-view">
+        <li class="card robot-card is-available" data-build="no" data-tags="stereo depth camera Boston Dynamics inspection robot dogs" data-cameras="no-view">
           <div class="card-media"><img src="assets/img/spot-card.webp" width="800" height="600" loading="lazy" alt="Yellow Boston Dynamics Spot robot dog with its arm reaching forward"></div>
           <h3><a class="stretched" href="robots/spot/">Boston Dynamics Spot robot dog with arm</a></h3>
           <p>Robot dog that checks machines at work sites, here with its arm.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <span class="meta">No camera view yet</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">18 DOF + gripper</span></div>
+        </li>
+        <li class="card robot-card is-available" data-build="yes" data-tags="Stanford Hands-On Robotics dog legs students">
+          <div class="card-media"><img src="assets/img/pupper-v3-card.webp" width="800" height="600" loading="lazy" alt="Grey Pupper v3 robot dog with pointed ears standing on four legs"></div>
+          <h3><a class="stretched" href="robots/pupper-v3/">Pupper v3 robot dog</a></h3>
+          <p>Small robot dog from Stanford that students build in class.</p>
+          <p class="card-build"><span class="badge badge-build">Can be built</span> <span class="meta">about $1,790 to $2,160 in parts</span></p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">12 DOF</span></div>
+        </li>
+        <li class="card robot-card is-available" data-build="yes" data-tags="Open Dynamic Robot Initiative ODRI Max Planck NYU LAAS dog legs 3D printed">
+          <div class="card-media"><img src="assets/img/solo12-card.webp" width="800" height="600" loading="lazy" alt="White Solo12 robot standing on four thin legs with bent knees"></div>
+          <h3><a class="stretched" href="robots/solo12/">Solo12 robot dog</a></h3>
+          <p>Light research robot whose knees bend both ways.</p>
+          <p class="card-build"><span class="badge badge-build">Can be built</span> <span class="meta">from open files</span></p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">12 DOF</span></div>
         </li>
       </ul>
     </section>
@@ -225,76 +311,101 @@
       <h2 id="humanoids-title">Humanoids</h2>
       <p class="group-intro">Robots with a human shape: a body, arms and a head. Most walk on two legs, and one rolls on wheels. Some also have moving hands.</p>
       <ul class="robot-grid" role="list">
-        <li class="card robot-card is-available" data-lidar="view" data-tags="stereo depth camera laser scanner point cloud" data-cameras="view">
+        <li class="card robot-card is-available" data-build="no" data-lidar="view" data-tags="stereo depth camera laser scanner point cloud" data-cameras="view">
           <div class="card-media"><img src="assets/img/g1-card.webp" width="800" height="600" loading="lazy" alt="Grey Unitree G1 humanoid robot waving with its right hand"></div>
           <h3><a class="stretched" href="robots/g1/">Unitree G1 humanoid robot</a></h3>
           <p>Small humanoid, about 1.3 m tall, with legs, a waist and two arms.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/g1/#lidar=1">See its point cloud</a></p>
           <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/g1/#camera=head">See what it sees</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">29 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-cameras="view" data-tags="stereo depth camera">
+        <li class="card robot-card is-available" data-build="no" data-cameras="view" data-tags="stereo depth camera">
           <div class="card-media"><img src="assets/img/h2-card.webp" width="800" height="600" loading="lazy" alt="White Unitree H2 humanoid robot waving with its right hand"></div>
           <h3><a class="stretched" href="robots/h2/">Unitree H2 humanoid robot</a></h3>
           <p>Full size robot with legs, a waist, a moving head and two arms.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/h2/#camera=head">See what it sees</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">31 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="stereo depth camera Sharpa Wave" data-cameras="no-view">
+        <li class="card robot-card is-available" data-build="no" data-tags="stereo depth camera Sharpa Wave" data-cameras="no-view">
           <div class="card-media"><img src="assets/img/h2-plus-card.webp" width="800" height="600" loading="lazy" alt="Silver Unitree H2 Plus humanoid robot pointing with its right hand"></div>
           <h3><a class="stretched" href="robots/h2-plus/">Unitree H2 Plus with hands</a></h3>
           <p>The H2 with a moving hand on each arm, 22 joints in each hand.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <span class="meta">No camera view yet</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">75 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-cameras="view" data-tags="stereo depth camera">
+        <li class="card robot-card is-available" data-build="no" data-cameras="view" data-tags="stereo depth camera">
           <div class="card-media"><img src="assets/img/r1-card.webp" width="800" height="600" loading="lazy" alt="Silver Unitree R1 humanoid robot waving with its right arm"></div>
           <h3><a class="stretched" href="robots/r1/">Unitree R1</a></h3>
           <p>A small, light humanoid with 26 joints, a waist that twists and a head that turns.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/r1/#camera=head">See what it sees</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">26 DOF</span></div>
         </li>
-        <li class="card robot-card is-available">
+        <li class="card robot-card is-available" data-build="no">
           <div class="card-media"><img src="assets/img/r1-air-card.webp" width="800" height="600" loading="lazy" alt="Silver Unitree R1 Air humanoid robot waving with its right arm"></div>
           <h3><a class="stretched" href="robots/r1-air/">Unitree R1 Air</a></h3>
           <p>The simplest R1: six joints in each leg, four in each arm, and no waist or head joints.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">20 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-lidar="view" data-tags="AMR mobile base wheels stereo depth camera laser scanner point cloud R1-A7-D dual arm wheeled gripper" data-cameras="view">
+        <li class="card robot-card is-available" data-build="no" data-lidar="view" data-tags="AMR mobile base wheels stereo depth camera laser scanner point cloud R1-A7-D dual arm wheeled gripper" data-cameras="view">
           <div class="card-media"><img src="assets/img/r1-d-card.webp" width="800" height="600" loading="lazy" alt="Unitree R1-D: a silver humanoid upper body with two arms and grippers on a lifting column and a dark wheeled base"></div>
           <h3><a class="stretched" href="robots/r1-d/">Unitree R1-D</a></h3>
           <p>An R1 style upper body on wheels, with two 7 joint arms, grippers and a lifting column.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/r1-d/#lidar=1">See its point cloud</a></p>
           <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/r1-d/#camera=head">See what it sees</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">20 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-lidar="view" data-tags="stereo depth camera laser scanner point cloud" data-cameras="view">
+        <li class="card robot-card is-available" data-build="no" data-lidar="view" data-tags="stereo depth camera laser scanner point cloud" data-cameras="view">
           <div class="card-media"><img src="assets/img/h1-card.webp" width="800" height="600" loading="lazy" alt="Dark Unitree H1 humanoid robot waving with its right hand"></div>
           <h3><a class="stretched" href="robots/h1/">Unitree H1 humanoid robot</a></h3>
           <p>Full size humanoid, about 1.8 m tall, with legs, a torso and arms.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/h1/#lidar=1">See its point cloud</a></p>
           <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/h1/#camera=head">See what it sees</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">19 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="stereo depth camera Booster RoboCup" data-cameras="no-view">
+        <li class="card robot-card is-available" data-build="no" data-tags="stereo depth camera Booster RoboCup" data-cameras="no-view">
           <div class="card-media"><img src="assets/img/booster-t1-card.webp" width="800" height="600" loading="lazy" alt="Grey and white Booster T1 humanoid robot waving with its right hand"></div>
           <h3><a class="stretched" href="robots/booster-t1/">Booster T1 humanoid robot</a></h3>
           <p>Child sized humanoid used in robot football, with a moving head.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <span class="meta">No camera view yet</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">23 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="ROBOTIS Dynamixel RoboCup">
+        <li class="card robot-card is-available" data-build="no" data-tags="ROBOTIS Dynamixel RoboCup">
           <div class="card-media"><img src="assets/img/op3-card.webp" width="800" height="600" loading="lazy" alt="Small black ROBOTIS OP3 humanoid robot waving with its right hand"></div>
           <h3><a class="stretched" href="robots/op3/">ROBOTIS OP3 humanoid robot</a></h3>
           <p>Small open platform humanoid, about half a metre tall.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">20 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="stereo depth camera Apptronik" data-cameras="view">
+        <li class="card robot-card is-available" data-build="no" data-tags="stereo depth camera Apptronik" data-cameras="view">
           <div class="card-media"><img src="assets/img/apollo-card.webp" width="800" height="600" loading="lazy" alt="White and black Apptronik Apollo humanoid robot waving with its right hand"></div>
           <h3><a class="stretched" href="robots/apollo/">Apptronik Apollo humanoid robot</a></h3>
           <p>Full size humanoid made for work in factories and warehouses.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/apollo/#camera=front">See what it sees</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">32 DOF</span></div>
+        </li>
+        <li class="card robot-card is-available" data-build="yes" data-tags="UC Berkeley Hybrid Robotics 3D printed legs arms">
+          <div class="card-media"><img src="assets/img/berkeley-humanoid-lite-card.webp" width="800" height="600" loading="lazy" alt="Green and black Berkeley Humanoid Lite robot, without a head, waving"></div>
+          <h3><a class="stretched" href="robots/berkeley-humanoid-lite/">Berkeley Humanoid Lite robot</a></h3>
+          <p>Small humanoid with 3D printed gearboxes, made to be built at home.</p>
+          <p class="card-build"><span class="badge badge-build">Can be built</span> <span class="meta">about $4,310 in parts</span></p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">22 DOF</span></div>
+        </li>
+        <li class="card robot-card is-available" data-build="yes" data-cameras="no-view" data-tags="Stanford stereo depth camera DYNAMIXEL 3D printed legs arms">
+          <div class="card-media"><img src="assets/img/toddlerbot-card.webp" width="800" height="600" loading="lazy" alt="Light blue ToddlerBot humanoid robot waving with its left arm"></div>
+          <h3><a class="stretched" href="robots/toddlerbot/">ToddlerBot robot</a></h3>
+          <p>Humanoid the size of a baby, with 30 joints and a 3D printed body.</p>
+          <p class="card-build"><span class="badge badge-build">Can be built</span> <span class="meta">under $6,000 in parts</span></p>
+          <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <span class="meta">No camera view yet</span></p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">30 DOF</span></div>
         </li>
       </ul>
     </section>
@@ -302,22 +413,25 @@
       <h2 id="bipeds-title">Bipeds</h2>
       <p class="group-intro">Robots that walk on two legs but do not have a human shape.</p>
       <ul class="robot-grid" role="list">
-        <li class="card robot-card is-available">
+        <li class="card robot-card is-available" data-build="yes">
           <div class="card-media"><img src="assets/img/open-duck-mini-card.webp" width="800" height="600" loading="lazy" alt="White and grey Open Duck Mini v2 robot with yellow feet, standing with knees bent"></div>
           <h3><a class="stretched" href="robots/open-duck-mini/">Open Duck Mini v2</a></h3>
           <p>Small open-source walking robot with a long neck, built from 3D printed parts.</p>
+          <p class="card-build"><span class="badge badge-build">Can be built</span> <span class="meta">under $400 in parts</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">16 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="UC Berkeley Hybrid Robotics">
+        <li class="card robot-card is-available" data-build="no" data-tags="UC Berkeley Hybrid Robotics">
           <div class="card-media"><img src="assets/img/berkeley-humanoid-card.webp" width="800" height="600" loading="lazy" alt="Black Berkeley Humanoid robot: two legs under a box shaped body, knees bent"></div>
           <h3><a class="stretched" href="robots/berkeley-humanoid/">Berkeley Humanoid legs</a></h3>
           <p>Research robot from UC Berkeley: two legs made to learn walking.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">12 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="Agility Robotics">
+        <li class="card robot-card is-available" data-build="no" data-tags="Agility Robotics">
           <div class="card-media"><img src="assets/img/cassie-card.webp" width="800" height="600" loading="lazy" alt="Blue-grey Cassie robot standing on two bird shaped legs with knees bent"></div>
           <h3><a class="stretched" href="robots/cassie/">Cassie walking robot</a></h3>
           <p>Research robot with bird shaped legs and a rod and spring linkage.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">10 DOF</span></div>
         </li>
       </ul>
@@ -326,89 +440,117 @@
       <h2 id="hands-title">Hands</h2>
       <p class="group-intro">Robot hands with fingers and a thumb. The page stops a finger before it runs into another one.</p>
       <ul class="robot-grid" role="list">
-        <li class="card robot-card is-available" data-tags="Carnegie Mellon">
+        <li class="card robot-card is-available" data-build="yes" data-tags="Carnegie Mellon">
           <div class="card-media"><img src="assets/img/leap-hand-card.webp" width="800" height="600" loading="lazy" alt="Black LEAP Hand robot hand making a pinch: the tips of the thumb and index finger almost touch"></div>
           <h3><a class="stretched" href="robots/leap-hand/">LEAP Hand</a></h3>
           <p>Low-cost, open-source hand with three fingers and a thumb.</p>
+          <p class="card-build"><span class="badge badge-build">Can be built</span> <span class="meta">about $2,000 in parts</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">16 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="Wonik Robotics">
+        <li class="card robot-card is-available" data-build="no" data-tags="Wonik Robotics">
           <div class="card-media"><img src="assets/img/allegro-hand-card.webp" width="800" height="600" loading="lazy" alt="Black Allegro Hand robot hand with fingers spread"></div>
           <h3><a class="stretched" href="robots/allegro-hand/">Allegro Hand</a></h3>
           <p>Research hand with three fingers and a thumb.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">16 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-tags="Shadow Robot">
+        <li class="card robot-card is-available" data-build="no" data-tags="Shadow Robot">
           <div class="card-media"><img src="assets/img/shadow-hand-card.webp" width="800" height="600" loading="lazy" alt="Black Shadow Dexterous Hand pointing with its index finger"></div>
           <h3><a class="stretched" href="robots/shadow-hand/">Shadow Dexterous Hand</a></h3>
           <p>Hand made close to a human hand, with a wrist and five fingers.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">24 joints, 20 DOF</span></div>
         </li>
-        <li class="card robot-card is-available">
+        <li class="card robot-card is-available" data-build="no">
           <div class="card-media"><img src="assets/img/brainco-revo2-card.webp" width="800" height="600" loading="lazy" alt="White BrainCo Revo2 robot hand making a fist"></div>
           <h3><a class="stretched" href="robots/brainco-revo2/">BrainCo Revo2</a></h3>
           <p>Five finger hand with six motors; the finger tips follow the base joints.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">11 joints, 6 DOF</span></div>
         </li>
-        <li class="card robot-card is-available">
+        <li class="card robot-card is-available" data-build="no">
           <div class="card-media"><img src="assets/img/inspire-hand-card.webp" width="800" height="600" loading="lazy" alt="White Inspire RH56DFQ robot hand making a fist"></div>
           <h3><a class="stretched" href="robots/inspire-hand/">Inspire RH56DFQ</a></h3>
           <p>Five finger hand with six motors. Unitree offers Inspire hands for its humanoids.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">12 joints, 6 DOF</span></div>
         </li>
-        <li class="card robot-card is-available">
+        <li class="card robot-card is-available" data-build="no">
           <div class="card-media"><img src="assets/img/psyonic-ability-hand-card.webp" width="800" height="600" loading="lazy" alt="Gray PSYONIC Ability Hand making a fist"></div>
           <h3><a class="stretched" href="robots/psyonic-ability-hand/">PSYONIC Ability Hand</a></h3>
           <p>Bionic hand with six motors. Each finger bends with one motor.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">10 joints, 6 DOF</span></div>
         </li>
-        <li class="card robot-card is-available">
+        <li class="card robot-card is-available" data-build="no">
           <div class="card-media"><img src="assets/img/wuji-hand-card.webp" width="800" height="600" loading="lazy" alt="White Wuji Hand robot hand closing into a fist"></div>
           <h3><a class="stretched" href="robots/wuji-hand/">Wuji Hand</a></h3>
           <p>Five finger hand with four joints in every finger.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">20 DOF</span></div>
         </li>
-        <li class="card robot-card is-available">
+        <li class="card robot-card is-available" data-build="no">
           <div class="card-media"><img src="assets/img/linkerhand-l20-card.webp" width="800" height="600" loading="lazy" alt="Gray LinkerHand L20 robot hand making a fist"></div>
           <h3><a class="stretched" href="robots/linkerhand-l20/">LinkerHand L20</a></h3>
           <p>Five finger hand with a thumb that turns in three ways.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">21 joints, 16 DOF</span></div>
         </li>
-        <li class="card robot-card is-available">
+        <li class="card robot-card is-available" data-build="no">
           <div class="card-media"><img src="assets/img/tesollo-dg5f-card.webp" width="800" height="600" loading="lazy" alt="Black and white Tesollo DG-5F-M robot hand making a fist"></div>
           <h3><a class="stretched" href="robots/tesollo-dg5f/">Tesollo DG-5F-M</a></h3>
           <p>Five finger hand with four joints in every finger.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">20 DOF</span></div>
         </li>
-        <li class="card robot-card is-available">
+        <li class="card robot-card is-available" data-build="no">
           <div class="card-media"><img src="assets/img/apex-hand-card.webp" width="800" height="600" loading="lazy" alt="Gray Rysen Apex Hand robot hand making a fist"></div>
           <h3><a class="stretched" href="robots/apex-hand/">Rysen Apex Hand</a></h3>
           <p>Five finger hand with an electronic skin for touch.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">21 joints, 16 DOF</span></div>
         </li>
-        <li class="card robot-card is-available">
+        <li class="card robot-card is-available" data-build="no">
           <div class="card-media"><img src="assets/img/unitree-dex3-card.webp" width="800" height="600" loading="lazy" alt="Black Unitree Dex3-1 robot hand with its fingers closed"></div>
           <h3><a class="stretched" href="robots/unitree-dex3/">Unitree Dex3-1</a></h3>
           <p>Three finger hand made for the Unitree G1 humanoid.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">7 DOF</span></div>
         </li>
-        <li class="card robot-card is-available">
+        <li class="card robot-card is-available" data-build="no">
           <div class="card-media"><img src="assets/img/unitree-dex5-card.webp" width="800" height="600" loading="lazy" alt="Gray and blue Unitree Dex5-1 robot hand making a fist"></div>
           <h3><a class="stretched" href="robots/unitree-dex5/">Unitree Dex5-1</a></h3>
           <p>Five finger hand from Unitree with four joints in every finger. The last two joints of each finger move together.</p>
+          <p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">20 joints, 16 DOF</span></div>
         </li>
-      </ul>
-    </section>
-    <section class="section robot-group" id="coming-soon" aria-labelledby="coming-soon-title">
-      <h2 id="coming-soon-title">Coming soon</h2>
-      <p class="group-intro">More robots on the way.</p>
-      <ul class="robot-grid" role="list">
-        <li class="card robot-card is-soon">
-          <div class="card-media" aria-hidden="true"><span class="placeholder">LK</span></div>
-          <h3>LeKiwi</h3>
-          <p>Mobile robot: an SO-101 arm on a three-wheel base.</p>
-          <div class="card-foot"><span class="badge badge-soon">Coming soon</span></div>
+        <li class="card robot-card is-available" data-build="yes" data-tags="Pollen Robotics Reachy Feetech 3D printed gripper">
+          <div class="card-media"><img src="assets/img/amazing-hand-card.webp" width="800" height="600" loading="lazy" alt="Amazing Hand with four white fingers and a black palm, half open"></div>
+          <h3><a class="stretched" href="robots/amazing-hand/">Amazing Hand robot hand</a></h3>
+          <p>Four finger hand with all its motors inside, made to be 3D printed.</p>
+          <p class="card-build"><span class="badge badge-build">Can be built</span> <span class="meta">under 200 € in parts</span></p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">8 DOF</span></div>
+        </li>
+        <li class="card robot-card is-available" data-build="yes" data-tags="TetherIA tendon cable 3D printed">
+          <div class="card-media"><img src="assets/img/aero-hand-open-card.webp" width="800" height="600" loading="lazy" alt="Grey Aero Hand Open robot hand with its thumb out to the side"></div>
+          <h3><a class="stretched" href="robots/aero-hand-open/">Aero Hand Open robot hand</a></h3>
+          <p>Five fingers pulled by cables, like tendons, with 7 motors.</p>
+          <p class="card-build"><span class="badge badge-build">Can be built</span> <span class="meta">about $316 in parts</span></p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">16 joints, 7 motors</span></div>
+        </li>
+        <li class="card robot-card is-available" data-build="yes" data-tags="New York University NYU tendon cable 3D printed DYNAMIXEL">
+          <div class="card-media"><img src="assets/img/ruka-card.webp" width="800" height="600" loading="lazy" alt="Dark grey RUKA robot hand on its stand with the thumb out"></div>
+          <h3><a class="stretched" href="robots/ruka/">RUKA robot hand</a></h3>
+          <p>Hand the size of a human one, with cables pulled by 11 motors.</p>
+          <p class="card-build"><span class="badge badge-build">Can be built</span> <span class="meta">about $520 in parts</span></p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">15 joints, 11 motors</span></div>
+        </li>
+        <li class="card robot-card is-available" data-build="yes" data-tags="ETH Zurich Soft Robotics Lab tendon cable 3D printed">
+          <div class="card-media"><img src="assets/img/orca-hand-card.webp" width="800" height="600" loading="lazy" alt="White ORCA robot hand on its forearm with all five fingers spread"></div>
+          <h3><a class="stretched" href="robots/orca-hand/">ORCA robot hand</a></h3>
+          <p>Five fingers and a wrist, with 17 motors in the forearm.</p>
+          <p class="card-build"><span class="badge badge-build">Can be built</span> <span class="meta">under 2,000 CHF in parts</span></p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">17 DOF</span></div>
         </li>
       </ul>
     </section>

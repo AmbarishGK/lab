@@ -1,0 +1,95 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: OpenArm two arm robot
+description: Move the two open-source OpenArm robot arms in your browser, see what their camera sees, and learn what you need to build them.
+group: Arms
+name: OpenArm
+intro: Two open-source arms on a stand, each with seven joints like a human arm, by Enactic. Use the sliders to move each joint.
+build: yes
+build-short: $6,500 for two arms
+build-note: Enactic shares the CAD files, a parts list and building steps. It gives $6,500 for a complete system with two arms.
+camera-note: The makers' standard OpenArm has a stereo camera on top of its body. Press <strong>Camera mode</strong> on the 3D view to see what it sees, simulated.
+collision-label: Stop before a part hits another part or the table
+floor-label: Show a solid table
+numbers: off
+dof: 14 DOF + 2 grippers
+dof-note: 7 joints and a gripper in each arm. DOF counts the arm joints; the grippers are separate.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is OpenArm 2.0 by Enactic, made for research on robots that work with two hands. Each arm has seven joints, one more than it needs to reach a point, so the elbow can move while the hand stays where it is. Your own arm works the same way.</p>
+  <p>The makers say each arm holds 4.1 kg for a minute when it is stretched out. That includes the gripper.</p>
+  <p>The model comes from the makers' own robot files, in their standard set: a stand, two arms with grippers, and a camera on top. The file has no 3D shape for that camera, so you only see its holder. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The table check is looser: a part can sink up to about 1 cm into the table before the arm stops.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li data-show="forward">Press <strong>Hands forward</strong>. Both elbows bend and the grippers come together in front.</li>
+    <li data-show="wave">Press <strong>Wave</strong>. The left arm lifts and the forearm points up.</li>
+    <li>Press <strong>Camera mode</strong>, then <strong>Hands forward</strong>. Both grippers come into the pictures.</li>
+    <li data-show="forward; openarm_left_joint3=0.8; openarm_left_joint3=-0.8; openarm_left_joint3=0">Press <strong>Hands forward</strong> and move <strong>Upper arm twist</strong>. It swings the forearm sideways.</li>
+  </ul>
+</section>
+
+<section class="card build span-2" aria-labelledby="build">
+  <h2 id="build">Build it yourself</h2>
+  <dl>
+    <dt>What the maker shares</dt>
+    <dd>CAD files, 3D print files, a parts list and an assembly guide. Start at <a href="https://github.com/enactic/openarm">the openarm repository</a>.</dd>
+    <dt>Cost</dt>
+    <dd>$6,500 for a complete system with two arms, says the repository. Other companies also sell it ready made.</dd>
+    <dt>License of the design</dt>
+    <dd>CERN Open Hardware Licence, strongly reciprocal (CERN-OHL-S-2.0).</dd>
+    <dt>Checked</dt>
+    <dd>24 December 2026, in the makers' own files and pages. Prices change, so look at the makers' list before you buy.</dd>
+  </dl>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>OpenArm has 14 arm joints and 2 grippers, numbered from the left arm, then the right arm. The right arm is a mirror picture of the left one, so most of its joints turn the other way.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Left arm</th></tr>
+      <tr><th scope="row">J1 openarm_left_joint1</th><td>Shoulder (forward/back). Swings the whole arm forward and back.</td></tr>
+      <tr><th scope="row">J2 openarm_left_joint2</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
+      <tr><th scope="row">J3 openarm_left_joint3</th><td>Upper arm twist. Turns the arm around its own length.</td></tr>
+      <tr><th scope="row">J4 openarm_left_joint4</th><td>Elbow. Bends the elbow.</td></tr>
+      <tr><th scope="row">J5 openarm_left_joint5</th><td>Forearm twist. Turns the forearm around its own length.</td></tr>
+      <tr><th scope="row">J6 openarm_left_joint6</th><td>Wrist (forward/back). Tips the gripper forward and back.</td></tr>
+      <tr><th scope="row">J7 openarm_left_joint7</th><td>Wrist (side). Tips the gripper to the side.</td></tr>
+      <tr><th scope="row">J8 openarm_left_finger_joint1</th><td>Gripper. Opens and closes both fingers.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Right arm</th></tr>
+      <tr><th scope="row">J9 openarm_right_joint1</th><td>Shoulder (forward/back). Swings the whole arm forward and back.</td></tr>
+      <tr><th scope="row">J10 openarm_right_joint2</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
+      <tr><th scope="row">J11 openarm_right_joint3</th><td>Upper arm twist. Turns the arm around its own length.</td></tr>
+      <tr><th scope="row">J12 openarm_right_joint4</th><td>Elbow. Bends the elbow.</td></tr>
+      <tr><th scope="row">J13 openarm_right_joint5</th><td>Forearm twist. Turns the forearm around its own length.</td></tr>
+      <tr><th scope="row">J14 openarm_right_joint6</th><td>Wrist (forward/back). Tips the gripper forward and back.</td></tr>
+      <tr><th scope="row">J15 openarm_right_joint7</th><td>Wrist (side). Tips the gripper to the side.</td></tr>
+      <tr><th scope="row">J16 openarm_right_finger_joint1</th><td>Gripper. Opens and closes both fingers.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>OpenArm 2.0 by Enactic</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/enactic/openarm_description">github.com/enactic/openarm_description</a></dd>
+    <dt>License</dt>
+    <dd>Apache License 2.0 for the robot files; the hardware design is CERN-OHL-S-2.0 (<a href="../../assets/robots/openarm/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>openarm_v2.0/urdf/example/v2.urdf</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Meshes simplified and compressed to GLB. The frames inside the ZED Mini camera are left out, because its 3D file is in another package. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/openarm/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

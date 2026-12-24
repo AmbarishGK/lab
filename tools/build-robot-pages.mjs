@@ -1,7 +1,7 @@
 // Builds every robot page, robots/<name>/index.html, from two files:
 //   tools/robot-page-template.mjs  the parts every robot page shares (head, header, 3D view, footer)
 //   robots/<name>/page.html        this robot's own text (settings at the top, then the info cards)
-// The URDF path and whether the page has "Show reach", "LiDAR mode" and "Camera mode" come from robots/<name>/config.js.
+// The URDF path and whether the page has "Show reach", "LiDAR mode", "Camera mode" and "Drive mode" come from robots/<name>/config.js.
 //
 // The built pages are committed, so GitHub Pages serves plain HTML files and the site has no build step.
 //
@@ -21,6 +21,10 @@
 //   floor-label      text next to the solid floor check box ("Show a solid table" or "... floor")
 //   numbers-label    (optional) text next to the joint numbers check box
 //   numbers          (optional) `off` starts with the joint numbers hidden (robots with more than 20 joints)
+//   build            `yes` when people can build this robot themselves, `no` when they cannot. `yes` needs the maker's own
+//                    part files and a parts list or building steps. This is the tag on the page and on the home page card.
+//   build-short      only with `build: yes`: a few words next to the tag on the card, such as the price of the parts
+//   build-note       what the tag means for this robot, with the maker as the source. `build: no` has a standard text.
 //   dof              DOF text shown next to "Joints" until the page code has loaded
 //   dof-note         the line under "Joints"
 //   lidar-note       (optional) for robots whose real hardware has a LiDAR: a line under the intro
@@ -37,8 +41,11 @@ const lab = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const robotsDir = path.join(lab, 'robots');
 const checkOnly = process.argv.includes('--check');
 
-const REQUIRED = ['title', 'description', 'group', 'name', 'intro', 'collision-label', 'floor-label', 'dof', 'dof-note'];
-const OPTIONAL = ['heading', 'numbers-label', 'numbers', 'lidar-note', 'camera-note', 'poses'];
+const REQUIRED = ['title', 'description', 'group', 'name', 'intro', 'collision-label', 'floor-label', 'dof', 'dof-note', 'build'];
+const OPTIONAL = ['heading', 'numbers-label', 'numbers', 'lidar-note', 'camera-note', 'poses', 'build-short', 'build-note'];
+const NO_BUILD_FILES = 'We found no full set of part files with a parts list or building steps from the maker (checked 24 December 2026).';
+// A robot on wheels without a LiDAR or a stereo camera gets a "Drive mode" of its own. The others drive in those modes.
+const canOnlyDrive = (config) => !!(config.room && config.room.drive) && !config.lidar && !config.cameras;
 const INFO_INDENT = '      '; // the info cards sit 6 spaces in, inside <div class="info-grid">
 
 // Reads page.html into { settings: { key: value }, info: 'html' }.
@@ -58,6 +65,8 @@ function readPageFile(file) {
     settings[key] = line.slice(at + 2);
   }
   for (const key of REQUIRED) if (!settings[key]) throw new Error(`${file}: missing setting "${key}"`);
+  if (!['yes', 'no'].includes(settings.build)) throw new Error(`${file}: "build" must be yes or no`);
+  if (settings.build === 'yes' && !(settings['build-short'] && settings['build-note'])) throw new Error(`${file}: "build: yes" needs build-short and build-note`);
   // Indent the info cards to where they sit in index.html (empty lines stay empty).
   const info = lines.slice(end + 1).map((l) => (l ? INFO_INDENT + l : l)).join('\n');
   return { settings, info };
@@ -78,6 +87,9 @@ for (const slug of fs.readdirSync(robotsDir).sort()) {
     lidarNote: s['lidar-note'] || '',
     cameras: !!config.cameras,
     cameraNote: s['camera-note'] || '',
+    drive: canOnlyDrive(config),
+    canBuild: s.build === 'yes',
+    buildNote: s['build-note'] || NO_BUILD_FILES,
     title: s.title,
     heading: s.heading || s.title,
     description: s.description,

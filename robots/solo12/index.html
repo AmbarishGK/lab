@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<!-- Built by tools/build-robot-pages.mjs from page.html in this folder. Edit page.html, then run that script. -->
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script defer src="https://analytics.ambarishgk.me/script.js" data-website-id="5d77e5c2-dc0c-47ea-a0ef-83235d6d359c" data-exclude-search="true" data-exclude-hash="true"></script>
+  <title>Solo12 robot dog | Robot Lab</title>
+  <meta name="description" content="Move the 12 joints of the open-source Solo12 research robot in your browser, and see what you need to build one yourself.">
+  <link rel="canonical" href="https://ambarishgk.me/lab/robots/solo12/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Solo12 robot dog | Robot Lab">
+  <meta property="og:description" content="Move the 12 joints of the open-source Solo12 research robot in your browser, and see what you need to build one yourself.">
+  <meta property="og:url" content="https://ambarishgk.me/lab/robots/solo12/">
+  <meta property="og:image" content="https://ambarishgk.me/lab/assets/img/solo12-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f5f6fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <script>
+    (function () {
+      var s = null;
+      try { s = localStorage.getItem('theme'); } catch (_) { }
+      if (s === 'dark' || (!s && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+      // ?embed=1 shows only the 3D view (for an iframe), ?theme= picks the colors.
+      try {
+        var q = new URLSearchParams(location.search);
+        if (q.get('embed') === '1') document.documentElement.classList.add('is-embed');
+        var t = q.get('theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch (_) { }
+    })();
+  </script>
+  <!-- Start the robot model download now, while the page code loads. -->
+  <link rel="preload" href="../../assets/robots/solo12/solo12.urdf" as="fetch" crossorigin id="urdfPreload">
+  <script>
+    (function () {
+      var l = document.getElementById('urdfPreload');
+      if (!l || !window.fetch) return;
+      fetch(l.href).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+        var seen = {}, re = /filename="([^"]+\.glb)"/g, m;
+        while ((m = re.exec(t))) {
+          var u = new URL(m[1], l.href).href;
+          if (seen[u]) continue;
+          seen[u] = 1;
+          var p = document.createElement('link');
+          p.rel = 'preload'; p.as = 'fetch'; p.crossOrigin = 'anonymous'; p.href = u;
+          document.head.appendChild(p);
+        }
+      }).catch(function () { });
+    })();
+  </script>
+  <link rel="preload" href="../../vendor/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <link rel="stylesheet" href="../../assets/css/robot.css">
+  <link rel="modulepreload" href="../../vendor/lab-vendor.min.js">
+  <link rel="modulepreload" href="../../assets/js/robot-viewer.js">
+  <link rel="modulepreload" href="../../assets/js/viewer-format.js">
+  <link rel="modulepreload" href="../../assets/js/viewer-stage.js">
+  <link rel="modulepreload" href="../../assets/js/viewer-blink.js">
+  <link rel="modulepreload" href="../../assets/js/viewer-paths.js">
+  <link rel="modulepreload" href="../../assets/js/viewer-tags.js">
+  <link rel="modulepreload" href="../../assets/js/viewer-drag.js">
+  <link rel="modulepreload" href="../../assets/js/collision.js">
+  <link rel="modulepreload" href="../../assets/js/motion.js">
+  <link rel="modulepreload" href="../../assets/js/share.js">
+  <link rel="modulepreload" href="../../assets/js/panels.js">
+  <link rel="modulepreload" href="../../assets/js/show-me.js">
+  <link rel="modulepreload" href="../../assets/js/robot-page.js">
+  <script src="../../assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <a class="logo" href="../../">AGK<span>Lab</span></a>
+    <nav class="site-nav" id="nav" aria-label="Main">
+      <a href="../../">Robots</a>
+      <a href="../../about.html">About</a>
+      <a href="https://ambarishgk.me/">Portfolio ↗</a>
+    </nav>
+    <div class="right-ctas">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Current theme: Light. Switch to dark">🌞</button>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main id="content">
+    <p class="crumbs"><a href="../../">Robots</a> / <a href="../../#quadrupeds">Quadrupeds</a> / Solo12</p>
+    <div class="robot-head">
+      <h1>Solo12 robot dog</h1>
+      <p>A light open-source robot with four legs, made for research on walking and jumping. Use the sliders to move each leg.</p>
+      <p class="lidar-note"><span class="badge badge-build">Can be built</span> The Open Dynamic Robot Initiative shares the 3D files, parts lists and building steps. It gives no total for this robot; a smaller one with 8 motors cost about 4,000 € in parts in 2020. <a href="#build">Build it yourself</a></p>
+    </div>
+
+    <div class="robot-layout">
+      <div class="viewer-col">
+        <details class="card view-options" id="viewOptions" open>
+          <summary>View options and tools</summary>
+          <div class="view-options-body">
+            <div class="opt-row" role="group" aria-label="View options">
+              <label class="check"><input type="checkbox" id="blockCollisions" checked> Stop before a part hits another part or the floor</label>
+              <label class="check"><input type="checkbox" id="showNumbers" checked> Show joint numbers on the robot</label>
+              <label class="check"><input type="checkbox" id="showFloor"> Show a solid floor</label>
+              <label class="check"><input type="checkbox" id="dragParts"> Drag a part of the robot to move its joint</label>
+            </div>
+            <div class="opt-row opt-actions">
+              <div class="opt-group" id="viewButtons" role="group" aria-label="Camera view">
+                <span class="opt-label">View</span>
+                <button type="button" class="button-outline is-small" data-view="front">Front</button>
+                <button type="button" class="button-outline is-small" data-view="side">Side</button>
+                <button type="button" class="button-outline is-small" data-view="top">Top</button>
+                <button type="button" class="button-outline is-small" data-view="under" id="viewUnder">Under</button>
+              </div>
+              <div class="opt-group" role="group" aria-label="Share">
+                <span class="opt-label">Share</span>
+                <button type="button" class="button-outline is-small" id="copyLink">Copy link</button>
+                <button type="button" class="button-outline is-small" id="showEmbed" aria-expanded="false" aria-controls="embedPanel">Embed code</button>
+              </div>
+              <div class="opt-group" role="group" aria-label="Try">
+                <span class="opt-label">Try</span>
+                <button type="button" class="button-outline is-small" id="showTeach" aria-expanded="false" aria-controls="teachPanel">Teach mode</button>
+                <button type="button" class="button-outline is-small" id="showPad" aria-expanded="false" aria-controls="padPanel">Game controller</button>
+              </div>
+              <span class="share-status" id="shareStatus" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+        </details>
+        <script>
+          // On a phone the options start folded, so the robot comes first. On a computer they stay open.
+          (function () {
+            var box = document.getElementById('viewOptions'), phone = window.matchMedia('(max-width: 860px)');
+            function fit() { box.open = !phone.matches; }
+            fit();
+            phone.addEventListener('change', fit);
+          })();
+        </script>
+        <div class="card share-panel" id="embedPanel" hidden>
+          <label for="embedCode">Paste this code into a web page to show this robot, in this pose, on your own site.</label>
+          <textarea id="embedCode" rows="3" readonly spellcheck="false"></textarea>
+          <button type="button" class="button is-small" id="copyEmbed">Copy code</button>
+        </div>
+        <div class="card viewer" id="viewport">
+          <img class="viewer-poster" src="../../assets/img/solo12-card.webp" width="800" height="600" alt="" decoding="async">
+          <div class="viewer-status" id="status" role="status" aria-live="polite">Loading model…</div>
+          <noscript><div class="viewer-status">The 3D view needs JavaScript.</div></noscript>
+          <div class="viewer-note" id="viewerNote" role="status" aria-live="polite" hidden></div>
+          <div class="viewer-bar">
+            <span class="viewer-hint"><span class="hint-long">Drag to turn · Pinch or scroll to zoom · Two fingers or right-drag to pan</span><span class="hint-short">Drag to turn · Pinch to zoom</span></span>
+            <span class="viewer-actions">
+              <button type="button" class="button-outline" id="playMotion" hidden><span aria-hidden="true">▶</span> Play motion</button>
+              <button type="button" class="button-outline" id="resetView">Reset view</button>
+            </span>
+          </div>
+        </div>
+        <div class="card tool-panel" id="teachPanel" hidden></div>
+        <div class="card tool-panel" id="padPanel" hidden></div>
+      </div>
+
+      <section class="card controls" aria-labelledby="joints-title">
+        <h2 id="joints-title">Joints <span class="dof-badge" id="dofCount">12 DOF</span></h2>
+        <p class="dof-note">3 joints in each of the 4 legs: 12 degrees of freedom (DOF). The body is held still in the air.</p>
+        <div class="pose-actions is-top">
+          <span class="label">Poses</span>
+          <button type="button" class="button" id="resetPose">Reset</button>
+          <div class="preset-bar" id="presets"></div>
+        </div>
+        <div id="sliders"></div>
+        <p class="scroll-hint" id="slidersHint" hidden>Scroll the list to see every joint.</p>
+      </section>
+    </div>
+
+    <div class="info-grid">
+      <section class="card" aria-labelledby="seeing">
+        <h2 id="seeing">What you are seeing</h2>
+        <p>This is Solo12, made by the Open Dynamic Robot Initiative, a group of research labs in Germany, France and the United States. It weighs about 2.5 kg, and many of its parts are 3D printed.</p>
+        <p>Its legs have no front or back: every knee can bend both ways. So the robot can stand with its knees together, apart, or all pointing the same way.</p>
+        <p>The model comes from example-robot-data, a collection by LAAS-CNRS in France, made from the makers' own files. That file gives no real joint limits. The real hips and knees can turn more than once around; here the sliders stop at half a turn each way, and the side joints at 90°. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+        <p>The real robot has to balance on its feet. Here the body is fixed in the air (a fixed base), so you can move any joint without the robot falling. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 2 cm into the floor before the robot stops.</p>
+      </section>
+
+      <section class="card" aria-labelledby="try">
+        <h2 id="try">Try this</h2>
+        <ul>
+          <li data-show="step">Press <strong>Trot step</strong>. Two legs that sit across from each other lift together.</li>
+          <li data-show="HL_HAA=0.25; HL_HFE=-1.6; HL_KFE=-1.6; HL_HFE=0.8; HL_HAA=0">See one knee turn over. The rear left leg folds up, and then its knee bends the other way.</li>
+          <li data-show="fold">Press <strong>Fold legs</strong>. The body could now rest on the floor.</li>
+          <li data-show="wave">Press <strong>Raise a paw</strong>. The front left leg reaches forward.</li>
+        </ul>
+      </section>
+
+      <section class="card build span-2" aria-labelledby="build">
+        <h2 id="build">Build it yourself</h2>
+        <dl>
+          <dt>What the maker shares</dt>
+          <dd>3D files, parts lists, circuit boards and building steps, in <a href="https://github.com/open-dynamic-robot-initiative/open_robot_actuator_hardware">the open_robot_actuator_hardware repository</a>.</dd>
+          <dt>Cost</dt>
+          <dd>No total for the Solo12. The makers' 2020 paper gives about 4,000 € in material for the first Solo, which has 8 motors instead of 12.</dd>
+          <dt>License of the design</dt>
+          <dd>BSD 3-Clause.</dd>
+          <dt>Checked</dt>
+          <dd>24 December 2026, in the makers' own files and pages. Prices change, so look at the makers' list before you buy.</dd>
+        </dl>
+      </section>
+
+      <section class="card span-2" aria-labelledby="each-joint">
+        <h2 id="each-joint">What each joint does</h2>
+        <p>Solo12 has 12 degrees of freedom (12 DOF), three in each leg. In the joint names, F is front, H is hind (rear), L is left and R is right.</p>
+        <table class="joint-table">
+          <tbody>
+            <tr><th scope="rowgroup" colspan="2">Front left leg</th></tr>
+            <tr><th scope="row">J1 FL_HAA</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+            <tr><th scope="row">J2 FL_HFE</th><td>Hip (forward/back). Swings the thigh forward and back.</td></tr>
+            <tr><th scope="row">J3 FL_KFE</th><td>Knee. Bends the knee, to both sides.</td></tr>
+            <tr><th scope="rowgroup" colspan="2">Front right leg</th></tr>
+            <tr><th scope="row">J4 FR_HAA</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+            <tr><th scope="row">J5 FR_HFE</th><td>Hip (forward/back). Swings the thigh forward and back.</td></tr>
+            <tr><th scope="row">J6 FR_KFE</th><td>Knee. Bends the knee, to both sides.</td></tr>
+            <tr><th scope="rowgroup" colspan="2">Rear left leg</th></tr>
+            <tr><th scope="row">J7 HL_HAA</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+            <tr><th scope="row">J8 HL_HFE</th><td>Hip (forward/back). Swings the thigh forward and back.</td></tr>
+            <tr><th scope="row">J9 HL_KFE</th><td>Knee. Bends the knee, to both sides.</td></tr>
+            <tr><th scope="rowgroup" colspan="2">Rear right leg</th></tr>
+            <tr><th scope="row">J10 HR_HAA</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+            <tr><th scope="row">J11 HR_HFE</th><td>Hip (forward/back). Swings the thigh forward and back.</td></tr>
+            <tr><th scope="row">J12 HR_KFE</th><td>Knee. Bends the knee, to both sides.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card credit span-2" aria-labelledby="credits">
+        <h2 id="credits">Credits</h2>
+        <dl>
+          <dt>Project</dt>
+          <dd>Solo12 by the Open Dynamic Robot Initiative; robot file from example-robot-data</dd>
+          <dt>Source</dt>
+          <dd><a href="https://github.com/Gepetto/example-robot-data">github.com/Gepetto/example-robot-data</a> (folder <code>robots/solo_description</code>)</dd>
+          <dt>License</dt>
+          <dd>BSD 3-Clause License (the robot files) in a BSD 2-Clause collection (<a href="../../assets/robots/solo12/LICENSE.txt">full text</a>)</dd>
+          <dt>Files used</dt>
+          <dd><code>solo12.urdf</code> and its meshes</dd>
+          <dt>Changes</dt>
+          <dd>The file gives 10 radians each way for every joint, which is not a real limit, so the limits here are chosen (see above). Meshes simplified and compressed to GLB. Sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/solo12/SOURCE.md">Details</a></dd>
+          <dt>Note</dt>
+          <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+          <dt>Viewer</dt>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+        </dl>
+      </section>
+    </div>
+  </main>
+  <script type="module">
+    import config from './config.js';
+    import { startRobotPage } from '../../assets/js/robot-page.js';
+    startRobotPage(config);
+  </script>
+
+  <footer class="site-footer">
+    <p>The robot models on this site are shared under open licenses. Each robot page credits the original project and its license.</p>
+    <p>&copy; <span id="year">2026</span> Ambarish G K · <a href="https://ambarishgk.me/">ambarishgk.me</a></p>
+    <p>AI agents may read and cite this site. Do not use its text to train AI models. The code and the robot models keep their own licenses.</p>
+  </footer>
+</body>
+</html>

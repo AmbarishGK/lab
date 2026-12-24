@@ -5,6 +5,8 @@
 //   kind    'plain'    normal wheels that do not steer: two of them (TurtleBot 4), or four that skid sideways a
 //                      little when the robot turns, as on a tank (RB-WATCHER)
 //           'mecanum'  wheels with small rollers set at 45 degrees around them, so the robot can also slide sideways
+//           'omni'     wheels with small rollers straight across them, each set at its own angle. A wheel pushes only along
+//                      the way it rolls and slides freely sideways, so three of them can move the robot any way (LeKiwi)
 //           'steered'  every wheel can turn to point in any direction, so the robot can too
 //   radius  of the wheels, in meters
 //   wheels  one entry for each driven wheel:
@@ -12,6 +14,7 @@
 //     x, y    where it stands on the floor, seen from the middle of the robot: meters to the front and to the left.
 //             For a steered wheel: where the axis stands that it turns around.
 //     grip    only for mecanum: 1 or -1. The roller on the floor pushes along (1, grip), so forward and to the left, or forward and to the right.
+//     faces   only for omni: which way a positive angle rolls it over the floor, in radians to the left of the robot's front
 //     steer   only for steered wheels: the joint that turns it to the left
 //     side    only for steered wheels: how far the wheel stands to the left of the axis it turns around, in meters
 //
@@ -30,6 +33,7 @@ export const canSlide = (drive) => drive.kind !== 'plain';
 /** How fast a wheel that does not steer rolls forward over the floor, in meters a second. */
 export function rollSpeed(drive, wheel, { forward, left, turn }) {
   const ahead = forward - turn * wheel.y;
+  if (drive.kind === 'omni') return ahead * Math.cos(wheel.faces) + (left + turn * wheel.x) * Math.sin(wheel.faces);
   if (drive.kind !== 'mecanum') return ahead;
   // The rollers let the wheel go freely in the other diagonal direction, so only the speed along (1, grip) turns it.
   return ahead + wheel.grip * (left + turn * wheel.x);

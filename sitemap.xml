@@ -4,10 +4,15 @@
   <url><loc>https://ambarishgk.me/lab/about.html</loc></url>
   <url><loc>https://ambarishgk.me/lab/perception/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/a2/</loc></url>
+  <url><loc>https://ambarishgk.me/lab/robots/aero-hand-open/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/allegro-hand/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/aloha/</loc></url>
+  <url><loc>https://ambarishgk.me/lab/robots/amazing-hand/</loc></url>
+  <url><loc>https://ambarishgk.me/lab/robots/andino/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/apex-hand/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/apollo/</loc></url>
+  <url><loc>https://ambarishgk.me/lab/robots/ar4/</loc></url>
+  <url><loc>https://ambarishgk.me/lab/robots/berkeley-humanoid-lite/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/berkeley-humanoid/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/booster-t1/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/brainco-revo2/</loc></url>
@@ -19,24 +24,34 @@
   <url><loc>https://ambarishgk.me/lab/robots/h2/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/iiwa14/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/inspire-hand/</loc></url>
+  <url><loc>https://ambarishgk.me/lab/robots/koch/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/leap-hand/</loc></url>
+  <url><loc>https://ambarishgk.me/lab/robots/lekiwi/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/linkerhand-l20/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/mpo-700/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/op3/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/open-duck-mini/</loc></url>
+  <url><loc>https://ambarishgk.me/lab/robots/openarm/</loc></url>
+  <url><loc>https://ambarishgk.me/lab/robots/orca-hand/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/panda/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/piper/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/psyonic-ability-hand/</loc></url>
+  <url><loc>https://ambarishgk.me/lab/robots/pupper-v3/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/r1-air/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/r1-d/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/r1/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/rb-watcher/</loc></url>
+  <url><loc>https://ambarishgk.me/lab/robots/rebot-b601/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/rosbot-xl/</loc></url>
+  <url><loc>https://ambarishgk.me/lab/robots/ruka/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/shadow-hand/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/so101/</loc></url>
+  <url><loc>https://ambarishgk.me/lab/robots/solo12/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/spot/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/stretch3/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/tesollo-dg5f/</loc></url>
+  <url><loc>https://ambarishgk.me/lab/robots/toddlerbot/</loc></url>
+  <url><loc>https://ambarishgk.me/lab/robots/turtlebot3-burger/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/turtlebot4/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/unitree-dex3/</loc></url>
   <url><loc>https://ambarishgk.me/lab/robots/unitree-dex5/</loc></url>

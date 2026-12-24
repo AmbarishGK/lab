@@ -40,6 +40,8 @@
   --chip-bg-hover: rgba(0, 0, 0, .15);
   --ok-bg: #e6f4ea;
   --ok-text: #1e6b34;
+  --build-bg: #ffefcf;
+  --build-text: #6f4300;
   --soon-bg: #eef0f5;
   --soon-text: #5a6070;
   --focus: #1565c0;
@@ -70,6 +72,8 @@
   --chip-bg-hover: rgba(255, 255, 255, .20);
   --ok-bg: #1d3526;
   --ok-text: #9ee2b0;
+  --build-bg: #43340f;
+  --build-text: #ffd98a;
   --soon-bg: #282c36;
   --soon-text: #b0b4bc;
   --focus: #8bb8ff;
@@ -194,6 +198,10 @@ h1, h2 { line-height: 1.25; }
 .badge { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 600; }
 .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
 .badge-soon { background: var(--soon-bg); color: var(--soon-text); }
+/* Can people build this robot themselves? On every card and every robot page. */
+.badge-build { background: var(--build-bg); color: var(--build-text); }
+.badge-nobuild { background: var(--soon-bg); color: var(--soon-text); }
+.robot-card .card-build { margin: 0 0 .7rem; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; font-size: .88rem; }
 /* Robots that carry a LiDAR. On a card with a LiDAR view the badge is a link, above the card's own link. */
 .badge-lidar { background: var(--nav-active-bg); color: var(--nav-active); }
 .robot-card .card-lidar { margin: 0 0 .7rem; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; font-size: .88rem; }

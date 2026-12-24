@@ -1,0 +1,79 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: TurtleBot3 Burger mobile robot
+description: Drive the TurtleBot3 Burger around a room in your browser, see what its LiDAR sees, and learn what you need to build one.
+group: AMRs
+name: TurtleBot3 Burger
+intro: A very small mobile robot for learning ROS, by ROBOTIS. Turn the wheels with the sliders, or open LiDAR mode and drive it around a room.
+build: yes
+build-short: sold as a kit
+build-note: ROBOTIS shares the 3D files of the parts and an assembly manual, and sells the robot as a kit that you put together. We found no price on its manual pages.
+lidar-note: The real TurtleBot3 Burger has a 2D LiDAR on top. Press <strong>LiDAR mode</strong> on the 3D view to put the robot in a room with its flat ring of dots, simulated, and hold the arrow buttons to drive it around.
+collision-label: Stop before a part hits another part or the floor
+floor-label: Show a solid floor
+dof: 2 wheels
+dof-note: Each of the two driven wheels has its own motor, and its own slider here. The sliders turn a wheel on the spot; the robot drives only in LiDAR mode.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the TurtleBot3 Burger, a small robot that runs ROS, the software that many robots use. It is 14 cm long, 18 cm wide and 19 cm tall.</p>
+  <p>It is an AMR, an autonomous mobile robot: with the right software the real one finds its own way around. Here nothing drives by itself. You drive it, and you see what its LiDAR would tell it.</p>
+  <p>It has two driven wheels, and slides on a small ball at the back. Both wheels at the same speed drive it straight. One forward and one backward turn it on the spot. This is called differential drive.</p>
+  <p>The model comes from the maker's own robot file. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li data-show="forward">Press <strong>Wheels forward</strong>. Both wheels turn the same way: that drives the robot straight.</li>
+    <li data-show="left">Press <strong>Wheels for a left turn</strong>. The wheels turn opposite ways: that turns the robot on the spot.</li>
+    <li>Press <strong>LiDAR mode</strong> and hold the arrow buttons. The ring of dots moves with the robot.</li>
+    <li>Open the <a href="../turtlebot4/">TurtleBot 4</a> next. It is newer and bigger, and it also has a stereo camera.</li>
+  </ul>
+</section>
+
+<section class="card build span-2" aria-labelledby="build">
+  <h2 id="build">Build it yourself</h2>
+  <dl>
+    <dt>What the maker shares</dt>
+    <dd>The 3D files of the parts (on Onshape) and an assembly manual, from <a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/overview/">the TurtleBot3 manual</a>. ROBOTIS calls its hardware, firmware and software open source.</dd>
+    <dt>Cost</dt>
+    <dd>The manual gives no price. The robot comes as a kit from ROBOTIS and its sellers.</dd>
+    <dt>Motors</dt>
+    <dd>2 DYNAMIXEL servos, one for each wheel.</dd>
+    <dt>Checked</dt>
+    <dd>24 December 2026, in the makers' own files and pages. Prices change, so look at the makers' list before you buy.</dd>
+  </dl>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The TurtleBot3 Burger has 2 sliders here, one for each driven wheel. A real wheel turns without an end; here a slider goes from -180° to 180°.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Wheels</th></tr>
+      <tr><th scope="row">J1 wheel_left_joint</th><td>Left wheel. Rolls the left wheel. A positive angle rolls it forward.</td></tr>
+      <tr><th scope="row">J2 wheel_right_joint</th><td>Right wheel. Rolls the right wheel. A positive angle rolls it forward.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>TurtleBot3 Burger robot file by ROBOTIS</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/ROBOTIS-GIT/turtlebot3">github.com/ROBOTIS-GIT/turtlebot3</a> (package <code>turtlebot3_description</code>)</dd>
+    <dt>License</dt>
+    <dd>Apache License 2.0 (<a href="../../assets/robots/turtlebot3_burger/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>turtlebot3_burger.urdf</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>A shorter URDF with one link for each part that moves. The LiDAR in the 3D file is the older LDS-01; the numbers in LiDAR mode are of the LDS-02, sold with the robot since 2022. Meshes simplified and compressed to GLB. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/turtlebot3_burger/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

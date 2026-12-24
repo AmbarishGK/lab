@@ -1,6 +1,8 @@
 // Home page: search box and type filters for the robot cards.
 // Without JavaScript the page shows every robot and the type links jump to each group
 // (the "js" class set in the page head swaps the links for the search box).
+// "Can be built" shows the robots that people can build themselves (data-build="yes"). Every card has data-build,
+// "yes" or "no", from the `build` setting in the robot's page.html.
 // "With LiDAR" shows the cards that have a data-lidar attribute, from every type:
 //   data-lidar="view" shows its point cloud in the lab, data-lidar="no-view" only carries one in real life.
 // "With stereo camera" does the same with data-cameras.
@@ -25,7 +27,7 @@
     var count = document.getElementById("finderCount");
     var empty = document.getElementById("finderEmpty");
     var clear = document.getElementById("finderClear");
-    var notes = { lidar: document.getElementById("finderLidar"), stereo: document.getElementById("finderStereo") };
+    var notes = { build: document.getElementById("finderBuild"), lidar: document.getElementById("finderLidar"), stereo: document.getElementById("finderStereo") };
     if (!finder || !input) return;
 
     var groups = Array.prototype.slice.call(document.querySelectorAll("section.robot-group"));
@@ -35,21 +37,26 @@
       var groupName = title ? title.textContent : "";
       Array.prototype.forEach.call(sec.querySelectorAll(".robot-card"), function (card) {
         var parts = [groupName, card.getAttribute("data-tags") || ""];
-        Array.prototype.forEach.call(card.querySelectorAll("h3, p, .meta"), function (el) { parts.push(el.textContent); });
+        Array.prototype.forEach.call(card.querySelectorAll("h3, p, .meta"), function (el) {
+          // Not the tag of a robot that cannot be built, or a search for "built" would find it too.
+          if (!el.querySelector(".badge-nobuild")) parts.push(el.textContent);
+        });
+        var canBuild = card.getAttribute("data-build") === "yes";
+        if (canBuild) parts.push("build it yourself DIY");
         var text = norm(parts.join(" "));
         // Only the name and the extra words are also searched without spaces. The full text would
         // give false matches: "leg 12 DOF" holds "g1".
         var name = norm(card.querySelector("h3").textContent + " " + (card.getAttribute("data-tags") || ""));
         // "Coming soon" cards can be found, but only robots you can open are counted.
-        cards.push({ el: card, group: sec.id, text: text, name: name, soon: card.classList.contains("is-soon"), lidar: card.hasAttribute("data-lidar"), stereo: card.hasAttribute("data-cameras") });
+        cards.push({ el: card, group: sec.id, text: text, name: name, soon: card.classList.contains("is-soon"), build: canBuild, lidar: card.hasAttribute("data-lidar"), stereo: card.hasAttribute("data-cameras") });
       });
     });
 
     function isType(c, t) {
-      return t === "all" || c.group === t || (t === "lidar" && c.lidar) || (t === "stereo" && c.stereo);
+      return t === "all" || c.group === t || (t === "build" && c.build) || (t === "lidar" && c.lidar) || (t === "stereo" && c.stereo);
     }
     var ready = cards.filter(function (c) { return !c.soon; });
-    // Type buttons: one per group, one for LiDAR and one for stereo cameras, with the number of robots in it.
+    // Type buttons: one per group, one for robots to build, one for LiDAR and one for stereo cameras, with the number of robots in it.
     var buttons = Array.prototype.slice.call(finder.querySelectorAll("[data-type]"));
     buttons.forEach(function (b) {
       var t = b.getAttribute("data-type");

@@ -1,0 +1,112 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: ToddlerBot robot
+description: Move the 30 joints of the open-source ToddlerBot humanoid in your browser, and see what you need to build one yourself.
+group: Humanoids
+name: ToddlerBot
+intro: A humanoid the size of a baby, from Stanford University, with 30 joints and a 3D printed body. Use the sliders to move each joint.
+build: yes
+build-short: under $6,000 in parts
+build-note: The makers at Stanford share the part files, a parts list and an assembly manual with videos. Their paper gives the cost as under $6,000.
+camera-note: The real ToddlerBot has two cameras that work as a pair (a stereo camera). There is no camera mode here yet: we found no published numbers for where they sit.
+collision-label: Stop before a part hits another part or the floor
+floor-label: Show a solid floor
+numbers: off
+dof: 30 DOF
+dof-note: 2 joints in the neck, 2 in the waist, 7 in each arm and 6 in each leg: 30 degrees of freedom (DOF). The body is held still in the air.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is ToddlerBot, in its 2XC version, made at Stanford University. It is 0.56 m tall and weighs 3.4 kg, so one person can carry it and repair it. It learns to walk and to pick things up.</p>
+  <p>Many of its joints turn through a pair of gears: the motor sits beside the joint, and its small gear turns the bigger part. When you move a slider, both gears turn.</p>
+  <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. Two small gears in the waist stand still here, because each of them moves with two joints at once. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>The real robot has to balance on its feet. Here the body is fixed in the air (a fixed base), so you can move any joint without the robot falling. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 2 cm into the floor before the robot stops.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li data-show="wave">Press <strong>Wave</strong>. The left arm goes up to the side.</li>
+    <li data-show="neck_yaw_driven=1.2; neck_yaw_driven=-1.2; neck_yaw_driven=0">Move <strong>Head turn</strong> to both ends.</li>
+    <li data-show="waist_yaw=0.8; waist_yaw=-0.8; waist_yaw=0">Move <strong>Waist turn</strong>. The body is held still, so the legs turn under it.</li>
+    <li data-show="squat">Press <strong>Squat</strong>. Hips, knees and ankles bend together, so the feet stay flat.</li>
+  </ul>
+</section>
+
+<section class="card build span-2" aria-labelledby="build">
+  <h2 id="build">Build it yourself</h2>
+  <dl>
+    <dt>What the maker shares</dt>
+    <dd>Part files, a parts list, and an assembly manual with videos. Start at <a href="https://toddlerbot.github.io">the ToddlerBot page</a>.</dd>
+    <dt>Cost</dt>
+    <dd>Under $6,000, says the paper (2025). About 90% of it is the motors and the computer inside.</dd>
+    <dt>Time</dt>
+    <dd>One person who had never built a robot made a copy in three days, 3D printing included, says the paper.</dd>
+    <dt>Checked</dt>
+    <dd>24 December 2026, in the makers' own files and pages. Prices change, so look at the makers' list before you buy.</dd>
+  </dl>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>ToddlerBot has 30 degrees of freedom (30 DOF), numbered from the head and waist, then the arms and the legs. In the joint names, "driven" marks the gear that moves the part.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Head and waist</th></tr>
+      <tr><th scope="row">J1 neck_yaw_driven</th><td>Head turn. Turns the head left and right.</td></tr>
+      <tr><th scope="row">J2 neck_pitch</th><td>Head nod. Tips the head up and down.</td></tr>
+      <tr><th scope="row">J3 waist_yaw</th><td>Waist turn. Turns the hips and legs under the body.</td></tr>
+      <tr><th scope="row">J4 waist_roll</th><td>Waist lean. Swings the hips and legs to the side.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Left arm</th></tr>
+      <tr><th scope="row">J5 left_shoulder_pitch</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
+      <tr><th scope="row">J6 left_shoulder_roll</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
+      <tr><th scope="row">J7 left_shoulder_yaw_driven</th><td>Upper arm twist. Turns the arm around its own length.</td></tr>
+      <tr><th scope="row">J8 left_elbow_roll</th><td>Elbow. Bends the elbow.</td></tr>
+      <tr><th scope="row">J9 left_elbow_yaw_driven</th><td>Forearm twist. Turns the forearm around its own length.</td></tr>
+      <tr><th scope="row">J10 left_wrist_pitch_driven</th><td>Wrist bend. Bends the wrist.</td></tr>
+      <tr><th scope="row">J11 left_wrist_roll</th><td>Wrist tilt. Tilts the hand to the side.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Right arm</th></tr>
+      <tr><th scope="row">J12 right_shoulder_pitch</th><td>Shoulder (forward/back). Swings the arm forward and back.</td></tr>
+      <tr><th scope="row">J13 right_shoulder_roll</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
+      <tr><th scope="row">J14 right_shoulder_yaw_driven</th><td>Upper arm twist. Turns the arm around its own length.</td></tr>
+      <tr><th scope="row">J15 right_elbow_roll</th><td>Elbow. Bends the elbow.</td></tr>
+      <tr><th scope="row">J16 right_elbow_yaw_driven</th><td>Forearm twist. Turns the forearm around its own length.</td></tr>
+      <tr><th scope="row">J17 right_wrist_pitch_driven</th><td>Wrist bend. Bends the wrist.</td></tr>
+      <tr><th scope="row">J18 right_wrist_roll</th><td>Wrist tilt. Tilts the hand to the side.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Left leg</th></tr>
+      <tr><th scope="row">J19 left_hip_pitch</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+      <tr><th scope="row">J20 left_hip_roll</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+      <tr><th scope="row">J21 left_hip_yaw_driven</th><td>Hip twist. Turns the leg, so the foot points in or out.</td></tr>
+      <tr><th scope="row">J22 left_knee</th><td>Knee. Bends the knee.</td></tr>
+      <tr><th scope="row">J23 left_ankle_pitch</th><td>Ankle (up/down). Tips the toes up and down.</td></tr>
+      <tr><th scope="row">J24 left_ankle_roll</th><td>Ankle (side). Rolls the foot onto its inner or outer edge.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Right leg</th></tr>
+      <tr><th scope="row">J25 right_hip_pitch</th><td>Hip (forward/back). Swings the leg forward and back.</td></tr>
+      <tr><th scope="row">J26 right_hip_roll</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+      <tr><th scope="row">J27 right_hip_yaw_driven</th><td>Hip twist. Turns the leg, so the foot points in or out.</td></tr>
+      <tr><th scope="row">J28 right_knee</th><td>Knee. Bends the knee.</td></tr>
+      <tr><th scope="row">J29 right_ankle_pitch</th><td>Ankle (up/down). Tips the toes up and down.</td></tr>
+      <tr><th scope="row">J30 right_ankle_roll</th><td>Ankle (side). Rolls the foot onto its inner or outer edge.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>ToddlerBot 2XC model from MuJoCo Menagerie (Google DeepMind), made at Stanford University</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/toddlerbot_2xc">github.com/google-deepmind/mujoco_menagerie</a> (folder <code>toddlerbot_2xc</code>)</dd>
+    <dt>License</dt>
+    <dd>MIT License for the model (<a href="../../assets/robots/toddlerbot/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>toddlerbot_2xc.xml</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Converted from MuJoCo MJCF to URDF. The small gears and the rods in the neck follow the joint they move; two gears in the waist stand still. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/toddlerbot/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

@@ -1,0 +1,81 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: Seeed reBot Arm B601 robot arm
+description: Move the open-source reBot Arm B601 by Seeed Studio in your browser, and see what you need to build one yourself.
+group: Arms
+name: reBot Arm B601
+intro: An open-source arm with six joints and a gripper, by Seeed Studio. You can buy it as a kit or make the parts. Use the sliders to move each joint.
+build: yes
+build-short: from open files or a kit
+build-note: Seeed Studio shares the 3D files, a parts list and an assembly video, and sells kits that you put together. We found no total price in the files.
+collision-label: Stop before a part hits another part or the table
+floor-label: Show a solid table
+dof: 6 DOF + gripper
+dof-note: 6 joints plus the gripper. DOF counts the arm joints; the gripper is separate.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the reBot Arm B601-RS. Seeed Studio gives a payload of 2.5 kg, a largest reach of 754 mm and a weight of about 6.7 kg. A lighter version, the B601-DM, has other motors.</p>
+  <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. At the start the arm is folded, as in that file. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. When a move would make two parts touch, or a part go into the table, the arm stops just before that point and the parts flash red.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li data-show="ready">Press <strong>Ready</strong>. The arm unfolds and holds the gripper level.</li>
+    <li data-show="tall">Press <strong>Stand tall</strong>. The arm goes almost straight up.</li>
+    <li data-show="pick; joint_left=0.005; joint_left=0.045">Press <strong>Pick ready</strong>, then move the <strong>Gripper</strong>. Both fingers slide together.</li>
+    <li>Press <strong>Show reach</strong> under <strong>View options and tools</strong>. A cloud of dots shows where the end of the arm can go.</li>
+  </ul>
+</section>
+
+<section class="card build span-2" aria-labelledby="build">
+  <h2 id="build">Build it yourself</h2>
+  <dl>
+    <dt>What the maker shares</dt>
+    <dd>All parts as STEP files, a parts list down to the screws, and an assembly video, in <a href="https://github.com/Seeed-Projects/reBot-DevArm">the reBot-DevArm repository</a>.</dd>
+    <dt>Cost</dt>
+    <dd>The repository gives reference prices for the parts, but no total. Seeed also sells the arm in pieces, as a full kit, or put together.</dd>
+    <dt>License of the design</dt>
+    <dd>CERN Open Hardware Licence, weakly reciprocal (CERN-OHL-W-2.0).</dd>
+    <dt>Checked</dt>
+    <dd>24 December 2026, in the makers' own files and pages. Prices change, so look at the makers' list before you buy.</dd>
+  </dl>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The reBot Arm has 6 joints and a gripper, numbered from the base up.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="row">J1 joint1</th><td>Base rotation. Turns the whole arm left and right.</td></tr>
+      <tr><th scope="row">J2 joint2</th><td>Shoulder. Swings the upper arm up and forward.</td></tr>
+      <tr><th scope="row">J3 joint3</th><td>Elbow. Opens and closes the elbow.</td></tr>
+      <tr><th scope="row">J4 joint4</th><td>Wrist pitch. Tilts the wrist up and down.</td></tr>
+      <tr><th scope="row">J5 joint5</th><td>Wrist side. Swings the gripper left and right.</td></tr>
+      <tr><th scope="row">J6 joint6</th><td>Wrist roll. Spins the gripper around its long axis.</td></tr>
+      <tr><th scope="row">J7 joint_left</th><td>Gripper. Slides both fingers open and closed.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>reBot Arm B601-RS model from MuJoCo Menagerie (Google DeepMind), made by Seeed Studio</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/seeed_rebot_devarm">github.com/google-deepmind/mujoco_menagerie</a> (folder <code>seeed_rebot_devarm</code>)</dd>
+    <dt>License</dt>
+    <dd>MIT License for the model; the hardware design is CERN-OHL-W-2.0 (<a href="../../assets/robots/rebot/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>seeed_rebot_devarm.xml</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Converted from MuJoCo MJCF to URDF. One slider moves both gripper fingers. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/rebot/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

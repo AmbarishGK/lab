@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<!-- Built by tools/build-robot-pages.mjs from page.html in this folder. Edit page.html, then run that script. -->
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script defer src="https://analytics.ambarishgk.me/script.js" data-website-id="5d77e5c2-dc0c-47ea-a0ef-83235d6d359c" data-exclude-search="true" data-exclude-hash="true"></script>
+  <title>OpenArm two arm robot | Robot Lab</title>
+  <meta name="description" content="Move the two open-source OpenArm robot arms in your browser, see what their camera sees, and learn what you need to build them.">
+  <link rel="canonical" href="https://ambarishgk.me/lab/robots/openarm/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="OpenArm two arm robot | Robot Lab">
+  <meta property="og:description" content="Move the two open-source OpenArm robot arms in your browser, see what their camera sees, and learn what you need to build them.">
+  <meta property="og:url" content="https://ambarishgk.me/lab/robots/openarm/">
+  <meta property="og:image" content="https://ambarishgk.me/lab/assets/img/openarm-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f5f6fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+  <script>
+    (function () {
+      var s = null;
+      try { s = localStorage.getItem('theme'); } catch (_) { }
+      if (s === 'dark' || (!s && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+      // ?embed=1 shows only the 3D view (for an iframe), ?theme= picks the colors.
+      try {
+        var q = new URLSearchParams(location.search);
+        if (q.get('embed') === '1') document.documentElement.classList.add('is-embed');
+        var t = q.get('theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch (_) { }
+    })();
+  </script>
+  <!-- Start the robot model download now, while the page code loads. -->
+  <link rel="preload" href="../../assets/robots/openarm/openarm.urdf" as="fetch" crossorigin id="urdfPreload">
+  <script>
+    (function () {
+      var l = document.getElementById('urdfPreload');
+      if (!l || !window.fetch) return;
+      fetch(l.href).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+        var seen = {}, re = /filename="([^"]+\.glb)"/g, m;
+        while ((m = re.exec(t))) {
+          var u = new URL(m[1], l.href).href;
+          if (seen[u]) continue;
+          seen[u] = 1;
+          var p = document.createElement('link');
+          p.rel = 'preload'; p.as = 'fetch'; p.crossOrigin = 'anonymous'; p.href = u;
+          document.head.appendChild(p);
+        }
+      }).catch(function () { });
+    })();
+  </script>
+  <link rel="preload" href="../../vendor/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <link rel="stylesheet" href="../../assets/css/robot.css">
+  <link rel="modulepreload" href="../../vendor/lab-vendor.min.js">
+  <link rel="modulepreload" href="../../assets/js/robot-viewer.js">
+  <link rel="modulepreload" href="../../assets/js/viewer-format.js">
+  <link rel="modulepreload" href="../../assets/js/viewer-stage.js">
+  <link rel="modulepreload" href="../../assets/js/viewer-blink.js">
+  <link rel="modulepreload" href="../../assets/js/viewer-paths.js">
+  <link rel="modulepreload" href="../../assets/js/viewer-tags.js">
+  <link rel="modulepreload" href="../../assets/js/viewer-drag.js">
+  <link rel="modulepreload" href="../../assets/js/collision.js">
+  <link rel="modulepreload" href="../../assets/js/motion.js">
+  <link rel="modulepreload" href="../../assets/js/share.js">
+  <link rel="modulepreload" href="../../assets/js/panels.js">
+  <link rel="modulepreload" href="../../assets/js/show-me.js">
+  <link rel="modulepreload" href="../../assets/js/robot-page.js">
+  <script src="../../assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <a class="logo" href="../../">AGK<span>Lab</span></a>
+    <nav class="site-nav" id="nav" aria-label="Main">
+      <a href="../../">Robots</a>
+      <a href="../../about.html">About</a>
+      <a href="https://ambarishgk.me/">Portfolio ↗</a>
+    </nav>
+    <div class="right-ctas">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Current theme: Light. Switch to dark">🌞</button>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main id="content">
+    <p class="crumbs"><a href="../../">Robots</a> / <a href="../../#arms">Arms</a> / OpenArm</p>
+    <div class="robot-head">
+      <h1>OpenArm two arm robot</h1>
+      <p>Two open-source arms on a stand, each with seven joints like a human arm, by Enactic. Use the sliders to move each joint.</p>
+      <p class="lidar-note"><span class="badge badge-build">Can be built</span> Enactic shares the CAD files, a parts list and building steps. It gives $6,500 for a complete system with two arms. <a href="#build">Build it yourself</a></p>
+      <p class="lidar-note"><span class="badge badge-lidar">Stereo camera</span> The makers' standard OpenArm has a stereo camera on top of its body. Press <strong>Camera mode</strong> on the 3D view to see what it sees, simulated.</p>
+    </div>
+
+    <div class="robot-layout">
+      <div class="viewer-col">
+        <details class="card view-options" id="viewOptions" open>
+          <summary>View options and tools</summary>
+          <div class="view-options-body">
+            <div class="opt-row" role="group" aria-label="View options">
+              <label class="check"><input type="checkbox" id="blockCollisions" checked> Stop before a part hits another part or the table</label>
+              <label class="check"><input type="checkbox" id="showNumbers"> Show joint numbers on the robot</label>
+              <label class="check"><input type="checkbox" id="showFloor"> Show a solid table</label>
+              <label class="check"><input type="checkbox" id="dragParts"> Drag a part of the robot to move its joint</label>
+            </div>
+            <div class="opt-row opt-actions">
+              <div class="opt-group" id="viewButtons" role="group" aria-label="Camera view">
+                <span class="opt-label">View</span>
+                <button type="button" class="button-outline is-small" data-view="front">Front</button>
+                <button type="button" class="button-outline is-small" data-view="side">Side</button>
+                <button type="button" class="button-outline is-small" data-view="top">Top</button>
+                <button type="button" class="button-outline is-small" data-view="under" id="viewUnder">Under</button>
+              </div>
+              <div class="opt-group" role="group" aria-label="Share">
+                <span class="opt-label">Share</span>
+                <button type="button" class="button-outline is-small" id="copyLink">Copy link</button>
+                <button type="button" class="button-outline is-small" id="showEmbed" aria-expanded="false" aria-controls="embedPanel">Embed code</button>
+              </div>
+              <div class="opt-group" role="group" aria-label="Try">
+                <span class="opt-label">Try</span>
+                <button type="button" class="button-outline is-small" id="showTeach" aria-expanded="false" aria-controls="teachPanel">Teach mode</button>
+                <button type="button" class="button-outline is-small" id="showPad" aria-expanded="false" aria-controls="padPanel">Game controller</button>
+                <button type="button" class="button-outline is-small" id="showReach" aria-expanded="false" aria-controls="reachPanel">Show reach</button>
+              </div>
+              <span class="share-status" id="shareStatus" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+        </details>
+        <script>
+          // On a phone the options start folded, so the robot comes first. On a computer they stay open.
+          (function () {
+            var box = document.getElementById('viewOptions'), phone = window.matchMedia('(max-width: 860px)');
+            function fit() { box.open = !phone.matches; }
+            fit();
+            phone.addEventListener('change', fit);
+          })();
+        </script>
+        <div class="card share-panel" id="embedPanel" hidden>
+          <label for="embedCode">Paste this code into a web page to show this robot, in this pose, on your own site.</label>
+          <textarea id="embedCode" rows="3" readonly spellcheck="false"></textarea>
+          <button type="button" class="button is-small" id="copyEmbed">Copy code</button>
+        </div>
+        <div class="card viewer" id="viewport">
+          <img class="viewer-poster" src="../../assets/img/openarm-card.webp" width="800" height="600" alt="" decoding="async">
+          <div class="viewer-status" id="status" role="status" aria-live="polite">Loading model…</div>
+          <noscript><div class="viewer-status">The 3D view needs JavaScript.</div></noscript>
+          <div class="viewer-note" id="viewerNote" role="status" aria-live="polite" hidden></div>
+          <div class="viewer-bar">
+            <span class="viewer-hint"><span class="hint-long">Drag to turn · Pinch or scroll to zoom · Two fingers or right-drag to pan</span><span class="hint-short">Drag to turn · Pinch to zoom</span></span>
+            <span class="viewer-actions">
+              <button type="button" class="button-outline" id="playMotion" hidden><span aria-hidden="true">▶</span> Play motion</button>
+              <button type="button" class="button-outline" id="showCamera" aria-expanded="false" aria-controls="cameraPanel">Camera mode</button>
+              <button type="button" class="button-outline" id="resetView">Reset view</button>
+            </span>
+          </div>
+        </div>
+        <div class="card tool-panel" id="teachPanel" hidden></div>
+        <div class="card tool-panel" id="padPanel" hidden></div>
+        <div class="card tool-panel" id="reachPanel" hidden></div>
+        <div class="card tool-panel" id="cameraPanel" hidden></div>
+      </div>
+
+      <section class="card controls" aria-labelledby="joints-title">
+        <h2 id="joints-title">Joints <span class="dof-badge" id="dofCount">14 DOF + 2 grippers</span></h2>
+        <p class="dof-note">7 joints and a gripper in each arm. DOF counts the arm joints; the grippers are separate.</p>
+        <div class="pose-actions is-top">
+          <span class="label">Poses</span>
+          <button type="button" class="button" id="resetPose">Reset</button>
+          <div class="preset-bar" id="presets"></div>
+        </div>
+        <div id="sliders"></div>
+        <p class="scroll-hint" id="slidersHint" hidden>Scroll the list to see every joint.</p>
+      </section>
+    </div>
+
+    <div class="info-grid">
+      <section class="card" aria-labelledby="seeing">
+        <h2 id="seeing">What you are seeing</h2>
+        <p>This is OpenArm 2.0 by Enactic, made for research on robots that work with two hands. Each arm has seven joints, one more than it needs to reach a point, so the elbow can move while the hand stays where it is. Your own arm works the same way.</p>
+        <p>The makers say each arm holds 4.1 kg for a minute when it is stretched out. That includes the gripper.</p>
+        <p>The model comes from the makers' own robot files, in their standard set: a stand, two arms with grippers, and a camera on top. The file has no 3D shape for that camera, so you only see its holder. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+        <p>As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The table check is looser: a part can sink up to about 1 cm into the table before the arm stops.</p>
+      </section>
+
+      <section class="card" aria-labelledby="try">
+        <h2 id="try">Try this</h2>
+        <ul>
+          <li data-show="forward">Press <strong>Hands forward</strong>. Both elbows bend and the grippers come together in front.</li>
+          <li data-show="wave">Press <strong>Wave</strong>. The left arm lifts and the forearm points up.</li>
+          <li>Press <strong>Camera mode</strong>, then <strong>Hands forward</strong>. Both grippers come into the pictures.</li>
+          <li data-show="forward; openarm_left_joint3=0.8; openarm_left_joint3=-0.8; openarm_left_joint3=0">Press <strong>Hands forward</strong> and move <strong>Upper arm twist</strong>. It swings the forearm sideways.</li>
+        </ul>
+      </section>
+
+      <section class="card build span-2" aria-labelledby="build">
+        <h2 id="build">Build it yourself</h2>
+        <dl>
+          <dt>What the maker shares</dt>
+          <dd>CAD files, 3D print files, a parts list and an assembly guide. Start at <a href="https://github.com/enactic/openarm">the openarm repository</a>.</dd>
+          <dt>Cost</dt>
+          <dd>$6,500 for a complete system with two arms, says the repository. Other companies also sell it ready made.</dd>
+          <dt>License of the design</dt>
+          <dd>CERN Open Hardware Licence, strongly reciprocal (CERN-OHL-S-2.0).</dd>
+          <dt>Checked</dt>
+          <dd>24 December 2026, in the makers' own files and pages. Prices change, so look at the makers' list before you buy.</dd>
+        </dl>
+      </section>
+
+      <section class="card span-2" aria-labelledby="each-joint">
+        <h2 id="each-joint">What each joint does</h2>
+        <p>OpenArm has 14 arm joints and 2 grippers, numbered from the left arm, then the right arm. The right arm is a mirror picture of the left one, so most of its joints turn the other way.</p>
+        <table class="joint-table">
+          <tbody>
+            <tr><th scope="rowgroup" colspan="2">Left arm</th></tr>
+            <tr><th scope="row">J1 openarm_left_joint1</th><td>Shoulder (forward/back). Swings the whole arm forward and back.</td></tr>
+            <tr><th scope="row">J2 openarm_left_joint2</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
+            <tr><th scope="row">J3 openarm_left_joint3</th><td>Upper arm twist. Turns the arm around its own length.</td></tr>
+            <tr><th scope="row">J4 openarm_left_joint4</th><td>Elbow. Bends the elbow.</td></tr>
+            <tr><th scope="row">J5 openarm_left_joint5</th><td>Forearm twist. Turns the forearm around its own length.</td></tr>
+            <tr><th scope="row">J6 openarm_left_joint6</th><td>Wrist (forward/back). Tips the gripper forward and back.</td></tr>
+            <tr><th scope="row">J7 openarm_left_joint7</th><td>Wrist (side). Tips the gripper to the side.</td></tr>
+            <tr><th scope="row">J8 openarm_left_finger_joint1</th><td>Gripper. Opens and closes both fingers.</td></tr>
+            <tr><th scope="rowgroup" colspan="2">Right arm</th></tr>
+            <tr><th scope="row">J9 openarm_right_joint1</th><td>Shoulder (forward/back). Swings the whole arm forward and back.</td></tr>
+            <tr><th scope="row">J10 openarm_right_joint2</th><td>Shoulder (side). Lifts the arm out to the side.</td></tr>
+            <tr><th scope="row">J11 openarm_right_joint3</th><td>Upper arm twist. Turns the arm around its own length.</td></tr>
+            <tr><th scope="row">J12 openarm_right_joint4</th><td>Elbow. Bends the elbow.</td></tr>
+            <tr><th scope="row">J13 openarm_right_joint5</th><td>Forearm twist. Turns the forearm around its own length.</td></tr>
+            <tr><th scope="row">J14 openarm_right_joint6</th><td>Wrist (forward/back). Tips the gripper forward and back.</td></tr>
+            <tr><th scope="row">J15 openarm_right_joint7</th><td>Wrist (side). Tips the gripper to the side.</td></tr>
+            <tr><th scope="row">J16 openarm_right_finger_joint1</th><td>Gripper. Opens and closes both fingers.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card credit span-2" aria-labelledby="credits">
+        <h2 id="credits">Credits</h2>
+        <dl>
+          <dt>Project</dt>
+          <dd>OpenArm 2.0 by Enactic</dd>
+          <dt>Source</dt>
+          <dd><a href="https://github.com/enactic/openarm_description">github.com/enactic/openarm_description</a></dd>
+          <dt>License</dt>
+          <dd>Apache License 2.0 for the robot files; the hardware design is CERN-OHL-S-2.0 (<a href="../../assets/robots/openarm/LICENSE.txt">full text</a>)</dd>
+          <dt>Files used</dt>
+          <dd><code>openarm_v2.0/urdf/example/v2.urdf</code> and its meshes</dd>
+          <dt>Changes</dt>
+          <dd>Meshes simplified and compressed to GLB. The frames inside the ZED Mini camera are left out, because its 3D file is in another package. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/openarm/SOURCE.md">Details</a></dd>
+          <dt>Note</dt>
+          <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+          <dt>Viewer</dt>
+          <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+        </dl>
+      </section>
+    </div>
+  </main>
+  <script type="module">
+    import config from './config.js';
+    import { startRobotPage } from '../../assets/js/robot-page.js';
+    import { addRoom } from '../../assets/js/room.js';
+    startRobotPage(config, addRoom);
+  </script>
+
+  <footer class="site-footer">
+    <p>The robot models on this site are shared under open licenses. Each robot page credits the original project and its license.</p>
+    <p>&copy; <span id="year">2026</span> Ambarish G K · <a href="https://ambarishgk.me/">ambarishgk.me</a></p>
+    <p>AI agents may read and cite this site. Do not use its text to train AI models. The code and the robot models keep their own licenses.</p>
+  </footer>
+</body>
+</html>
