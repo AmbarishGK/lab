@@ -1,9 +1,9 @@
 // Checks the LiDAR mode: the point cloud (assets/js/lidar-scan.js and lidar.js), the room and moving in it (room.js, move.js)
 // on every robot page that has them.
-// Usage (from this folder, after `npm install`): node check-lidar.mjs      Exits with 1 when a check fails.
+// Usage (from this folder, after `npm install`): node check-lidar.mjs [robot ...]     Exits with 1 when a check fails.
 //
 // For each robot with a `lidar` entry in its config.js, it loads the real model (URDF and meshes)
-// at its start pose, as the page does, and checks:
+// at its start pose, as the page does, and checks (up to `box` for each sensor, when it has two):
 //   frame    the lab model's parent link is the same frame as in the maker's file the mount numbers
 //            come from: a few joint origins on that link are compared with the maker's numbers (FRAMES below).
 //   rays     every hit is inside the sensor's field of view, past its blind zone and inside its range.
@@ -16,6 +16,8 @@
 //            not go through it, and a foot on the floor does not slide.
 //   mode     the room is closed at first, opens and closes, and a closed room keeps nothing on screen.
 //   move     holding an arrow button moves the robot, a box stops it before it touches, and Reset brings it back.
+//   drive    (robots whose wheels turn) the wheels turn while it moves, a slide button moves it sideways, and a locked
+//            wheel stops it.
 //   panel    the panel opens, fills up and then stops; dots on a thing that moved are taken away; the
 //            "Point cloud" check box takes only the dots away (in a fake page).
 //   time     how long one sweep takes here (for information).
@@ -36,10 +38,11 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const lab = path.resolve(here, '..');
 const V = await import(pathToFileURL(path.join(lab, 'vendor/lab-vendor.min.js')));
 const S = await import(pathToFileURL(path.join(lab, 'assets/js/lidar-scan.js')));
+const { canSlide } = await import(pathToFileURL(path.join(lab, 'assets/js/drive.js')));
 const { ROOM_SHAPES, addRoom } = await import(pathToFileURL(path.join(lab, 'assets/js/room.js')));
 const { bodyPoints } = await import(pathToFileURL(path.join(lab, 'assets/js/viewer-body.js')));
 
-// Joint origins (xyz, meters) on the sensor's parent link in the maker's file the mount numbers come from.
+// Joint origins (xyz, meters) on the sensor's parent link, or on the way to it, in the maker's file the mount numbers come from.
 // If the lab model's numbers match, the mount numbers can be used as they are.
 const FRAMES = {
   a2: { file: 'unitree_ros robots/a2_description/urdf/a2.urdf', joints: { FL_hip_joint: [0.25944, 0.075113, 0], RR_hip_joint: [-0.25944, -0.075113, 0] } },
@@ -48,6 +51,10 @@ const FRAMES = {
   // The lab H1 (from MuJoCo Menagerie) names its joints without "_joint" at the end.
   h1: { file: 'unitree_ros robots/h1_description/urdf/h1.urdf', joints: { left_shoulder_pitch: [0.0055, 0.15535, 0.42999], right_shoulder_pitch: [0.0055, -0.15535, 0.42999] } },
   'r1-d': { file: 'unitree_ros robots/r1d_description/r1d.urdf', joints: { lift_mount_joint: [-0.13328, 0, 0.3288], front_left_caster_Yaw_joint: [0.17272, 0.13024, -0.0847] } },
+  turtlebot4: { file: 'turtlebot4 turtlebot4_description/urdf/standard/turtlebot4.urdf.xacro', joints: { shell_link_joint: [0, 0, 0.0942], rplidar_joint: [-0.04, 0, 0.098715] } },
+  'rosbot-xl': { file: 'rosbot_ros rosbot_description config/rosbot_xl/autonomy.yaml and urdf/rosbot_xl', joints: { body_to_cover_joint: [0, 0, 0.08345], cover_to_rplidar_joint: [-0.01, 0, 0] } },
+  'mpo-700': { file: 'neo_simulation2 robots/mpo_700/mpo_700.urdf.xacro', joints: { lidar_1_joint: [0.338, 0.288, 0.223] }, second: { lidar_2_joint: [-0.338, -0.288, 0.223] } },
+  'rb-watcher': { file: 'robotnik_description robots/rbwatcher/rbwatcher.urdf.xacro', joints: { top_3d_laser_base_joint: [-0.11924, 0, 0.38609] } },
   stretch3: { file: 'hello-robot stretch_urdf SE3 stretch_description_SE3_eoa_wrist_dw3_tool_sg3.urdf', joints: { joint_right_wheel: [0, -0.17035, 0.0508], joint_left_wheel: [0, 0.17035, 0.0508] } },
 };
 
@@ -112,12 +119,18 @@ const floorFromWorld = new V.Matrix4().makeRotationX(Math.PI / 2);
   ]) report(got === want || Math.abs(got - want) < 1e-4, `${name}: ${got}, geometry says ${want}`);
 }
 
+// One entry for each sensor: a robot with two (`second` in config.js) comes twice, and its room and panel are checked once.
+const sensors = [], only = process.argv.slice(2);
 for (const slug of fs.readdirSync(path.join(lab, 'robots')).sort()) {
   const cfgFile = path.join(lab, 'robots', slug, 'config.js');
   const cfg = (await import(pathToFileURL(cfgFile))).default;
-  if (!cfg.lidar) continue;
-  const s = cfg.lidar;
-  console.log(`${slug}: ${s.name}`);
+  if (!cfg.lidar || (only.length && !only.includes(slug))) continue;
+  if (cfg.lidar.second) sensors.push({ slug, cfgFile, cfg, s: { ...cfg.lidar, ...cfg.lidar.second }, isSecond: true });
+  sensors.push({ slug, cfgFile, cfg, s: cfg.lidar });
+}
+
+for (const { slug, cfgFile, cfg, s, isSecond } of sensors) {
+  console.log(`${slug}: ${s.name}${isSecond ? ', the second one' : ''}`);
   const { robot, scene, holder } = await loadRobot(cfgFile, cfg);
   const link = robot.links[s.parent];
   if (!link) { report(false, `no link named "${s.parent}"`); continue; }
@@ -126,10 +139,11 @@ for (const slug of fs.readdirSync(path.join(lab, 'robots')).sort()) {
   const f = FRAMES[slug];
   if (!f) report(false, 'no frame check in FRAMES for this robot');
   else {
-    for (const [j, want] of Object.entries(f.joints)) {
+    const onTheWay = (joint) => { for (let n = link; n; n = n.parent) if (n === joint) return true; return false; };
+    for (const [j, want] of Object.entries(isSecond ? f.second : f.joints)) {
       const joint = robot.joints[j];
       const got = joint ? joint.position.toArray() : null;
-      const ok = got && joint.parent === link && got.every((v, i) => Math.abs(v - want[i]) < 0.001);
+      const ok = got && (joint.parent === link || onTheWay(joint)) && got.every((v, i) => Math.abs(v - want[i]) < 0.001);
       report(ok, `frame: ${j} at ${got ? got.map((v) => v.toFixed(4)).join(', ') : 'missing'}, maker (${f.file}) ${want.join(', ')}`);
     }
   }
@@ -237,6 +251,7 @@ for (const slug of fs.readdirSync(path.join(lab, 'robots')).sort()) {
   const want = dist;
   report(Math.abs(got - want) < 0.002, `box: hit at ${got.toFixed(3)} m, geometry says ${want.toFixed(3)} m`);
 
+  if (isSecond) continue;
   const jointNames = () => Object.keys(robot.joints).filter((n) => robot.joints[n].jointType !== 'fixed');
   const pose = () => Object.fromEntries(jointNames().map((n) => [n, robot.joints[n].angle]));
   const homePose = pose();
@@ -251,13 +266,14 @@ for (const slug of fs.readdirSync(path.join(lab, 'robots')).sort()) {
   const L = await import(pathToFileURL(path.join(lab, 'assets/js/lidar.js')));
   const frameFns = [], seen = { robot: true, dark: 0, note: '', stage: 'robot' };
   let place = { x: 0, y: 0, turn: 0 }, wanted = false;
+  const locked = new Map();
   const frame = () => { wanted = false; frameFns.forEach((fn) => fn()); };
   const standing = holder.position.y;
   const viewer = {
     robot, scene, room: null, jointNames, pose, homePose: () => homePose,
     onReady: (fn) => fn(viewer), onFrame: (fn) => frameFns.push(fn), redraw: () => { wanted = true; }, render: () => {},
     openRoom: () => { seen.stage = 'room'; }, closeRoom: () => { seen.stage = 'robot'; viewer.setPlace({ x: 0, y: 0, turn: 0 }); },
-    getView: () => [-3, 3, 3, 0, 0, 0], stopAll: () => {},
+    getView: () => [-3, 3, 3, 0, 0, 0], stopAll: () => {}, locks: () => locked,
     showNote: (text) => { seen.note = text; }, showRobot: (on) => { seen.robot = on; }, setDark: (light) => { seen.dark = light; },
     setPose: (values) => { for (const [n, v] of Object.entries(values)) robot.setJointValue(n, v); },
     bodyPoints: (poses) => bodyPoints(robot, holder, poses),
@@ -279,7 +295,7 @@ for (const slug of fs.readdirSync(path.join(lab, 'robots')).sort()) {
     const frames = async (until) => { for (let i = 0; i < 1000 && !until(); i++) { frame(); await new Promise((res) => setTimeout(res, 4)); } };
     const { room } = viewer;
     const wait = (ms) => { const end = performance.now() + ms; return () => performance.now() > end; };
-    send('left', 'pointerdown'); await frames(wait(300)); send('left', 'pointerup'); await frames(() => !wanted);
+    send('left', 'pointerdown'); await frames(wait(700)); send('left', 'pointerup'); await frames(() => !wanted);
     report(place.turn > 0.1 && !place.x, `move: Turn left turns it (${place.turn.toFixed(2)} rad)`);
     document.getElementById('resetPose').dispatchEvent(new window.Event('click')); await frames(() => !wanted);
     report(!place.x && !place.y && !place.turn, 'move: Reset brings it back');
@@ -290,6 +306,25 @@ for (const slug of fs.readdirSync(path.join(lab, 'robots')).sort()) {
     report(place.x > 0 && gap > 0 && /Box 1/.test(seen.note), `move: a box ahead stops it after ${place.x.toFixed(2)} m, ${(gap * 100).toFixed(0)} cm before it touches`);
     room.removeObstacle(room.obstacles[0]);
     viewer.setPlace({ x: 0, y: 0, turn: 0 });
+
+    // drive
+    const { drive } = cfg.room;
+    if (drive) {
+      const push = async (way, ms) => { const from = { ...place, pose: pose() }; send(way, 'pointerdown'); await frames(wait(ms)); send(way, 'pointerup'); await frames(() => !wanted); return from; };
+      let from = await push('back', 600);
+      report(place.x < -0.05 && drive.wheels.every((w) => pose()[w.roll] !== from.pose[w.roll]), `drive: every wheel turns while it goes back ${(-place.x).toFixed(2)} m`);
+      if (canSlide(drive)) {
+        from = await push('slideleft', 1200);
+        report(place.y - from.y > 0.05 && Math.abs(place.x - from.x) < 1e-6 && !place.turn, `drive: Slide left moves it ${(place.y - from.y).toFixed(2)} m to its left, and it keeps facing forward`);
+      } else report(!document.querySelector('.move-slideleft'), 'drive: it cannot slide, so it has no slide buttons');
+      seen.note = '';
+      locked.set(drive.wheels[0].roll, 0);
+      from = await push('forward', 300);
+      report(place.x === from.x && /locked/.test(seen.note), 'drive: with a locked wheel it stays where it is, and says why');
+      locked.clear();
+      viewer.setPose(homePose);
+      viewer.setPlace({ x: 0, y: 0, turn: 0 });
+    }
   }
 
   // panel

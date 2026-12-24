@@ -1,6 +1,6 @@
 # lab
 
-Real robot models you can explore in the browser: arms, robot dogs,
+Real robot models you can explore in the browser: arms, mobile robots (AMRs), robot dogs,
 humanoids, two legged walkers and hands.
 Live at https://ambarishgk.me/lab/
 
@@ -29,6 +29,10 @@ offline. Code: [Agentic-Robotics/perception](https://github.com/AmbarishGK/Agent
 | Universal Robots UR5e | Arm | `robots/ur5e/` | [MuJoCo Menagerie `universal_robots_ur5e`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur5e) | BSD-3-Clause |
 | ALOHA 2 (two ViperX 300 arms) | Arm | `robots/aloha/` | [MuJoCo Menagerie `aloha`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/aloha) | BSD-3-Clause |
 | Hello Robot Stretch 3 | Arm on a wheeled base | `robots/stretch3/` | [MuJoCo Menagerie `hello_robot_stretch_3`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/hello_robot_stretch_3) | Apache-2.0 |
+| TurtleBot 4 (standard) | Mobile robot (AMR) | `robots/turtlebot4/` | [turtlebot/turtlebot4](https://github.com/turtlebot/turtlebot4) and [iRobotEducation/create3_sim](https://github.com/iRobotEducation/create3_sim) | Apache-2.0 and BSD-3-Clause |
+| Husarion ROSbot XL (mecanum wheels, autonomy package) | Mobile robot (AMR) | `robots/rosbot-xl/` | [husarion/rosbot_ros](https://github.com/husarion/rosbot_ros) and [husarion/husarion_components_description](https://github.com/husarion/husarion_components_description) | Apache-2.0 |
+| Neobotix MPO-700 | Mobile robot (AMR) | `robots/mpo-700/` | [neobotix/neo_simulation2 `robots/mpo_700`](https://github.com/neobotix/neo_simulation2/tree/humble/robots/mpo_700) | MIT |
+| Robotnik RB-WATCHER | Mobile robot (AMR) | `robots/rb-watcher/` | [RobotnikAutomation/robotnik_description](https://github.com/RobotnikAutomation/robotnik_description) and [robotnik_sensors](https://github.com/RobotnikAutomation/robotnik_sensors) | BSD-3-Clause |
 | Unitree Go2 | Quadruped | `robots/go2/` | [MuJoCo Menagerie `unitree_go2`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_go2) | BSD-3-Clause |
 | Unitree A2 | Quadruped | `robots/a2/` | [unitree_ros `robots/a2_description`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/a2_description) | BSD-3-Clause |
 | Boston Dynamics Spot (with arm) | Quadruped | `robots/spot/` | [MuJoCo Menagerie `boston_dynamics_spot`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/boston_dynamics_spot) | BSD-3-Clause |
@@ -124,8 +128,8 @@ Each robot folder in `assets/robots/` has the upstream license and a
   check-reach.mjs` checks each arm's reach against the maker's published number
   (within 15%, since makers measure from different points) and that two runs
   with different random numbers agree (the error the page states).
-- LiDAR robots: 6 of the 38 robots carry a LiDAR in real life (the Go2, A2, G1, H1, R1-D and Stretch 3), and
-  all six have the LiDAR mode. The home page marks them (`data-lidar="view"` on the card, or `"no-view"` for a
+- LiDAR robots: 10 of the 42 robots carry a LiDAR in real life (the Go2, A2, G1, H1, R1-D, Stretch 3 and the four
+  AMRs), and all ten have the LiDAR mode. The home page marks them (`data-lidar="view"` on the card, or `"no-view"` for a
   robot that carries one but has no LiDAR mode yet; `check-configs.mjs` checks it), "With LiDAR" lists them,
   and each robot page says it under the intro (`lidar-note` in `page.html`).
 - LiDAR mode: a robot page shows the robot alone. "LiDAR mode" on the 3D view puts the robot in a room with
@@ -136,7 +140,8 @@ Each robot folder in `assets/robots/` has the upstream license and a
 - The room (`assets/js/room.js`, `move.js`): walls, a person, a table, a chair, shelves, boxes and a sofa, all
   made up; the shapes are the lists at the top of `room.js`. The arrow buttons (or the arrow keys, with a
   button in focus) move the robot, and it stops before it drives into something. The robots with legs take
-  steps: a simple picture of walking, not the maker's own way. The speeds are not the real robots' speeds.
+  steps: a simple picture of walking, not the maker's own way. The wheels of the AMRs turn as the real ones have to
+  (see Driving below). The speeds are not the real robots' speeds.
   Moving a joint does not check the room. Reset brings the robot back to its start spot.
 - The point cloud (`assets/js/lidar.js` and `lidar-scan.js`): a simulated laser scanner where the maker's own
   files mount the real one, with the real sensor's field of view, range and blind zone:
@@ -149,6 +154,10 @@ Each robot folder in `assets/robots/` has the upstream license and a
   | H1 | Livox MID-360 | in the head |
   | R1-D | Livox MID-360 (Flagship edition; the others have a Unitree L2) | on the front of the base, tilted forward 30° |
   | Stretch 3 | Slamtec RPLIDAR A1 (2D, so it draws one flat ring) | on the base |
+  | TurtleBot 4 | Slamtec RPLIDAR A1 (2D) | on top of the shell |
+  | ROSbot XL | Slamtec RPLIDAR S3 (2D) | on top of the body |
+  | MPO-700 | SICK S300, two of them (2D, 270° each) | front left and back right corner (`second` in its `lidar` entry) |
+  | RB-WATCHER | RoboSense Helios 16P (16 flat fans of rays, `beams`) | under the top camera |
 
   The room turns dark, so the dots stand out on the things they hit. Each ray leaves a dot on the first thing
   it hits. The dots of the last sweeps stay on screen (15 sweeps of 5,000 rays on a computer, 12 of 2,000 on a
@@ -156,10 +165,21 @@ Each robot folder in `assets/robots/` has the upstream license and a
   sweeps fill in; when nothing moves, the sweeps stop. Boxes, poles and walls can be added, moved and removed.
   The panel says it is simulated: no real scan pattern, fewer points than the real sensor, no noise, no dark or
   shiny surfaces, and the part the sensor is mounted on is left out.
+- Driving (`assets/js/drive.js`): when an AMR moves in the room, its wheels turn as far as it drives. `drive` under
+  `room` in its `config.js` has the places and the size of the wheels, and one of three kinds:
+
+  | Kind | Robot | How it drives |
+  | --- | --- | --- |
+  | `plain` | TurtleBot 4, RB-WATCHER | The left and the right wheels turn at different speeds. The four wheels of the RB-WATCHER skid a little in a turn. |
+  | `mecanum` | ROSbot XL | Rollers at 45° around each wheel. It can also slide sideways, so it has two more arrow buttons. |
+  | `steered` | MPO-700 | Every wheel turns to its new direction first, then rolls. It can slide sideways too. |
+
+  `node tools/check-drive.mjs` checks that no wheel slips where it should not. The Stretch 3 and R1-D also ride on wheels,
+  but theirs are fixed in their models, so they do not turn.
 - To give a robot the LiDAR mode, add a `lidar` entry (the sensor's numbers, and where they come from) and a
   `room` entry (the start view, speed and steps) to its `config.js`, a `lidar-note` to its `page.html`, its
   card's marks in `index.html`, and its frame check in `tools/check-lidar.mjs`.
-- Stereo camera robots: 11 of the 38 robots carry a pair of cameras, or a depth camera, in real life. 8 have the
+- Stereo camera robots: 14 of the 42 robots carry a pair of cameras, or a depth camera, in real life. 11 have the
   Camera mode. Spot, Booster T1 and H2 Plus do not, because no maker file says where the camera sits
   (`data-cameras="view"` or `"no-view"` on the card, `camera-note` in `page.html`, "With stereo camera" on the
   home page).
@@ -176,6 +196,9 @@ Each robot folder in `assets/robots/` has the upstream license and a
   | H2 | Unitree's own pair | head (Unitree's part) |
   | R1, R1-D | Unitree's own pair | head (Unitree's part; the R1-D has the same head) |
   | Apollo | Luxonis OAK-D Pro W | front and back of the waist (MuJoCo Menagerie) |
+  | TurtleBot 4 | Luxonis OAK-D Pro | above the LiDAR (the maker's robot file) |
+  | ROSbot XL | Luxonis OAK-D Pro | on a holder above the LiDAR (Husarion) |
+  | RB-WATCHER | RealSense D435 | front (Robotnik's robot file) |
   | ALOHA 2 | RealSense D405, four of them | both wrists, above and low in front (MuJoCo Menagerie) |
 
   The depth is worked out from the 3D shapes by casting rays from both cameras: a spot that only one of them sees
@@ -262,6 +285,7 @@ What runs on a robot page, in `assets/js/`:
 | `panels.js` | The "Try" buttons. Loads `teach.js`, `gamepad.js`, `reach.js`, `lidar.js` and `stereo.js` only when their panel opens. |
 | `teach.js`, `gamepad.js`, `reach.js` | Teach mode, the game controller, the reach view. |
 | `room.js`, `move.js` | The room of the LiDAR mode and the Camera mode, and the arrow buttons that move the robot in it. Only on those robots' pages. |
+| `drive.js` | How far each wheel turns when a robot on wheels drives. |
 | `lidar.js`, `lidar-scan.js` | The LiDAR: its panel and the point cloud, and the ray math. |
 | `stereo.js`, `stereo-math.js` | The stereo cameras: the panel with both pictures, and the depth math. |
 | `camera-models.js`, `room-table.js` | The numbers of each camera model, and the things on ALOHA 2's table. |
@@ -286,6 +310,7 @@ node tools/build-robot-pages.mjs --check   # every robot page is built from its 
 node tools/check-configs.mjs               # every config.js and "Show me" step matches its URDF
 cd tools && npm install && node check-reach.mjs   # reach view numbers (arm pages)
 node check-lidar.mjs                              # LiDAR mode: point cloud, room, moving (still in tools/)
+node check-drive.mjs                              # how the wheels of the AMRs turn (still in tools/)
 node check-stereo.mjs                             # Camera mode: both cameras, depth, points (still in tools/)
 node check-no-3d.mjs                              # robot page on a device with no 3D graphics (still in tools/)
 ```
@@ -314,6 +339,8 @@ python3 -m http.server 8000 --directory /tmp/site
    - From a URDF with .stl or .dae meshes (the Unitree models): `python3 tools/urdf_to_web.py robot.urdf <outDir> <name>`
      and `node tools/compress-glb.mjs <outDir>/meshes`. `tools/build-unitree-robots.sh` rebuilds A2, H2, H2 Plus, R1, R1 Air, R1-D and the Unitree and Inspire hands.
      `tools/build-hand-robots.sh` rebuilds the hands that come from their makers' own repositories.
+   - From a maker's xacro files (the AMRs): write a short plain URDF with the numbers filled in, as in `tools/amr/`, and use the
+     same two commands. `tools/build-amr-robots.sh` rebuilds the four AMRs.
 2. Copy `config.js` and `page.html` from one of `robots/<name>/` (for example `robots/panda/`)
    into a new `robots/<name>/` folder. Edit `config.js` (URDF path, joint text, start pose, presets,
    collision settings, and an optional `motion`) and `page.html` (the settings at the top are listed

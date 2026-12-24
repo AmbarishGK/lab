@@ -1,0 +1,71 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: Neobotix MPO-700 mobile robot
+description: Turn and roll the four steered wheels of the Neobotix MPO-700 factory robot in your browser, drive it in any direction, and see what its two safety laser scanners see.
+group: AMRs
+name: Neobotix MPO-700
+intro: A flat, strong factory robot from Neobotix. Each of its four wheels can point any way, so it can drive in any direction. Turn the wheels with the sliders, or open LiDAR mode and drive it around a room.
+lidar-note: The real MPO-700 has laser scanners (2D LiDARs) for safety. Press <strong>LiDAR mode</strong> on the 3D view to put the robot in a room with the dots of two of them, simulated, and hold the arrow buttons to drive it around.
+collision-label: Stop before a part hits another part or the floor
+floor-label: Show a solid floor
+dof: 4 steered wheels
+dof-note: Each of the four wheels has two motors, one to turn it to a new direction and one to roll it: 8 sliders. The sliders move a wheel on the spot; the robot drives only in LiDAR mode.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the MPO-700 from Neobotix, a base that carries heavy things around a factory. Neobotix gives 142 kg for the robot itself and up to 400 kg on top of it, and a speed of up to 0.9 m/s. Its top is only 35 cm above the floor.</p>
+  <p>It is an AMR, an autonomous mobile robot: with the right software the real one finds its own way around. Here nothing drives by itself. You drive it, and you see what its sensors would tell it.</p>
+  <p>Each wheel sits in its own module (Neobotix calls them Omni Drive Modules). One motor turns the wheel to point a new way, and another one rolls it. When all four point the same way, the robot drives that way, also sideways, and its body keeps facing forward. When each one stands across the line to the middle, the robot turns on the spot. This is often called swerve drive. The wheel stands 4.5 cm beside the axis it turns around, so it rolls a little while it turns.</p>
+  <p>The model is made from Neobotix's own robot files, neo_simulation2. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn. The laser scanners sit on two opposite corners, as in those files. Neobotix's documentation shows this as an option; the standard robot has one in the middle of the front and one in the middle of the back. They seem to float a little beside the body, because the robot file has no holders for them.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li data-show="side">Press <strong>Point left</strong>. All four wheels turn a quarter to the left: now the robot could drive sideways.</li>
+    <li data-show="spin">Press <strong>Turn on the spot</strong>. Every wheel stands on a circle around the middle of the robot.</li>
+    <li data-show="mpo_700_caster_front_left_joint=1.57; mpo_700_caster_front_left_joint=0">Move the <strong>Direction</strong> slider of one wheel, and look at it from <strong>Under</strong>. The wheel swings around an axis beside it.</li>
+    <li>Press <strong>LiDAR mode</strong> and hold a <strong>Slide</strong> button. The robot first turns its wheels, and then goes.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The MPO-700 has 8 sliders here, two for each wheel. The real joints turn without an end; here a slider goes from -180° to 180°.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Front left wheel</th></tr>
+      <tr><th scope="row">J1 mpo_700_caster_front_left_joint</th><td>Direction. Turns the wheel to point another way. A positive angle turns it to the left.</td></tr>
+      <tr><th scope="row">J2 mpo_700_wheel_front_left_joint</th><td>Roll. Rolls the wheel. A positive angle rolls it the way it points.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Front right wheel</th></tr>
+      <tr><th scope="row">J3 mpo_700_caster_front_right_joint</th><td>Direction. Turns the wheel to point another way. A positive angle turns it to the left.</td></tr>
+      <tr><th scope="row">J4 mpo_700_wheel_front_right_joint</th><td>Roll. Rolls the wheel. A positive angle rolls it the way it points.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Back left wheel</th></tr>
+      <tr><th scope="row">J5 mpo_700_caster_back_left_joint</th><td>Direction. Turns the wheel to point another way. A positive angle turns it to the left.</td></tr>
+      <tr><th scope="row">J6 mpo_700_wheel_back_left_joint</th><td>Roll. Rolls the wheel. A positive angle rolls it the way it points.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Back right wheel</th></tr>
+      <tr><th scope="row">J7 mpo_700_caster_back_right_joint</th><td>Direction. Turns the wheel to point another way. A positive angle turns it to the left.</td></tr>
+      <tr><th scope="row">J8 mpo_700_wheel_back_right_joint</th><td>Roll. Rolls the wheel. A positive angle rolls it the way it points.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>MPO-700 robot files by Neobotix</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/neobotix/neo_simulation2">github.com/neobotix/neo_simulation2</a> (folders <code>robots/mpo_700</code> and <code>components</code>)</dd>
+    <dt>License</dt>
+    <dd>MIT License, Copyright (c) 2021 neobotix gmbh (<a href="../../assets/robots/mpo_700/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>mpo_700.urdf.xacro</code>, the parts it includes, and their meshes</dd>
+    <dt>Changes</dt>
+    <dd>The maker writes the robot file as xacro (URDF with variables); a plain URDF with the same numbers is used here. Collision shapes, weights and simulator settings are left out. The wheels can turn and roll (the maker's file holds them still for its simulator), and they sit 1 cm lower, so the robot stands on them at the height that Neobotix's drawing gives. Meshes simplified and compressed to GLB. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/mpo_700/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

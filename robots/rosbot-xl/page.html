@@ -1,0 +1,65 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: Husarion ROSbot XL mobile robot
+description: Drive the Husarion ROSbot XL in your browser, slide it sideways on mecanum wheels, and see what its LiDAR and its stereo camera see.
+group: AMRs
+name: Husarion ROSbot XL
+intro: A mobile robot from Husarion for research and teaching, on four mecanum wheels that let it slide sideways. Turn the wheels with the sliders, or open LiDAR mode and drive it around a room.
+lidar-note: The real ROSbot XL has a 2D LiDAR on top when it comes with the autonomy package. Press <strong>LiDAR mode</strong> on the 3D view to put the robot in a room with its flat ring of dots, simulated, and hold the arrow buttons to drive it around.
+camera-note: With the autonomy package, the real ROSbot XL also has a stereo camera on a holder. Press <strong>Camera mode</strong> on the 3D view to see what it sees, simulated.
+collision-label: Stop before a part hits another part or the floor
+floor-label: Show a solid floor
+dof: 4 wheels
+dof-note: Each of the four wheels has its own motor, and its own slider here. The sliders turn a wheel on the spot; the robot drives only in LiDAR mode and Camera mode.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the ROSbot XL from Husarion, with the autonomy package: a LiDAR and a stereo camera on top. Husarion sells it as a base for research, for teaching and for building other robots. The body is about 33 cm long and 33 cm wide.</p>
+  <p>It is an AMR, an autonomous mobile robot: with the right software the real one finds its own way around. Here nothing drives by itself. You drive it, and you see what its sensors would tell it.</p>
+  <p>Its wheels are the special part. A mecanum wheel has small rollers around it, set at 45 degrees. The motor turns only the big wheel; the rollers turn freely. So each wheel pushes the robot at an angle, and the four pushes together can go forward, sideways, diagonally or around, without steering. The box also has four normal wheels, and with those it cannot slide sideways.</p>
+  <p>The model is made from Husarion's own robot files, rosbot_ros and husarion_components_description. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn. The small rollers do not turn on their own in this model.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li data-show="forward">Press <strong>Wheels forward</strong>. All four wheels roll forward: that drives the robot straight.</li>
+    <li data-show="slide">Press <strong>Wheels to slide left</strong>. Two wheels roll forward and two backward, crosswise: that pushes the robot to its left.</li>
+    <li data-show="left">Press <strong>Wheels for a left turn</strong>. The left side rolls backward and the right side forward: that turns it on the spot.</li>
+    <li>Press <strong>LiDAR mode</strong> and hold a <strong>Slide</strong> button, beside the arrow that goes forward. Then hold the forward button too: the robot goes diagonally.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The ROSbot XL has 4 sliders here, one for each wheel. A real wheel turns without an end; here a slider goes from -180° to 180°.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Wheels</th></tr>
+      <tr><th scope="row">J1 fl_wheel_joint</th><td>Front left wheel. A positive angle rolls it forward.</td></tr>
+      <tr><th scope="row">J2 fr_wheel_joint</th><td>Front right wheel. A positive angle rolls it forward.</td></tr>
+      <tr><th scope="row">J3 rl_wheel_joint</th><td>Rear left wheel. A positive angle rolls it forward.</td></tr>
+      <tr><th scope="row">J4 rr_wheel_joint</th><td>Rear right wheel. A positive angle rolls it forward.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>ROSbot XL robot files by Husarion</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/husarion/rosbot_ros">github.com/husarion/rosbot_ros</a> (folder <code>rosbot_description</code>) and <a href="https://github.com/husarion/husarion_components_description">github.com/husarion/husarion_components_description</a></dd>
+    <dt>License</dt>
+    <dd>Apache License 2.0 (<a href="../../assets/robots/rosbot_xl/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>rosbot_xl.urdf.xacro</code> with mecanum wheels and the <code>autonomy</code> setup, the LiDAR and camera it includes, and their meshes</dd>
+    <dt>Changes</dt>
+    <dd>The maker writes the robot file as xacro (URDF with variables); a plain URDF with the same numbers is used here. Collision shapes, weights and simulator settings are left out. Meshes simplified and compressed to GLB. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/rosbot_xl/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

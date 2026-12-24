@@ -25,7 +25,8 @@ export const isFlat = (s) => s.vFov[0] === s.vFov[1];
  * Ray directions for one sweep, in the sensor's frame, as x, y, z, x, y, z, ...
  * @param {object} s  the robot's `lidar` settings from config.js:
  *   hFov [from, to] degrees around (0 = straight ahead, to the left is positive),
- *   vFov [from, to] degrees up from the sensor's flat plane (a 2D sensor has [0, 0])
+ *   vFov [from, to] degrees up from the sensor's flat plane (a 2D sensor has [0, 0]),
+ *   beams (optional) the sensor sends this many flat fans of rays, evenly apart, and nothing between them
  * @param {number} count  how many rays
  * @param {number} sweep  the sweep's number (0, 1, 2, ...): each one fills the gaps of the ones before
  */
@@ -42,7 +43,8 @@ export function sensorRays(s, count, sweep = 0) {
     const u = flat ? i / count : (0.5 + n * 0.7548776662466927) % 1;
     const v = flat ? 0 : (0.5 + n * 0.5698402909980532) % 1;
     const az = (h0 + (h1 - h0) * u) * DEG;
-    const z = low + (high - low) * v; // even steps in height cover a ball evenly
+    const z = s.beams ? Math.sin((s.vFov[0] + (s.vFov[1] - s.vFov[0]) * Math.floor(v * s.beams) / (s.beams - 1)) * DEG)
+      : low + (high - low) * v; // even steps in height cover a ball evenly
     const r = Math.sqrt(1 - z * z);
     out[i * 3] = r * Math.cos(az);
     out[i * 3 + 1] = r * Math.sin(az);

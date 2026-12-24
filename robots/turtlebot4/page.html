@@ -1,0 +1,63 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: TurtleBot 4 mobile robot
+description: Drive the TurtleBot 4 around a room in your browser, see what its LiDAR and its camera see, and learn how two wheels steer a robot.
+group: AMRs
+name: TurtleBot 4
+intro: A small mobile robot for learning and research, on two driven wheels. Turn the wheels with the sliders, or open LiDAR mode and drive it around a room.
+lidar-note: The real TurtleBot 4 has a 2D LiDAR on top. Press <strong>LiDAR mode</strong> on the 3D view to put the robot in a room with its flat ring of dots, simulated, and hold the arrow buttons to drive it around.
+camera-note: The real TurtleBot 4 has a stereo camera above its LiDAR. Press <strong>Camera mode</strong> on the 3D view to see what it sees, simulated.
+collision-label: Stop before a part hits another part or the floor
+floor-label: Show a solid floor
+dof: 2 wheels
+dof-note: Each of the two driven wheels has its own motor, and its own slider here. The sliders turn a wheel on the spot; the robot drives only in LiDAR mode and Camera mode.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the TurtleBot 4, the standard one with the tower on top. Its manual says it is made for education and research, and it runs ROS 2, the software that many robots use. It is 35 cm tall. The round base is an iRobot Create 3.</p>
+  <p>It is an AMR, an autonomous mobile robot: with the right software the real one finds its own way around. Here nothing drives by itself. You drive it, and you see what its sensors would tell it.</p>
+  <p>It has two driven wheels, left and right of the middle, and slides on a small ball at the front. No wheel steers. Both wheels at the same speed drive it straight. One wheel faster than the other makes a curve. One forward and one backward turn it on the spot. This is called differential drive, and many robot vacuum cleaners use it too.</p>
+  <p>The model is made from the makers' own robot files: turtlebot4 for the top and iRobot's create3_sim for the base. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li data-show="forward">Press <strong>Wheels forward</strong>. Both wheels turn the same way: that drives the robot straight.</li>
+    <li data-show="left">Press <strong>Wheels for a left turn</strong>. The wheels turn opposite ways: that turns the robot on the spot.</li>
+    <li>Press <strong>LiDAR mode</strong> and hold the arrow buttons. Watch the wheels: they roll as far as the robot drives.</li>
+    <li>In <strong>LiDAR mode</strong>, drive to the table. The LiDAR sees only its four thin legs. Then press <strong>Camera mode</strong>, turn to the table and look for its top.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The TurtleBot 4 has 2 sliders here, one for each driven wheel. A real wheel turns without an end; here a slider goes from -180° to 180°.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Wheels</th></tr>
+      <tr><th scope="row">J1 left_wheel_joint</th><td>Left wheel. A positive angle rolls it forward.</td></tr>
+      <tr><th scope="row">J2 right_wheel_joint</th><td>Right wheel. A positive angle rolls it forward.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>TurtleBot 4 robot files by Clearpath Robotics, and Create 3 robot files by iRobot</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/turtlebot/turtlebot4/tree/jazzy/turtlebot4_description">github.com/turtlebot/turtlebot4</a> (folder <code>turtlebot4_description</code>) and <a href="https://github.com/iRobotEducation/create3_sim">github.com/iRobotEducation/create3_sim</a> (folder <code>irobot_create_description</code>)</dd>
+    <dt>License</dt>
+    <dd>TurtleBot 4: Apache License 2.0. Create 3: BSD 3-Clause, Copyright 2021 iRobot Corporation (<a href="../../assets/robots/turtlebot4/LICENSE.txt">full text</a> of both)</dd>
+    <dt>Files used</dt>
+    <dd><code>turtlebot4.urdf.xacro</code> (standard), <code>create3.urdf.xacro</code>, the parts they include, and their meshes</dd>
+    <dt>Changes</dt>
+    <dd>The maker writes the robot file as xacro (URDF with variables); a plain URDF with the same numbers is used here. Collision shapes, weights and simulator settings are left out. The wheels sit on springs in the simulator; here they are fixed where they touch the floor. The light bar across each wheel is added, because the files draw a plain disc and you could not see it turn. Meshes simplified and compressed to GLB. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/turtlebot4/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

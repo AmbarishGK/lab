@@ -1,0 +1,128 @@
+<?xml version="1.0"?>
+<!--
+  A short copy of the maker's robot file, for build-amr-robots.sh: the makers write theirs as xacro (URDF with
+  variables and macros), and this has the numbers filled in. Link and joint names are the maker's.
+  Collision shapes, weights and simulator settings are left out. Mesh paths start in the folder with the checkouts.
+  A wheel turns without an end in real life; here it goes from -180 to 180 degrees, so it can have a slider.
+
+  Robotnik RB-WATCHER: robots/rbwatcher/rbwatcher.urdf.xacro in robotnik_description, with the sensors from robotnik_sensors.
+  The small motion sensor inside the body is left out.
+-->
+<robot name="rb_watcher">
+  <link name="base_footprint"/>
+  <joint name="base_footprint_joint" type="fixed">
+    <origin xyz="0 0 0.11" rpy="0 0 0"/>
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+  </joint>
+  <link name="base_link">
+    <visual><geometry><mesh filename="robotnik_description/meshes/bases/rbwatcher/rbwatcher_chassis.dae"/></geometry></visual>
+  </link>
+  <joint name="top_structure_joint" type="fixed">
+    <origin xyz="-0.17024 0 0.27609" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="top_structure_link"/>
+  </joint>
+  <link name="top_structure_link">
+    <visual><geometry><mesh filename="robotnik_description/meshes/bases/rbwatcher/rbwatcher_top_structure.dae"/></geometry></visual>
+  </link>
+  <joint name="front_right_wheel_joint" type="revolute">
+    <origin xyz="0.22795 -0.226 0" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="front_right_wheel"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="front_right_wheel">
+    <visual><geometry><mesh filename="robotnik_description/meshes/wheels/rubber_wheel/rubber_wheel.dae"/></geometry></visual>
+  </link>
+  <joint name="front_left_wheel_joint" type="revolute">
+    <origin xyz="0.22795 0.226 0" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="front_left_wheel"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="front_left_wheel">
+    <visual><origin xyz="0 0 0" rpy="3.141593 0 0"/><geometry><mesh filename="robotnik_description/meshes/wheels/rubber_wheel/rubber_wheel.dae"/></geometry></visual>
+  </link>
+  <joint name="back_left_wheel_joint" type="revolute">
+    <origin xyz="-0.22795 0.226 0" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="back_left_wheel"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="back_left_wheel">
+    <visual><origin xyz="0 0 0" rpy="3.141593 0 0"/><geometry><mesh filename="robotnik_description/meshes/wheels/rubber_wheel/rubber_wheel.dae"/></geometry></visual>
+  </link>
+  <joint name="back_right_wheel_joint" type="revolute">
+    <origin xyz="-0.22795 -0.226 0" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="back_right_wheel"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="back_right_wheel">
+    <visual><geometry><mesh filename="robotnik_description/meshes/wheels/rubber_wheel/rubber_wheel.dae"/></geometry></visual>
+  </link>
+  <joint name="top_3d_laser_base_joint" type="fixed">
+    <origin xyz="-0.11924 0 0.38609" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="top_3d_laser_base_link"/>
+  </joint>
+  <link name="top_3d_laser_base_link">
+    <visual><geometry><mesh filename="robotnik_sensors/robotnik_sensors/meshes/3d_lidar/robotsense/helios_16p.stl"/></geometry><material name="c"><color rgba="0.25 0.25 0.25 1"/></material></visual>
+  </link>
+  <joint name="front_rgbd_camera_base_joint" type="fixed">
+    <origin xyz="0.29881 0 0.15243" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="front_rgbd_camera_base_link"/>
+  </joint>
+  <link name="front_rgbd_camera_base_link"/>
+  <joint name="front_rgbd_camera_joint" type="fixed">
+    <origin xyz="0.01 0.02 0" rpy="0 0 0"/>
+    <parent link="front_rgbd_camera_base_link"/>
+    <child link="front_rgbd_camera_link"/>
+  </joint>
+  <link name="front_rgbd_camera_link">
+    <visual><origin xyz="0.0149 -0.0175 0" rpy="1.570796 0 1.570796"/><geometry><mesh filename="robotnik_sensors/robotnik_sensors/meshes/depth/intel_realsense_d435/intel_d435.stl"/></geometry><material name="c"><color rgba="0.7 0.7 0.7 1"/></material></visual>
+  </link>
+  <joint name="top_ptz_camera_base_joint" type="fixed">
+    <origin xyz="-0.11808 0 0.55429" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="top_ptz_camera_base_link"/>
+  </joint>
+  <link name="top_ptz_camera_base_link">
+    <visual><origin xyz="-0.07 -0.07 -0.045" rpy="0 0 0"/><geometry><mesh filename="robotnik_sensors/robotnik_sensors/meshes/camera/link_750_base.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.1 0.1 0.1 1"/></material></visual>
+  </link>
+  <joint name="top_ptz_camera_pan_joint" type="revolute">
+    <origin xyz="0 0 0.0318" rpy="0 0 0"/>
+    <parent link="top_ptz_camera_base_link"/>
+    <child link="top_ptz_camera_pan_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="top_ptz_camera_pan_link">
+    <visual><geometry><mesh filename="robotnik_sensors/robotnik_sensors/meshes/camera/link_750_pan.stl"/></geometry><material name="c"><color rgba="0.1 0.1 0.1 1"/></material></visual>
+  </link>
+  <joint name="top_ptz_camera_tilt_joint" type="revolute">
+    <origin xyz="0 0 0.102" rpy="1.570796 0 0"/>
+    <parent link="top_ptz_camera_pan_link"/>
+    <child link="top_ptz_camera_tilt_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.570796" upper="1.570796" effort="0" velocity="0"/>
+  </joint>
+  <link name="top_ptz_camera_tilt_link">
+    <visual><origin xyz="0 0 0" rpy="1.570796 0 0"/><geometry><mesh filename="robotnik_sensors/robotnik_sensors/meshes/camera/link_750_tilt.stl"/></geometry><material name="c"><color rgba="0.1 0.1 0.1 1"/></material></visual>
+  </link>
+  <joint name="gps_base_joint" type="fixed">
+    <origin xyz="-0.24824 0.095 0.76359" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="gps_base_link"/>
+  </joint>
+  <link name="gps_base_link">
+    <visual><geometry><mesh filename="robotnik_sensors/robotnik_sensors/meshes/gps/antenna_ANN_MB.stl"/></geometry><material name="c"><color rgba="0.5 0.5 0.5 1"/></material></visual>
+    <visual><origin xyz="0 0 -0.37" rpy="0 0 0"/><geometry><mesh filename="robotnik_sensors/robotnik_sensors/meshes/gps/mastil_gps.stl"/></geometry><material name="c"><color rgba="0.1 0.1 0.1 1"/></material></visual>
+  </link>
+</robot>

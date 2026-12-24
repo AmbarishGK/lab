@@ -25,7 +25,7 @@ import { KINDS } from './room.js';
 // How many rays in one sweep, and how many sweeps stay on screen. A phone gets fewer.
 const COMPUTER = { rays: 5000, sweeps: 15 };
 const PHONE = { rays: 2000, sweeps: 12 };
-const FLAT_RAYS = 360;     // a 2D sensor: one ring, 1 degree apart
+const FLAT_RAYS = 1;       // a 2D sensor: rays in each degree of its ring
 const SWEEP_MS = 100;      // time between sweeps (this view's own pace, not the real sensor's)
 const LIFT = 0.005;        // dots are drawn this far (meters) back toward the sensor, so the surface they hit does not hide them
 const FAR = 5;             // meters: the top of the color scale when the color is the distance
@@ -65,13 +65,15 @@ export function openLidar(viewer, panel, s, cloud = true) {
   const phone = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   const flat = isFlat(s);
   const size = phone ? PHONE : COMPUTER;
-  const rayCount = flat ? FLAT_RAYS : size.rays;
+  // Where the sensor sits. Some robots carry two of the same kind: `second` in config.js has the other one's place.
+  const mounts = s.second ? [s, s.second] : [s];
+  const rayCount = flat ? (s.hFov[1] - s.hFov[0]) * FLAT_RAYS : size.rays; // of each sensor
   const keep = flat ? 1 : size.sweeps; // every ring of a 2D sensor is the same, so one is enough
 
   panel.innerHTML = `
     <h2 class="panel-title">LiDAR</h2>
     <p class="panel-note"><strong>Simulated, not real sensor data.</strong> ${s.sees}</p>
-    <p class="panel-note">Use the <strong>Point cloud</strong> check box on the 3D view to turn the dots on or off. The orange ball is the sensor.</p>
+    <p class="panel-note">Use the <strong>Point cloud</strong> check box on the 3D view to turn the dots on or off. ${mounts.length > 1 ? 'The orange balls are the sensors.' : 'The orange ball is the sensor.'}</p>
     <div class="lidar-options">
       ${flat ? '' : `<span class="opt-group" role="group" aria-label="Color of the dots">
         <span class="opt-label">Color</span>
@@ -88,13 +90,13 @@ export function openLidar(viewer, panel, s, cloud = true) {
     <ul class="lidar-list"></ul>
     <details class="lidar-about">
       <summary>About this sensor and what is simulated</summary>
-      <p class="panel-note">This ${s.name} sits ${s.where}, where ${s.mountSource} puts it. ${s.fovText} ${s.rangeText}
+      <p class="panel-note">${mounts.length > 1 ? `The two ${s.name} sit` : `This ${s.name} sits`} ${s.where}, where ${s.mountSource} puts ${mounts.length > 1 ? 'them' : 'it'}. ${s.fovText} ${s.rangeText}
         Source: <a href="${s.sourceUrl}" rel="noopener">${s.sourceName}</a>.</p>
       <p class="panel-note">The room is made up. ${flat
-        ? 'This view sends one ring of 360 rays.'
+        ? `This view sends one ring of ${rayCount} rays${mounts.length > 1 ? ' from each' : ''}.`
         : `This view sends ${rayCount.toLocaleString('en-US')} rays in a sweep and keeps the last ${keep} sweeps. ${s.realPoints}`}
         Not shown: noise, and surfaces that are dark, shiny or see-through. The part the sensor is mounted on is left out.
-        The robot's speed and its steps are made up too.</p>
+        The robot's speed is made up too, and so are the steps of a robot with legs.</p>
     </details>
     <p class="lidar-result"></p>`;
   // The count is not a live region on purpose: it changes many times a second, which a screen reader would read out again and again.
@@ -120,7 +122,8 @@ export function openLidar(viewer, panel, s, cloud = true) {
   const floorFromWorld = new Matrix4().makeRotationX(Math.PI / 2); // world (y up) to floor frame
 
   const dotGeo = new BufferGeometry();
-  const drawPos = new Float32Array(rayCount * keep * 3), drawCol = new Float32Array(rayCount * keep * 3);
+  const most = rayCount * keep * mounts.length;
+  const drawPos = new Float32Array(most * 3), drawCol = new Float32Array(most * 3);
   dotGeo.setAttribute('position', new BufferAttribute(drawPos, 3));
   dotGeo.setAttribute('color', new BufferAttribute(drawCol, 3));
   dotGeo.setDrawRange(0, 0);
@@ -130,10 +133,13 @@ export function openLidar(viewer, panel, s, cloud = true) {
   floorFrame.add(dots);
 
   // A small orange ball where the sensor is, drawn on top so it shows through the head.
-  const marker = new Mesh(new SphereGeometry(0.025, 12, 8), new MeshStandardMaterial({ color: 0x000000, emissive: 0xff8a00, depthTest: false }));
-  marker.renderOrder = 10;
-  marker.raycast = () => {};
-  floorFrame.add(marker);
+  const markers = mounts.map(() => {
+    const marker = new Mesh(new SphereGeometry(0.025, 12, 8), new MeshStandardMaterial({ color: 0x000000, emissive: 0xff8a00, depthTest: false }));
+    marker.renderOrder = 10;
+    marker.raycast = () => {};
+    floorFrame.add(marker);
+    return marker;
+  });
 
   // ---------- the obstacles (they belong to the room, see room.js) ----------
   function removeObstacle(o) {
@@ -178,13 +184,12 @@ export function openLidar(viewer, panel, s, cloud = true) {
   panel.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => { room.addObstacle(b.dataset.add); drawList(); }));
 
   // ---------- sweeps ----------
-  const sensorLink = robot.links[s.parent];
-  const mount = mountMatrix(s);
-  let parts = null;             // the robot's mesh groups, built once (lidar-scan.js meshGroups)
+  const sensors = mounts.map((m) => ({ link: robot.links[m.parent], mount: mountMatrix(m) }));
+  let parts = null;             // the robot's mesh groups for each sensor, built once (lidar-scan.js meshGroups)
   let open = false;             // the LiDAR is on
   let cloudOn = false;          // and so is its point cloud
   let sweepNo = 0;              // the next sweep's number
-  let sweeps = [];              // the last `keep` sweeps: { no, n, hits (x, y, z, what), from (the sensor's place) }
+  let sweeps = [];              // the last `keep` sweeps of each sensor: { no, n, hits (x, y, z, what), from (the sensor's place) }
   let lastMove = 0;             // the first sweep made after the last move
   const movedAt = new Map();    // what moved (HIT_ROBOT or a shape's id) -> the first sweep made after it moved
   let lastPose = '', timer = 0, nextAt = 0; // nextAt: the earliest time for the next sweep
@@ -193,13 +198,13 @@ export function openLidar(viewer, panel, s, cloud = true) {
   // Build the triangle groups a few meshes at a time, so the page stays responsive on a phone.
   async function prepare() {
     result.textContent = 'Getting the LiDAR ready…';
-    const meshes = visibleMeshes(robot, s.parent);
-    const out = [];
+    const seen = mounts.map((m) => visibleMeshes(robot, m.parent));
+    const meshes = [...new Set(seen.flat())], groups = new Map(); // mesh -> its groups
     for (let i = 0; i < meshes.length; i++) {
-      out.push(meshGroups(meshes[i]));
+      groups.set(meshes[i], meshGroups(meshes[i]));
       if (i % 4 === 3) await new Promise((r) => setTimeout(r, 0));
     }
-    parts = out;
+    parts = seen.map((list) => list.map((m) => groups.get(m)));
   }
 
   /** Something moved: its old dots are wrong now, and new sweeps are needed. */
@@ -236,20 +241,23 @@ export function openLidar(viewer, panel, s, cloud = true) {
     }, Math.max(0, nextAt - performance.now()));
   }
 
-  // The sensor's pose in the floor frame, right now.
-  function sensorPose() {
+  // Each sensor's pose in the floor frame, right now.
+  function sensorPoses() {
     robot.parent.updateMatrixWorld(true);
-    return new Matrix4().multiplyMatrices(floorFromWorld, sensorLink.matrixWorld).multiply(mount);
+    return sensors.map(({ link, mount }) => new Matrix4().multiplyMatrices(floorFromWorld, link.matrixWorld).multiply(mount));
   }
-  const placeMarker = () => { marker.position.setFromMatrixPosition(sensorPose()); };
+  const placeMarker = () => { sensorPoses().forEach((pose, i) => markers[i].position.setFromMatrixPosition(pose)); };
 
   function sweep() {
-    const sensor = sensorPose();
-    const now = parts.map((g) => ({ groups: g, toFloor: new Matrix4().multiplyMatrices(floorFromWorld, g.mesh.matrixWorld) }));
-    const n = scan(sensorRays(s, rayCount, sweepNo), sensor, now, room.shapes, s, hitBuf);
-    const e = sensor.elements;
-    sweeps.push({ no: sweepNo++, n, hits: hitBuf.slice(0, n * 4), from: [e[12], e[13], e[14]] });
-    if (sweeps.length > keep) sweeps.shift();
+    const rays = sensorRays(s, rayCount, sweepNo);
+    sensorPoses().forEach((sensor, i) => {
+      const now = parts[i].map((g) => ({ groups: g, toFloor: new Matrix4().multiplyMatrices(floorFromWorld, g.mesh.matrixWorld) }));
+      const n = scan(rays, sensor, now, room.shapes, s, hitBuf);
+      const e = sensor.elements;
+      sweeps.push({ no: sweepNo, n, hits: hitBuf.slice(0, n * 4), from: [e[12], e[13], e[14]] });
+      if (sweeps.length > keep * sensors.length) sweeps.shift();
+    });
+    sweepNo++;
   }
 
   // ---------- drawing the dots ----------

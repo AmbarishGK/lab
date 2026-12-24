@@ -1,0 +1,103 @@
+<?xml version="1.0"?>
+<!-- Made by lab/tools/urdf_to_web.py from tools/amr/mpo_700.urdf. -->
+<robot name="mpo_700">
+  <link name="base_link">
+    <visual><geometry><mesh filename="meshes/base_link.glb"/></geometry></visual>
+  </link>
+  <link name="lidar_1_link">
+    <visual><geometry><mesh filename="meshes/lidar_1_link.glb"/></geometry></visual>
+  </link>
+  <link name="lidar_2_link">
+    <visual><geometry><mesh filename="meshes/lidar_2_link.glb"/></geometry></visual>
+  </link>
+  <link name="mpo_700_caster_front_left_link">
+    <visual><geometry><mesh filename="meshes/mpo_700_caster_front_left_link.glb"/></geometry></visual>
+  </link>
+  <link name="mpo_700_wheel_front_left_link">
+    <visual><geometry><mesh filename="meshes/mpo_700_wheel_front_left_link.glb"/></geometry></visual>
+  </link>
+  <link name="mpo_700_caster_front_right_link">
+    <visual><geometry><mesh filename="meshes/mpo_700_caster_front_right_link.glb"/></geometry></visual>
+  </link>
+  <link name="mpo_700_wheel_front_right_link">
+    <visual><geometry><mesh filename="meshes/mpo_700_wheel_front_right_link.glb"/></geometry></visual>
+  </link>
+  <link name="mpo_700_caster_back_left_link">
+    <visual><geometry><mesh filename="meshes/mpo_700_caster_back_left_link.glb"/></geometry></visual>
+  </link>
+  <link name="mpo_700_wheel_back_left_link">
+    <visual><geometry><mesh filename="meshes/mpo_700_wheel_back_left_link.glb"/></geometry></visual>
+  </link>
+  <link name="mpo_700_caster_back_right_link">
+    <visual><geometry><mesh filename="meshes/mpo_700_caster_back_right_link.glb"/></geometry></visual>
+  </link>
+  <link name="mpo_700_wheel_back_right_link">
+    <visual><geometry><mesh filename="meshes/mpo_700_wheel_back_right_link.glb"/></geometry></visual>
+  </link>
+  <joint name="lidar_1_joint" type="fixed">
+    <origin xyz="0.338 0.288 0.223" rpy="3.141593 0 0.79"/>
+    <parent link="base_link"/>
+    <child link="lidar_1_link"/>
+  </joint>
+  <joint name="lidar_2_joint" type="fixed">
+    <origin xyz="-0.338 -0.288 0.223" rpy="3.141593 0 3.93"/>
+    <parent link="base_link"/>
+    <child link="lidar_2_link"/>
+  </joint>
+  <joint name="mpo_700_caster_front_left_joint" type="revolute">
+    <origin xyz="0.24 0.18 0.22" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="mpo_700_caster_front_left_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <joint name="mpo_700_wheel_front_left_joint" type="revolute">
+    <origin xyz="0 0.045 -0.13" rpy="0 0 0"/>
+    <parent link="mpo_700_caster_front_left_link"/>
+    <child link="mpo_700_wheel_front_left_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <joint name="mpo_700_caster_front_right_joint" type="revolute">
+    <origin xyz="0.24 -0.18 0.22" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="mpo_700_caster_front_right_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <joint name="mpo_700_wheel_front_right_joint" type="revolute">
+    <origin xyz="0 -0.045 -0.13" rpy="0 0 3.141593"/>
+    <parent link="mpo_700_caster_front_right_link"/>
+    <child link="mpo_700_wheel_front_right_link"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <joint name="mpo_700_caster_back_left_joint" type="revolute">
+    <origin xyz="-0.24 0.18 0.22" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="mpo_700_caster_back_left_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <joint name="mpo_700_wheel_back_left_joint" type="revolute">
+    <origin xyz="0 0.045 -0.13" rpy="0 0 0"/>
+    <parent link="mpo_700_caster_back_left_link"/>
+    <child link="mpo_700_wheel_back_left_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <joint name="mpo_700_caster_back_right_joint" type="revolute">
+    <origin xyz="-0.24 -0.18 0.22" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="mpo_700_caster_back_right_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <joint name="mpo_700_wheel_back_right_joint" type="revolute">
+    <origin xyz="0 -0.045 -0.13" rpy="0 0 3.141593"/>
+    <parent link="mpo_700_caster_back_right_link"/>
+    <child link="mpo_700_wheel_back_right_link"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+</robot>
