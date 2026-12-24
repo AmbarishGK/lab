@@ -55,6 +55,8 @@ const FRAMES = {
   'rosbot-xl': { file: 'rosbot_ros rosbot_description config/rosbot_xl/autonomy.yaml and urdf/rosbot_xl', joints: { body_to_cover_joint: [0, 0, 0.08345], cover_to_rplidar_joint: [-0.01, 0, 0] } },
   'mpo-700': { file: 'neobotix-docs.de, MPO-700 mechanical properties, positions of sensors', joints: { lidar_1_joint: [0.36, 0, 0.181] }, second: { lidar_2_joint: [-0.36, 0, 0.181] } },
   'rb-watcher': { file: 'robotnik_description robots/rbwatcher/rbwatcher.urdf.xacro', joints: { top_3d_laser_base_joint: [-0.11924, 0, 0.38609] } },
+  'turtlebot3-burger': { file: 'turtlebot3 turtlebot3_description/urdf/turtlebot3_burger.urdf (wheel joints, on a base link 1 cm above the floor)', joints: { wheel_left_joint: [0, 0.08, 0.033], wheel_right_joint: [0, -0.08, 0.033] } },
+  andino: { file: 'andino andino_description/urdf/andino.urdf.xacro and its config', joints: { left_wheel_joint: [0.048661, 0.064, 0.011253], right_wheel_joint: [0.048661, -0.064, 0.011253] } },
   stretch3: { file: 'hello-robot stretch_urdf SE3 stretch_description_SE3_eoa_wrist_dw3_tool_sg3.urdf', joints: { joint_right_wheel: [0, -0.17035, 0.0508], joint_left_wheel: [0, 0.17035, 0.0508] } },
 };
 
