@@ -6,8 +6,8 @@ const steer = (corner) => `mpo_700_caster_${corner}_joint`, roll = (corner) => `
 const point = (...angles) => Object.fromEntries(corners.map(([corner], i) => [steer(corner), angles[i]]));
 const LEFT = Math.PI / 2;
 // To turn on the spot, every wheel stands at a right angle to the line from it to the middle: 24 cm to the front or
-// back and 18 cm to the side.
-const SPIN = Math.atan2(0.24, 0.18);
+// back and 19 cm to the side.
+const SPIN = Math.atan2(0.24, 0.19);
 
 export default {
   urdf: '../../assets/robots/mpo_700/mpo_700.urdf',
@@ -31,11 +31,11 @@ export default {
   room: {
     view: { target: [0.75, 0.4, 0], dir: [-0.75, 0.6, 0.8], distance: 3.9 },
     speed: 0.5, turn: 0.8,
-    // Places and size of the wheels: mpo_700_body.urdf.xacro, and the same numbers in the hardware documentation
-    // (48 cm and 36 cm apart, 18 cm wheels that stand 4.5 cm beside the axis they turn around).
+    // Places and size of the wheels: the hardware documentation (48 cm and 38 cm apart, 18 cm wheels that stand 4.5 cm
+    // beside the axis they turn around). The robot file has 36 cm, see assets/robots/mpo_700/SOURCE.md.
     drive: {
       kind: 'steered', radius: 0.09,
-      wheels: corners.map(([corner], i) => ({ roll: roll(corner), steer: steer(corner), x: i < 2 ? 0.24 : -0.24, y: i % 2 ? -0.18 : 0.18, side: i % 2 ? -0.045 : 0.045 })),
+      wheels: corners.map(([corner], i) => ({ roll: roll(corner), steer: steer(corner), x: i < 2 ? 0.24 : -0.24, y: i % 2 ? -0.19 : 0.19, side: i % 2 ? -0.045 : 0.045 })),
     },
   },
   dofText: '4 steered wheels',
@@ -54,6 +54,6 @@ export default {
   presets: [
     { id: 'side', label: 'Point left', values: point(LEFT, LEFT, LEFT, LEFT) },
     { id: 'diagonal', label: 'Point diagonally', values: point(LEFT / 2, LEFT / 2, LEFT / 2, LEFT / 2) },
-    { id: 'spin', label: 'Turn on the spot', values: point(-SPIN, SPIN, SPIN, -SPIN) },
+    { id: 'spin', label: 'Point to turn on the spot', values: point(-SPIN, SPIN, SPIN, -SPIN) },
   ],
 };

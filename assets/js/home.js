@@ -13,6 +13,11 @@
   function squash(s) {
     return s.replace(/[^a-z0-9]+/g, "");
   }
+  // Does `term`, without spaces, start at the start of a word in `name`? "so101" is in "so-101 arm", but "amr" is not in "yam robot".
+  function startsIn(name, term) {
+    var words = name.split(/[^a-z0-9]+/);
+    return words.some(function (w, i) { return words.slice(i).join("").indexOf(term) === 0; });
+  }
 
   function setup() {
     var finder = document.getElementById("finder");
@@ -36,7 +41,7 @@
         // give false matches: "leg 12 DOF" holds "g1".
         var name = norm(card.querySelector("h3").textContent + " " + (card.getAttribute("data-tags") || ""));
         // "Coming soon" cards can be found, but only robots you can open are counted.
-        cards.push({ el: card, group: sec.id, text: text, flat: squash(name), soon: card.classList.contains("is-soon"), lidar: card.hasAttribute("data-lidar"), stereo: card.hasAttribute("data-cameras") });
+        cards.push({ el: card, group: sec.id, text: text, name: name, soon: card.classList.contains("is-soon"), lidar: card.hasAttribute("data-lidar"), stereo: card.hasAttribute("data-cameras") });
       });
     });
 
@@ -66,7 +71,7 @@
       var shown = 0, shownReady = 0, shownSoon = 0;
       cards.forEach(function (c) {
         var ok = isType(c, type) && terms.every(function (t) {
-          return c.text.indexOf(t) !== -1 || (squash(t) && c.flat.indexOf(squash(t)) !== -1);
+          return c.text.indexOf(t) !== -1 || (squash(t) && startsIn(c.name, squash(t)));
         });
         c.el.hidden = !ok;
         if (ok) { shown++; if (c.soon) shownSoon++; else shownReady++; }

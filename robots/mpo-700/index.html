@@ -188,7 +188,7 @@
         <h2 id="try">Try this</h2>
         <ul>
           <li data-show="side">Press <strong>Point left</strong>. All four wheels turn a quarter to the left: now the robot could drive sideways.</li>
-          <li data-show="spin">Press <strong>Turn on the spot</strong>. Every wheel stands on a circle around the middle of the robot.</li>
+          <li data-show="spin">Press <strong>Point to turn on the spot</strong>. Every wheel now stands along a circle around the middle of the robot.</li>
           <li data-show="mpo_700_caster_front_left_joint=1.57; mpo_700_caster_front_left_joint=0">Move the <strong>Direction</strong> slider of one wheel, and look at it from <strong>Under</strong>. The wheel swings around an axis beside it.</li>
           <li>Press <strong>LiDAR mode</strong> and hold a <strong>Slide</strong> button. The robot first turns its wheels, and then goes.</li>
         </ul>
@@ -227,7 +227,7 @@
           <dt>Files used</dt>
           <dd><code>mpo_700.urdf.xacro</code>, the parts it includes, and their meshes</dd>
           <dt>Changes</dt>
-          <dd>The maker writes the robot file as xacro (URDF with variables); a plain URDF with the same numbers is used here. Collision shapes, weights and simulator settings are left out. The wheels can turn and roll (the maker's file holds them still for its simulator), and they sit 1 cm lower, so the robot stands on them at the height that Neobotix's drawing gives. The laser scanners are moved from two corners to the standard places in Neobotix's documentation. Meshes simplified and compressed to GLB. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/mpo_700/SOURCE.md">Details</a></dd>
+          <dd>The maker writes the robot file as xacro (URDF with variables); a plain URDF with the same numbers is used here. Collision shapes, weights and simulator settings are left out. The wheels can turn and roll (the maker's file holds them still for its simulator), and they sit 1 cm lower, so the robot stands on them at the height that Neobotix's drawing gives. The wheels stand 1 cm farther out on each side, and the laser scanners are moved from two corners to the front and the back, both as in Neobotix's documentation. Meshes simplified and compressed to GLB. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/mpo_700/SOURCE.md">Details</a></dd>
           <dt>Note</dt>
           <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
           <dt>Viewer</dt>

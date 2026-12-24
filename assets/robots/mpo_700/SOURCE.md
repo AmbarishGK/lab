@@ -21,12 +21,15 @@ These are modified versions of the upstream files.
 3. The wheels are 10 mm lower (0.13 m below the body's middle instead of 0.12), so that they touch the floor. Neobotix's own drawing has
    180 mm wheels, the top plate 348 mm above the floor and 23 mm of free space under the body, and with this change the model has that too
    (https://neobotix-docs.de/hardware/en/platforms/mpo-700/mechanical.html, checked 2026-12-24).
-4. A half turn is written as 3.141593 instead of 3.14, so that the rings of the laser scanners are level.
-5. The left wheels turn around +y instead of -y, so that a positive angle rolls every wheel forward.
-6. The two laser scanners are moved to the places of the standard robot: the middle of the front and of the back, 360 mm from the
+4. The drive modules stand 0.19 m to the side of the middle instead of 0.18. The same page gives 380 mm between them, Neobotix's own
+   drive settings (`configs/kinematics/kinematics.yaml` in https://github.com/neobotix/neo_mpo_700-2) have 0.19, and the round
+   openings in the body mesh are there too.
+5. A half turn is written as 3.141593 instead of 3.14, so that the rings of the laser scanners are level.
+6. The left wheels turn around +y instead of -y, so that a positive angle rolls every wheel forward.
+7. The two laser scanners are moved to the places of the standard robot: the middle of the front and of the back, 360 mm from the
    middle and 181 mm above the floor (table and drawing on the same page). The robot file has them on two corners, which that page
    lists as an option, and has no holders for them, so there they float beside the body.
-7. Meshes: 4 mesh files were baked into one GLB file per link with their colors by `tools/urdf_to_web.py`, then simplified
+8. Meshes: 4 mesh files were baked into one GLB file per link with their colors by `tools/urdf_to_web.py`, then simplified
    and compressed with `tools/compress-glb.mjs` (meshoptimizer: weld, simplify, quantize, `EXT_meshopt_compression`).
    21,402 triangles became 17,158.
 
