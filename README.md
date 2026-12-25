@@ -199,7 +199,7 @@ robot's page, and "Can be built" on the home page lists them. 19 of the 57 robot
 
   | Kind | Robot | How it drives |
   | --- | --- | --- |
-  | `plain` | TurtleBot 4, TurtleBot3 Burger, Andino, RB-WATCHER | The left and the right wheels turn at different speeds. The four wheels of the RB-WATCHER skid a little in a turn. |
+  | `plain` | TurtleBot 4, TurtleBot3 Burger, Andino, RB-WATCHER | The left and the right wheels turn at different speeds, and the robot turns around the middle between them. The four wheels of the RB-WATCHER skid a little in a turn. |
   | `mecanum` | ROSbot XL | Rollers at 45° around each wheel. It can also slide sideways, so it has two more arrow buttons. |
   | `omni` | LeKiwi | Rollers straight across each of its three wheels, which are a third of a turn apart. It can slide sideways too. |
   | `steered` | MPO-700 | Every wheel turns to its new direction first, then rolls. It can slide sideways too. |

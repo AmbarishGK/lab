@@ -4,10 +4,10 @@ title: Aero Hand Open robot hand
 description: Move the fingers of the open-source Aero Hand Open in your browser, and see what you need to build one yourself.
 group: Hands
 name: Aero Hand Open
-intro: An open-source hand with five fingers that are pulled by cables, made by TetherIA. Use the sliders to move each finger.
+intro: An open-source hand with five fingers that are pulled by cables, made by Chestnut Robotics (TetherIA before). Use the sliders to move each finger.
 build: yes
 build-short: about $316 in parts
-build-note: TetherIA shares the 3D files, a parts list with prices and building steps. The parts list adds up to about $316.
+build-note: Chestnut Robotics shares the 3D files, a parts list with prices and building steps. The parts list adds up to about $316.
 collision-label: Stop before a part hits another part
 floor-label: Show a solid table
 dof: 16 joints, 7 motors
@@ -15,7 +15,7 @@ dof-note: The real hand has 16 joints and 7 motors. Here 11 sliders move them: t
 ---
 <section class="card" aria-labelledby="seeing">
   <h2 id="seeing">What you are seeing</h2>
-  <p>This is the Aero Hand Open, the right one, by TetherIA. Cables run through the fingers like the tendons in your own hand. One motor pulls each finger shut, and springs open it again. The thumb has three motors.</p>
+  <p>This is the Aero Hand Open, the right one, by Chestnut Robotics. The company was called TetherIA before, and some of its files still say so. Cables run through the fingers like the tendons in your own hand. One motor pulls each finger shut, and springs open it again. The thumb has three motors.</p>
   <p>With one cable for a whole finger, the real knuckle and middle joint do not bend one by one as you choose: the cable pulls both, and the finger wraps around what it touches. Here you can bend each of them, to see what the joints can do.</p>
   <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
   <p>Hands grip things, so a real one stops when it touches something. Here the hand is alone: as you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. When a move would make two parts touch, the hand stops just before that point and the parts flash red.</p>
@@ -35,7 +35,7 @@ dof-note: The real hand has 16 joints and 7 motors. Here 11 sliders move them: t
   <h2 id="build">Build it yourself</h2>
   <dl>
     <dt>What the maker shares</dt>
-    <dd>CAD files, an assembly guide and a parts list with prices, in <a href="https://github.com/TetherIA/aero-hand-open">the aero-hand-open repository</a>.</dd>
+    <dd>CAD files, an assembly guide and a parts list with prices, in <a href="https://github.com/chestnut-robotics/aero-hand-open">the aero-hand-open repository</a>.</dd>
     <dt>Cost</dt>
     <dd>$316.48 for the parts, by the total in the maker's list. A kit is about the same: $314 in the README.</dd>
     <dt>License of the design</dt>
@@ -74,7 +74,7 @@ dof-note: The real hand has 16 joints and 7 motors. Here 11 sliders move them: t
   <h2 id="credits">Credits</h2>
   <dl>
     <dt>Project</dt>
-    <dd>Aero Hand Open model from MuJoCo Menagerie (Google DeepMind), made by TetherIA</dd>
+    <dd>Aero Hand Open model from MuJoCo Menagerie (Google DeepMind), made by Chestnut Robotics (formerly TetherIA)</dd>
     <dt>Source</dt>
     <dd><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/tetheria_aero_hand_open">github.com/google-deepmind/mujoco_menagerie</a> (folder <code>tetheria_aero_hand_open</code>)</dd>
     <dt>License</dt>

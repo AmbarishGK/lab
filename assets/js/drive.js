@@ -30,6 +30,25 @@ export const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 /** Can this robot slide sideways? */
 export const canSlide = (drive) => drive.kind !== 'plain';
 
+/**
+ * Where the robot is after `dt` seconds of this motion. Wheels that do not steer make a robot turn around the middle
+ * between them, and on Andino that is not the middle of the robot.
+ * @param {object} place    { x, y, turn }: meters and radians
+ * @param {object} motion   { forward, left, turn }, see above
+ * @param {number} dt       seconds
+ * @param {object} [drive]  the settings above. A robot on legs has none, and turns around its own middle.
+ */
+export function nextPlace(place, motion, dt, drive) {
+  const wheels = drive && drive.kind === 'plain' ? drive.wheels : [];
+  const middle = wheels.reduce((sum, w) => sum + w.x, 0) / (wheels.length || 1); // meters in front of the robot's middle
+  const turn = place.turn + motion.turn * dt, forward = motion.forward * dt, left = motion.left * dt;
+  return {
+    x: place.x + Math.cos(turn) * forward - Math.sin(turn) * left + middle * (Math.cos(place.turn) - Math.cos(turn)),
+    y: place.y + Math.sin(turn) * forward + Math.cos(turn) * left + middle * (Math.sin(place.turn) - Math.sin(turn)),
+    turn,
+  };
+}
+
 /** How fast a wheel that does not steer rolls forward over the floor, in meters a second. */
 export function rollSpeed(drive, wheel, { forward, left, turn }) {
   const ahead = forward - turn * wheel.y;

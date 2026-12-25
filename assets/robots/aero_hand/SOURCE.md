@@ -6,7 +6,7 @@
 - Repository: https://github.com/google-deepmind/mujoco_menagerie
 - Commit: 0b8773ab17a2472e819ac366cd9f73d4df352435 (2026-12-22)
 - Files used: `tetheria_aero_hand_open/right_hand.xml` and its meshes
-- Origin: The Aero Hand Open is made by TetherIA (https://github.com/TetherIA/aero-hand-open).
+- Origin: The Aero Hand Open is made by Chestnut Robotics, formerly TetherIA (https://github.com/chestnut-robotics/aero-hand-open).
 - License: Apache License 2.0. A copy is in `LICENSE.txt` in this folder.
 
 Robot and company names are used only to say what the model is. This site

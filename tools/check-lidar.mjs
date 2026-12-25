@@ -298,7 +298,11 @@ for (const { slug, cfgFile, cfg, s, isSecond } of sensors) {
     const { room } = viewer;
     const wait = (ms) => { const end = performance.now() + ms; return () => performance.now() > end; };
     send('left', 'pointerdown'); await frames(wait(700)); send('left', 'pointerup'); await frames(() => !wanted);
-    report(place.turn > 0.1 && !place.x, `move: Turn left turns it (${place.turn.toFixed(2)} rad)`);
+    // The spot it turns around stays in place: the middle between wheels that do not steer (Andino), or else its own middle.
+    const plain = cfg.room.drive && cfg.room.drive.kind === 'plain' ? cfg.room.drive.wheels : [];
+    const middle = plain.reduce((sum, w) => sum + w.x, 0) / (plain.length || 1);
+    const away = Math.hypot(place.x + middle * Math.cos(place.turn) - middle, place.y + middle * Math.sin(place.turn));
+    report(place.turn > 0.1 && away < 1e-6, `move: Turn left turns it on the spot (${place.turn.toFixed(2)} rad)`);
     document.getElementById('resetPose').dispatchEvent(new window.Event('click')); await frames(() => !wanted);
     report(!place.x && !place.y && !place.turn, 'move: Reset brings it back');
     room.addObstacle('box'); // 1.3 m in front, 0.5 m wide

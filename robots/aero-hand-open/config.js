@@ -1,4 +1,4 @@
-// Aero Hand Open (right hand) by TetherIA: joint text and presets. Values are radians.
+// Aero Hand Open (right hand) by Chestnut Robotics (formerly TetherIA): joint text and presets. Values are radians.
 // The real hand has 7 motors that pull cables for 16 joints. Here you can bend each knuckle and each middle joint on its
 // own; the tip joints copy the middle joints, as they do in the maker's model.
 const FINGERS = [['index', 'Index finger', 'index finger'], ['middle', 'Middle finger', 'middle finger'], ['ring', 'Ring finger', 'ring finger'], ['pinky', 'Little finger', 'little finger']];
