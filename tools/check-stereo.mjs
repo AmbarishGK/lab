@@ -42,12 +42,16 @@ const FRAMES = {
   h2: { file: 'unitree_ros H2.urdf', joints: { head_yaw_joint: [0, 0.0189, 0.1335], camera: [0.08667, 0.03, 0.0099] } },
   r1: { file: 'unitree_ros R1.urdf', joints: { head_yaw_joint: [0.0010126, -0.03155, 0.1165], camera_joint: [0.066971, 0, -0.021637] } },
   'r1-d': { file: 'unitree_ros R1.urdf (the same head)', joints: { head_pitch_joint: [-0.006, 0.03155, 0.255], head_yaw_joint: [0.0010126, -0.03155, 0.1165] } },
+  turtlebot4: { file: 'turtlebot4 oakd.urdf.xacro and turtlebot4.urdf.xacro (standard)', joints: { shell_link_joint: [0, 0, 0.0942], oakd_camera_bracket_joint: [-0.118, 0, 0.05257], oakd_joint: [0.0584, 0, 0.09676] } },
+  'rosbot-xl': { file: 'rosbot_ros config/rosbot_xl/autonomy.yaml', joints: { body_to_cover_joint: [0, 0, 0.08345], cover_to_camera_mount_bot_joint: [-0.1, 0, 0], oak_mount_joint: [-0.0129, 0.035, 0.0152], oak_center_joint: [0.0229, 0, 0.0048] } },
+  'rb-watcher': { file: 'robotnik_description rbwatcher.urdf.xacro', joints: { front_rgbd_camera_base_joint: [0.29881, 0, 0.15243], front_rgbd_camera_joint: [0.01, 0.02, 0] } },
   apollo: { file: 'MuJoCo Menagerie apptronik_apollo.xml', joints: { torso_yaw: [0.03, 0, 0.03125] } },
   aloha: { file: 'MuJoCo Menagerie aloha.xml', joints: { mount_joint_left_base_link: [-0.469, -0.019, 0.02], left_wrist_rotate: [0.069744, 0, 0], right_wrist_rotate: [0.069744, 0, 0] } },
 };
 // Which way each camera looks at the start pose, seen from the robot: degrees to the left of straight ahead, and degrees down.
 const LOOKS = {
   stretch3: { head: [0, 0], gripper: [-90, 10] }, g1: { head: [0, 47.6] }, h1: { head: [0, 50.8] }, h2: { head: [0, 0] }, r1: { head: [0, 20] }, 'r1-d': { head: [0, 20] },
+  turtlebot4: { front: [0, 0] }, 'rosbot-xl': { front: [0, 0] }, 'rb-watcher': { front: [0, 0] },
   apollo: { front: [0, 60], rear: [180, 60] }, aloha: { left: [0, null], right: [180, null], overhead: [90, 65], low: [90, -5.5] },
 };
 

@@ -57,6 +57,7 @@
       <p class="live-callout"><a href="perception/">Live perception →</a> <span class="meta">Watch a real two-arm robot station find objects in 3D, live from three depth cameras.</span></p>
       <ul class="robot-group-nav" id="groupNav" aria-label="Robot types">
         <li><a href="#arms">Arms</a></li>
+        <li><a href="#amrs">Mobile robots (AMRs)</a></li>
         <li><a href="#quadrupeds">Quadrupeds</a></li>
         <li><a href="#humanoids">Humanoids</a></li>
         <li><a href="#bipeds">Bipeds</a></li>
@@ -68,6 +69,7 @@
         <div class="type-filters" role="group" aria-label="Show one kind of robot">
           <button type="button" class="type-filter" data-type="all" aria-pressed="true">All</button>
           <button type="button" class="type-filter" data-type="arms" aria-pressed="false">Arms</button>
+          <button type="button" class="type-filter" data-type="amrs" aria-pressed="false">AMRs</button>
           <button type="button" class="type-filter" data-type="quadrupeds" aria-pressed="false">Quadrupeds</button>
           <button type="button" class="type-filter" data-type="humanoids" aria-pressed="false">Humanoids</button>
           <button type="button" class="type-filter" data-type="bipeds" aria-pressed="false">Bipeds</button>
@@ -76,7 +78,7 @@
           <button type="button" class="type-filter" data-type="stereo" aria-pressed="false">With stereo camera</button>
         </div>
         <p class="finder-count" id="finderCount" aria-live="polite"></p>
-        <p class="finder-lidar" id="finderLidar" hidden>These robots carry a LiDAR (a laser scanner) in real life. Here each one shows a simulated point cloud in a made-up room. The Stretch 3 shows a flat ring, because its LiDAR is 2D.</p>
+        <p class="finder-lidar" id="finderLidar" hidden>These robots carry a LiDAR (a laser scanner) in real life. Here each one shows a simulated point cloud in a made-up room. The Stretch 3 and three of the AMRs show a flat ring, because their LiDARs are 2D.</p>
         <p class="finder-lidar" id="finderStereo" hidden>These robots carry a stereo camera in real life: two cameras side by side that see depth, as your two eyes do. Most show both pictures and the depth here, simulated in a made-up scene.</p>
       </div>
     </section>
@@ -145,13 +147,50 @@
           <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/aloha/#camera=overhead">See what it sees</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">12 DOF + 2 grippers</span></div>
         </li>
-        <li class="card robot-card is-available" data-lidar="view" data-tags="stereo depth camera laser scanner 2D point cloud Hello Robot mobile manipulator wheels home" data-cameras="view">
+        <li class="card robot-card is-available" data-lidar="view" data-tags="stereo depth camera laser scanner 2D point cloud Hello Robot mobile manipulator AMR mobile base wheels home" data-cameras="view">
           <div class="card-media"><img src="assets/img/stretch3-card.webp" width="800" height="600" loading="lazy" alt="Hello Robot Stretch 3 with its arm raised up the mast and reaching out"></div>
           <h3><a class="stretched" href="robots/stretch3/">Hello Robot Stretch 3</a></h3>
           <p>Light robot on wheels with a lift and a sliding arm, made for homes.</p>
           <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/stretch3/#lidar=1">See its flat scan</a></p>
           <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/stretch3/#camera=head">See what it sees</a></p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">7 DOF + gripper</span></div>
+        </li>
+      </ul>
+    </section>
+    <section class="section robot-group" id="amrs" aria-labelledby="amrs-title">
+      <h2 id="amrs-title">Mobile robots (AMRs)</h2>
+      <p class="group-intro">Autonomous mobile robots (AMRs) find their own way around on wheels, with a LiDAR or cameras to see where they are. Here you drive them yourself. Each one drives in a different way. Two robots in other groups also ride on wheels: the <a href="robots/stretch3/">Stretch 3</a> and the <a href="robots/r1-d/">R1-D</a>, which carry arms.</p>
+      <ul class="robot-grid" role="list">
+        <li class="card robot-card is-available" data-lidar="view" data-tags="stereo depth camera autonomous mobile robot mobile base wheels laser scanner 2D point cloud differential drive ROS education Clearpath iRobot Create 3" data-cameras="view">
+          <div class="card-media"><img src="assets/img/turtlebot4-card.webp" width="800" height="600" loading="lazy" alt="Round black TurtleBot 4 with a small tower, a LiDAR and a camera"></div>
+          <h3><a class="stretched" href="robots/turtlebot4/">TurtleBot 4 mobile robot</a></h3>
+          <p>Small robot for learning, on two driven wheels.</p>
+          <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/turtlebot4/#lidar=1">See its flat scan</a></p>
+          <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/turtlebot4/#camera=front">See what it sees</a></p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">2 wheels</span></div>
+        </li>
+        <li class="card robot-card is-available" data-lidar="view" data-tags="stereo depth camera autonomous mobile robot mobile base wheels laser scanner 2D point cloud mecanum omnidirectional ROS education" data-cameras="view">
+          <div class="card-media"><img src="assets/img/rosbot-xl-card.webp" width="800" height="600" loading="lazy" alt="Husarion ROSbot XL on four mecanum wheels, with a LiDAR and a camera on top"></div>
+          <h3><a class="stretched" href="robots/rosbot-xl/">Husarion ROSbot XL mobile robot</a></h3>
+          <p>Slides sideways on four mecanum wheels, with small rollers around them.</p>
+          <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/rosbot-xl/#lidar=1">See its flat scan</a></p>
+          <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/rosbot-xl/#camera=front">See what it sees</a></p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">4 wheels</span></div>
+        </li>
+        <li class="card robot-card is-available" data-lidar="view" data-tags="autonomous mobile robot mobile base wheels laser scanner 2D point cloud swerve omnidirectional factory warehouse safety scanner">
+          <div class="card-media"><img src="assets/img/mpo-700-card.webp" width="800" height="600" loading="lazy" alt="Flat Neobotix MPO-700 factory robot on four steered wheels"></div>
+          <h3><a class="stretched" href="robots/mpo-700/">Neobotix MPO-700 mobile robot</a></h3>
+          <p>Factory robot that carries up to 400 kg. Its four wheels can point any way.</p>
+          <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/mpo-700/#lidar=1">See its flat scan</a></p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">4 steered wheels</span></div>
+        </li>
+        <li class="card robot-card is-available" data-lidar="view" data-tags="stereo depth camera autonomous mobile robot mobile base wheels laser scanner 3D point cloud skid steer security patrol inspection outdoor" data-cameras="view">
+          <div class="card-media"><img src="assets/img/rb-watcher-card.webp" width="800" height="600" loading="lazy" alt="Robotnik RB-WATCHER on four big wheels, with a camera on top of its frame"></div>
+          <h3><a class="stretched" href="robots/rb-watcher/">Robotnik RB-WATCHER mobile robot</a></h3>
+          <p>Patrol robot on four big wheels, with a 3D LiDAR and a camera that turns.</p>
+          <p class="card-lidar"><span class="badge badge-lidar">LiDAR</span> <a href="robots/rb-watcher/#lidar=1">See its point cloud</a></p>
+          <p class="card-lidar"><span class="badge badge-lidar">Stereo camera</span> <a href="robots/rb-watcher/#camera=front">See what it sees</a></p>
+          <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">4 wheels + camera</span></div>
         </li>
       </ul>
     </section>
@@ -221,7 +260,7 @@
           <p>The simplest R1: six joints in each leg, four in each arm, and no waist or head joints.</p>
           <div class="card-foot"><span class="badge badge-ok">Available</span><span class="meta">20 DOF</span></div>
         </li>
-        <li class="card robot-card is-available" data-lidar="view" data-tags="stereo depth camera laser scanner point cloud R1-A7-D dual arm wheeled gripper" data-cameras="view">
+        <li class="card robot-card is-available" data-lidar="view" data-tags="AMR mobile base wheels stereo depth camera laser scanner point cloud R1-A7-D dual arm wheeled gripper" data-cameras="view">
           <div class="card-media"><img src="assets/img/r1-d-card.webp" width="800" height="600" loading="lazy" alt="Unitree R1-D: a silver humanoid upper body with two arms and grippers on a lifting column and a dark wheeled base"></div>
           <h3><a class="stretched" href="robots/r1-d/">Unitree R1-D</a></h3>
           <p>An R1 style upper body on wheels, with two 7 joint arms, grippers and a lifting column.</p>

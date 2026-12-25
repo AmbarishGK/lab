@@ -1,0 +1,122 @@
+<?xml version="1.0"?>
+<!--
+  A short copy of the maker's robot file, for build-amr-robots.sh: the makers write theirs as xacro (URDF with
+  variables and macros), and this has the numbers filled in. Link and joint names are the maker's.
+  Collision shapes, weights and simulator settings are left out. Mesh paths start in the folder with the checkouts.
+  A wheel turns without an end in real life; here it goes from -180 to 180 degrees, so it can have a slider.
+
+  Neobotix MPO-700: robots/mpo_700/mpo_700.urdf.xacro and robots/mpo_700/urdf/ in neo_simulation2.
+  Six changes:
+  - The four drive modules can turn and their wheels can roll. The maker's file holds them still, for its simulator.
+  - The wheels are 10 mm lower (0.13 instead of 0.12), so they stand on the floor. Neobotix's own drawing has 180 mm wheels,
+    the top plate 348 mm and the bottom 23 mm above the floor, and with this change the model has that too:
+    https://neobotix-docs.de/hardware/en/platforms/mpo-700/mechanical.html
+  - The drive modules stand 0.19 m to the side instead of 0.18. That page gives 380 mm between them, Neobotix's own drive
+    settings (neo_mpo_700-2, configs/kinematics/kinematics.yaml) have 0.19, and the openings in the body mesh are there too.
+  - The left wheels turn about +y instead of -y, so that a positive angle rolls every wheel forward.
+  - The two laser scanners sit in the middle of the front and of the back, as on the standard robot: 360 mm from the middle
+    and 181 mm above the floor, from the table and the drawing on the same page. The maker's file has them on two corners,
+    an option on that page, and has no holders for them, so there they float beside the body.
+  - A half turn is 3.141593 instead of 3.14, so that the laser scanners' rings are level.
+-->
+<robot name="mpo_700">
+  <link name="base_link">
+    <visual><origin xyz="0 0 0" rpy="0 0 -1.571"/><geometry><mesh filename="neo_simulation2/robots/mpo_700/meshes/MPO-700-BODY.dae" scale="0.001 0.001 0.001"/></geometry></visual>
+  </link>
+  <joint name="lidar_1_joint" type="fixed">
+    <origin xyz="0.36 0 0.181" rpy="3.141593 0 0"/>
+    <parent link="base_link"/>
+    <child link="lidar_1_link"/>
+  </joint>
+  <link name="lidar_1_link">
+    <visual><origin xyz="0 0 -0.12" rpy="-1.57 0 3.141593"/><geometry><mesh filename="neo_simulation2/components/meshes/SICK-S300.dae" scale="0.001 0.001 0.001"/></geometry></visual>
+  </link>
+  <joint name="lidar_2_joint" type="fixed">
+    <origin xyz="-0.36 0 0.181" rpy="3.141593 0 3.141593"/>
+    <parent link="base_link"/>
+    <child link="lidar_2_link"/>
+  </joint>
+  <link name="lidar_2_link">
+    <visual><origin xyz="0 0 -0.12" rpy="-1.57 0 3.141593"/><geometry><mesh filename="neo_simulation2/components/meshes/SICK-S300.dae" scale="0.001 0.001 0.001"/></geometry></visual>
+  </link>
+  <joint name="mpo_700_caster_front_left_joint" type="revolute">
+    <origin xyz="0.24 0.19 0.22" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="mpo_700_caster_front_left_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="mpo_700_caster_front_left_link">
+    <visual><geometry><mesh filename="neo_simulation2/robots/mpo_700/meshes/MPO-700-HEAD.dae" scale="0.001 0.001 0.001"/></geometry></visual>
+  </link>
+  <joint name="mpo_700_wheel_front_left_joint" type="revolute">
+    <origin xyz="0 0.045 -0.13" rpy="0 0 0"/>
+    <parent link="mpo_700_caster_front_left_link"/>
+    <child link="mpo_700_wheel_front_left_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="mpo_700_wheel_front_left_link">
+    <visual><origin xyz="0 0 0" rpy="0 0 3.141593"/><geometry><mesh filename="neo_simulation2/robots/mpo_700/meshes/MPO-700-WHEEL.dae" scale="0.001 0.001 0.001"/></geometry></visual>
+  </link>
+  <joint name="mpo_700_caster_front_right_joint" type="revolute">
+    <origin xyz="0.24 -0.19 0.22" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="mpo_700_caster_front_right_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="mpo_700_caster_front_right_link">
+    <visual><origin xyz="0 0 0" rpy="0 0 3.141593"/><geometry><mesh filename="neo_simulation2/robots/mpo_700/meshes/MPO-700-HEAD.dae" scale="0.001 0.001 0.001"/></geometry></visual>
+  </link>
+  <joint name="mpo_700_wheel_front_right_joint" type="revolute">
+    <origin xyz="0 -0.045 -0.13" rpy="0 0 3.141593"/>
+    <parent link="mpo_700_caster_front_right_link"/>
+    <child link="mpo_700_wheel_front_right_link"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="mpo_700_wheel_front_right_link">
+    <visual><origin xyz="0 0 0" rpy="0 0 3.141593"/><geometry><mesh filename="neo_simulation2/robots/mpo_700/meshes/MPO-700-WHEEL.dae" scale="0.001 0.001 0.001"/></geometry></visual>
+  </link>
+  <joint name="mpo_700_caster_back_left_joint" type="revolute">
+    <origin xyz="-0.24 0.19 0.22" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="mpo_700_caster_back_left_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="mpo_700_caster_back_left_link">
+    <visual><geometry><mesh filename="neo_simulation2/robots/mpo_700/meshes/MPO-700-HEAD.dae" scale="0.001 0.001 0.001"/></geometry></visual>
+  </link>
+  <joint name="mpo_700_wheel_back_left_joint" type="revolute">
+    <origin xyz="0 0.045 -0.13" rpy="0 0 0"/>
+    <parent link="mpo_700_caster_back_left_link"/>
+    <child link="mpo_700_wheel_back_left_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="mpo_700_wheel_back_left_link">
+    <visual><origin xyz="0 0 0" rpy="0 0 3.141593"/><geometry><mesh filename="neo_simulation2/robots/mpo_700/meshes/MPO-700-WHEEL.dae" scale="0.001 0.001 0.001"/></geometry></visual>
+  </link>
+  <joint name="mpo_700_caster_back_right_joint" type="revolute">
+    <origin xyz="-0.24 -0.19 0.22" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="mpo_700_caster_back_right_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="mpo_700_caster_back_right_link">
+    <visual><origin xyz="0 0 0" rpy="0 0 3.141593"/><geometry><mesh filename="neo_simulation2/robots/mpo_700/meshes/MPO-700-HEAD.dae" scale="0.001 0.001 0.001"/></geometry></visual>
+  </link>
+  <joint name="mpo_700_wheel_back_right_joint" type="revolute">
+    <origin xyz="0 -0.045 -0.13" rpy="0 0 3.141593"/>
+    <parent link="mpo_700_caster_back_right_link"/>
+    <child link="mpo_700_wheel_back_right_link"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="mpo_700_wheel_back_right_link">
+    <visual><origin xyz="0 0 0" rpy="0 0 3.141593"/><geometry><mesh filename="neo_simulation2/robots/mpo_700/meshes/MPO-700-WHEEL.dae" scale="0.001 0.001 0.001"/></geometry></visual>
+  </link>
+</robot>

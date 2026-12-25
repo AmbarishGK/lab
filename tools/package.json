@@ -9,6 +9,7 @@
     "check": "node check-configs.mjs",
     "check-reach": "node check-reach.mjs",
     "check-lidar": "node check-lidar.mjs",
+    "check-drive": "node check-drive.mjs",
     "check-no-3d": "node check-no-3d.mjs"
   },
   "devDependencies": {

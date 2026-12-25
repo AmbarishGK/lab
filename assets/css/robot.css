@@ -335,4 +335,8 @@ html.is-embed .room-switches { top: 2.9rem; }                 /* under "Open in 
 .move-left { grid-area: left; }
 .move-back { grid-area: back; }
 .move-right { grid-area: right; }
+/* A robot that can also slide sideways has two more. */
+.move-pad.can-slide { grid-template: "slideleft forward slideright" 44px "left back right" 44px / 44px 44px 44px; }
+.move-slideleft { grid-area: slideleft; }
+.move-slideright { grid-area: slideright; }
 .viewer:not(.is-ready) .move-pad { display: none; }

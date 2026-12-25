@@ -44,3 +44,12 @@ export const OAK_D_PRO_W = {
   rangeText: 'Luxonis gives about 0.7 to 12 m as its best range, and about 40 cm as the closest.',
   sourceName: 'Luxonis OAK-D Pro W page', sourceUrl: 'https://docs.luxonis.com/hardware/products/OAK-D%20Pro%20W',
 };
+// https://docs.luxonis.com/hardware/products/OAK-D Pro (checked 2026-12-24). 1280 by 800 pixels is from the field of view
+// calculator that the page links to.
+export const OAK_D_PRO = {
+  name: 'Luxonis OAK-D Pro', names: LEFT_RIGHT,
+  view: [80, 55], second: [0, -0.075, 0], pixels: 1280, near: 0.4, far: 12, scale: 5,
+  fovText: 'It sees 80° across and 55° up and down, with 7.5 cm between its two cameras.',
+  rangeText: 'Luxonis gives about 0.8 to 12 m as its best range. Its closest distance is 20 to 80 cm, depending on the settings; this view uses 40 cm.',
+  sourceName: 'Luxonis OAK-D Pro page', sourceUrl: 'https://docs.luxonis.com/hardware/products/OAK-D%20Pro',
+};

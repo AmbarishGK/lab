@@ -1,0 +1,142 @@
+<?xml version="1.0"?>
+<!--
+  A short copy of the maker's robot file, for build-amr-robots.sh: the makers write theirs as xacro (URDF with
+  variables and macros), and this has the numbers filled in. Link and joint names are the maker's.
+  Collision shapes, weights and simulator settings are left out. Mesh paths start in the folder with the checkouts.
+  A wheel turns without an end in real life; here it goes from -180 to 180 degrees, so it can have a slider.
+
+  ROSbot XL with mecanum wheels and the "autonomy" package (LiDAR and stereo camera):
+  rosbot_description/urdf/rosbot_xl.urdf.xacro with mecanum:=True configuration:=autonomy, the places in
+  config/rosbot_xl/autonomy.yaml, and slamtec_rplidar (s3) and luxonis_oak (OAK-D-PRO) from husarion_components_description.
+-->
+<robot name="rosbot_xl">
+  <link name="base_link"/>
+  <joint name="base_to_body_joint" type="fixed">
+    <origin xyz="0 0 0.05" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="body_link"/>
+  </joint>
+  <link name="body_link">
+    <visual><geometry><mesh filename="rosbot_ros/rosbot_description/meshes/rosbot_xl/body.dae"/></geometry></visual>
+  </link>
+  <joint name="fl_wheel_joint" type="revolute">
+    <origin xyz="0.085 0.135 0" rpy="0 0 0"/>
+    <parent link="body_link"/>
+    <child link="fl_wheel_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="fl_wheel_link">
+    <visual><origin xyz="0 0 0" rpy="0 0 3.141593"/><geometry><mesh filename="rosbot_ros/rosbot_description/meshes/rosbot_xl/mecanum_b.dae"/></geometry></visual>
+  </link>
+  <joint name="fr_wheel_joint" type="revolute">
+    <origin xyz="0.085 -0.135 0" rpy="0 0 0"/>
+    <parent link="body_link"/>
+    <child link="fr_wheel_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="fr_wheel_link">
+    <visual><origin xyz="0 0 0" rpy="0 0 3.141593"/><geometry><mesh filename="rosbot_ros/rosbot_description/meshes/rosbot_xl/mecanum_a.dae"/></geometry></visual>
+  </link>
+  <joint name="rl_wheel_joint" type="revolute">
+    <origin xyz="-0.085 0.135 0" rpy="0 0 0"/>
+    <parent link="body_link"/>
+    <child link="rl_wheel_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="rl_wheel_link">
+    <visual><geometry><mesh filename="rosbot_ros/rosbot_description/meshes/rosbot_xl/mecanum_a.dae"/></geometry></visual>
+  </link>
+  <joint name="rr_wheel_joint" type="revolute">
+    <origin xyz="-0.085 -0.135 0" rpy="0 0 0"/>
+    <parent link="body_link"/>
+    <child link="rr_wheel_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="rr_wheel_link">
+    <visual><geometry><mesh filename="rosbot_ros/rosbot_description/meshes/rosbot_xl/mecanum_b.dae"/></geometry></visual>
+  </link>
+  <joint name="body_to_cover_joint" type="fixed">
+    <origin xyz="0 0 0.08345" rpy="0 0 0"/>
+    <parent link="body_link"/>
+    <child link="cover_link"/>
+  </joint>
+  <link name="cover_link"/>
+  <joint name="cover_to_antenna_connector_joint" type="fixed">
+    <origin xyz="-0.155 -0.055 -0.02" rpy="-0.4 0 0"/>
+    <parent link="cover_link"/>
+    <child link="antenna_connector_link"/>
+  </joint>
+  <link name="antenna_connector_link">
+    <visual><geometry><mesh filename="rosbot_ros/rosbot_description/meshes/rosbot_xl/components/antenna_connector.dae"/></geometry></visual>
+  </link>
+  <joint name="antenna_connector_to_antenna_joint" type="fixed">
+    <origin xyz="-0.013 0 0.008" rpy="0 0.3 0"/>
+    <parent link="antenna_connector_link"/>
+    <child link="antenna_link"/>
+  </joint>
+  <link name="antenna_link">
+    <visual><geometry><mesh filename="rosbot_ros/rosbot_description/meshes/rosbot_xl/components/antenna.dae"/></geometry></visual>
+  </link>
+  <joint name="cover_to_rplidar_joint" type="fixed">
+    <origin xyz="-0.01 0 0" rpy="0 0 0"/>
+    <parent link="cover_link"/>
+    <child link="rplidar_link"/>
+  </joint>
+  <link name="rplidar_link">
+    <visual><origin xyz="0 0 0" rpy="1.570796 0 0"/><geometry><mesh filename="husarion_components_description/husarion_components_description/meshes/rplidar/s3.glb"/></geometry></visual>
+  </link>
+  <joint name="cover_to_camera_mount_bot_joint" type="fixed">
+    <origin xyz="-0.1 0 0" rpy="0 0 0"/>
+    <parent link="cover_link"/>
+    <child link="camera_mount_bot_link"/>
+  </joint>
+  <link name="camera_mount_bot_link">
+    <visual><geometry><mesh filename="rosbot_ros/rosbot_description/meshes/rosbot_xl/components/camera_mount_bot.dae"/></geometry></visual>
+  </link>
+  <joint name="camera_mount_bot_to_camera_mount_mid_joint" type="fixed">
+    <origin xyz="0 0 0.016" rpy="0 0.7854 0"/>
+    <parent link="camera_mount_bot_link"/>
+    <child link="camera_mount_mid_link"/>
+  </joint>
+  <link name="camera_mount_mid_link">
+    <visual><geometry><mesh filename="rosbot_ros/rosbot_description/meshes/rosbot_xl/components/camera_mount_mid.dae"/></geometry></visual>
+  </link>
+  <joint name="camera_mount_mid_to_camera_mount_top_joint" type="fixed">
+    <origin xyz="0 0 0.086" rpy="0 -0.7854 0"/>
+    <parent link="camera_mount_mid_link"/>
+    <child link="camera_mount_top_link"/>
+  </joint>
+  <link name="camera_mount_top_link">
+    <visual><geometry><mesh filename="rosbot_ros/rosbot_description/meshes/rosbot_xl/components/camera_mount_top.dae"/></geometry></visual>
+  </link>
+  <joint name="camera_mount_top_to_camera_mount_joint" type="fixed">
+    <origin xyz="0 -0.00232 0.019" rpy="0 0 0"/>
+    <parent link="camera_mount_top_link"/>
+    <child link="camera_mount_link"/>
+  </joint>
+  <link name="camera_mount_link"/>
+  <joint name="oak_mount_joint" type="fixed">
+    <origin xyz="-0.0129 0.035 0.0152" rpy="0 0 0"/>
+    <parent link="camera_mount_link"/>
+    <child link="oak_mount_link"/>
+  </joint>
+  <link name="oak_mount_link"/>
+  <joint name="oak_center_joint" type="fixed">
+    <origin xyz="0.0229 0 0.0048" rpy="0 0 0"/>
+    <parent link="oak_mount_link"/>
+    <child link="oak_link"/>
+  </joint>
+  <link name="oak_link"/>
+  <joint name="oak_model_origin_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="1.5708 0 1.5708"/>
+    <parent link="oak_link"/>
+    <child link="oak_model_origin"/>
+  </joint>
+  <link name="oak_model_origin">
+    <visual><origin xyz="-0.0375 -0.0195 -0.0174" rpy="0 0 0"/><geometry><mesh filename="husarion_components_description/husarion_components_description/meshes/luxonis_oak_d_pro.glb"/></geometry></visual>
+  </link>
+</robot>

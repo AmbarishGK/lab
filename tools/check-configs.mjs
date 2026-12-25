@@ -39,6 +39,7 @@ for (const slug of fs.readdirSync(robotsDir).sort()) {
     else if (step.pose !== 'home' && !presetIds.has(step.pose)) bad(slug, `motion: no preset "${step.pose}"`);
   }
   if (cfg.lidar && !links.has(cfg.lidar.parent)) bad(slug, `lidar.parent: "${cfg.lidar.parent}" is not a link in the URDF`);
+  if (cfg.lidar && cfg.lidar.second && !links.has(cfg.lidar.second.parent)) bad(slug, `lidar.second.parent: "${cfg.lidar.second.parent}" is not a link in the URDF`);
   if (!!(cfg.lidar || cfg.cameras) !== !!cfg.room) bad(slug, 'a robot with a `lidar` or a `cameras` entry needs a `room` entry too, and the other way round');
   for (const c of cfg.cameras || []) {
     for (const name of [c.parent, ...(c.skip || [])]) if (!links.has(name)) bad(slug, `cameras "${c.id}": "${name}" is not a link in the URDF`);
@@ -46,6 +47,9 @@ for (const slug of fs.readdirSync(robotsDir).sort()) {
   }
   for (const leg of (cfg.room && cfg.room.walk && cfg.room.walk.legs) || []) {
     checkJoints('room.walk', Object.fromEntries([leg.hip, leg.knee, leg.ankle].filter(Boolean).map((name) => [name, 0])));
+  }
+  for (const w of (cfg.room && cfg.room.drive && cfg.room.drive.wheels) || []) {
+    checkJoints('room.drive', Object.fromEntries([w.roll, w.steer].filter(Boolean).map((name) => [name, 0])));
   }
   // An extra link label does no harm (some pages make labels in a loop), so it is only counted.
   for (const name of Object.keys(cfg.linkLabels || {})) if (!links.has(name)) notes++;

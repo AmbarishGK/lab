@@ -323,6 +323,15 @@ export function openStereo(viewer, panel, list, { id = list[0].id, cloud: cloudA
       spot = [(e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height].map((v) => Math.min(1, Math.max(0, v)));
       showSpot();
     });
+    // From the keyboard: Tab to a picture, then the arrow keys move the ring.
+    draw[name].canvas.tabIndex = 0;
+    draw[name].canvas.addEventListener('keydown', (e) => {
+      const step = { ArrowLeft: [-0.02, 0], ArrowRight: [0.02, 0], ArrowUp: [0, -0.02], ArrowDown: [0, 0.02] }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      spot = spot.map((v, i) => Math.min(1, Math.max(0, v + step[i])));
+      showSpot();
+    });
   }
 
   // ---------- keeping up with the robot ----------

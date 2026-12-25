@@ -1,11 +1,13 @@
 // Moves the robot around the room of the LiDAR mode (room.js).
-// Four arrow buttons on the 3D view: hold one to go forward or back, or to turn. With a button in focus the
-// arrow keys work too. Reset (the pose button) also brings the robot back to where it started.
+// Four arrow buttons on the 3D view: hold one to go forward or back, or to turn. A robot whose wheels can do it gets
+// two more, to slide sideways. With a button in focus the arrow keys work too (with Shift, left and right slide).
+// Reset (the pose button) also brings the robot back to where it started.
 //
 // - The robot stops before it drives into something in the room. Only driving checks the room: moving a
 //   joint does not, so an arm can still reach into the table.
 // - A robot with legs takes steps. This is a simple picture of walking, not the maker's own way of walking:
 //   each foot on the floor goes back as fast as the body goes forward, so the feet do not slide.
+// - A robot on wheels that can turn (`drive`) turns them as the real one has to for that move (drive.js).
 // - The speeds are chosen for looking around here. They are not the real robots' speeds.
 //
 // The robot's `room` settings in config.js:
@@ -16,7 +18,9 @@
 //     lift    how far the hip bends to lift the foot, in radians
 //     bend    1 when the knee points back, -1 when it points forward
 //     legs    [{ hip, knee, ankle, phase }]: joint names (ankle is optional), and where in a step (0 to 1) it starts
+//   drive  only for a robot whose wheels turn: see drive.js
 import { prefersLessMotion } from './motion.js';
+import { canSlide, driveStep } from './drive.js';
 
 const GAP = 0.03;          // meters: how close a part may come to a shape
 const EASE_MS = 250;       // time for the legs to start and to stop walking
@@ -26,6 +30,11 @@ const ARROWS = {
   left: { label: 'Turn left', key: 'ArrowLeft', path: 'M5 12l8-7v14z' },
   back: { label: 'Move back', key: 'ArrowDown', path: 'M12 19l-7-8h14z' },
   right: { label: 'Turn right', key: 'ArrowRight', path: 'M19 12l-8 7V5z' },
+};
+// Only for a robot that can slide sideways: an arrow with a line where it comes from.
+const SLIDES = {
+  slideleft: { label: 'Slide left', key: 'Shift+ArrowLeft', path: 'M4 12l8-6v4h8v4h-8v4z' },
+  slideright: { label: 'Slide right', key: 'Shift+ArrowRight', path: 'M20 12l-8-6v4H4v4h8v4z' },
 };
 
 /**
@@ -58,7 +67,8 @@ export const stepsFor = (walk, meters) => meters / (4 * walk.swing * walk.length
 
 /** Makes the arrow buttons, hidden. show(true) when the room opens and show(false) when it closes. */
 export function setupMove(viewer, config) {
-  const { speed, turn: turnSpeed, walk } = config.room;
+  const { speed, turn: turnSpeed, walk, drive } = config.room;
+  const arrows = drive && canSlide(drive) ? { ...ARROWS, ...SLIDES } : ARROWS;
   const held = new Set();    // the arrows that are held down now
   let last = 0;              // time of the last frame while moving, or 0
   let body = null;           // points on the robot (viewer-body.js), to test against the room
@@ -90,17 +100,25 @@ export function setupMove(viewer, config) {
     last = now;
     const go = (held.has('forward') ? 1 : 0) - (held.has('back') ? 1 : 0);
     const spin = (held.has('left') ? 1 : 0) - (held.has('right') ? 1 : 0);
+    const slide = (held.has('slideleft') ? 1 : 0) - (held.has('slideright') ? 1 : 0);
     const at = viewer.place();
     let place = at, moved = 0, turned = 0, drop = 0;
-    if (go || spin) {
-      const turn = at.turn + spin * turnSpeed * dt, meters = go * speed * dt;
-      const to = { x: at.x + Math.cos(turn) * meters, y: at.y + Math.sin(turn) * meters, turn };
+    if (go || spin || slide) {
+      // Two ways at once (forward and sideways) is not faster than one.
+      const pace = speed / (Math.hypot(go, slide) || 1);
+      const turn = at.turn + spin * turnSpeed * dt, meters = go * pace * dt, left = slide * pace * dt;
+      const to = { x: at.x + Math.cos(turn) * meters - Math.sin(turn) * left, y: at.y + Math.sin(turn) * meters + Math.cos(turn) * left, turn };
       const { room } = viewer, hit = room.touching(body, to, GAP, ignore);
       const { x, y } = room.size;
       const out = to.x < x[0] || to.x > x[1] || to.y < y[0] || to.y > y[1]; // the doorway is not a way out
       if (hit) viewer.showNote(`Stopped here: ${hit.name} is in the way.`);
       else if (out) viewer.showNote('Stopped here: this is the end of the room.');
-      else { place = to; moved = meters; turned = spin * turnSpeed * dt; }
+      else if (drive && drive.wheels.some((w) => viewer.locks().has(w.roll) || viewer.locks().has(w.steer))) viewer.showNote('A wheel is locked, so the robot stays where it is. Unlock it to drive.');
+      else if (drive && !prefersLessMotion()) {
+        const { joints, ready } = driveStep(drive, viewer.pose(), { forward: go * pace, left: slide * pace, turn: spin * turnSpeed }, dt);
+        viewer.setPose(joints, false);
+        if (ready) place = to; // or else steered wheels are still turning to the new direction
+      } else { place = to; moved = meters; turned = spin * turnSpeed * dt; }
     }
     const walking = !!walk && !prefersLessMotion();
     if (walking) {
@@ -138,13 +156,13 @@ export function setupMove(viewer, config) {
 
   // ---------- the arrow buttons ----------
   const pad = document.createElement('div');
-  pad.className = 'move-pad';
+  pad.className = arrows === ARROWS ? 'move-pad' : 'move-pad can-slide';
   pad.hidden = true;
   pad.setAttribute('role', 'group');
   pad.setAttribute('aria-label', 'Move the robot (hold a button, or use the arrow keys)');
   const press = (way) => { held.add(way); start(); };
   const release = (way) => held.delete(way);
-  for (const [way, { label, path }] of Object.entries(ARROWS)) {
+  for (const [way, { label, path }] of Object.entries(arrows)) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = `move-${way}`;
@@ -162,11 +180,18 @@ export function setupMove(viewer, config) {
     pad.append(b);
   }
   pad.addEventListener('contextmenu', (e) => e.preventDefault()); // a long press on a phone opens no menu
-  // Which way a key goes: an arrow key, or Enter and Space for the button in focus.
-  const wayOf = (e) => Object.keys(ARROWS).find((way) => ARROWS[way].key === e.key)
-    || ((e.key === 'Enter' || e.key === ' ') && Object.keys(ARROWS).find((way) => e.target.classList.contains(`move-${way}`)));
+  // Which way a key goes: an arrow key (with Shift for a slide), or Enter and Space for the button in focus.
+  const ways = Object.keys(arrows);
+  const wayOf = (e) => (e.shiftKey && ways.find((way) => arrows[way].key === `Shift+${e.key}`)) || ways.find((way) => arrows[way].key === e.key)
+    || ((e.key === 'Enter' || e.key === ' ') && ways.find((way) => e.target.classList.contains(`move-${way}`)));
   pad.addEventListener('keydown', (e) => { const way = wayOf(e); if (way) { e.preventDefault(); if (!e.repeat) press(way); } });
-  pad.addEventListener('keyup', (e) => { const way = wayOf(e); if (way) { e.preventDefault(); release(way); } });
+  pad.addEventListener('keyup', (e) => {
+    const way = wayOf(e);
+    if (!way) return;
+    e.preventDefault();
+    release(way);
+    for (const other of ways) if (arrows[other].key.endsWith(e.key)) release(other); // Shift may be up already
+  });
   pad.addEventListener('focusout', () => held.clear());
   window.addEventListener('blur', () => held.clear());
   document.querySelector('.viewer-actions').append(pad);

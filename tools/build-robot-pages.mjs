@@ -14,7 +14,7 @@
 //   title            page title, also the heading unless `heading` is set
 //   heading          (optional) the heading on the page, when it differs from the title
 //   description      text for search results and link previews
-//   group            the robot's group on the home page: Arms, Quadrupeds, Humanoids, Bipeds or Hands
+//   group            the robot's group on the home page: Arms, AMRs, Quadrupeds, Humanoids, Bipeds or Hands
 //   name             short name, at the end of the "Robots / Arms / ..." line
 //   intro            the line under the heading
 //   collision-label  text next to the collision check box

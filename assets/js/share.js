@@ -94,8 +94,9 @@ export function applyShareHash(viewer, hash, { numbersToggle } = {}) {
     for (const [n, x] of Object.entries(s.pose)) if (names[n - 1]) values[names[n - 1]] = x;
     viewer.setPose(values);
   }
-  if ((s.lidar || s.camera) && viewer.room) {
-    viewer.room.open(); // panels.js turns the sensor on
+  // Only for a sensor that this robot has (panels.js turns it on): nothing on the page could close the room again otherwise.
+  if ($(s.camera ? 'cameraPanel' : s.lidar ? 'lidarPanel' : '') && viewer.room) {
+    viewer.room.open();
     if (s.at) viewer.room.putRobot(...s.at); // before the view, because the camera goes along
   }
   if (s.view) viewer.setView(s.view);

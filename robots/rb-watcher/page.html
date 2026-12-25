@@ -1,0 +1,69 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: Robotnik RB-WATCHER mobile robot
+description: Drive the Robotnik RB-WATCHER patrol robot in your browser, turn its top camera, and see what its 3D LiDAR and its front depth camera see.
+group: AMRs
+name: Robotnik RB-WATCHER
+intro: A robot from Robotnik that patrols and inspects places, inside and outside, on four big rubber wheels. Turn the wheels and the top camera with the sliders, or open LiDAR mode and drive it around a room.
+lidar-note: The real RB-WATCHER has a 3D LiDAR near the top. Press <strong>LiDAR mode</strong> on the 3D view to put the robot in a room with a simulated point cloud, and hold the arrow buttons to drive it around.
+camera-note: The real RB-WATCHER has a depth camera on its front. Press <strong>Camera mode</strong> on the 3D view to see what it sees, simulated.
+collision-label: Stop before a part hits another part or the floor
+floor-label: Show a solid floor
+dof: 4 wheels + camera
+dof-note: 4 wheels, and 2 joints that turn and tilt the camera on top: 6 sliders. The sliders turn a wheel on the spot; the robot drives only in LiDAR mode and Camera mode.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the RB-WATCHER from Robotnik, a robot made for security and inspection, inside and outside. Robotnik gives 73 kg and a speed of up to 2.5 m/s. It is about 90 cm tall.</p>
+  <p>It is an AMR, an autonomous mobile robot: with the right software the real one finds its own way around. Here nothing drives by itself. You drive it, and you see what its sensors would tell it.</p>
+  <p>It has four driven wheels and none of them steers. To turn, the wheels on one side go faster than the ones on the other side, or backward, and all four slide sideways a little over the ground. This is called skid steering. It is strong and simple, and tanks turn the same way.</p>
+  <p>On top is a camera that turns and tilts. Robotnik says that the real one sees normal and heat pictures, turns around without an end, and tilts from -20° to 90°. In the model it turns from -180° to 180° and tilts 90° both ways, because the robot file says so. There is no picture from this camera here.</p>
+  <p>The model is made from Robotnik's own robot files, robotnik_description and robotnik_sensors. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn. Robotnik's page lists the LiDAR and the front camera without model names. The models shown here, a RoboSense Helios 16P and a RealSense D435, are the ones in its robot file; a robot you buy can have others.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li data-show="look; top_ptz_camera_pan_joint=-1.2">Press <strong>Look around</strong>, then move <strong>Camera turn</strong>. The top camera turns on its own; the robot stays still.</li>
+    <li data-show="forward">Press <strong>Wheels forward</strong>. All four wheels roll forward: that drives the robot straight.</li>
+    <li data-show="left">Press <strong>Wheels for a left turn</strong>. The left side rolls backward and the right side forward.</li>
+    <li>Press <strong>LiDAR mode</strong> and look at the walls. The dots make lines, because this LiDAR sends 16 flat fans of rays.</li>
+  </ul>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The RB-WATCHER has 6 sliders here. A real wheel turns without an end; here a slider goes from -180° to 180°.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Wheels</th></tr>
+      <tr><th scope="row">J1 front_right_wheel_joint</th><td>Front right wheel. A positive angle rolls it forward.</td></tr>
+      <tr><th scope="row">J2 front_left_wheel_joint</th><td>Front left wheel. A positive angle rolls it forward.</td></tr>
+      <tr><th scope="row">J3 back_left_wheel_joint</th><td>Back left wheel. A positive angle rolls it forward.</td></tr>
+      <tr><th scope="row">J4 back_right_wheel_joint</th><td>Back right wheel. A positive angle rolls it forward.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Top camera</th></tr>
+      <tr><th scope="row">J5 top_ptz_camera_pan_joint</th><td>Camera turn. Turns the top camera left and right.</td></tr>
+      <tr><th scope="row">J6 top_ptz_camera_tilt_joint</th><td>Camera (up/down). Tips the top camera up and down.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>RB-WATCHER robot files by Robotnik Automation</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/RobotnikAutomation/robotnik_description">github.com/RobotnikAutomation/robotnik_description</a> and <a href="https://github.com/RobotnikAutomation/robotnik_sensors">github.com/RobotnikAutomation/robotnik_sensors</a></dd>
+    <dt>License</dt>
+    <dd>BSD 3-Clause, Copyright (c) 2025 and 2023, Robotnik Automation S.L. (<a href="../../assets/robots/rb_watcher/LICENSE.txt">full text</a> of both)</dd>
+    <dt>Files used</dt>
+    <dd><code>rbwatcher.urdf.xacro</code>, the sensors it includes, and their meshes</dd>
+    <dt>Changes</dt>
+    <dd>The maker writes the robot file as xacro (URDF with variables); a plain URDF with the same numbers is used here. Collision shapes, weights and simulator settings are left out. Left out: the small motion sensor inside the body, a second drawing of the GPS mast that sits inside the first one, and two small loose scraps in the meshes. Meshes simplified and compressed to GLB. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/rb_watcher/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>
