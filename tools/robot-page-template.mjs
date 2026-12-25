@@ -22,6 +22,14 @@ const LIDAR_PANEL = '        <div class="card tool-panel" id="lidarPanel" hidden
 const CAMERA_BUTTON = '              <button type="button" class="button-outline" id="showCamera" aria-expanded="false" aria-controls="cameraPanel">Camera mode</button>\n';
 const CAMERA_PANEL = '        <div class="card tool-panel" id="cameraPanel" hidden></div>\n';
 
+// The same for the "Drive mode" button: only on pages of robots on wheels that have neither of the two (LeKiwi).
+const DRIVE_BUTTON = '              <button type="button" class="button-outline" id="showDrive" aria-expanded="false" aria-controls="drivePanel">Drive mode</button>\n';
+const DRIVE_PANEL = `        <div class="card tool-panel" id="drivePanel" hidden>
+          <h2 class="panel-title">Drive mode</h2>
+          <p class="panel-note">Hold an arrow button on the 3D view to drive, or use the arrow keys (with Shift, left and right slide). The robot stops before it hits something. The room and the speed are made up.</p>
+        </div>
+`;
+
 // The pose buttons sit above the sliders, or below them with `poses: below` (SO-101).
 const POSES_TOP = `        <div class="pose-actions is-top">
           <span class="label">Poses</span>
@@ -35,7 +43,7 @@ const SLIDERS = `        <div id="sliders"></div>
 `;
 
 /**
- * @param {object} p  one robot page: slug, urdf, reach, lidar and cameras (from config.js), and the
+ * @param {object} p  one robot page: slug, urdf, reach, lidar, cameras and drive (from config.js), and the
  *   fields from its page.html (see build-robot-pages.mjs for the list)
  * @returns {string}  the whole index.html
  */
@@ -135,6 +143,7 @@ export function robotPage(p) {
     <div class="robot-head">
       <h1>${p.heading}</h1>
       <p>${p.intro}</p>
+      <p class="lidar-note"><span class="badge ${p.canBuild ? 'badge-build' : 'badge-nobuild'}">${p.canBuild ? 'Can be built' : 'Cannot be built'}</span> ${p.buildNote}${p.canBuild ? ' <a href="#build">Build it yourself</a>' : ''}</p>
 ${p.lidarNote ? `      <p class="lidar-note"><span class="badge badge-lidar">LiDAR</span> ${p.lidarNote}</p>\n` : ''}${p.cameraNote ? `      <p class="lidar-note"><span class="badge badge-lidar">Stereo camera</span> ${p.cameraNote}</p>\n` : ''}    </div>
 
     <div class="robot-layout">
@@ -193,13 +202,13 @@ ${p.reach ? REACH_BUTTON : ''}              </div>
             <span class="viewer-hint"><span class="hint-long">Drag to turn · Pinch or scroll to zoom · Two fingers or right-drag to pan</span><span class="hint-short">Drag to turn · Pinch to zoom</span></span>
             <span class="viewer-actions">
               <button type="button" class="button-outline" id="playMotion" hidden><span aria-hidden="true">▶</span> Play motion</button>
-${p.lidar ? LIDAR_BUTTON : ''}${p.cameras ? CAMERA_BUTTON : ''}              <button type="button" class="button-outline" id="resetView">Reset view</button>
+${p.lidar ? LIDAR_BUTTON : ''}${p.cameras ? CAMERA_BUTTON : ''}${p.drive ? DRIVE_BUTTON : ''}              <button type="button" class="button-outline" id="resetView">Reset view</button>
             </span>
           </div>
         </div>
         <div class="card tool-panel" id="teachPanel" hidden></div>
         <div class="card tool-panel" id="padPanel" hidden></div>
-${p.reach ? REACH_PANEL : ''}${p.lidar ? LIDAR_PANEL : ''}${p.cameras ? CAMERA_PANEL : ''}      </div>
+${p.reach ? REACH_PANEL : ''}${p.lidar ? LIDAR_PANEL : ''}${p.cameras ? CAMERA_PANEL : ''}${p.drive ? DRIVE_PANEL : ''}      </div>
 
       <section class="card controls" aria-labelledby="joints-title">
         <h2 id="joints-title">Joints <span class="dof-badge" id="dofCount">${p.dof}</span></h2>
@@ -213,7 +222,7 @@ ${p.info}    </div>
   <script type="module">
     import config from './config.js';
     import { startRobotPage } from '../../assets/js/robot-page.js';
-${p.lidar || p.cameras ? "    import { addRoom } from '../../assets/js/room.js';\n    startRobotPage(config, addRoom);" : '    startRobotPage(config);'}
+${p.lidar || p.cameras || p.drive ? "    import { addRoom } from '../../assets/js/room.js';\n    startRobotPage(config, addRoom);" : '    startRobotPage(config);'}
   </script>
 
   <footer class="site-footer">

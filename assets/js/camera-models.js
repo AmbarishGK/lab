@@ -53,3 +53,11 @@ export const OAK_D_PRO = {
   rangeText: 'Luxonis gives about 0.8 to 12 m as its best range. Its closest distance is 20 to 80 cm, depending on the settings; this view uses 40 cm.',
   sourceName: 'Luxonis OAK-D Pro page', sourceUrl: 'https://docs.luxonis.com/hardware/products/OAK-D%20Pro',
 };
+// https://www.stereolabs.com/store/products/zed-mini (checked 2026-12-24). 1280 pixels wide is its 720p mode.
+export const ZED_MINI = {
+  name: 'Stereolabs ZED Mini', names: LEFT_RIGHT,
+  view: [102, 57], second: [0, -0.063, 0], pixels: 1280, near: 0.1, far: 15, scale: 1,
+  fovText: 'It sees up to 102° across and 57° up and down, with 6.3 cm between its two cameras.',
+  rangeText: 'Stereolabs gives 0.1 to 15 m as its largest range.',
+  sourceName: 'Stereolabs ZED Mini page', sourceUrl: 'https://www.stereolabs.com/store/products/zed-mini',
+};

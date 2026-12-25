@@ -1,0 +1,91 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: Aero Hand Open robot hand
+description: Move the fingers of the open-source Aero Hand Open in your browser, and see what you need to build one yourself.
+group: Hands
+name: Aero Hand Open
+intro: An open-source hand with five fingers that are pulled by cables, made by TetherIA. Use the sliders to move each finger.
+build: yes
+build-short: about $316 in parts
+build-note: TetherIA shares the 3D files, a parts list with prices and building steps. The parts list adds up to about $316.
+collision-label: Stop before a part hits another part
+floor-label: Show a solid table
+dof: 16 joints, 7 motors
+dof-note: The real hand has 16 joints and 7 motors. Here 11 sliders move them: the tip joints copy the joint before them.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the Aero Hand Open, the right one, by TetherIA. Cables run through the fingers like the tendons in your own hand. One motor pulls each finger shut, and springs open it again. The thumb has three motors.</p>
+  <p>With one cable for a whole finger, the real knuckle and middle joint do not bend one by one as you choose: the cable pulls both, and the finger wraps around what it touches. Here you can bend each of them, to see what the joints can do.</p>
+  <p>The model comes from MuJoCo Menagerie, a collection of robot models for the MuJoCo physics engine. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>Hands grip things, so a real one stops when it touches something. Here the hand is alone: as you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. When a move would make two parts touch, the hand stops just before that point and the parts flash red.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li data-show="fist">Press <strong>Fist</strong>. On the real hand four motors close the four fingers.</li>
+    <li data-show="pinch">Press <strong>Pinch</strong>. The thumb swings in front of the palm and meets the index finger.</li>
+    <li data-show="right_thumb_cmc_abd=1.7; right_thumb_cmc_abd=0">Move <strong>Thumb swing</strong> to its end. This one joint lets the thumb face the fingers.</li>
+    <li data-show="point">Press <strong>Point</strong>, then bend the <strong>Knuckle</strong> of the index finger.</li>
+  </ul>
+</section>
+
+<section class="card build span-2" aria-labelledby="build">
+  <h2 id="build">Build it yourself</h2>
+  <dl>
+    <dt>What the maker shares</dt>
+    <dd>CAD files, an assembly guide and a parts list with prices, in <a href="https://github.com/TetherIA/aero-hand-open">the aero-hand-open repository</a>.</dd>
+    <dt>Cost</dt>
+    <dd>$316.48 for the parts, by the total in the maker's list. A kit is about the same: $314 in the README.</dd>
+    <dt>License of the design</dt>
+    <dd>CC BY-NC-SA 4.0: you may build and change it, but not sell it.</dd>
+    <dt>Checked</dt>
+    <dd>24 December 2026, in the makers' own files and pages. Prices change, so look at the makers' list before you buy.</dd>
+  </dl>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The Aero Hand Open has 16 joints, three in each finger and four in the thumb. The tip joints have no slider: they bend by the same angle as the joint before them.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Index finger</th></tr>
+      <tr><th scope="row">J1 right_index_mcp_flex</th><td>Knuckle. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J2 right_index_pip</th><td>Middle joint. Bends the middle joint. The tip joint bends by the same angle.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Middle finger</th></tr>
+      <tr><th scope="row">J3 right_middle_mcp_flex</th><td>Knuckle. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J4 right_middle_pip</th><td>Middle joint. Bends the middle joint. The tip joint bends by the same angle.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Ring finger</th></tr>
+      <tr><th scope="row">J5 right_ring_mcp_flex</th><td>Knuckle. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J6 right_ring_pip</th><td>Middle joint. Bends the middle joint. The tip joint bends by the same angle.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Little finger</th></tr>
+      <tr><th scope="row">J7 right_pinky_mcp_flex</th><td>Knuckle. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J8 right_pinky_pip</th><td>Middle joint. Bends the middle joint. The tip joint bends by the same angle.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Thumb</th></tr>
+      <tr><th scope="row">J9 right_thumb_cmc_abd</th><td>Thumb swing. Swings the thumb in front of the palm.</td></tr>
+      <tr><th scope="row">J10 right_thumb_cmc_flex</th><td>Thumb base. Bends the thumb at its base, toward the fingers.</td></tr>
+      <tr><th scope="row">J11 right_thumb_mcp</th><td>Thumb bend. Bends the thumb. The tip joint bends by the same angle.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>Aero Hand Open model from MuJoCo Menagerie (Google DeepMind), made by TetherIA</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/tetheria_aero_hand_open">github.com/google-deepmind/mujoco_menagerie</a> (folder <code>tetheria_aero_hand_open</code>)</dd>
+    <dt>License</dt>
+    <dd>Apache License 2.0 for the model; the hardware files of the hand are CC BY-NC-SA 4.0 (<a href="../../assets/robots/aero_hand/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>right_hand.xml</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Converted from MuJoCo MJCF to URDF. The cables and springs are left out, and the tip joints copy the joint before them. Meshes simplified and compressed to GLB. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/aero_hand/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

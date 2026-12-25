@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<!--
+  A short copy of the maker's robot file, for build-buildable-robots.sh. Collision shapes, weights and simulator settings
+  are left out, and parts that never move against each other are one link. Mesh paths start in the folder with the checkouts.
+
+  TurtleBot3 Burger: turtlebot3_description/urdf/turtlebot3_burger.urdf in ROBOTIS-GIT/turtlebot3.
+  A wheel turns without an end in real life; here it goes from -180 to 180 degrees, so it can have a slider.
+-->
+<robot name="turtlebot3_burger">
+  <link name="base">
+    <visual><origin xyz="-0.032 0 0.01" rpy="0 0 0"/><geometry><mesh filename="turtlebot3/turtlebot3_description/meshes/bases/burger_base.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.24 0.24 0.26 1"/></material></visual>
+    <visual><origin xyz="-0.032 0 0.182" rpy="0 0 0"/><geometry><mesh filename="turtlebot3/turtlebot3_description/meshes/sensors/lds.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.12 0.12 0.13 1"/></material></visual>
+  </link>
+  <joint name="wheel_left_joint" type="revolute">
+    <origin xyz="0 0.08 0.033" rpy="-1.57 0 0"/>
+    <parent link="base"/>
+    <child link="left_wheel"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="left_wheel">
+    <visual><origin xyz="0 0 0" rpy="1.57 0 0"/><geometry><mesh filename="turtlebot3/turtlebot3_description/meshes/wheels/left_tire.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.17 0.17 0.18 1"/></material></visual>
+  </link>
+  <joint name="wheel_right_joint" type="revolute">
+    <origin xyz="0 -0.08 0.033" rpy="-1.57 0 0"/>
+    <parent link="base"/>
+    <child link="right_wheel"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="right_wheel">
+    <visual><origin xyz="0 0 0" rpy="1.57 0 0"/><geometry><mesh filename="turtlebot3/turtlebot3_description/meshes/wheels/right_tire.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.17 0.17 0.18 1"/></material></visual>
+  </link>
+</robot>

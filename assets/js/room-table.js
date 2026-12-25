@@ -14,3 +14,14 @@ export const TABLE_SHAPES = [
 ];
 // How much floor to show, in meters.
 export const TABLE = { x: [-1, 1], y: [-1, 1] };
+
+// The same kind of things for a robot that stands at (0, 0) and looks at the table in front of it (OpenArm).
+// They are farther than its arms hang down, so nothing is under them at the start.
+export const DESK_SHAPES = [
+  box(0.36, 0.12, 0.04, 0.04, 0.04, '#d2493f', 'the red block'),
+  box(0.42, -0.14, 0.04, 0.04, 0.04, '#3f6fd2', 'the blue block'),
+  pole(0.5, 0.02, 0.04, 0.095, '#2f8f83', 'the mug'),
+  { shape: 'ball', x: 0.33, y: -0.02, z: 0.035, r: 0.035, color: '#e2b33c', name: 'the ball' },
+  pole(0.58, 0.24, 0.032, 0.21, '#6d8f4e', 'the bottle'),
+  box(0.62, -0.28, 0.16, 0.2, 0.12, '#c79a63', 'the box'),
+];

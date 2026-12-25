@@ -1,8 +1,8 @@
 // The "Try" buttons on a robot page: Teach mode, Game controller, (on arm pages) Show reach
-// and, on robots that carry them, LiDAR mode and Camera mode.
+// and, on robots that carry them, LiDAR mode and Camera mode. A robot on wheels without those has a Drive mode.
 // Each panel's code loads only when it opens, so the page itself stays small.
 // A link with "#lidar=1" turns the LiDAR on, and "#camera=head" that stereo camera (the cards on the home page
-// and "Copy link" use them).
+// and "Copy link" use them). "#drive=1" opens the Drive mode.
 // A shared Teach mode link ("#teach=...") opens Teach mode and plays the motion.
 import { prefersLessMotion } from './motion.js';
 import { parseShareHash } from './share.js';
@@ -10,10 +10,11 @@ import { parseShareHash } from './share.js';
 const $ = (id) => document.getElementById(id);
 
 export function setupPanels(viewer, config = {}) {
-  const teachB = $('showTeach'), padB = $('showPad'), reachB = $('showReach'), lidarB = $('showLidar'), cameraB = $('showCamera');
-  const teachP = $('teachPanel'), padP = $('padPanel'), reachP = $('reachPanel'), lidarP = $('lidarPanel'), cameraP = $('cameraPanel');
+  const teachB = $('showTeach'), padB = $('showPad'), reachB = $('showReach'), lidarB = $('showLidar'), cameraB = $('showCamera'), driveB = $('showDrive');
+  const teachP = $('teachPanel'), padP = $('padPanel'), reachP = $('reachPanel'), lidarP = $('lidarPanel'), cameraP = $('cameraPanel'), driveP = $('drivePanel');
   if (!teachP && !padP) return;
-  [teachB, padB, reachB, lidarB, cameraB].forEach((b) => { if (b) b.disabled = true; });
+  const buttons = [teachB, padB, reachB, lidarB, cameraB, driveB].filter(Boolean);
+  buttons.forEach((b) => { b.disabled = true; });
 
   let teachMod = null, padMod = null, reachMod = null, lidarMod = null, cameraMod = null;
   const loadTeach = () => (teachMod ||= import('./teach.js'));
@@ -125,6 +126,14 @@ export function setupPanels(viewer, config = {}) {
     }
   }
 
+  // Drive mode (robots on wheels with neither of those sensors): only the room, with the arrow buttons of move.js.
+  function showDrive(open = true) {
+    if (!driveP) return;
+    setOpen(driveB, driveP, open);
+    if (driveB) driveB.textContent = open ? 'Exit Drive mode' : 'Drive mode';
+    if (open) viewer.room.open(); else viewer.room.close();
+  }
+
   // The panels open under the 3D view; scroll just enough to show the one that opened.
   const reveal = (panel) => {
     if (panel.hidden || !panel.scrollIntoView) return;
@@ -135,15 +144,17 @@ export function setupPanels(viewer, config = {}) {
   if (reachB) reachB.addEventListener('click', async () => { await showReach(reachP.hidden); reveal(reachP); });
   // The LiDAR button sits on the 3D view and changes what is in it, so the page stays where it is.
   if (lidarB) lidarB.addEventListener('click', () => showLidar(lidarP.hidden));
+  if (driveB) driveB.addEventListener('click', () => showDrive(driveP.hidden));
   // The camera's pictures are in its panel, so that one comes into view.
   if (cameraB) cameraB.addEventListener('click', async () => { await showCamera(cameraP.hidden); reveal(cameraP); });
   // Load the controller code early when a real controller is plugged in.
   window.addEventListener('gamepadconnected', () => { if (padP && !padP.hidden) return; loadPad().catch(() => { padMod = null; }); }, { once: true });
 
   viewer.onReady(async () => {
-    [teachB, padB, reachB, lidarB, cameraB].forEach((b) => { if (b) b.disabled = false; });
+    buttons.forEach((b) => { b.disabled = false; });
     const shared = parseShareHash(location.hash);
     if (shared.camera) showCamera(true, { id: shared.camera, cloud: shared.cloud });
+    else if (shared.drive) showDrive(true);
     else if (shared.lidar) showLidar(true, shared.cloud);
     const q = new URLSearchParams(location.hash.replace(/^#/, ''));
     if (!q.has('teach')) return;

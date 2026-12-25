@@ -1,0 +1,82 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: AR4 robot arm
+description: Move the open-source AR4 desktop robot arm in your browser, and see what you need to build one yourself.
+group: Arms
+name: AR4
+intro: A six joint desktop arm that you machine or 3D print and put together yourself, by Annin Robotics. Use the sliders to move each joint.
+build: yes
+build-short: from open files or a kit
+build-note: Annin Robotics shares the part files and a manual with videos for every step, and sells kits. We found no total price.
+collision-label: Stop before a part hits another part or the table
+floor-label: Show a solid table
+dof: 6 DOF + gripper
+dof-note: 6 joints plus the gripper. DOF counts the arm joints; the gripper is separate.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the AR4, in its mk3 version, with a small electric gripper. It looks and moves like a factory robot, but it fits on a desk. Annin Robotics gives a reach of 24.75 inches (63 cm) and a payload of 4.15 lb (1.9 kg) for the current arm.</p>
+  <p>Its joints use stepper motors, the kind that turn in small exact steps, with belts and gears to make them stronger. They are the boxes on the outside of the arm.</p>
+  <p>The model comes from ar4_ros_driver, a project by a user of the arm that connects it to ROS 2. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. When a move would make two parts touch, or a part go into the table, the arm stops just before that point and the parts flash red.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li data-show="pick; gripper_jaw1_joint=0.002; gripper_jaw1_joint=0.014">Press <strong>Pick ready</strong>, then move the <strong>Gripper</strong>. Both jaws slide together.</li>
+    <li data-show="joint_5=1; joint_4=1.5; joint_4=-1.5; joint_4=0">Bend the wrist, then move <strong>Forearm roll</strong>. The bent wrist swings in a circle.</li>
+    <li data-show="back">Press <strong>Lean back</strong>. The arm makes itself short, to reach things close to its base.</li>
+    <li>Press <strong>Show reach</strong> under <strong>View options and tools</strong>. A cloud of dots shows where the end of the arm can go.</li>
+  </ul>
+</section>
+
+<section class="card build span-2" aria-labelledby="build">
+  <h2 id="build">Build it yourself</h2>
+  <dl>
+    <dt>What the maker shares</dt>
+    <dd>Part files, a parts list, a manual and videos for every step, on <a href="https://www.anninrobotics.com/">the Annin Robotics page</a>.</dd>
+    <dt>Cost</dt>
+    <dd>The page gives no total. You can cut the parts from aluminum, 3D print them, or buy them as a kit, and the motors come on top.</dd>
+    <dt>Version</dt>
+    <dd>The newest one is the mk5. This model is the mk3, an older version with the same six joints.</dd>
+    <dt>Checked</dt>
+    <dd>24 December 2026, in the makers' own files and pages. Prices change, so look at the makers' list before you buy.</dd>
+  </dl>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The AR4 has 6 joints and a gripper, numbered from the base up.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="row">J1 joint_1</th><td>Base rotation. Turns the whole arm left and right.</td></tr>
+      <tr><th scope="row">J2 joint_2</th><td>Shoulder. Leans the upper arm forward and back.</td></tr>
+      <tr><th scope="row">J3 joint_3</th><td>Elbow. Tips the forearm up and down.</td></tr>
+      <tr><th scope="row">J4 joint_4</th><td>Forearm roll. Spins the forearm around its own length.</td></tr>
+      <tr><th scope="row">J5 joint_5</th><td>Wrist pitch. Tilts the gripper up and down.</td></tr>
+      <tr><th scope="row">J6 joint_6</th><td>Wrist roll. Spins the gripper around its long axis.</td></tr>
+      <tr><th scope="row">J7 gripper_jaw1_joint</th><td>Gripper. Slides both jaws open and closed.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>AR4 by Annin Robotics; robot file from ar4_ros_driver by Yifei Cheng (ycheng517)</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/ycheng517/ar4_ros_driver">github.com/ycheng517/ar4_ros_driver</a> (package <code>annin_ar4_description</code>)</dd>
+    <dt>License</dt>
+    <dd>MIT License (<a href="../../assets/robots/ar4/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd>The mk3 robot file, the gripper file and their meshes</dd>
+    <dt>Changes</dt>
+    <dd>The robot file is written as xacro (URDF with variables); a plain URDF with the same numbers is used here. One slider moves both gripper jaws. Meshes simplified and compressed to GLB. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/ar4/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

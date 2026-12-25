@@ -38,6 +38,9 @@ const MAKER_REACH = {
   piper: [0.626, 'https://global.agilex.ai/products/piper'],
   wx250s: [0.650, 'https://docs.trossenrobotics.com/interbotix_xsarms_docs/specifications/wx250s.html'],
   aloha: [0.750, 'https://docs.trossenrobotics.com/interbotix_xsarms_docs/specifications/vx300s.html (each ALOHA 2 arm is a ViperX 300 6DOF)'],
+  // Seeed measures to the fingers. The tip here (link6) is 124 mm before them.
+  'rebot-b601': [0.754 - 0.124, 'https://github.com/Seeed-Projects/reBot-DevArm README, B601-RS: "Max Reach 754 mm"'],
+  ar4: [0.629, 'https://www.anninrobotics.com: reach 24.75 in (the page is about the newer mk5)'],
 };
 
 let fails = 0;

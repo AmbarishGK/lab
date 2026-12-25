@@ -1,0 +1,93 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: RUKA robot hand
+description: Move the fingers of RUKA, an open-source robot hand from New York University, and see what you need to build one yourself.
+group: Hands
+name: RUKA
+intro: An open-source hand from New York University, with 3D printed fingers that cables pull shut. Use the sliders to move each finger.
+build: yes
+build-short: about $520 in parts
+build-note: The makers at New York University share the 3D print files, a parts list and building steps. The parts list adds up to about $520 without tools.
+collision-label: Stop before a part hits another part
+floor-label: Show a solid table
+dof: 15 joints, 11 motors
+dof-note: The real hand has 15 joints and 11 motors, with one slider here for each motor.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is RUKA, the right hand, made at New York University for teaching robots to use their fingers. It is about as big as a human hand.</p>
+  <p>The 11 motors sit in the forearm and pull cables, so the fingers stay thin. Each finger has two motors: one bends the knuckle, the other bends the two outer joints together. The thumb has three.</p>
+  <p>The model comes from the makers' own files. It shows the hand on a stand, without the motors and the cables. How a cable shares its pull between two joints changes with what the finger touches; here both bend by the same angle. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>Hands grip things, so a real one stops when it touches something. Here the hand is alone: as you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. When a move would make two parts touch, the hand stops just before that point and the parts flash red.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li data-show="fist">Press <strong>Fist</strong>. Each finger curls with only two motors.</li>
+    <li data-show="pinch">Press <strong>Pinch</strong>. The tips of the thumb and the index finger almost touch.</li>
+    <li data-show="Thumb_CMC_Joint=-3; Thumb_CMC_Joint=0">Move <strong>Thumb swing</strong> to its end. The thumb goes all the way across the palm.</li>
+    <li data-show="Index_DIP_Joint=1.4; Index_DIP_Joint=0">Move <strong>Middle and tip</strong> of the index finger. One cable bends both joints.</li>
+  </ul>
+</section>
+
+<section class="card build span-2" aria-labelledby="build">
+  <h2 id="build">Build it yourself</h2>
+  <dl>
+    <dt>What the maker shares</dt>
+    <dd>3D print files, a parts list and an assembly guide, on <a href="https://ruka-hand.github.io/">the RUKA page</a>.</dd>
+    <dt>Cost</dt>
+    <dd>$519.94 for the parts and $762.76 with the tools, by the makers' parts list of December 2024. Their page says less than $1,300 for everything.</dd>
+    <dt>Time</dt>
+    <dd>Under 7 hours to put together, say the makers.</dd>
+    <dt>Motors</dt>
+    <dd>11 DYNAMIXEL XL330 servos in the forearm.</dd>
+    <dt>Checked</dt>
+    <dd>24 December 2026, in the makers' own files and pages. Prices change, so look at the makers' list before you buy.</dd>
+  </dl>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>RUKA has 15 joints, moved by 11 motors. In the makers' file the middle joint of a finger is called DIP and the tip joint PIP, the other way around from a doctor's book. The names here are from the file.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Index finger</th></tr>
+      <tr><th scope="row">J1 Index_MCP_Joint</th><td>Knuckle. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J2 Index_DIP_Joint</th><td>Middle and tip. Bends the two outer joints of the finger together.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Middle finger</th></tr>
+      <tr><th scope="row">J3 Middle_MCP_Joint</th><td>Knuckle. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J4 Middle_DIP_Joint</th><td>Middle and tip. Bends the two outer joints of the finger together.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Ring finger</th></tr>
+      <tr><th scope="row">J5 Ring_MCP_Joint</th><td>Knuckle. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J6 Ring_DIP_Joint</th><td>Middle and tip. Bends the two outer joints of the finger together.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Little finger</th></tr>
+      <tr><th scope="row">J7 Pinky_MCP_Joint</th><td>Knuckle. Bends the finger at the big knuckle.</td></tr>
+      <tr><th scope="row">J8 Pinky_DIP_Joint</th><td>Middle and tip. Bends the two outer joints of the finger together.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Thumb</th></tr>
+      <tr><th scope="row">J9 Thumb_CMC_Joint</th><td>Thumb swing. Swings the thumb from the side to the front of the palm.</td></tr>
+      <tr><th scope="row">J10 Thumb_MCP_Joint</th><td>Thumb knuckle. Bends the thumb at its knuckle.</td></tr>
+      <tr><th scope="row">J11 Thumb_IP_Joint</th><td>Thumb tip. Bends the thumb tip.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>RUKA by New York University</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/ruka-hand/RUKA">github.com/ruka-hand/RUKA</a></dd>
+    <dt>License</dt>
+    <dd>MIT License (<a href="../../assets/robots/ruka/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>assets/xml/hand_assembly.xml</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Converted from MuJoCo MJCF to URDF. The joint that turns the whole hand is fixed, and each tip joint copies the joint before it. Meshes simplified and compressed to GLB. Joint limits and sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/ruka/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

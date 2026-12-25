@@ -1,0 +1,351 @@
+<?xml version="1.0"?>
+<!-- Made by lab/tools/urdf_to_web.py from orcahand_description/v1/models/urdf/orcahand_right.urdf. -->
+<robot name="orca_hand">
+  <link name="world">
+  </link>
+  <link name="right_tower">
+    <visual><geometry><mesh filename="meshes/right_tower.glb"/></geometry></visual>
+  </link>
+  <link name="world2right_tower_fixed_jointbody">
+  </link>
+  <link name="right_palm">
+    <visual><geometry><mesh filename="meshes/right_palm.glb"/></geometry></visual>
+  </link>
+  <link name="right_wrist_jointbody">
+  </link>
+  <link name="right_thumb_mp">
+    <visual><geometry><mesh filename="meshes/right_thumb_mp.glb"/></geometry></visual>
+  </link>
+  <link name="right_thumb_mcp_jointbody">
+  </link>
+  <link name="right_thumb_pp">
+    <visual><geometry><mesh filename="meshes/right_thumb_pp.glb"/></geometry></visual>
+  </link>
+  <link name="right_thumb_abd_jointbody">
+  </link>
+  <link name="right_thumb_ip">
+    <visual><geometry><mesh filename="meshes/right_thumb_ip.glb"/></geometry></visual>
+  </link>
+  <link name="right_thumb_pip_jointbody">
+  </link>
+  <link name="right_thumb_dp">
+    <visual><geometry><mesh filename="meshes/right_thumb_dp.glb"/></geometry></visual>
+  </link>
+  <link name="right_thumb_dip_jointbody">
+  </link>
+  <link name="right_thumb_fingertip">
+  </link>
+  <link name="right_index_mp">
+    <visual><geometry><mesh filename="meshes/right_index_mp.glb"/></geometry></visual>
+  </link>
+  <link name="right_index_abd_jointbody">
+  </link>
+  <link name="right_index_pp">
+    <visual><geometry><mesh filename="meshes/right_index_pp.glb"/></geometry></visual>
+  </link>
+  <link name="right_index_mcp_jointbody">
+  </link>
+  <link name="right_index_ip">
+    <visual><geometry><mesh filename="meshes/right_index_ip.glb"/></geometry></visual>
+  </link>
+  <link name="right_index_pip_jointbody">
+  </link>
+  <link name="right_index_fingertip">
+  </link>
+  <link name="right_middle_mp">
+    <visual><geometry><mesh filename="meshes/right_middle_mp.glb"/></geometry></visual>
+  </link>
+  <link name="right_middle_abd_jointbody">
+  </link>
+  <link name="right_middle_pp">
+    <visual><geometry><mesh filename="meshes/right_middle_pp.glb"/></geometry></visual>
+  </link>
+  <link name="right_middle_mcp_jointbody">
+  </link>
+  <link name="right_middle_ip">
+    <visual><geometry><mesh filename="meshes/right_middle_ip.glb"/></geometry></visual>
+  </link>
+  <link name="right_middle_pip_jointbody">
+  </link>
+  <link name="right_middle_fingertip">
+  </link>
+  <link name="right_ring_mp">
+    <visual><geometry><mesh filename="meshes/right_ring_mp.glb"/></geometry></visual>
+  </link>
+  <link name="right_ring_abd_jointbody">
+  </link>
+  <link name="right_ring_pp">
+    <visual><geometry><mesh filename="meshes/right_ring_pp.glb"/></geometry></visual>
+  </link>
+  <link name="right_ring_mcp_jointbody">
+  </link>
+  <link name="right_ring_ip">
+    <visual><geometry><mesh filename="meshes/right_ring_ip.glb"/></geometry></visual>
+  </link>
+  <link name="right_ring_pip_jointbody">
+  </link>
+  <link name="right_ring_fingertip">
+  </link>
+  <link name="right_pinky_mp">
+    <visual><geometry><mesh filename="meshes/right_pinky_mp.glb"/></geometry></visual>
+  </link>
+  <link name="right_pinky_abd_jointbody">
+  </link>
+  <link name="right_pinky_pp">
+    <visual><geometry><mesh filename="meshes/right_pinky_pp.glb"/></geometry></visual>
+  </link>
+  <link name="right_pinky_mcp_jointbody">
+  </link>
+  <link name="right_pinky_ip">
+    <visual><geometry><mesh filename="meshes/right_pinky_ip.glb"/></geometry></visual>
+  </link>
+  <link name="right_pinky_pip_jointbody">
+  </link>
+  <link name="right_pinky_fingertip">
+  </link>
+  <link name="mount"/>
+  <joint name="mount_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 3.141593"/>
+    <parent link="mount"/>
+    <child link="world"/>
+  </joint>
+  <joint name="world2right_tower_fixed" type="fixed">
+    <origin xyz="0.04 0 0.04575" rpy="0 0 0"/>
+    <parent link="world"/>
+    <child link="world2right_tower_fixed_jointbody"/>
+  </joint>
+  <joint name="world2right_tower_fixed_offset" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="world2right_tower_fixed_jointbody"/>
+    <child link="right_tower"/>
+  </joint>
+  <joint name="right_wrist" type="revolute">
+    <origin xyz="0.04063 0 0.10487" rpy="0 0 0"/>
+    <parent link="right_tower"/>
+    <child link="right_wrist_jointbody"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.6736" upper="0.8972" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_wrist_offset" type="fixed">
+    <origin xyz="-0.002 0.00144 0.03872" rpy="0 0 0"/>
+    <parent link="right_wrist_jointbody"/>
+    <child link="right_palm"/>
+  </joint>
+  <joint name="right_thumb_mcp" type="revolute">
+    <origin xyz="-0.02821 0.01777 -0.01321" rpy="0.53857 -0.05595 -1.27047"/>
+    <parent link="right_palm"/>
+    <child link="right_thumb_mcp_jointbody"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="-0.87266" upper="0.87266" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_thumb_mcp_offset" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="right_thumb_mcp_jointbody"/>
+    <child link="right_thumb_mp"/>
+  </joint>
+  <joint name="right_thumb_abd" type="revolute">
+    <origin xyz="0 0 0" rpy="-1.22173 0 0"/>
+    <parent link="right_thumb_mp"/>
+    <child link="right_thumb_abd_jointbody"/>
+    <axis xyz="0 0.342021 0.939692"/>
+    <limit lower="-1.08211" upper="0" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_thumb_abd_offset" type="fixed">
+    <origin xyz="-0.03 0 0" rpy="0 0 0"/>
+    <parent link="right_thumb_abd_jointbody"/>
+    <child link="right_thumb_pp"/>
+  </joint>
+  <joint name="right_thumb_pip" type="revolute">
+    <origin xyz="0 0 0" rpy="-0.000003 1.570793 3.141593"/>
+    <parent link="right_thumb_pp"/>
+    <child link="right_thumb_pip_jointbody"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-0.7944" upper="1.23" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_thumb_pip_offset" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="right_thumb_pip_jointbody"/>
+    <child link="right_thumb_ip"/>
+  </joint>
+  <joint name="right_thumb_dip" type="revolute">
+    <origin xyz="0.0005 0 0.033" rpy="0 0 0"/>
+    <parent link="right_thumb_ip"/>
+    <child link="right_thumb_dip_jointbody"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-0.85384" upper="1.45" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_thumb_dip_offset" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="right_thumb_dip_jointbody"/>
+    <child link="right_thumb_dp"/>
+  </joint>
+  <joint name="thumb_dp2right_thumb_fingertip_fixed_offset" type="fixed">
+    <origin xyz="-0.003 0 0.025" rpy="0 0 0"/>
+    <parent link="right_thumb_dp"/>
+    <child link="right_thumb_fingertip"/>
+  </joint>
+  <joint name="right_index_abd" type="revolute">
+    <origin xyz="-0.024089 0.0019 0.025165" rpy="1.6067 1.13552 -0.05339"/>
+    <parent link="right_palm"/>
+    <child link="right_index_abd_jointbody"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="-1.04577" upper="0.24577" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_index_abd_offset" type="fixed">
+    <origin xyz="-0.02 0 0" rpy="0 0 0"/>
+    <parent link="right_index_abd_jointbody"/>
+    <child link="right_index_mp"/>
+  </joint>
+  <joint name="right_index_mcp" type="revolute">
+    <origin xyz="0 0 0" rpy="3.141593 -1.570793 3.141593"/>
+    <parent link="right_index_mp"/>
+    <child link="right_index_mcp_jointbody"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-0.34907" upper="1.65806" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_index_mcp_offset" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="right_index_mcp_jointbody"/>
+    <child link="right_index_pp"/>
+  </joint>
+  <joint name="right_index_pip" type="revolute">
+    <origin xyz="0.0005 0 0.038" rpy="0 0 0"/>
+    <parent link="right_index_pp"/>
+    <child link="right_index_pip_jointbody"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-0.34907" upper="1.88496" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_index_pip_offset" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="right_index_pip_jointbody"/>
+    <child link="right_index_ip"/>
+  </joint>
+  <joint name="right_index_ip2right_index_fingertip_fixed_offset" type="fixed">
+    <origin xyz="-0.009 0 0.035" rpy="0 0 0"/>
+    <parent link="right_index_ip"/>
+    <child link="right_index_fingertip"/>
+  </joint>
+  <joint name="right_middle_abd" type="revolute">
+    <origin xyz="0 0 0.03" rpy="-1.570793 1.570793 3.141593"/>
+    <parent link="right_palm"/>
+    <child link="right_middle_abd_jointbody"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="-0.64577" upper="0.64577" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_middle_abd_offset" type="fixed">
+    <origin xyz="-0.02 0 0" rpy="0 0 0"/>
+    <parent link="right_middle_abd_jointbody"/>
+    <child link="right_middle_mp"/>
+  </joint>
+  <joint name="right_middle_mcp" type="revolute">
+    <origin xyz="0 0 0" rpy="3.141593 -1.570793 3.141593"/>
+    <parent link="right_middle_mp"/>
+    <child link="right_middle_mcp_jointbody"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-0.34907" upper="1.58825" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_middle_mcp_offset" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="right_middle_mcp_jointbody"/>
+    <child link="right_middle_pp"/>
+  </joint>
+  <joint name="right_middle_pip" type="revolute">
+    <origin xyz="0.0005 0 0.046" rpy="0 0 0"/>
+    <parent link="right_middle_pp"/>
+    <child link="right_middle_pip_jointbody"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-0.34907" upper="1.8675" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_middle_pip_offset" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="right_middle_pip_jointbody"/>
+    <child link="right_middle_ip"/>
+  </joint>
+  <joint name="right_middle_ip2right_index_fingertip_fixed_offset" type="fixed">
+    <origin xyz="-0.009 0 0.035" rpy="0 0 0"/>
+    <parent link="right_middle_ip"/>
+    <child link="right_middle_fingertip"/>
+  </joint>
+  <joint name="right_ring_abd" type="revolute">
+    <origin xyz="0.021521 0.001538 0.020825" rpy="-1.53597 1.30836 -3.05441"/>
+    <parent link="right_palm"/>
+    <child link="right_ring_abd_jointbody"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="-0.47577" upper="0.80577" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_ring_abd_offset" type="fixed">
+    <origin xyz="-0.02 0 0" rpy="0 0 0"/>
+    <parent link="right_ring_abd_jointbody"/>
+    <child link="right_ring_mp"/>
+  </joint>
+  <joint name="right_ring_mcp" type="revolute">
+    <origin xyz="0 0 0" rpy="3.141593 -1.570793 3.141593"/>
+    <parent link="right_ring_mp"/>
+    <child link="right_ring_mcp_jointbody"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-0.34907" upper="1.58825" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_ring_mcp_offset" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="right_ring_mcp_jointbody"/>
+    <child link="right_ring_pp"/>
+  </joint>
+  <joint name="right_ring_pip" type="revolute">
+    <origin xyz="0.0005 0 0.046" rpy="0 0 0"/>
+    <parent link="right_ring_pp"/>
+    <child link="right_ring_pip_jointbody"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-0.34907" upper="1.8675" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_ring_pip_offset" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="right_ring_pip_jointbody"/>
+    <child link="right_ring_ip"/>
+  </joint>
+  <joint name="right_ring_ip2right_index_fingertip_fixed_offset" type="fixed">
+    <origin xyz="-0.009 0 0.035" rpy="0 0 0"/>
+    <parent link="right_ring_ip"/>
+    <child link="right_ring_fingertip"/>
+  </joint>
+  <joint name="right_pinky_abd" type="revolute">
+    <origin xyz="0.042585 0.004988 0.007244" rpy="-1.49694 0.86149 -2.88373"/>
+    <parent link="right_palm"/>
+    <child link="right_pinky_abd_jointbody"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="-0.12244" upper="1.1691" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_pinky_abd_offset" type="fixed">
+    <origin xyz="-0.02 0 0" rpy="0 0 0"/>
+    <parent link="right_pinky_abd_jointbody"/>
+    <child link="right_pinky_mp"/>
+  </joint>
+  <joint name="right_pinky_mcp" type="revolute">
+    <origin xyz="0 0 0" rpy="3.141593 -1.570793 3.141593"/>
+    <parent link="right_pinky_mp"/>
+    <child link="right_pinky_mcp_jointbody"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-0.34907" upper="1.71042" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_pinky_mcp_offset" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="right_pinky_mcp_jointbody"/>
+    <child link="right_pinky_pp"/>
+  </joint>
+  <joint name="right_pinky_pip" type="revolute">
+    <origin xyz="0.0005 0 0.033" rpy="0 0 0"/>
+    <parent link="right_pinky_pp"/>
+    <child link="right_pinky_pip_jointbody"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-0.34907" upper="1.88496" effort="0" velocity="0"/>
+  </joint>
+  <joint name="right_pinky_pip_offset" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="right_pinky_pip_jointbody"/>
+    <child link="right_pinky_ip"/>
+  </joint>
+  <joint name="right_pinky_ip2right_index_fingertip_fixed_offset" type="fixed">
+    <origin xyz="-0.009 0 0.035" rpy="0 0 0"/>
+    <parent link="right_pinky_ip"/>
+    <child link="right_pinky_fingertip"/>
+  </joint>
+</robot>

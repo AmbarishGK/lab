@@ -1,0 +1,89 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: Amazing Hand robot hand
+description: Move the four fingers of the open-source Amazing Hand in your browser, and see what you need to build one yourself.
+group: Hands
+name: Amazing Hand
+intro: A small open-source hand with four fingers, made by Pollen Robotics to be 3D printed at home. Use the sliders to move each finger.
+build: yes
+build-short: under 200 € in parts
+build-note: Pollen Robotics shares the 3D print files, a parts list and building steps. It gives the cost as under 200 €, and the electronics to control it come on top.
+collision-label: Stop before a part hits another part
+floor-label: Show a solid table
+dof: 8 DOF
+dof-note: 2 motors in each of the 4 fingers: 8 degrees of freedom (DOF). One slider bends a finger, one swings it sideways.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is the Amazing Hand, the right one, by Pollen Robotics, the French company behind the Reachy robots. It has four fingers, weighs about 400 g, and keeps all its motors inside. No cables run to a forearm.</p>
+  <p>Two small servo motors sit side by side under each finger and push it with two rods. When both push the same way, the finger bends. When they push against each other, it swings to the side. Here you move the bend and the swing directly.</p>
+  <p>The 3D shapes come from the maker's own robot file. That file has loops (rod, finger and motor hold each other), which the lab cannot show, so the lab has a simpler copy: the finger parts move as they do in a simulation of the maker's model, to within about 5°, and the thin push rods are left out. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>Hands grip things, so a real one stops when it touches something. Here the hand is alone: as you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. When a move would make two parts touch, the hand stops just before that point and the parts flash red.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li data-show="open; fist; open">Press <strong>Open</strong>, then <strong>Fist</strong>. Every finger has two parts that bend together.</li>
+    <li data-show="spread">Press <strong>Spread</strong>. The same two motors that bend a finger also swing it to the side.</li>
+    <li data-show="pinch">Press <strong>Pinch</strong>. The thumb and the index finger meet at the tips.</li>
+    <li data-show="index_side=0.35; index_side=-0.35; index_side=0">Move the <strong>Sideways</strong> slider of the index finger to both ends.</li>
+  </ul>
+</section>
+
+<section class="card build span-2" aria-labelledby="build">
+  <h2 id="build">Build it yourself</h2>
+  <dl>
+    <dt>What the maker shares</dt>
+    <dd>3D print files, a parts list and an assembly guide, in <a href="https://github.com/pollen-robotics/AmazingHand">the AmazingHand repository</a>.</dd>
+    <dt>Cost</dt>
+    <dd>Under 200 € for the hand, says its README. The board or adapter that controls the motors is extra.</dd>
+    <dt>Motors</dt>
+    <dd>8 small Feetech SCS0009 servos, all inside the hand.</dd>
+    <dt>License of the design</dt>
+    <dd>Creative Commons Attribution 4.0 (CC BY 4.0).</dd>
+    <dt>Checked</dt>
+    <dd>24 December 2026, in the makers' own files and pages. Prices change, so look at the makers' list before you buy.</dd>
+  </dl>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>The Amazing Hand has 8 degrees of freedom (8 DOF): two in each finger. The names are the lab's own, because the maker names the motors and not the movements.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Index finger</th></tr>
+      <tr><th scope="row">J1 index_bend</th><td>Bend. Curls the finger. The tip follows by itself.</td></tr>
+      <tr><th scope="row">J2 index_side</th><td>Sideways. Swings the finger to the side.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Middle finger</th></tr>
+      <tr><th scope="row">J3 middle_bend</th><td>Bend. Curls the finger. The tip follows by itself.</td></tr>
+      <tr><th scope="row">J4 middle_side</th><td>Sideways. Swings the finger to the side.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Ring finger</th></tr>
+      <tr><th scope="row">J5 ring_bend</th><td>Bend. Curls the finger. The tip follows by itself.</td></tr>
+      <tr><th scope="row">J6 ring_side</th><td>Sideways. Swings the finger to the side.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Thumb</th></tr>
+      <tr><th scope="row">J7 thumb_bend</th><td>Bend. Curls the finger. The tip follows by itself.</td></tr>
+      <tr><th scope="row">J8 thumb_side</th><td>Sideways. Swings the finger to the side.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>Amazing Hand by Pollen Robotics</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/pollen-robotics/AmazingHand">github.com/pollen-robotics/AmazingHand</a> (right hand, <code>Demo/AHSimulation</code>)</dd>
+    <dt>License</dt>
+    <dd>Apache License 2.0 for the robot files; the mechanical design is CC BY 4.0 (<a href="../../assets/robots/amazing_hand/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd>The MuJoCo model of the right hand and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>Rebuilt as a plain URDF without the closed loops of the push rods; the rods and the screws are left out. The sideways limit of 20° each way is chosen for this page. Meshes simplified and compressed to GLB. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/amazing_hand/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

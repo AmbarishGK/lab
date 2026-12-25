@@ -1,4 +1,4 @@
-// The room of the LiDAR mode and the Camera mode: walls with a doorway, a person, a table and a chair, shelves, two boxes and a sofa.
+// The room of the LiDAR mode, the Camera mode and the Drive mode: walls with a doorway, a person, a table and a chair, shelves, two boxes and a sofa.
 // It is not a real place. The page shows the robot alone, as every robot page does. open() puts the robot in
 // the room, with arrow buttons to move it (move.js), and close() brings the robot alone back.
 //

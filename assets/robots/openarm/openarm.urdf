@@ -1,0 +1,278 @@
+<?xml version="1.0"?>
+<!-- Made by lab/tools/urdf_to_web.py from openarm_description/assets/robot/openarm_v2.0/urdf/example/v2.urdf. -->
+<robot name="openarm">
+  <link name="world">
+  </link>
+  <link name="openarm_body_link0">
+    <visual><geometry><mesh filename="meshes/openarm_body_link0.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_body_arm_origin">
+  </link>
+  <link name="openarm_body_camera_mount_point">
+  </link>
+  <link name="openarm_left_base_link">
+    <visual><geometry><mesh filename="meshes/openarm_left_base_link.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_left_link1">
+    <visual><geometry><mesh filename="meshes/openarm_left_link1.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_left_link2">
+    <visual><geometry><mesh filename="meshes/openarm_left_link2.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_left_link3">
+    <visual><geometry><mesh filename="meshes/openarm_left_link3.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_left_link4">
+    <visual><geometry><mesh filename="meshes/openarm_left_link4.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_left_link5">
+    <visual><geometry><mesh filename="meshes/openarm_left_link5.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_left_link6">
+    <visual><geometry><mesh filename="meshes/openarm_left_link6.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_left_ee_base_link">
+    <visual><geometry><mesh filename="meshes/openarm_left_ee_base_link.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_left_ee_link1">
+    <visual><geometry><mesh filename="meshes/openarm_left_ee_link1.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_left_ee_link2">
+    <visual><geometry><mesh filename="meshes/openarm_left_ee_link2.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_left_camera_base_link">
+    <visual><geometry><mesh filename="meshes/openarm_left_camera_base_link.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_left_camera_optical_frame">
+  </link>
+  <link name="openarm_right_base_link">
+    <visual><geometry><mesh filename="meshes/openarm_right_base_link.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_right_link1">
+    <visual><geometry><mesh filename="meshes/openarm_right_link1.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_right_link2">
+    <visual><geometry><mesh filename="meshes/openarm_right_link2.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_right_link3">
+    <visual><geometry><mesh filename="meshes/openarm_right_link3.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_right_link4">
+    <visual><geometry><mesh filename="meshes/openarm_right_link4.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_right_link5">
+    <visual><geometry><mesh filename="meshes/openarm_right_link5.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_right_link6">
+    <visual><geometry><mesh filename="meshes/openarm_right_link6.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_right_ee_base_link">
+    <visual><geometry><mesh filename="meshes/openarm_right_ee_base_link.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_right_ee_link1">
+    <visual><geometry><mesh filename="meshes/openarm_right_ee_link1.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_right_ee_link2">
+    <visual><geometry><mesh filename="meshes/openarm_right_ee_link2.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_right_camera_base_link">
+    <visual><geometry><mesh filename="meshes/openarm_right_camera_base_link.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_right_camera_optical_frame">
+  </link>
+  <link name="openarm_body_zed_support_base_link">
+    <visual><geometry><mesh filename="meshes/openarm_body_zed_support_base_link.glb"/></geometry></visual>
+  </link>
+  <link name="openarm_body_zed_support_camera_mount_point">
+  </link>
+  <link name="openarm_body_zed_camera_link">
+  </link>
+  <joint name="openarm_body_link0_mount_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="world"/>
+    <child link="openarm_body_link0"/>
+  </joint>
+  <joint name="openarm_body_arm_origin_joint" type="fixed">
+    <origin xyz="0 0 0.697" rpy="0 0 0"/>
+    <parent link="openarm_body_link0"/>
+    <child link="openarm_body_arm_origin"/>
+  </joint>
+  <joint name="openarm_body_camera_mount_point_joint" type="fixed">
+    <origin xyz="0.03 0 0.743" rpy="0 0 0"/>
+    <parent link="openarm_body_link0"/>
+    <child link="openarm_body_camera_mount_point"/>
+  </joint>
+  <joint name="openarm_left_base_link_mount_joint" type="fixed">
+    <origin xyz="0 0.03 0.697" rpy="0 0 0"/>
+    <parent link="openarm_body_link0"/>
+    <child link="openarm_left_base_link"/>
+  </joint>
+  <joint name="openarm_left_joint1" type="revolute">
+    <origin xyz="0 0.0625 0" rpy="0 0 0"/>
+    <parent link="openarm_left_base_link"/>
+    <child link="openarm_left_link1"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.4907" upper="1.3963" effort="0" velocity="0"/>
+  </joint>
+  <joint name="openarm_left_joint2" type="revolute">
+    <origin xyz="0 0.06 0" rpy="0 0 0"/>
+    <parent link="openarm_left_link1"/>
+    <child link="openarm_left_link2"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-3.3161" upper="0.17453" effort="0" velocity="0"/>
+  </joint>
+  <joint name="openarm_left_joint3" type="revolute">
+    <origin xyz="0 0 -0.06625" rpy="0 0 0"/>
+    <parent link="openarm_left_link2"/>
+    <child link="openarm_left_link3"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="-1.5708" upper="1.5708" effort="0" velocity="0"/>
+  </joint>
+  <joint name="openarm_left_joint4" type="revolute">
+    <origin xyz="0 0 -0.15375" rpy="0 0 0"/>
+    <parent link="openarm_left_link3"/>
+    <child link="openarm_left_link4"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="0" upper="2.4435" effort="0" velocity="0"/>
+  </joint>
+  <joint name="openarm_left_joint5" type="revolute">
+    <origin xyz="0 0 -0.0955" rpy="0 0 0"/>
+    <parent link="openarm_left_link4"/>
+    <child link="openarm_left_link5"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="-1.5708" upper="1.5708" effort="0" velocity="0"/>
+  </joint>
+  <joint name="openarm_left_joint6" type="revolute">
+    <origin xyz="0 0 -0.1205" rpy="0 0 0"/>
+    <parent link="openarm_left_link5"/>
+    <child link="openarm_left_link6"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-0.7854" upper="0.7854" effort="0" velocity="0"/>
+  </joint>
+  <joint name="openarm_left_joint7" type="revolute">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="openarm_left_link6"/>
+    <child link="openarm_left_ee_base_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.5708" upper="1.5708" effort="0" velocity="0"/>
+  </joint>
+  <joint name="openarm_left_finger_joint1" type="revolute">
+    <origin xyz="-0.00143 -0.018 -0.068" rpy="0 0 0"/>
+    <parent link="openarm_left_ee_base_link"/>
+    <child link="openarm_left_ee_link1"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="0" upper="0.7854" effort="0" velocity="0"/>
+  </joint>
+  <joint name="openarm_left_finger_joint2" type="revolute">
+    <origin xyz="-0.00143 0.018 -0.068" rpy="0 0 0"/>
+    <parent link="openarm_left_ee_base_link"/>
+    <child link="openarm_left_ee_link2"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="0" upper="0.7854" effort="0" velocity="0"/>
+    <mimic joint="openarm_left_finger_joint1" multiplier="1" offset="0"/>
+  </joint>
+  <joint name="openarm_left_camera_base_link_mount_joint" type="fixed">
+    <origin xyz="0.025806 0.030299 -0.070839" rpy="2.766303 0.211585 -0.082547"/>
+    <parent link="openarm_left_ee_base_link"/>
+    <child link="openarm_left_camera_base_link"/>
+  </joint>
+  <joint name="openarm_left_camera_optical_frame_joint" type="fixed">
+    <origin xyz="0 0 0.03365" rpy="0 0 1.570796"/>
+    <parent link="openarm_left_camera_base_link"/>
+    <child link="openarm_left_camera_optical_frame"/>
+  </joint>
+  <joint name="openarm_right_base_link_mount_joint" type="fixed">
+    <origin xyz="0 -0.03 0.697" rpy="0 0 0"/>
+    <parent link="openarm_body_link0"/>
+    <child link="openarm_right_base_link"/>
+  </joint>
+  <joint name="openarm_right_joint1" type="revolute">
+    <origin xyz="0 -0.0625 0" rpy="0 0 0"/>
+    <parent link="openarm_right_base_link"/>
+    <child link="openarm_right_link1"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-1.3963" upper="3.4907" effort="0" velocity="0"/>
+  </joint>
+  <joint name="openarm_right_joint2" type="revolute">
+    <origin xyz="0 -0.06 0" rpy="0 0 0"/>
+    <parent link="openarm_right_link1"/>
+    <child link="openarm_right_link2"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-0.17453" upper="3.3161" effort="0" velocity="0"/>
+  </joint>
+  <joint name="openarm_right_joint3" type="revolute">
+    <origin xyz="0 0 -0.06625" rpy="0 0 0"/>
+    <parent link="openarm_right_link2"/>
+    <child link="openarm_right_link3"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="-1.5708" upper="1.5708" effort="0" velocity="0"/>
+  </joint>
+  <joint name="openarm_right_joint4" type="revolute">
+    <origin xyz="0 0 -0.15375" rpy="0 0 0"/>
+    <parent link="openarm_right_link3"/>
+    <child link="openarm_right_link4"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="0" upper="2.4435" effort="0" velocity="0"/>
+  </joint>
+  <joint name="openarm_right_joint5" type="revolute">
+    <origin xyz="0 0 -0.0955" rpy="0 0 0"/>
+    <parent link="openarm_right_link4"/>
+    <child link="openarm_right_link5"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="-1.5708" upper="1.5708" effort="0" velocity="0"/>
+  </joint>
+  <joint name="openarm_right_joint6" type="revolute">
+    <origin xyz="0 0 -0.1205" rpy="0 0 0"/>
+    <parent link="openarm_right_link5"/>
+    <child link="openarm_right_link6"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.7854" upper="0.7854" effort="0" velocity="0"/>
+  </joint>
+  <joint name="openarm_right_joint7" type="revolute">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="openarm_right_link6"/>
+    <child link="openarm_right_ee_base_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.5708" upper="1.5708" effort="0" velocity="0"/>
+  </joint>
+  <joint name="openarm_right_finger_joint1" type="revolute">
+    <origin xyz="-0.00143 0.018 -0.068" rpy="0 0 0"/>
+    <parent link="openarm_right_ee_base_link"/>
+    <child link="openarm_right_ee_link1"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-0.7854" upper="0" effort="0" velocity="0"/>
+  </joint>
+  <joint name="openarm_right_finger_joint2" type="revolute">
+    <origin xyz="-0.00143 -0.018 -0.068" rpy="0 0 0"/>
+    <parent link="openarm_right_ee_base_link"/>
+    <child link="openarm_right_ee_link2"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.7854" upper="0" effort="0" velocity="0"/>
+    <mimic joint="openarm_right_finger_joint1" multiplier="1" offset="0"/>
+  </joint>
+  <joint name="openarm_right_camera_base_link_mount_joint" type="fixed">
+    <origin xyz="0.025806 -0.030299 -0.070839" rpy="-2.766303 0.211585 0.082547"/>
+    <parent link="openarm_right_ee_base_link"/>
+    <child link="openarm_right_camera_base_link"/>
+  </joint>
+  <joint name="openarm_right_camera_optical_frame_joint" type="fixed">
+    <origin xyz="0 0 0.03365" rpy="0 0 1.570796"/>
+    <parent link="openarm_right_camera_base_link"/>
+    <child link="openarm_right_camera_optical_frame"/>
+  </joint>
+  <joint name="openarm_body_zed_support_base_link_mount_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="openarm_body_camera_mount_point"/>
+    <child link="openarm_body_zed_support_base_link"/>
+  </joint>
+  <joint name="openarm_body_zed_support_camera_mount_point_joint" type="fixed">
+    <origin xyz="0.026309 0.00869 0.065829" rpy="0 1.082104 0"/>
+    <parent link="openarm_body_zed_support_base_link"/>
+    <child link="openarm_body_zed_support_camera_mount_point"/>
+  </joint>
+  <joint name="openarm_body_zed_mount_joint" type="fixed">
+    <origin xyz="0.001192 -0.007723 0.000087" rpy="0 0 0"/>
+    <parent link="openarm_body_zed_support_camera_mount_point"/>
+    <child link="openarm_body_zed_camera_link"/>
+  </joint>
+</robot>

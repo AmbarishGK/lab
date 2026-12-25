@@ -1,0 +1,85 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: LeKiwi mobile robot
+description: Drive the open-source LeKiwi robot around a room in your browser, move its arm, and see what you need to build one yourself.
+group: AMRs
+name: LeKiwi
+intro: An open-source robot arm on a small base with three omni wheels, by SIGRobotics at the University of Illinois. Move the arm with the sliders, or open Drive mode and drive it around a room.
+build: yes
+build-short: about $480 to $500 in parts
+build-note: The makers share the 3D print files, a parts list with prices and building steps. With its arm it comes to $482 or $499 in the US, depending on the battery.
+collision-label: Stop before a part hits another part or the floor
+floor-label: Show a solid floor
+dof: 3 wheels + 5 DOF arm + gripper
+dof-note: Three wheels, and an arm with 5 joints and a gripper. The sliders turn a wheel on the spot; the robot drives only in Drive mode.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is LeKiwi, an SO-101 style arm that can drive. It works with LeRobot, the open-source robot learning library by Hugging Face. The real one has two simple cameras, one on the wrist and one at the front, and no LiDAR.</p>
+  <p>Its three wheels are omni wheels: small rollers around the rim let each wheel slide sideways. Set a third of a turn apart, three of them can push the robot in any direction, and turn it at the same time. Four mecanum wheels, as on the ROSbot XL, do the same in another way.</p>
+  <p>The 3D shapes come from the makers' own robot file. The arm in that file starts in another pose, so here it has the zero pose and the limits of the lab's SO-101. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li>Press <strong>Drive mode</strong> and hold the arrow buttons. Watch how all three wheels turn at different speeds.</li>
+    <li>In <strong>Drive mode</strong>, hold <strong>Slide left</strong>. The robot goes sideways without turning.</li>
+    <li data-show="pick; arm_gripper=0.1; arm_gripper=1">Press <strong>Pick from the floor</strong>, then close the <strong>Gripper</strong>.</li>
+    <li data-show="rest">Press <strong>Rest</strong>. The arm folds over the base, a good way to drive.</li>
+  </ul>
+</section>
+
+<section class="card build span-2" aria-labelledby="build">
+  <h2 id="build">Build it yourself</h2>
+  <dl>
+    <dt>What the maker shares</dt>
+    <dd>3D print files, a parts list with prices and an assembly guide, in <a href="https://github.com/SIGRobotics-UIUC/LeKiwi">the LeKiwi repository</a>.</dd>
+    <dt>Cost</dt>
+    <dd>$499 for the 5 V version and $482 for the 12 V version in the US, both with the arm. Only the base, on a cable, is $184.</dd>
+    <dt>Motors</dt>
+    <dd>Nine servos: six in the arm and one for each wheel.</dd>
+    <dt>Checked</dt>
+    <dd>24 December 2026, in the makers' own files and pages. Prices change, so look at the makers' list before you buy.</dd>
+  </dl>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>LeKiwi has three wheels, and an arm with 5 joints and a gripper. A real wheel turns without an end; here a slider goes from -180° to 180°.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Wheels</th></tr>
+      <tr><th scope="row">J1 left_wheel</th><td>Left wheel. Rolls the left wheel. When all three turn the same way, the robot spins.</td></tr>
+      <tr><th scope="row">J2 right_wheel</th><td>Right wheel. Rolls the right wheel. When all three turn the same way, the robot spins.</td></tr>
+      <tr><th scope="row">J3 back_wheel</th><td>Back wheel. Rolls the back wheel. When all three turn the same way, the robot spins.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Arm</th></tr>
+      <tr><th scope="row">J4 arm_shoulder_pan</th><td>Base rotation. Turns the whole arm left and right.</td></tr>
+      <tr><th scope="row">J5 arm_shoulder_lift</th><td>Shoulder. Swings the upper arm forward and back.</td></tr>
+      <tr><th scope="row">J6 arm_elbow_flex</th><td>Elbow. Bends the lower arm.</td></tr>
+      <tr><th scope="row">J7 arm_wrist_flex</th><td>Wrist pitch. Tilts the gripper up and down.</td></tr>
+      <tr><th scope="row">J8 arm_wrist_roll</th><td>Wrist roll. Spins the gripper around its long axis.</td></tr>
+      <tr><th scope="row">J9 arm_gripper</th><td>Gripper. Opens and closes the moving jaw.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>LeKiwi by SIGRobotics-UIUC</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/SIGRobotics-UIUC/LeKiwi">github.com/SIGRobotics-UIUC/LeKiwi</a> (folder <code>URDF</code>)</dd>
+    <dt>License</dt>
+    <dd>Apache License 2.0 (<a href="../../assets/robots/lekiwi/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd>The LeKiwi URDF and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>A shorter URDF with one link for each part that moves. The joints of the arm have simple names, and the zero pose, directions and limits of the SO-101. The fingers of the omni wheel rollers are drawn as part of the wheel. Meshes simplified and compressed to GLB. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/lekiwi/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>

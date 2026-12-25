@@ -2,9 +2,9 @@
 // Usage (from this folder, after `npm install`): node check-drive.mjs      Exits with 1 when a check fails.
 //
 //   place    each wheel stands where the robot's own URDF has it, and stands on the floor at its radius.
-//   way      a positive angle rolls the wheel forward, and turns a steered wheel to the left.
+//   way      a positive angle rolls the wheel forward (an omni wheel: the way its `faces` says), and turns a steered wheel to the left.
 //   roll     the robot drives forward, back, around, in a curve and (when it can) sideways. The spot where each wheel
-//            touches the floor must not slip: not along the wheel (plain, steered), not across it (steered), and not
+//            touches the floor must not slip: not along the wheel (plain, steered, omni), not across it (steered), and not
 //            along the axis of the roller that touches the floor (mecanum).
 //   wait     steered wheels first turn to the new direction, and the robot waits for them.
 import fs from 'node:fs';
@@ -46,7 +46,9 @@ for (const slug of fs.readdirSync(robots).sort()) {
     if (Math.hypot(pivot.x - w.x, pivot.y - w.y) > 1e-4 || (w.steer && Math.abs(at.y - pivot.y - w.side) > 1e-4)) off++;
     heights.push(at.z);
     const axis = (name) => robot.joints[name].axis.clone().transformDirection(robot.joints[name].matrixWorld);
-    if (axis(w.roll).y < 0.999 || (w.steer && axis(w.steer).z < 0.999)) wrongWay++;
+    // A wheel rolls to the right of its axis, seen from above: straight ahead for an axis that points to the left.
+    const faces = w.faces || 0, roll = axis(w.roll);
+    if (roll.y * Math.cos(faces) - roll.x * Math.sin(faces) < 0.999 || (w.steer && axis(w.steer).z < 0.999)) wrongWay++;
   }
   const same = Math.max(...heights) - Math.min(...heights) < 1e-4;
   report(!off && same, `place: ${off} wheels away from their place in the URDF, and all at one height`);
@@ -59,7 +61,7 @@ for (const slug of fs.readdirSync(robots).sort()) {
   const wheelsOnFloor = (at) => drive.wheels.map((w) => {
     const steer = w.steer ? pose[w.steer] : 0, side = w.side || 0;
     const x = w.x - side * Math.sin(steer), y = w.y + side * Math.cos(steer), c = Math.cos(at.turn), s = Math.sin(at.turn);
-    return { x: at.x + c * x - s * y, y: at.y + s * x + c * y, faces: at.turn + steer };
+    return { x: at.x + c * x - s * y, y: at.y + s * x + c * y, faces: at.turn + steer + (w.faces || 0) };
   });
   for (const [name, [forward, left, turn]] of Object.entries(motions)) {
     let at = { x: 0, y: 0, turn: 0 }, along = 0, across = 0, waited = 0;

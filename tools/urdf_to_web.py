@@ -246,6 +246,8 @@ def main():
     ap.add_argument('--fix-joint', nargs='+', default=[], help='make these joints fixed (held at 0)')
     ap.add_argument('--mimic', nargs='+', default=[], metavar='JOINT=LEADER',
                     help='make JOINT copy LEADER (multiplier 1), e.g. for the second finger of a gripper')
+    ap.add_argument('--limit', nargs='+', default=[], metavar='JOINT=LOW,HIGH',
+                    help='other joint limits (radians), for a file that gives none or gives numbers that are not real')
     a = ap.parse_args()
 
     # ---------- read the source URDF and the options ----------
@@ -268,6 +270,7 @@ def main():
     drop = set(a.drop_link)
     fix = set(a.fix_joint)
     mimic = dict(pair.split('=') for pair in a.mimic)
+    limits = {name: [float(x) for x in pair.split(',')] for name, pair in (text.split('=') for text in a.limit)}
     os.makedirs(os.path.join(a.out, 'meshes'), exist_ok=True)
 
     # ---------- links: one GLB mesh file per link ----------
@@ -358,7 +361,8 @@ def main():
             lines.append(f'    <axis xyz="{axis}"/>')
             lim = j.find('limit')
             if lim is not None and jt != 'continuous':
-                lines.append(f'    <limit lower="{fmt(float(lim.get("lower")))}" upper="{fmt(float(lim.get("upper")))}" '
+                low, high = limits.get(j.get('name'), [float(lim.get('lower')), float(lim.get('upper'))])
+                lines.append(f'    <limit lower="{fmt(low)}" upper="{fmt(high)}" '
                              f'effort="0" velocity="0"/>')
             mim = j.find('mimic')
             if j.get('name') in mimic:

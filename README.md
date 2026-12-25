@@ -29,13 +29,22 @@ offline. Code: [Agentic-Robotics/perception](https://github.com/AmbarishGK/Agent
 | Universal Robots UR5e | Arm | `robots/ur5e/` | [MuJoCo Menagerie `universal_robots_ur5e`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur5e) | BSD-3-Clause |
 | ALOHA 2 (two ViperX 300 arms) | Arm | `robots/aloha/` | [MuJoCo Menagerie `aloha`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/aloha) | BSD-3-Clause |
 | Hello Robot Stretch 3 | Arm on a wheeled base | `robots/stretch3/` | [MuJoCo Menagerie `hello_robot_stretch_3`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/hello_robot_stretch_3) | Apache-2.0 |
+| Koch v1.1 (follower) | Arm | `robots/koch/` | [MuJoCo Menagerie `low_cost_robot_arm`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/low_cost_robot_arm) | Apache-2.0 |
+| Seeed reBot Arm B601-RS | Arm | `robots/rebot-b601/` | [MuJoCo Menagerie `seeed_rebot_devarm`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/seeed_rebot_devarm) | MIT |
+| OpenArm 2.0 (two arms) | Arm | `robots/openarm/` | [enactic/openarm_description](https://github.com/enactic/openarm_description) | Apache-2.0 |
+| AR4 (mk3) | Arm | `robots/ar4/` | [ycheng517/ar4_ros_driver](https://github.com/ycheng517/ar4_ros_driver) | MIT |
 | TurtleBot 4 (standard) | Mobile robot (AMR) | `robots/turtlebot4/` | [turtlebot/turtlebot4](https://github.com/turtlebot/turtlebot4) and [iRobotEducation/create3_sim](https://github.com/iRobotEducation/create3_sim) | Apache-2.0 and BSD-3-Clause |
 | Husarion ROSbot XL (mecanum wheels, autonomy package) | Mobile robot (AMR) | `robots/rosbot-xl/` | [husarion/rosbot_ros](https://github.com/husarion/rosbot_ros) and [husarion/husarion_components_description](https://github.com/husarion/husarion_components_description) | Apache-2.0 |
 | Neobotix MPO-700 | Mobile robot (AMR) | `robots/mpo-700/` | [neobotix/neo_simulation2 `robots/mpo_700`](https://github.com/neobotix/neo_simulation2/tree/humble/robots/mpo_700) | MIT |
 | Robotnik RB-WATCHER | Mobile robot (AMR) | `robots/rb-watcher/` | [RobotnikAutomation/robotnik_description](https://github.com/RobotnikAutomation/robotnik_description) and [robotnik_sensors](https://github.com/RobotnikAutomation/robotnik_sensors) | BSD-3-Clause |
+| LeKiwi (SO-101 style arm on omni wheels) | Mobile robot (AMR) | `robots/lekiwi/` | [SIGRobotics-UIUC/LeKiwi](https://github.com/SIGRobotics-UIUC/LeKiwi) | Apache-2.0 |
+| TurtleBot3 Burger | Mobile robot (AMR) | `robots/turtlebot3-burger/` | [ROBOTIS-GIT/turtlebot3](https://github.com/ROBOTIS-GIT/turtlebot3) | Apache-2.0 |
+| Andino | Mobile robot (AMR) | `robots/andino/` | [Ekumen-OS/andino](https://github.com/Ekumen-OS/andino) | BSD-3-Clause |
 | Unitree Go2 | Quadruped | `robots/go2/` | [MuJoCo Menagerie `unitree_go2`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_go2) | BSD-3-Clause |
 | Unitree A2 | Quadruped | `robots/a2/` | [unitree_ros `robots/a2_description`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/a2_description) | BSD-3-Clause |
 | Boston Dynamics Spot (with arm) | Quadruped | `robots/spot/` | [MuJoCo Menagerie `boston_dynamics_spot`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/boston_dynamics_spot) | BSD-3-Clause |
+| Pupper v3 | Quadruped | `robots/pupper-v3/` | [G-Levine/pupper_v3_description](https://github.com/G-Levine/pupper_v3_description) | MIT |
+| Solo12 | Quadruped | `robots/solo12/` | [Gepetto/example-robot-data `robots/solo_description`](https://github.com/Gepetto/example-robot-data) | BSD-3-Clause |
 | Unitree G1 (29 joints) | Humanoid | `robots/g1/` | [MuJoCo Menagerie `unitree_g1`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_g1) | BSD-3-Clause |
 | Unitree H2 | Humanoid | `robots/h2/` | [unitree_ros `robots/h2_description`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/h2_description) | BSD-3-Clause |
 | Unitree H2 Plus (with Sharpa Wave hands) | Humanoid | `robots/h2-plus/` | [unitree_ros `robots/h2_plus`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/h2_plus) | BSD-3-Clause |
@@ -46,6 +55,8 @@ offline. Code: [Agentic-Robotics/perception](https://github.com/AmbarishGK/Agent
 | Booster T1 | Humanoid | `robots/booster-t1/` | [MuJoCo Menagerie `booster_t1`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/booster_t1) | Apache-2.0 |
 | ROBOTIS OP3 | Humanoid | `robots/op3/` | [MuJoCo Menagerie `robotis_op3`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/robotis_op3) | Apache-2.0 |
 | Apptronik Apollo | Humanoid | `robots/apollo/` | [MuJoCo Menagerie `apptronik_apollo`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/apptronik_apollo) | Apache-2.0 |
+| Berkeley Humanoid Lite | Humanoid | `robots/berkeley-humanoid-lite/` | [HybridRobotics/Berkeley-Humanoid-Lite-Assets](https://github.com/HybridRobotics/Berkeley-Humanoid-Lite-Assets) | CC BY-SA 4.0 |
+| ToddlerBot 2XC | Humanoid | `robots/toddlerbot/` | [MuJoCo Menagerie `toddlerbot_2xc`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/toddlerbot_2xc) | MIT |
 | LEAP Hand (right) | Hand | `robots/leap-hand/` | [MuJoCo Menagerie `leap_hand`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/leap_hand) | MIT |
 | Allegro Hand v3 (right) | Hand | `robots/allegro-hand/` | [MuJoCo Menagerie `wonik_allegro`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/wonik_allegro) | BSD-2-Clause |
 | Shadow Dexterous Hand E3M5 (right) | Hand | `robots/shadow-hand/` | [MuJoCo Menagerie `shadow_hand`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/shadow_hand) | Apache-2.0 |
@@ -58,16 +69,32 @@ offline. Code: [Agentic-Robotics/perception](https://github.com/AmbarishGK/Agent
 | Rysen Apex Hand (right) | Hand | `robots/apex-hand/` | [RysenRobotics/apex-hand-urdf](https://github.com/RysenRobotics/apex-hand-urdf) | BSD-3-Clause |
 | Unitree Dex3-1 (right) | Hand | `robots/unitree-dex3/` | [unitree_ros `robots/dexterous_hand_description/dex3_1`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/dexterous_hand_description/dex3_1) | BSD-3-Clause |
 | Unitree Dex5-1 (right) | Hand | `robots/unitree-dex5/` | [unitree_ros `robots/dexterous_hand_description/dex5_1`](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/dexterous_hand_description/dex5_1) | BSD-3-Clause |
+| Amazing Hand (right) | Hand | `robots/amazing-hand/` | [pollen-robotics/AmazingHand](https://github.com/pollen-robotics/AmazingHand) | Apache-2.0 |
+| Aero Hand Open (right) | Hand | `robots/aero-hand-open/` | [MuJoCo Menagerie `tetheria_aero_hand_open`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/tetheria_aero_hand_open) | Apache-2.0 |
+| RUKA (right) | Hand | `robots/ruka/` | [ruka-hand/RUKA](https://github.com/ruka-hand/RUKA) | MIT |
+| ORCA hand v1 (right) | Hand | `robots/orca-hand/` | [orcahand/orcahand_description `v1`](https://github.com/orcahand/orcahand_description) | MIT |
 | Open Duck Mini v2 | Biped | `robots/open-duck-mini/` | [Open_Duck_Mini `mini_bdx/robots/open_duck_mini_v2`](https://github.com/apirrone/Open_Duck_Mini/tree/main/mini_bdx/robots/open_duck_mini_v2) | Apache-2.0 |
 | Berkeley Humanoid (legs) | Biped | `robots/berkeley-humanoid/` | [MuJoCo Menagerie `berkeley_humanoid`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/berkeley_humanoid) | BSD-3-Clause |
 | Agility Robotics Cassie | Biped | `robots/cassie/` | [MuJoCo Menagerie `agility_cassie`](https://github.com/google-deepmind/mujoco_menagerie/tree/main/agility_cassie) | MIT |
-| LeKiwi | Mobile arm | | Coming soon | |
 
 Robot and company names are used only to say what each model is. This site
 is not made by or connected to the companies that make these robots.
 
 Each robot folder in `assets/robots/` has the upstream license and a
 `SOURCE.md` that lists where the files came from and what was changed.
+
+### Robots that people can build
+
+Every robot has a tag: "Can be built" or "Cannot be built". It is on the card on the home page and under the intro of the
+robot's page, and "Can be built" on the home page lists them. 19 of the 57 robots can be built.
+
+- The rule: "Can be built" means that the maker shares the part files, and a parts list or building steps. "Cannot be
+  built" means that we looked and found no such set from the maker. It is not enough that parts of it are open.
+- Where it is set: `build: yes` or `build: no` at the top of `robots/<name>/page.html`. With `yes` it also needs
+  `build-short` (a few words for the card, such as the price), `build-note` (the line under the intro) and a card with
+  `id="build"` that says what the maker shares, what it costs and what that price covers.
+- Prices come only from the maker, with the date they were read. If the maker gives none, the page says so.
+- `node tools/check-configs.mjs` checks that the card and the page say the same.
 
 ## How it is built
 
@@ -128,8 +155,8 @@ Each robot folder in `assets/robots/` has the upstream license and a
   check-reach.mjs` checks each arm's reach against the maker's published number
   (within 15%, since makers measure from different points) and that two runs
   with different random numbers agree (the error the page states).
-- LiDAR robots: 10 of the 42 robots carry a LiDAR in real life (the Go2, A2, G1, H1, R1-D, Stretch 3 and the four
-  AMRs), and all ten have the LiDAR mode. The home page marks them (`data-lidar="view"` on the card, or `"no-view"` for a
+- LiDAR robots: 12 of the 57 robots carry a LiDAR in real life (the Go2, A2, G1, H1, R1-D, Stretch 3 and six of the
+  AMRs), and all twelve have the LiDAR mode. The home page marks them (`data-lidar="view"` on the card, or `"no-view"` for a
   robot that carries one but has no LiDAR mode yet; `check-configs.mjs` checks it), "With LiDAR" lists them,
   and each robot page says it under the intro (`lidar-note` in `page.html`).
 - LiDAR mode: a robot page shows the robot alone. "LiDAR mode" on the 3D view puts the robot in a room with
@@ -157,6 +184,8 @@ Each robot folder in `assets/robots/` has the upstream license and a
   | TurtleBot 4 | Slamtec RPLIDAR A1 (2D) | on top of the shell |
   | ROSbot XL | Slamtec RPLIDAR S3 (2D) | on top of the body |
   | MPO-700 | SICK S300, two of them (2D, 270° each) | front and back (`second` in its `lidar` entry) |
+  | TurtleBot3 Burger | ROBOTIS LDS-02 (2D) | on the top plate |
+  | Andino | Slamtec RPLIDAR A1 (2D) | on top of the front |
   | RB-WATCHER | RoboSense Helios 16P (16 flat fans of rays, `beams`) | under the top camera |
 
   The room turns dark, so the dots stand out on the things they hit. Each ray leaves a dot on the first thing
@@ -166,21 +195,25 @@ Each robot folder in `assets/robots/` has the upstream license and a
   The panel says it is simulated: no real scan pattern, fewer points than the real sensor, no noise, no dark or
   shiny surfaces, and the part the sensor is mounted on is left out.
 - Driving (`assets/js/drive.js`): when an AMR moves in the room, its wheels turn as far as it drives. `drive` under
-  `room` in its `config.js` has the places and the size of the wheels, and one of three kinds:
+  `room` in its `config.js` has the places and the size of the wheels, and one of four kinds:
 
   | Kind | Robot | How it drives |
   | --- | --- | --- |
-  | `plain` | TurtleBot 4, RB-WATCHER | The left and the right wheels turn at different speeds. The four wheels of the RB-WATCHER skid a little in a turn. |
+  | `plain` | TurtleBot 4, TurtleBot3 Burger, Andino, RB-WATCHER | The left and the right wheels turn at different speeds. The four wheels of the RB-WATCHER skid a little in a turn. |
   | `mecanum` | ROSbot XL | Rollers at 45° around each wheel. It can also slide sideways, so it has two more arrow buttons. |
+  | `omni` | LeKiwi | Rollers straight across each of its three wheels, which are a third of a turn apart. It can slide sideways too. |
   | `steered` | MPO-700 | Every wheel turns to its new direction first, then rolls. It can slide sideways too. |
 
   `node tools/check-drive.mjs` checks that no wheel slips where it should not. The Stretch 3 and R1-D also ride on wheels,
   but theirs are fixed in their models, so they do not turn.
+- Drive mode: a robot on wheels with no LiDAR and no stereo camera (LeKiwi) gets a "Drive mode" button that opens the same
+  room, only to drive around. It appears by itself when `config.js` has a `room` with `drive`, and no `lidar` or `cameras`.
+  In a link, `drive=1` opens it.
 - To give a robot the LiDAR mode, add a `lidar` entry (the sensor's numbers, and where they come from) and a
   `room` entry (the start view, speed and steps) to its `config.js`, a `lidar-note` to its `page.html`, its
   card's marks in `index.html`, and its frame check in `tools/check-lidar.mjs`.
-- Stereo camera robots: 14 of the 42 robots carry a pair of cameras, or a depth camera, in real life. 11 have the
-  Camera mode. Spot, Booster T1 and H2 Plus do not, because no maker file says where the camera sits
+- Stereo camera robots: 16 of the 57 robots carry a pair of cameras, or a depth camera, in real life. 12 have the
+  Camera mode. Spot, Booster T1, H2 Plus and ToddlerBot do not, because no maker file says where the camera sits
   (`data-cameras="view"` or `"no-view"` on the card, `camera-note` in `page.html`, "With stereo camera" on the
   home page).
 - Camera mode (`assets/js/stereo.js`, `stereo-math.js`): the same room as the LiDAR mode, seen by the robot's own
@@ -200,12 +233,13 @@ Each robot folder in `assets/robots/` has the upstream license and a
   | ROSbot XL | Luxonis OAK-D Pro | on a holder above the LiDAR (Husarion) |
   | RB-WATCHER | RealSense D435 | front (Robotnik's robot file) |
   | ALOHA 2 | RealSense D405, four of them | both wrists, above and low in front (MuJoCo Menagerie) |
+  | OpenArm | Stereolabs ZED Mini | on top of the body, looking down (the makers' robot file) |
 
   The depth is worked out from the 3D shapes by casting rays from both cameras: a spot that only one of them sees
   has no depth, and far things are rougher, as with a real pair. It does not compare the two pictures. The panel
   says it is simulated, and what is left out. Unitree publishes no picture size or depth range for the pair in the
-  H2 and R1, so those two numbers are assumed, and the panel says so. ALOHA 2 stands still, on a table with
-  small things (`room-table.js`). Test: `cd tools && npm install && node check-stereo.mjs [robot ...]`.
+  H2 and R1, so those two numbers are assumed, and the panel says so. ALOHA 2 and OpenArm stand still, on a
+  table with small things (`room-table.js`). Test: `cd tools && npm install && node check-stereo.mjs [robot ...]`.
 - To give a robot the Camera mode, add a `cameras` list (the camera from `camera-models.js`, its place, and where
   that comes from) and a `room` entry to its `config.js`, a `camera-note` to its `page.html`, its card's marks in
   `index.html`, and its rows in `FRAMES` and `LOOKS` in `tools/check-stereo.mjs`.
@@ -340,16 +374,31 @@ python3 -m http.server 8000 --directory /tmp/site
      and `node tools/compress-glb.mjs <outDir>/meshes`. `tools/build-unitree-robots.sh` rebuilds A2, H2, H2 Plus, R1, R1 Air, R1-D and the Unitree and Inspire hands.
      `tools/build-hand-robots.sh` rebuilds the hands that come from their makers' own repositories.
    - From a maker's xacro files (the AMRs): write a short plain URDF with the numbers filled in, as in `tools/amr/`, and use the
-     same two commands. `tools/build-amr-robots.sh` rebuilds the four AMRs.
+     same two commands. `tools/build-amr-robots.sh` rebuilds the first four AMRs.
+     `tools/build-buildable-robots.sh` rebuilds the 15 robots that were added for people who want to build one, with short URDFs in `tools/buildable/`.
 2. Copy `config.js` and `page.html` from one of `robots/<name>/` (for example `robots/panda/`)
    into a new `robots/<name>/` folder. Edit `config.js` (URDF path, joint text, start pose, presets,
    collision settings, and an optional `motion`) and `page.html` (the settings at the top are listed
-   in `tools/build-robot-pages.mjs`, then the info cards). Add the card picture as
+   in `tools/build-robot-pages.mjs`, with `build: yes` or `no` for the build tag, then the info cards). Add the card picture as
    `assets/img/<name>-card.png` and `.webp`.
 3. Run `node tools/build-robot-pages.mjs`. It writes the robot's `index.html`.
 4. Add a card to `index.html` under the right type, and run `python3 tools/build_sitemap.py`.
 5. Run `node tools/check-configs.mjs`. It checks that every joint, preset and Play motion step
-   in each `config.js` names something that is really in the robot's URDF.
+   in each `config.js` names something that is really in the robot's URDF, and that the card has the same tags as the page.
+6. Run the tests in `tools/` (`cd tools && npm install` first). Each one prints PASS or FAIL lines and ends with 1 when
+   something is wrong:
+
+   | Test | What it checks |
+   | --- | --- |
+   | `node build-robot-pages.mjs --check` | the built pages match their `page.html` and `config.js` |
+   | `node check-configs.mjs` | the settings match the URDF, and the cards match the pages |
+   | `node check-poses.mjs [robot...]` | no pose and no Play motion step makes parts touch, on the way there too |
+   | `node check-home.mjs` | the search box, the filters and the build tag on the home page |
+   | `node check-reach.mjs` | the reach of the arms, against the makers' numbers |
+   | `node check-drive.mjs` | the wheels roll without slipping |
+   | `node check-lidar.mjs [robot...]` | the LiDAR mode |
+   | `node check-stereo.mjs [robot...]` | the Camera mode |
+   | `node check-no-3d.mjs` | a page still works on a device without 3D graphics |
 
 ## License
 

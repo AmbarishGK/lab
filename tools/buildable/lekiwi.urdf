@@ -1,0 +1,142 @@
+<?xml version="1.0"?>
+<!--
+  A short copy of the maker's robot file, for build-buildable-robots.sh. Collision shapes, weights and simulator settings
+  are left out, and parts that never move against each other are one link. Mesh paths start in the folder with the checkouts.
+
+  LeKiwi: URDF/LeKiwi.urdf in SIGRobotics-UIUC/LeKiwi. Changes:
+  - The maker's file turns the front to +y; here the front is +x, as on every robot in the lab.
+  - The maker's file gives the arm no joint limits. LeKiwi carries an SO-ARM101, so its arm joints have the zero, the
+    direction and the limits of the SO-101's own robot file here.
+  - The maker's file has no colors. The plates are white and the arm is black, as on the robot in the maker's photo.
+  - A wheel turns without an end in real life; here it goes from -180 to 180 degrees, so it can have a slider.
+-->
+<robot name="lekiwi">
+  <link name="base">
+    <visual><origin xyz="0 0 0" rpy="0 0 -1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/base_plate_layer1-v5.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.92 0.92 0.92 1"/></material></visual>
+    <visual><origin xyz="-0.1 0.02 0.0035" rpy="0 0 -3.141593"/><geometry><mesh filename="LeKiwi/URDF/meshes/drive_motor_mount-v11-2.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.22 0.22 0.24 1"/></material></visual>
+    <visual><origin xyz="-0.1096 0.02489 0.01786" rpy="0 0 1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/ST3215_Servo_Motor-v1-2.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.12 0.12 0.13 1"/></material></visual>
+    <visual><origin xyz="0.022679 -0.079282 0.0035" rpy="0 0 -1.047198"/><geometry><mesh filename="LeKiwi/URDF/meshes/drive_motor_mount-v11-1.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.22 0.22 0.24 1"/></material></visual>
+    <visual><origin xyz="0.023645 -0.090734 0.01786" rpy="0 0 -2.617994"/><geometry><mesh filename="LeKiwi/URDF/meshes/ST3215_Servo_Motor-v1-1.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.12 0.12 0.13 1"/></material></visual>
+    <visual><origin xyz="0.057321 0.059282 0.0035" rpy="0 0 1.047198"/><geometry><mesh filename="LeKiwi/URDF/meshes/drive_motor_mount-v11.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.22 0.22 0.24 1"/></material></visual>
+    <visual><origin xyz="0.066355 0.065151 0.01786" rpy="0 0 -0.523599"/><geometry><mesh filename="LeKiwi/URDF/meshes/ST3215_Servo_Motor-v1.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.12 0.12 0.13 1"/></material></visual>
+    <visual><origin xyz="0.06 0 0.006" rpy="0 0 0"/><geometry><mesh filename="LeKiwi/URDF/meshes/servo_controller_mount-v3.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.22 0.22 0.24 1"/></material></visual>
+    <visual><origin xyz="-0.02 0.05 0.0035" rpy="0 0 0"/><geometry><mesh filename="LeKiwi/URDF/meshes/lipo_battery_mount-v3.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.22 0.22 0.24 1"/></material></visual>
+    <visual><origin xyz="-0.02 0.0865 0.0065" rpy="0 -1.570796 -1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/Battery---Battery-5.2-Ah-DC5521-Plug-v2.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.25 0.35 0.6 1"/></material></visual>
+    <visual><origin xyz="0 0 0.025" rpy="0 0 -1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/94868A713_NO-THREADS_Female-Threaded-Hex-Standoff.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.75 0.75 0.76 1"/></material></visual>
+    <visual><origin xyz="0 0 0.057" rpy="0 0 -1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/base_plate_layer2-v3.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.92 0.92 0.92 1"/></material></visual>
+    <visual><origin xyz="-0.064 0 0.057" rpy="0 0 1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/Bottom-V2-v3.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.22 0.22 0.24 1"/></material></visual>
+    <visual><origin xyz="-0.064 0 0.086" rpy="-3.141593 0 1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/Top-V2-v2.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.22 0.22 0.24 1"/></material></visual>
+    <visual><origin xyz="0.021948 0 0.0546" rpy="1.570796 0 1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/Base_08q-v1.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.22 0.22 0.24 1"/></material></visual>
+    <visual><origin xyz="-0.002852 -0.00005 0.1173" rpy="-1.570796 0 -1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/WaveShare_Mounting_Plate_01d-v1.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.16 0.2 0.22 1"/></material></visual>
+    <visual><origin xyz="0.054648 0 0.1007" rpy="0 0 0"/><geometry><mesh filename="LeKiwi/URDF/meshes/STS3215_03a-v1.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.12 0.12 0.13 1"/></material></visual>
+    <visual><origin xyz="0.067148 0 0.0706" rpy="0 0 -1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/Passive_Horn_01-v1.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.12 0.12 0.13 1"/></material></visual>
+    <visual><origin xyz="0.1 0 0" rpy="0 0 0"/><geometry><mesh filename="LeKiwi/URDF/meshes/Camera-Mount-v8.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.22 0.22 0.24 1"/></material></visual>
+    <visual><origin xyz="0.108798 0 0.024532" rpy="-1.396263 0 -1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/Camera-Model-v3.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.16 0.2 0.22 1"/></material></visual>
+    <visual><origin xyz="-0.1 -0.02 0.025" rpy="0 0 -1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/94868A713_NO-THREADS_Female-Threaded-Hex-Standoff-5.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.75 0.75 0.76 1"/></material></visual>
+    <visual><origin xyz="0.067321 -0.076603 0.025" rpy="0 0 -1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/94868A713_NO-THREADS_Female-Threaded-Hex-Standoff-4.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.75 0.75 0.76 1"/></material></visual>
+    <visual><origin xyz="0.032679 0.096603 0.025" rpy="0 0 -1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/94868A713_NO-THREADS_Female-Threaded-Hex-Standoff-3.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.75 0.75 0.76 1"/></material></visual>
+    <visual><origin xyz="-0.02 -0.1 0.024816" rpy="0 0 -1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/94868A713_NO-THREADS_Female-Threaded-Hex-Standoff-2.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.75 0.75 0.76 1"/></material></visual>
+    <visual><origin xyz="-0.02 0.1 0.025" rpy="0 0 -1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/94868A713_NO-THREADS_Female-Threaded-Hex-Standoff-1.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.75 0.75 0.76 1"/></material></visual>
+  </link>
+  <joint name="left_wheel" type="revolute">
+    <origin xyz="0.049072 0.086215 0.01786" rpy="-1.570796 0 -1.570796"/>
+    <parent link="base"/>
+    <child link="left_wheel"/>
+    <axis xyz="-0.866025 0 0.5"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="left_wheel">
+    <visual><origin xyz="-0.004839 0 0.002794" rpy="-1.047198 0 1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/omni_wheel_mount-v5.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.22 0.22 0.24 1"/></material></visual>
+    <visual><origin xyz="-0.019962 0 0.011525" rpy="2.109535 0.226064 1.703978"/><geometry><mesh filename="LeKiwi/URDF/meshes/4-Omni-Directional-Wheel_Single_Body-v1.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.62 0.62 0.6 1"/></material></visual>
+  </link>
+  <joint name="right_wheel" type="revolute">
+    <origin xyz="0.050528 -0.086298 0.01786" rpy="-1.570796 0 -1.570796"/>
+    <parent link="base"/>
+    <child link="right_wheel"/>
+    <axis xyz="0.866025 0 0.5"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="right_wheel">
+    <visual><origin xyz="0.004839 0 0.002794" rpy="1.047198 0 1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/omni_wheel_mount-v5-1.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.22 0.22 0.24 1"/></material></visual>
+    <visual><origin xyz="0.019962 0 0.011525" rpy="-2.094395 0 1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/4-Omni-Directional-Wheel_Single_Body-v1-1.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.62 0.62 0.6 1"/></material></visual>
+  </link>
+  <joint name="back_wheel" type="revolute">
+    <origin xyz="-0.1192 -0.00061 0.01786" rpy="-1.570796 0 -1.570796"/>
+    <parent link="base"/>
+    <child link="back_wheel"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="-3.141593" upper="3.141593" effort="0" velocity="0"/>
+  </joint>
+  <link name="back_wheel">
+    <visual><origin xyz="0 0 -0.005587" rpy="3.141593 0 0"/><geometry><mesh filename="LeKiwi/URDF/meshes/omni_wheel_mount-v5-2.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.22 0.22 0.24 1"/></material></visual>
+    <visual><origin xyz="0 0 -0.02305" rpy="0 0 -0.261799"/><geometry><mesh filename="LeKiwi/URDF/meshes/4-Omni-Directional-Wheel_Single_Body-v1-2.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.62 0.62 0.6 1"/></material></visual>
+  </link>
+  <joint name="arm_shoulder_pan" type="revolute">
+    <origin xyz="0.067148 0 0.1194" rpy="3.141593 0 -1.570796"/>
+    <parent link="base"/>
+    <child link="shoulder"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.91986" upper="1.91986" effort="0" velocity="0"/>
+  </joint>
+  <link name="shoulder">
+    <visual><origin xyz="0 0.012 0.0484" rpy="-1.570796 0 1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/Rotation_Pitch_08i-v1.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.22 0.22 0.24 1"/></material></visual>
+    <visual><origin xyz="-0.0002 -0.0678 -0.06045" rpy="0 1.570796 3.141593"/><geometry><mesh filename="LeKiwi/URDF/meshes/SO_ARM100_08k_Asym_Mirror_Clip-v1.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.22 0.22 0.24 1"/></material></visual>
+    <visual><origin xyz="-0.0004 -0.0306 -0.0397" rpy="0 1.570796 0"/><geometry><mesh filename="LeKiwi/URDF/meshes/STS3215_03a-v1-1.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.12 0.12 0.13 1"/></material></visual>
+  </link>
+  <joint name="arm_shoulder_lift" type="revolute">
+    <origin xyz="0.0183 -0.0306 -0.0522" rpy="1.484053 0 0"/>
+    <parent link="shoulder"/>
+    <child link="upper_arm"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-1.74533" upper="1.74533" effort="0" velocity="0"/>
+  </joint>
+  <link name="upper_arm">
+    <visual><origin xyz="-0.0197 -0.063791 -0.017627" rpy="1.570796 -0.087266 1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/SO_ARM100_08k_116_Square-v1.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.22 0.22 0.24 1"/></material></visual>
+    <visual><origin xyz="-0.0202 -0.113493 0.00563" rpy="-1.570796 -1.48353 -1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/STS3215_03a-v1-2.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.12 0.12 0.13 1"/></material></visual>
+  </link>
+  <joint name="arm_elbow_flex" type="revolute">
+    <origin xyz="-0.0015 -0.114582 0.018082" rpy="1.483181 0 0"/>
+    <parent link="upper_arm"/>
+    <child link="lower_arm"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-1.69" upper="1.69" effort="0" velocity="0"/>
+  </joint>
+  <link name="lower_arm">
+    <visual><origin xyz="-0.0197 0.069421 -0.020253" rpy="-1.570796 0.174533 -1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/SO_ARM100_08k_Mirror-v1.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.22 0.22 0.24 1"/></material></visual>
+    <visual><origin xyz="-0.0202 0.120622 0.026549" rpy="1.570796 -0.174533 1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/STS3215_03a-v1-3.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.12 0.12 0.13 1"/></material></visual>
+  </link>
+  <joint name="arm_wrist_flex" type="revolute">
+    <origin xyz="-0.0015 0.132932 0.02872" rpy="1.308473 0 0"/>
+    <parent link="lower_arm"/>
+    <child link="wrist"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-1.65806" upper="1.65806" effort="0" velocity="0"/>
+  </joint>
+  <link name="wrist">
+    <visual><origin xyz="-0.0201 0.011833 -0.025377" rpy="0.436332 0 0"/><geometry><mesh filename="LeKiwi/URDF/meshes/Wrist_Roll_Pitch_08i-v1.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.22 0.22 0.24 1"/></material></visual>
+    <visual><origin xyz="-0.0076 0.017919 -0.038427" rpy="2.70526 0 3.141593"/><geometry><mesh filename="LeKiwi/URDF/meshes/STS3215_03a_Wrist_Roll-v1.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.12 0.12 0.13 1"/></material></visual>
+  </link>
+  <joint name="arm_wrist_roll" type="revolute">
+    <origin xyz="-0.0201 0.025822 -0.055375" rpy="-0.436332 -0.436332 1.570796"/>
+    <parent link="wrist"/>
+    <child link="gripper"/>
+    <axis xyz="0 -0.422618 0.906308"/>
+    <limit lower="-2.74385" upper="2.84121" effort="0" velocity="0"/>
+  </joint>
+  <link name="gripper">
+    <visual><origin xyz="0 0 0" rpy="2.70526 0 3.141593"/><geometry><mesh filename="LeKiwi/URDF/meshes/Wrist_Roll_08c-v1.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.22 0.22 0.24 1"/></material></visual>
+    <visual><origin xyz="-0.0073 0.009864 -0.020916" rpy="-2.007129 0 3.141593"/><geometry><mesh filename="LeKiwi/URDF/meshes/STS3215_03a-v1-4.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.12 0.12 0.13 1"/></material></visual>
+    <visual><origin xyz="0.00055 0.027193 -0.001526" rpy="0 1.134464 1.570796"/><geometry><mesh filename="LeKiwi/URDF/meshes/Wrist-Camera-Mount-v11.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.22 0.22 0.24 1"/></material></visual>
+    <visual><origin xyz="0.00055 0.077379 -0.006218" rpy="2.96706 0 0"/><geometry><mesh filename="LeKiwi/URDF/meshes/Camera-Model-v3-1.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.16 0.2 0.22 1"/></material></visual>
+  </link>
+  <joint name="arm_gripper" type="revolute">
+    <origin xyz="-0.0198 -0.007084 -0.028819" rpy="0 0 0"/>
+    <parent link="gripper"/>
+    <child link="moving_jaw"/>
+    <axis xyz="0 -0.906308 -0.422618"/>
+    <limit lower="-0.174533" upper="1.74533" effort="0" velocity="0"/>
+  </joint>
+  <link name="moving_jaw">
+    <visual><origin xyz="0 0.018489 0.008621" rpy="1.134464 0 3.141593"/><geometry><mesh filename="LeKiwi/URDF/meshes/Moving_Jaw_08d-v1.stl" scale="0.001 0.001 0.001"/></geometry><material name="c"><color rgba="0.22 0.22 0.24 1"/></material></visual>
+  </link>
+</robot>

@@ -5,6 +5,7 @@
 // And the LiDAR marks on the home page: a card has data-lidar="view" when that robot's config.js has a
 // `lidar` entry, and data-lidar="no-view" when its page.html only says that the real robot carries one.
 // The stereo camera marks work the same way: data-cameras, `cameras` in config.js and camera-note in page.html.
+// And the build tag: a card has data-build="yes" or "no", its badge and its price as in the robot's page.html.
 // Usage (from this folder): node check-configs.mjs     Exits with 1 when something is wrong.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -40,7 +41,8 @@ for (const slug of fs.readdirSync(robotsDir).sort()) {
   }
   if (cfg.lidar && !links.has(cfg.lidar.parent)) bad(slug, `lidar.parent: "${cfg.lidar.parent}" is not a link in the URDF`);
   if (cfg.lidar && cfg.lidar.second && !links.has(cfg.lidar.second.parent)) bad(slug, `lidar.second.parent: "${cfg.lidar.second.parent}" is not a link in the URDF`);
-  if (!!(cfg.lidar || cfg.cameras) !== !!cfg.room) bad(slug, 'a robot with a `lidar` or a `cameras` entry needs a `room` entry too, and the other way round');
+  if ((cfg.lidar || cfg.cameras) && !cfg.room) bad(slug, 'a robot with a `lidar` or a `cameras` entry needs a `room` entry too');
+  if (cfg.room && !cfg.lidar && !cfg.cameras && !cfg.room.drive) bad(slug, 'a `room` entry needs a `lidar` or a `cameras` entry, or `drive` in it (for a Drive mode)');
   for (const c of cfg.cameras || []) {
     for (const name of [c.parent, ...(c.skip || [])]) if (!links.has(name)) bad(slug, `cameras "${c.id}": "${name}" is not a link in the URDF`);
     if (!/^[\w-]+$/.test(c.id)) bad(slug, `cameras: the id "${c.id}" cannot go in a link`);
@@ -64,7 +66,7 @@ for (const slug of fs.readdirSync(robotsDir).sort()) {
     if (moving.has(m[1]) && !m[0].includes('<mimic')) limits.set(m[1], [read('lower'), read('upper')]);
   }
   const page = fs.readFileSync(path.join(robotsDir, slug, 'page.html'), 'utf8');
-  const card = home.split('<li class="card').find((c) => c.includes(`href="robots/${slug}/"`)) || '';
+  const card = home.split('<li class="card').find((c) => c.includes(`class="stretched" href="robots/${slug}/"`)) || '';
   const mark = (/data-lidar="([^"]+)"/.exec(card) || [])[1];
   const wanted = cfg.lidar ? 'view' : /^lidar-note:/m.test(page) ? 'no-view' : undefined;
   if (mark !== wanted) bad(slug, `its card in index.html has data-lidar="${mark}", but its own files say "${wanted}"`);
@@ -73,6 +75,14 @@ for (const slug of fs.readdirSync(robotsDir).sort()) {
   const expected = cfg.cameras ? 'view' : cameraNote ? 'no-view' : undefined;
   if (camera !== expected) bad(slug, `its card in index.html has data-cameras="${camera}", but its own files say "${expected}"`);
   if (cfg.cameras && !cameraNote) bad(slug, 'has a `cameras` entry, but no camera-note in page.html');
+  const setting = (key) => (new RegExp(`^${key}: (.*)$`, 'm').exec(page) || [])[1];
+  const build = setting('build'), tag = (/data-build="([^"]+)"/.exec(card) || [])[1];
+  if (tag !== build) bad(slug, `its card in index.html has data-build="${tag}", but its page.html says "${build}"`);
+  const wantedLine = build === 'yes'
+    ? `<p class="card-build"><span class="badge badge-build">Can be built</span> <span class="meta">${setting('build-short')}</span></p>`
+    : '<p class="card-build"><span class="badge badge-nobuild">Cannot be built</span></p>';
+  if (!card.includes(wantedLine)) bad(slug, `its card in index.html needs this line: ${wantedLine}`);
+  if ((build === 'yes') !== page.includes('id="build"')) bad(slug, 'a robot that can be built has a "Build it yourself" card in page.html (id="build"), and no other robot has one');
   const linked = (/#camera=([\w-]+)/.exec(card) || [])[1];
   if (cfg.cameras && !cfg.cameras.some((c) => c.id === linked)) bad(slug, `its card links to the camera "${linked}", which it does not have`);
   const shows = [...page.matchAll(/data-show="([^"]*)"/g)].map((m) => m[1]).concat((cfg.guide || []).map((h) => h.show));

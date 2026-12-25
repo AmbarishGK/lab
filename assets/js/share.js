@@ -5,6 +5,7 @@
 // "at" is where the robot stands, on robots that can move in a room (move.js): x, y (meters) and turn (radians).
 // "lidar=1" turns the LiDAR on, on robots that have one (panels.js does it), and "cloud=0" leaves its point cloud off.
 // "camera=head" does the same with that stereo camera, on robots that have one (the ids are in config.js `cameras`).
+// "drive=1" opens the Drive mode, on robots on wheels that have neither.
 // "play=1" starts Play motion when the page opens (not when the reader has asked for less motion).
 // "pose" lists only the joints that are not at the start pose, as joint number (J3 is 3)
 // and value. "?embed=1" shows only the 3D view, for an <iframe> on another site.
@@ -38,7 +39,7 @@ export function readPoseText(text) {
   return out;
 }
 
-/** Reads the part after "#" into { pose, at, view, floor, nums, play, lidar, camera, cloud }. Unknown parts are ignored. */
+/** Reads the part after "#" into { pose, at, view, floor, nums, play, lidar, drive, camera, cloud }. Unknown parts are ignored. */
 export function parseShareHash(hash) {
   const out = {};
   const q = new URLSearchParams(String(hash || '').replace(/^#/, ''));
@@ -52,15 +53,16 @@ export function parseShareHash(hash) {
   if (q.has('nums')) out.nums = q.get('nums') !== '0';
   if (q.get('play') === '1') out.play = true;
   if (q.get('lidar') === '1') out.lidar = true;
+  if (q.get('drive') === '1') out.drive = true;
   if (/^[\w-]+$/.test(q.get('camera') || '')) out.camera = q.get('camera');
   if (q.get('cloud') === '0') out.cloud = false;
   // A link from the short time when these robots always stood in the room: the room without the dots.
-  if (out.at && !out.lidar && !out.camera) { out.lidar = true; out.cloud = false; }
+  if (out.at && !out.lidar && !out.camera && !out.drive) { out.lidar = true; out.cloud = false; }
   return out;
 }
 
 /** Builds the part after "#" for the viewer's current state. */
-export function shareHash(viewer, { floor, nums, lidar, camera, cloud } = {}) {
+export function shareHash(viewer, { floor, nums, lidar, camera, drive, cloud } = {}) {
   const pose = poseText(viewer.pose(), viewer.jointNames(), viewer.homePose());
   const q = [];
   if (pose) q.push(`pose=${pose}`);
@@ -76,6 +78,7 @@ export function shareHash(viewer, { floor, nums, lidar, camera, cloud } = {}) {
   if (viewer.playingOwn ?? viewer.playing) q.push('play=1');
   if (lidar) q.push('lidar=1');
   if (camera) q.push(`camera=${camera}`);
+  if (drive) q.push('drive=1');
   if ((lidar || camera) && cloud === false) q.push('cloud=0');
   return '#' + q.join('&');
 }
@@ -94,8 +97,8 @@ export function applyShareHash(viewer, hash, { numbersToggle } = {}) {
     for (const [n, x] of Object.entries(s.pose)) if (names[n - 1]) values[names[n - 1]] = x;
     viewer.setPose(values);
   }
-  // Only for a sensor that this robot has (panels.js turns it on): nothing on the page could close the room again otherwise.
-  if ($(s.camera ? 'cameraPanel' : s.lidar ? 'lidarPanel' : '') && viewer.room) {
+  // Only for a mode that this robot has (panels.js turns it on): nothing on the page could close the room again otherwise.
+  if ($(s.camera ? 'cameraPanel' : s.drive ? 'drivePanel' : s.lidar ? 'lidarPanel' : '') && viewer.room) {
     viewer.room.open();
     if (s.at) viewer.room.putRobot(...s.at); // before the view, because the camera goes along
   }
@@ -120,7 +123,7 @@ async function copyText(text) {
 export function setupShare(viewer) {
   const linkButton = $('copyLink'), embedButton = $('showEmbed');
   const panel = $('embedPanel'), code = $('embedCode'), copyCode = $('copyEmbed');
-  const status = $('shareStatus'), lidarPanel = $('lidarPanel'), cameraPanel = $('cameraPanel');
+  const status = $('shareStatus'), lidarPanel = $('lidarPanel'), cameraPanel = $('cameraPanel'), drivePanel = $('drivePanel');
   const floorToggle = $('showFloor'), numbersToggle = $('showNumbers');
   const embedded = document.documentElement.classList.contains('is-embed');
   const pageUrl = () => location.origin + location.pathname;
@@ -139,6 +142,7 @@ export function setupShare(viewer) {
     nums: numbersToggle ? numbersToggle.checked : true,
     lidar: !!lidarPanel && !lidarPanel.hidden,
     camera: cameraPanel && !cameraPanel.hidden && cameraPanel.stereo ? cameraPanel.stereo.camera : undefined,
+    drive: !!drivePanel && !drivePanel.hidden,
     cloud: sensor() ? sensor().cloudOn : undefined,
   });
   const embedHtml = () => {

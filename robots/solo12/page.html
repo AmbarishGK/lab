@@ -1,0 +1,91 @@
+---
+# Text for this robot's page. After editing, run: node tools/build-robot-pages.mjs
+title: Solo12 robot dog
+description: Move the 12 joints of the open-source Solo12 research robot in your browser, and see what you need to build one yourself.
+group: Quadrupeds
+name: Solo12
+intro: A light open-source robot with four legs, made for research on walking and jumping. Use the sliders to move each leg.
+build: yes
+build-short: from open files
+build-note: The Open Dynamic Robot Initiative shares the 3D files, parts lists and building steps. It gives no total for this robot; a smaller one with 8 motors cost about 4,000 € in parts in 2020.
+collision-label: Stop before a part hits another part or the floor
+floor-label: Show a solid floor
+dof: 12 DOF
+dof-note: 3 joints in each of the 4 legs: 12 degrees of freedom (DOF). The body is held still in the air.
+---
+<section class="card" aria-labelledby="seeing">
+  <h2 id="seeing">What you are seeing</h2>
+  <p>This is Solo12, made by the Open Dynamic Robot Initiative, a group of research labs in Germany, France and the United States. It weighs about 2.5 kg, and many of its parts are 3D printed.</p>
+  <p>Its legs have no front or back: every knee can bend both ways. So the robot can stand with its knees together, apart, or all pointing the same way.</p>
+  <p>The model comes from example-robot-data, a collection by LAAS-CNRS in France, made from the makers' own files. That file gives no real joint limits. The real hips and knees can turn more than once around; here the sliders stop at half a turn each way, and the side joints at 90°. It is shown here with a URDF file: a text file that lists every rigid part (a link), how the parts connect (a joint), and how far each joint can turn.</p>
+  <p>The real robot has to balance on its feet. Here the body is fixed in the air (a fixed base), so you can move any joint without the robot falling. As you move, the page checks the 3D shape of each part, turned into tiny cubes a few millimetres wide. When a move would make two parts touch, the robot stops just before that point and the parts flash red. The floor check is looser: a part can sink up to about 2 cm into the floor before the robot stops.</p>
+</section>
+
+<section class="card" aria-labelledby="try">
+  <h2 id="try">Try this</h2>
+  <ul>
+    <li data-show="step">Press <strong>Trot step</strong>. Two legs that sit across from each other lift together.</li>
+    <li data-show="HL_HAA=0.25; HL_HFE=-1.6; HL_KFE=-1.6; HL_HFE=0.8; HL_HAA=0">See one knee turn over. The rear left leg folds up, and then its knee bends the other way.</li>
+    <li data-show="fold">Press <strong>Fold legs</strong>. The body could now rest on the floor.</li>
+    <li data-show="wave">Press <strong>Raise a paw</strong>. The front left leg reaches forward.</li>
+  </ul>
+</section>
+
+<section class="card build span-2" aria-labelledby="build">
+  <h2 id="build">Build it yourself</h2>
+  <dl>
+    <dt>What the maker shares</dt>
+    <dd>3D files, parts lists, circuit boards and building steps, in <a href="https://github.com/open-dynamic-robot-initiative/open_robot_actuator_hardware">the open_robot_actuator_hardware repository</a>.</dd>
+    <dt>Cost</dt>
+    <dd>No total for the Solo12. The makers' 2020 paper gives about 4,000 € in material for the first Solo, which has 8 motors instead of 12.</dd>
+    <dt>License of the design</dt>
+    <dd>BSD 3-Clause.</dd>
+    <dt>Checked</dt>
+    <dd>24 December 2026, in the makers' own files and pages. Prices change, so look at the makers' list before you buy.</dd>
+  </dl>
+</section>
+
+<section class="card span-2" aria-labelledby="each-joint">
+  <h2 id="each-joint">What each joint does</h2>
+  <p>Solo12 has 12 degrees of freedom (12 DOF), three in each leg. In the joint names, F is front, H is hind (rear), L is left and R is right.</p>
+  <table class="joint-table">
+    <tbody>
+      <tr><th scope="rowgroup" colspan="2">Front left leg</th></tr>
+      <tr><th scope="row">J1 FL_HAA</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+      <tr><th scope="row">J2 FL_HFE</th><td>Hip (forward/back). Swings the thigh forward and back.</td></tr>
+      <tr><th scope="row">J3 FL_KFE</th><td>Knee. Bends the knee, to both sides.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Front right leg</th></tr>
+      <tr><th scope="row">J4 FR_HAA</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+      <tr><th scope="row">J5 FR_HFE</th><td>Hip (forward/back). Swings the thigh forward and back.</td></tr>
+      <tr><th scope="row">J6 FR_KFE</th><td>Knee. Bends the knee, to both sides.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Rear left leg</th></tr>
+      <tr><th scope="row">J7 HL_HAA</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+      <tr><th scope="row">J8 HL_HFE</th><td>Hip (forward/back). Swings the thigh forward and back.</td></tr>
+      <tr><th scope="row">J9 HL_KFE</th><td>Knee. Bends the knee, to both sides.</td></tr>
+      <tr><th scope="rowgroup" colspan="2">Rear right leg</th></tr>
+      <tr><th scope="row">J10 HR_HAA</th><td>Hip (side). Swings the leg out to the side and back in.</td></tr>
+      <tr><th scope="row">J11 HR_HFE</th><td>Hip (forward/back). Swings the thigh forward and back.</td></tr>
+      <tr><th scope="row">J12 HR_KFE</th><td>Knee. Bends the knee, to both sides.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card credit span-2" aria-labelledby="credits">
+  <h2 id="credits">Credits</h2>
+  <dl>
+    <dt>Project</dt>
+    <dd>Solo12 by the Open Dynamic Robot Initiative; robot file from example-robot-data</dd>
+    <dt>Source</dt>
+    <dd><a href="https://github.com/Gepetto/example-robot-data">github.com/Gepetto/example-robot-data</a> (folder <code>robots/solo_description</code>)</dd>
+    <dt>License</dt>
+    <dd>BSD 3-Clause License (the robot files) in a BSD 2-Clause collection (<a href="../../assets/robots/solo12/LICENSE.txt">full text</a>)</dd>
+    <dt>Files used</dt>
+    <dd><code>solo12.urdf</code> and its meshes</dd>
+    <dt>Changes</dt>
+    <dd>The file gives 10 radians each way for every joint, which is not a real limit, so the limits here are chosen (see above). Meshes simplified and compressed to GLB. Sizes are unchanged. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/solo12/SOURCE.md">Details</a></dd>
+    <dt>Note</dt>
+    <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
+    <dt>Viewer</dt>
+    <dd><a href="https://threejs.org/">three.js</a> (MIT), <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> (Apache-2.0) and the <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> decoder (MIT)</dd>
+  </dl>
+</section>
