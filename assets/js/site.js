@@ -1,5 +1,5 @@
 // Shared behavior: theme toggle, mobile nav, footer year.
-// Same theme logic as ambarishgk.me: localStorage key "theme", data-theme on <html>.
+// Same theme logic as ambarishgk.com: localStorage key "theme", data-theme on <html>.
 // The first paint is set by a small inline script in each page's <head>.
 (function () {
   function setupThemeToggle() {

@@ -1,4 +1,4 @@
-/* lab.ambarishgk.me/lab: colors and components match ambarishgk.me */
+/* ambarishgk.com/lab: colors and components match ambarishgk.com */
 
 @font-face {
   font-family: 'Inter';
@@ -102,7 +102,7 @@ p, li { color: var(--text); }
   clip: rect(0 0 0 0); white-space: nowrap;
 }
 
-/* ---------------- Header / Nav (same as ambarishgk.me) ---------------- */
+/* ---------------- Header / Nav (same as ambarishgk.com) ---------------- */
 .site-header {
   position: sticky; top: 0; z-index: 1000;
   display: flex; align-items: center; justify-content: space-between; gap: .75rem;
