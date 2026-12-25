@@ -4,14 +4,14 @@
 //   place    each wheel stands where the robot's own URDF has it, and stands on the floor at its radius.
 //   way      a positive angle rolls the wheel forward (an omni wheel: the way its `faces` says), and turns a steered wheel to the left.
 //   roll     the robot drives forward, back, around, in a curve and (when it can) sideways. The spot where each wheel
-//            touches the floor must not slip: not along the wheel (plain, steered, omni), not across it (steered), and not
+//            touches the floor must not slip: not along the wheel (plain, steered, omni), not across it (steered, and two plain wheels), and not
 //            along the axis of the roller that touches the floor (mecanum).
 //   wait     steered wheels first turn to the new direction, and the robot waits for them.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DOMParser } from 'linkedom';
-import { canSlide, driveStep } from '../assets/js/drive.js';
+import { canSlide, driveStep, nextPlace } from '../assets/js/drive.js';
 
 // urdf-loader reads the URDF text with the browser's DOMParser; linkedom gives Node the same thing.
 const probe = new DOMParser().parseFromString('<a/>', 'text/xml');
@@ -69,10 +69,8 @@ for (const slug of fs.readdirSync(robots).sort()) {
       const before = wheelsOnFloor(at), was = { ...pose };
       const { joints, ready } = driveStep(drive, pose, { forward, left, turn }, DT);
       Object.assign(pose, joints);
-      if (ready) {
-        const mid = at.turn + turn * DT / 2;
-        at = { x: at.x + (forward * Math.cos(mid) - left * Math.sin(mid)) * DT, y: at.y + (forward * Math.sin(mid) + left * Math.cos(mid)) * DT, turn: at.turn + turn * DT };
-      } else waited++;
+      if (ready) at = nextPlace(at, { forward, left, turn }, DT, drive);
+      else waited++;
       wheelsOnFloor(at).forEach((now, i) => {
         const w = drive.wheels[i], dx = now.x - before[i].x, dy = now.y - before[i].y, faces = (now.faces + before[i].faces) / 2;
         let rolled = pose[w.roll] - was[w.roll];
@@ -84,7 +82,8 @@ for (const slug of fs.readdirSync(robots).sort()) {
       });
     }
     const limit = 0.03; // steered wheels start to roll when they are 0.03 radians from their direction
-    const ok = along < limit && (drive.kind !== 'steered' || across < limit) && Math.hypot(at.x, at.y, at.turn) > 0.3;
+    const grips = drive.kind === 'steered' || (drive.kind === 'plain' && drive.wheels.length === 2); // nothing may push these wheels sideways
+    const ok = along < limit && (!grips || across < limit) && Math.hypot(at.x, at.y, at.turn) > 0.3;
     report(ok, `roll: ${name}, slip along the wheels ${(along * 100).toFixed(1)} cm/s${drive.kind === 'mecanum' ? ' (along the roller)' : `, across them ${(across * 100).toFixed(1)} cm/s`}`);
     if (drive.kind === 'steered' && name !== 'forward' && name !== 'back') report(waited * DT > 0.05 && waited * DT < 0.7, `wait: the wheels take ${(waited * DT).toFixed(2)} s to turn first`);
   }

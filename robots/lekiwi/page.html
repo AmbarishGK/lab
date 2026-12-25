@@ -7,7 +7,7 @@ name: LeKiwi
 intro: An open-source robot arm on a small base with three omni wheels, by SIGRobotics at the University of Illinois. Move the arm with the sliders, or open Drive mode and drive it around a room.
 build: yes
 build-short: about $480 to $500 in parts
-build-note: The makers share the 3D print files, a parts list with prices and building steps. With its arm it comes to $482 or $499 in the US, depending on the battery.
+build-note: The makers share the 3D print files, a parts list with prices and building steps. The list comes to $482 or $499 in the US, depending on the battery, with a second arm that you hold to teach the robot.
 collision-label: Stop before a part hits another part or the floor
 floor-label: Show a solid floor
 dof: 3 wheels + 5 DOF arm + gripper
@@ -23,7 +23,7 @@ dof-note: Three wheels, and an arm with 5 joints and a gripper. The sliders turn
 <section class="card" aria-labelledby="try">
   <h2 id="try">Try this</h2>
   <ul>
-    <li>Press <strong>Drive mode</strong> and hold the arrow buttons. Watch how all three wheels turn at different speeds.</li>
+    <li>Press <strong>Drive mode</strong> and hold the arrow buttons. Going forward, the two front wheels roll and the back one only slides on its small rollers. When the robot turns, all three roll.</li>
     <li>In <strong>Drive mode</strong>, hold <strong>Slide left</strong>. The robot goes sideways without turning.</li>
     <li data-show="pick; arm_gripper=0.1; arm_gripper=1">Press <strong>Pick from the floor</strong>, then close the <strong>Gripper</strong>.</li>
     <li data-show="rest">Press <strong>Rest</strong>. The arm folds over the base, a good way to drive.</li>
@@ -36,7 +36,7 @@ dof-note: Three wheels, and an arm with 5 joints and a gripper. The sliders turn
     <dt>What the maker shares</dt>
     <dd>3D print files, a parts list with prices and an assembly guide, in <a href="https://github.com/SIGRobotics-UIUC/LeKiwi">the LeKiwi repository</a>.</dd>
     <dt>Cost</dt>
-    <dd>$499 for the 5 V version and $482 for the 12 V version in the US, both with the arm. Only the base, on a cable, is $184.</dd>
+    <dd>$499 for the 5 V version and $482 for the 12 V version in the US. Both count two arms: the one on the robot, and one that you hold to teach it. Only the base, on a cable, is $184.</dd>
     <dt>Motors</dt>
     <dd>Nine servos: six in the arm and one for each wheel.</dd>
     <dt>Checked</dt>
@@ -76,7 +76,7 @@ dof-note: Three wheels, and an arm with 5 joints and a gripper. The sliders turn
     <dt>Files used</dt>
     <dd>The LeKiwi URDF and its meshes</dd>
     <dt>Changes</dt>
-    <dd>A shorter URDF with one link for each part that moves. The joints of the arm have simple names, and the zero pose, directions and limits of the SO-101. The fingers of the omni wheel rollers are drawn as part of the wheel. Meshes simplified and compressed to GLB. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/lekiwi/SOURCE.md">Details</a></dd>
+    <dd>A shorter URDF with one link for each part that moves. The joints of the arm have simple names, and the zero pose, directions and limits of the SO-101. The small rollers of the omni wheels are drawn as part of the wheel. Meshes simplified and compressed to GLB. <a href="https://github.com/AmbarishGK/lab/blob/main/assets/robots/lekiwi/SOURCE.md">Details</a></dd>
     <dt>Note</dt>
     <dd>Robot and company names are used only to say what the model is. This site is not made by or connected to the companies that make these robots.</dd>
     <dt>Viewer</dt>

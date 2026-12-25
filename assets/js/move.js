@@ -20,7 +20,7 @@
 //     legs    [{ hip, knee, ankle, phase }]: joint names (ankle is optional), and where in a step (0 to 1) it starts
 //   drive  only for a robot whose wheels turn: see drive.js
 import { prefersLessMotion } from './motion.js';
-import { canSlide, driveStep } from './drive.js';
+import { canSlide, driveStep, nextPlace } from './drive.js';
 
 const GAP = 0.03;          // meters: how close a part may come to a shape
 const EASE_MS = 250;       // time for the legs to start and to stop walking
@@ -106,8 +106,8 @@ export function setupMove(viewer, config) {
     if (go || spin || slide) {
       // Two ways at once (forward and sideways) is not faster than one.
       const pace = speed / (Math.hypot(go, slide) || 1);
-      const turn = at.turn + spin * turnSpeed * dt, meters = go * pace * dt, left = slide * pace * dt;
-      const to = { x: at.x + Math.cos(turn) * meters - Math.sin(turn) * left, y: at.y + Math.sin(turn) * meters + Math.cos(turn) * left, turn };
+      const motion = { forward: go * pace, left: slide * pace, turn: spin * turnSpeed };
+      const to = nextPlace(at, motion, dt, drive);
       const { room } = viewer, hit = room.touching(body, to, GAP, ignore);
       const { x, y } = room.size;
       const out = to.x < x[0] || to.x > x[1] || to.y < y[0] || to.y > y[1]; // the doorway is not a way out
@@ -115,10 +115,10 @@ export function setupMove(viewer, config) {
       else if (out) viewer.showNote('Stopped here: this is the end of the room.');
       else if (drive && drive.wheels.some((w) => viewer.locks().has(w.roll) || viewer.locks().has(w.steer))) viewer.showNote('A wheel is locked, so the robot stays where it is. Unlock it to drive.');
       else if (drive && !prefersLessMotion()) {
-        const { joints, ready } = driveStep(drive, viewer.pose(), { forward: go * pace, left: slide * pace, turn: spin * turnSpeed }, dt);
+        const { joints, ready } = driveStep(drive, viewer.pose(), motion, dt);
         viewer.setPose(joints, false);
         if (ready) place = to; // or else steered wheels are still turning to the new direction
-      } else { place = to; moved = meters; turned = spin * turnSpeed * dt; }
+      } else { place = to; moved = motion.forward * dt; turned = motion.turn * dt; }
     }
     const walking = !!walk && !prefersLessMotion();
     if (walking) {

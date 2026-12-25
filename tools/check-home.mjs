@@ -46,7 +46,7 @@ page.search('hand');
 report(page.shown().length > 0 && page.shown().every((s) => canBuild.includes(s)), `with "hand" in the search box: ${page.shown().join(', ')}`);
 page.filter('all'); page.search('build it yourself');
 report(same(page.shown(), canBuild), 'the words "build it yourself" find the same robots');
-for (const [word, robot] of [['pollen', 'amazing-hand'], ['omni', 'lekiwi'], ['toddler', 'toddlerbot'], ['burger', 'turtlebot3-burger'], ['so101', 'so101']]) {
+for (const [word, robot] of [['pollen', 'amazing-hand'], ['chestnut', 'aero-hand-open'], ['omni', 'lekiwi'], ['toddler', 'toddlerbot'], ['burger', 'turtlebot3-burger'], ['so101', 'so101']]) {
   page.search(word);
   report(page.shown().includes(robot), `"${word}" finds ${robot}`);
 }
