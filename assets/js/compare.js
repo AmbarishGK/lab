@@ -270,6 +270,56 @@ export function startCompare() {
   return { chosen, shown, view }; // for testing in the browser console
 }
 
+const shared = (a, b) => Math.max(0, Math.min(a.x + a.wide, b.x + b.wide) - Math.max(a.x, b.x))
+  * Math.max(0, Math.min(a.y + a.high, b.y + b.high) - Math.max(a.y, b.y)); // the area that two boxes share
+
+/** Finds a place for every label, so that they cover each other and the robots as little as possible.
+ *  `things` and `sizes` (of the labels) go by id: person, a, hand, b. All boxes are { x, y, wide, high } in pixels.
+ *  Gives { x, y, line } for each id. `line` is how long the line from the label down to its thing is, 0 for none. */
+export function placeAll(things, sizes, view) {
+  const list = Object.values(things);
+  let best = null;
+  // The label that is placed first gets the best place. Most of the time the first order is fine.
+  for (const order of [['person', 'hand', 'a', 'b'], ['person', 'b', 'hand', 'a'], ['person', 'a', 'hand', 'b']]) {
+    const places = {}, taken = [];
+    let cost = 0;
+    for (const id of order.filter((i) => things[i])) {
+      places[id] = bestPlace(things[id], sizes[id], list, taken, view);
+      cost += places[id].cost;
+    }
+    if (!best || cost < best.cost) best = { cost, places };
+    if (cost < 200) break;
+  }
+  return best.places;
+}
+
+/** The place for one label: tries places above its thing and to the sides, and takes the one with the lowest cost.
+ *  `taken` has the labels placed before, and gets this one too. */
+function bestPlace(thing, { wide, high }, things, taken, view) {
+  const { middle } = thing, EDGE = 8, STEP = 6;
+  const lowest = view.high - high - 36; // the hint about the floor squares is under it
+  const highest = 4, normal = Math.max(highest, middle.y - high - 6); // normal: right above its thing
+  let best = null;
+  for (let side = 8 - wide / 2; side <= wide / 2 - 8; side += STEP) { // the thing stays under its label
+    const x = Math.max(EDGE, Math.min(view.wide - wide - EDGE, middle.x - wide / 2 + side));
+    for (let y = normal + 16 * STEP; y >= highest; y -= STEP) {
+      if (y > lowest && y > normal) continue;
+      const label = { x, y, wide, high };
+      const line = { x: middle.x - 2, y: y + high, wide: 4, high: Math.max(0, middle.y - y - high) };
+      let cost = Math.abs(y - normal) + Math.abs(x + wide / 2 - middle.x) / 2;
+      for (const t of things) {
+        cost += (400 * shared(label, t)) / (t.wide * t.high); // hides a part of a robot
+        const above = t !== thing && y < t.middle.y && t.middle.x > x - 4 && t.middle.x < x + wide + 4;
+        if (above) cost += 60; // in the way of another label's line
+      }
+      for (const t of taken) if (shared(label, t) || shared(line, t) || shared(label, t.line)) cost += 10000;
+      if (!best || cost < best.cost) best = { x, y, cost, line };
+    }
+  }
+  taken.push({ x: best.x - 2, y: best.y - 2, wide: wide + 4, high: high + 4, line: best.line });
+  return { x: best.x, y: best.y, cost: best.cost, line: best.line.high > 12 ? best.line.high - 2 : 0 };
+}
+
 // The 3D view: the robots and the outlines in a row, their labels, and the camera.
 // Returns null when the browser has no 3D graphics.
 function createView(viewport) {
@@ -361,13 +411,13 @@ function createView(viewport) {
     const left = Math.min(...things.map((t) => t.at - t.width / 2)), right = Math.max(...things.map((t) => t.at + t.width / 2));
     const height = Math.max(...things.map((t) => t.height)), depth = Math.max(...things.map((t) => t.length));
     const slope = Math.tan((FOV * Math.PI) / 360), shape = viewport.clientWidth / viewport.clientHeight || 1.5;
-    // 1.35 and 1.12 leave room for the labels at the top and the buttons at the bottom, and for a margin at the sides.
-    const distance = depth / 2 + Math.max((height * 1.35) / 2 / slope, ((right - left) * 1.12) / 2 / slope / shape);
+    // 1.4 and 1.12 leave room for the labels at the top and a margin at the sides. 0.52 puts a bit more of the room at the top.
+    const distance = depth / 2 + Math.max((height * 1.4) / 2 / slope, ((right - left) * 1.12) / 2 / slope / shape);
     // openRoom (viewer-stage.js) fits the floor, the lights and the camera. Its floor squares are half a meter wide.
     const all = Object.values(row).filter(Boolean);
     const floor = Math.ceil(Math.max(...all.map((t) => Math.abs(t.at) + t.width / 2)) + 0.5);
     const deep = Math.ceil(Math.max(...all.map((t) => t.length)) / 2 + 0.5);
-    stage.openRoom({ x: [-deep, deep], y: [-floor, floor], target: [0, height * 0.5, -(left + right) / 2], dir: [1, 0.1, 0], distance });
+    stage.openRoom({ x: [-deep, deep], y: [-floor, floor], target: [0, height * 0.52, -(left + right) / 2], dir: [1, 0.1, 0], distance });
     if (!last) stage.resetView(); // no flight to the first view
     last = zoom;
     requestRender();
@@ -394,29 +444,37 @@ function createView(viewport) {
     el.replaceChildren(name, strong);
   }
 
-  // Each label sits above its thing. One that would cover another label moves a little
-  // to the right, or else up over it, or under it when there is no room above.
+  /** Where a thing of the row is in the 3D view, in pixels. `middle` is where its label points to. Null when it is out of view. */
+  function onScreen(thing, w, h) {
+    const px = () => ({ x: ((corner.x + 1) / 2) * w, y: ((1 - corner.y) / 2) * h });
+    corner.set(0, thing.height, -thing.at).project(camera);
+    if (Math.abs(corner.x) > 0.98 || corner.z > 1) return null;
+    const middle = px(), corners = [];
+    for (const x of [-0.5, 0.5]) for (const y of [0, 1]) for (const z of [-0.5, 0.5]) {
+      corner.set(x * thing.length, y * thing.height, z * thing.width - thing.at).project(camera);
+      corners.push(px());
+    }
+    const xs = corners.map((c) => c.x), ys = corners.map((c) => c.y);
+    const x = Math.min(...xs), y = Math.min(...ys);
+    return { middle, x, y, wide: Math.max(...xs) - x, high: Math.max(...ys) - y };
+  }
+
+  // Each label sits above its thing. When it would cover something there, it moves up or to a side,
+  // and a thin line shows what it belongs to. On a phone, small robots next to a big one need this.
   function placeLabels() {
-    const w = viewport.clientWidth, h = viewport.clientHeight, taken = [];
+    const w = viewport.clientWidth, h = viewport.clientHeight, things = {}, sizes = {};
     for (const [id, el] of Object.entries(labels)) {
-      const thing = row[id];
-      if (thing) corner.set(0, thing.height, -thing.at).project(camera);
-      el.hidden = !thing || Math.abs(corner.x) > 0.98 || corner.z > 1;
-      if (el.hidden) continue;
-      setLabel(el, ...thing.label);
-      const wide = el.offsetWidth, high = el.offsetHeight;
-      let x = Math.min(w - wide - 4, Math.max(4, ((corner.x + 1) / 2) * w - wide / 2));
-      let y = Math.max(4, ((1 - corner.y) / 2) * h - high - 6);
-      const covered = () => taken.find((t) => x < t.x + t.wide && t.x < x + wide && y < t.y + t.high && t.y < y + high);
-      let down = false;
-      for (let t = covered(), tries = 0; t && tries < 8; t = covered(), tries++) {
-        const right = t.x + t.wide + 2;
-        if (right - x < wide * 0.4 && right + wide < w) { x = right; continue; }
-        down = down || t.y - high - 2 < 4; // no room above
-        y = down ? t.y + t.high + 2 : t.y - high - 2;
-      }
-      taken.push({ x, y, wide, high });
-      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      const thing = row[id] && onScreen(row[id], w, h);
+      el.hidden = !thing;
+      if (!thing) continue;
+      setLabel(el, ...row[id].label);
+      things[id] = thing;
+      sizes[id] = { wide: el.offsetWidth, high: el.offsetHeight };
+    }
+    for (const [id, { x, y, line }] of Object.entries(placeAll(things, sizes, { wide: w, high: h }))) {
+      labels[id].style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      labels[id].style.setProperty('--line', `${line.toFixed(1)}px`);
+      labels[id].style.setProperty('--line-at', `${(things[id].middle.x - x).toFixed(1)}px`);
     }
   }
 

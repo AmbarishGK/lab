@@ -14,6 +14,12 @@
 .compare { display: grid; gap: .8rem; }
 .compare .viewer { position: relative; top: 0; }
 .compare-options { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; align-items: center; }
+/* Phones: each group under its own title, and the four zoom buttons two by two. */
+@media (max-width: 600px) {
+  .compare-options { display: grid; }
+  .compare-options .opt-label { flex-basis: 100%; }
+  .compare-zoom .button-outline { flex: 1 1 40%; }
+}
 /* Names and heights over the 3D view. */
 .compare-label {
   position: absolute; left: 0; top: 0; max-width: 9.5rem; padding: .1rem .45rem; border-radius: 7px; pointer-events: none;
@@ -23,10 +29,13 @@
 /* The height, on a line of its own. */
 .compare-label strong { display: block; white-space: nowrap; }
 .compare-label.is-outline { color: var(--brand); }
+/* A thin line down to the robot, when the label is not right above it. compare.js sets where it is and how long. */
+.compare-label::after { content: ""; position: absolute; top: 100%; left: var(--line-at); height: var(--line, 0); border-left: 1px solid var(--muted); }
 .compare-label[hidden], .viewer:not(.is-ready) .compare-label { display: none; }
 @media (max-width: 600px) {
   .compare-label { font-size: .72rem; max-width: 6.6rem; }
-  .compare .viewer-bar { top: auto; flex-direction: row; align-items: flex-end; } /* the hint at the bottom: the names are at the top */
+  .compare-label.is-outline { max-width: 4.2rem; } /* "Person's hand" on two lines, to fit next to a small robot */
+  .compare .viewer-bar { top: auto; } /* the hint at the bottom: the names are at the top */
 }
 
 .compare-pair { margin: 0 0 .6rem; font-size: 1.05rem; font-weight: 600; min-height: 1.6em; }

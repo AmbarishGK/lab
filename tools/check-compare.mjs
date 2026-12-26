@@ -6,6 +6,7 @@
 //   sizes    each robot's 3D model, loaded with the page's own code, has the size that its maker or another source
 //            publishes (within 12%, because the pose is not the same). Robots without a published size are listed.
 //   row      the robots and the outlines stand on the floor, next to each other, and never overlap.
+//   labels   on a phone, the labels of two small things next to a tall robot cover nothing.
 //   page     the whole page in a fake browser without 3D graphics: the lists, the table, the address, swapping,
 //            the same robot twice, a quick change of mind, and a model that does not load.
 //   phone    the heaviest pair is not more work to draw than the heaviest robot page.
@@ -32,7 +33,7 @@ globalThis.fetch = async (request) => {
 };
 
 const { GROUPS, ROBOTS } = await import('../assets/js/compare-robots.js');
-const { sizeText, publishedText, besideText, pairText, readAddress, turnOf, measure, rowOf, startCompare } = await import('../assets/js/compare.js');
+const { sizeText, publishedText, besideText, pairText, readAddress, turnOf, measure, rowOf, placeAll, startCompare } = await import('../assets/js/compare.js');
 const { loadRobot, disposeRobot } = await import('../assets/js/load-robot.js');
 const { personOutline, handOutline, PERSON, HAND } = await import('../assets/js/compare-shapes.js');
 const { Box3, Vector3 } = await import('../vendor/lab-vendor.min.js');
@@ -119,6 +120,19 @@ for (const [name, outline, height] of [['person', personOutline(), PERSON], ['ha
 const widths = [0.6, 0.3, 0.12, 1.5], middles = rowOf(widths, 0.16);
 const gaps = middles.slice(1).map((m, i) => m - widths[i + 1] / 2 - (middles[i] + widths[i] / 2));
 report(gaps.every((g) => Math.abs(g - 0.16) < 1e-9) && Math.abs(middles[0] - 0.3 + middles[3] + 0.75) < 1e-9, 'things in the row have the same gap between them, and the row is in the middle');
+
+// ---------- labels ----------
+{
+  // The H1 with the hand outline and the LEAP Hand beside it, in pixels, on a phone.
+  const box = (x, y, wide, high) => ({ x, y, wide, high, middle: { x: x + wide / 2, y } });
+  const things = { a: box(137, 57, 85, 245), hand: box(244, 275, 18, 26), b: box(282, 269, 34, 32) };
+  const sizes = { a: { wide: 78, high: 35 }, hand: { wide: 64, high: 50 }, b: { wide: 78, high: 35 } };
+  const places = placeAll(things, sizes, { wide: 347, high: 340 }), { hand, b: leap } = things;
+  const handLabel = { ...sizes.hand, ...places.hand }, leapLabel = { ...sizes.b, ...places.b };
+  const apart = (a, b) => a.x + a.wide <= b.x || b.x + b.wide <= a.x || a.y + a.high <= b.y || b.y + b.high <= a.y;
+  report(apart(handLabel, leapLabel) && [handLabel, leapLabel].every((l) => apart(l, hand) && apart(l, leap) && l.x >= 8 && l.x + l.wide <= 339), 'on a phone, the labels of two small things cover neither of them, nor each other, and stay inside the view');
+  report(leapLabel.line > 0 && leap.middle.x > handLabel.x + handLabel.wide, 'the label that moved up has a line down to its robot, and the line is free');
+}
 
 // ---------- phone ----------
 if (!only.length) {
