@@ -2,6 +2,8 @@
 export default {
   // Reach view (assets/js/reach.js): the link whose position is recorded.
   reach: { tip: 'gripper_link' },
+  // Drag the hand (assets/js/drag-hand.js): the point between the fingers, in meters from that link.
+  hands: [{ link: 'gripper_link', at: [0.1, 0, 0] }],
   urdf: '../../assets/robots/wx250s/wx250s.urdf',
   meshColors: true,
   dofText: '6 DOF + gripper',

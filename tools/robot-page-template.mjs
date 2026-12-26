@@ -12,6 +12,16 @@
 const REACH_BUTTON = '                <button type="button" class="button-outline is-small" id="showReach" aria-expanded="false" aria-controls="reachPanel">Show reach</button>\n';
 const REACH_PANEL = '        <div class="card tool-panel" id="reachPanel" hidden></div>\n';
 
+// "Drag the hand" button (on the 3D view, where the ring is that it shows) and its panel: only on pages whose config.js
+// has a `hands` entry (robots with an arm).
+const HAND_BUTTON = '              <button type="button" class="button-outline" id="showHand" aria-expanded="false" aria-controls="handPanel">Drag the hand</button>\n';
+const handPanel = (two) => `        <div class="card tool-panel" id="handPanel" hidden>
+          <h2 class="panel-title">Drag the hand</h2>
+          <p class="panel-note">Drag the green ring on ${two ? 'one of the hands, and that whole arm' : 'the hand, and the whole arm'} follows. The page works out how far each joint has to turn. This is called inverse kinematics. The hand moves across the screen, so turn the view to move it another way. The arrow keys work too.</p>
+          <p class="panel-note">It keeps to the joint limits and your locks, and it stops before parts hit when that check is on. It sets where the hand is, not which way it points. A real robot also has to mind speed, weight and what is around it.</p>
+        </div>
+`;
+
 // "LiDAR mode" button (on the 3D view, so it is easy to find on a phone) and its panel: only on pages whose
 // config.js has a `lidar` entry (robots that really carry a LiDAR whose model and mount spot the maker publishes).
 const LIDAR_BUTTON = '              <button type="button" class="button-outline" id="showLidar" aria-expanded="false" aria-controls="lidarPanel">LiDAR mode</button>\n';
@@ -43,7 +53,7 @@ const SLIDERS = `        <div id="sliders"></div>
 `;
 
 /**
- * @param {object} p  one robot page: slug, urdf, reach, lidar, cameras and drive (from config.js), and the
+ * @param {object} p  one robot page: slug, urdf, reach, hands (how many), lidar, cameras and drive (from config.js), and the
  *   fields from its page.html (see build-robot-pages.mjs for the list)
  * @returns {string}  the whole index.html
  */
@@ -202,13 +212,13 @@ ${p.reach ? REACH_BUTTON : ''}              </div>
             <span class="viewer-hint"><span class="hint-long">Drag to turn · Pinch or scroll to zoom · Two fingers or right-drag to pan</span><span class="hint-short">Drag to turn · Pinch to zoom</span></span>
             <span class="viewer-actions">
               <button type="button" class="button-outline" id="playMotion" hidden><span aria-hidden="true">▶</span> Play motion</button>
-${p.lidar ? LIDAR_BUTTON : ''}${p.cameras ? CAMERA_BUTTON : ''}${p.drive ? DRIVE_BUTTON : ''}              <button type="button" class="button-outline" id="resetView">Reset view</button>
+${p.hands ? HAND_BUTTON : ''}${p.lidar ? LIDAR_BUTTON : ''}${p.cameras ? CAMERA_BUTTON : ''}${p.drive ? DRIVE_BUTTON : ''}              <button type="button" class="button-outline" id="resetView">Reset view</button>
             </span>
           </div>
         </div>
         <div class="card tool-panel" id="teachPanel" hidden></div>
         <div class="card tool-panel" id="padPanel" hidden></div>
-${p.reach ? REACH_PANEL : ''}${p.lidar ? LIDAR_PANEL : ''}${p.cameras ? CAMERA_PANEL : ''}${p.drive ? DRIVE_PANEL : ''}      </div>
+${p.hands ? handPanel(p.hands > 1) : ''}${p.reach ? REACH_PANEL : ''}${p.lidar ? LIDAR_PANEL : ''}${p.cameras ? CAMERA_PANEL : ''}${p.drive ? DRIVE_PANEL : ''}      </div>
 
       <section class="card controls" aria-labelledby="joints-title">
         <h2 id="joints-title">Joints <span class="dof-badge" id="dofCount">${p.dof}</span></h2>

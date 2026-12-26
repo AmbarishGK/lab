@@ -3,6 +3,8 @@
 export default {
   // Reach view (assets/js/reach.js): the link whose position is recorded.
   reach: { tip: 'gripper_link' },
+  // Drag the hand (assets/js/drag-hand.js): the point between the fingers, in meters from that link.
+  hands: [{ link: 'gripper_link', at: [-0.008, 0, -0.095] }],
   dofText: '5 DOF + gripper',
   urdf: '../../assets/robots/so101/so101_new_calib.urdf',
   viewDir: [0.7, 0.5, 1],

@@ -2,6 +2,8 @@
 export default {
   // Reach view (assets/js/reach.js): the link whose position is recorded.
   reach: { tip: 'wrist_3_link' },
+  // Drag the hand (assets/js/drag-hand.js): the middle of the flange, because this model has no gripper.
+  hands: [{ link: 'wrist_3_link', at: [0, 0.1, 0] }],
   urdf: '../../assets/robots/ur5e/ur5e.urdf',
   meshColors: true,
   viewDir: [0.9, 0.45, 1],

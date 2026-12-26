@@ -1,4 +1,4 @@
-// The "Try" buttons on a robot page: Teach mode, Game controller, (on arm pages) Show reach
+// The "Try" buttons on a robot page: Teach mode, Game controller, (on arm pages) Show reach and Drag the hand
 // and, on robots that carry them, LiDAR mode and Camera mode. A robot on wheels without those has a Drive mode.
 // Each panel's code loads only when it opens, so the page itself stays small.
 // A link with "#lidar=1" turns the LiDAR on, and "#camera=head" that stereo camera (the cards on the home page
@@ -10,18 +10,19 @@ import { parseShareHash } from './share.js';
 const $ = (id) => document.getElementById(id);
 
 export function setupPanels(viewer, config = {}) {
-  const teachB = $('showTeach'), padB = $('showPad'), reachB = $('showReach'), lidarB = $('showLidar'), cameraB = $('showCamera'), driveB = $('showDrive');
-  const teachP = $('teachPanel'), padP = $('padPanel'), reachP = $('reachPanel'), lidarP = $('lidarPanel'), cameraP = $('cameraPanel'), driveP = $('drivePanel');
+  const teachB = $('showTeach'), padB = $('showPad'), reachB = $('showReach'), lidarB = $('showLidar'), cameraB = $('showCamera'), driveB = $('showDrive'), handB = $('showHand');
+  const teachP = $('teachPanel'), padP = $('padPanel'), reachP = $('reachPanel'), lidarP = $('lidarPanel'), cameraP = $('cameraPanel'), driveP = $('drivePanel'), handP = $('handPanel');
   if (!teachP && !padP) return;
-  const buttons = [teachB, padB, reachB, lidarB, cameraB, driveB].filter(Boolean);
+  const buttons = [teachB, padB, reachB, lidarB, cameraB, driveB, handB].filter(Boolean);
   buttons.forEach((b) => { b.disabled = true; });
 
-  let teachMod = null, padMod = null, reachMod = null, lidarMod = null, cameraMod = null;
+  let teachMod = null, padMod = null, reachMod = null, lidarMod = null, cameraMod = null, handMod = null;
   const loadTeach = () => (teachMod ||= import('./teach.js'));
   const loadPad = () => (padMod ||= import('./gamepad.js'));
   const loadReach = () => (reachMod ||= import('./reach.js'));
   const loadLidar = () => (lidarMod ||= import('./lidar.js'));
   const loadCamera = () => (cameraMod ||= import('./stereo.js'));
+  const loadHand = () => (handMod ||= import('./drag-hand.js'));
 
   function setOpen(button, panel, open) {
     panel.hidden = !open;
@@ -75,6 +76,24 @@ export function setupPanels(viewer, config = {}) {
       console.error(err);
       reachP.textContent = 'The reach view could not load. Check your connection and try again.';
       reachMod = null;
+    }
+  }
+
+  // Drag the hand (robots with an arm: the page's config.js has a `hands` entry). It works together with every other panel.
+  async function showHand(open = true) {
+    if (!handP || !config.hands) return;
+    setOpen(handB, handP, open);
+    if (handB) handB.textContent = open ? 'Hide ring' : 'Drag the hand';
+    if (!open) { if (handP.hands) handP.hands.hide(); return; }
+    try {
+      const m = await loadHand();
+      if (handP.hidden) return;
+      handP.hands ||= m.openHands(viewer, config.hands);
+      handP.hands.show();
+    } catch (err) {
+      console.error(err);
+      handP.textContent = 'Drag the hand could not load. Check your connection and try again.';
+      handMod = null;
     }
   }
 
@@ -144,6 +163,7 @@ export function setupPanels(viewer, config = {}) {
   if (reachB) reachB.addEventListener('click', async () => { await showReach(reachP.hidden); reveal(reachP); });
   // The LiDAR button sits on the 3D view and changes what is in it, so the page stays where it is.
   if (lidarB) lidarB.addEventListener('click', () => showLidar(lidarP.hidden));
+  if (handB) handB.addEventListener('click', () => showHand(handP.hidden));
   if (driveB) driveB.addEventListener('click', () => showDrive(driveP.hidden));
   // The camera's pictures are in its panel, so that one comes into view.
   if (cameraB) cameraB.addEventListener('click', async () => { await showCamera(cameraP.hidden); reveal(cameraP); });

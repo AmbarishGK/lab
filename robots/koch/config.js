@@ -7,6 +7,8 @@ const pick = { pitch: -0.2, elbow: 0, wrist_pitch: -1.37, gripper: -1.0 };
 export default {
   // Reach view (assets/js/reach.js): the link whose position is recorded.
   reach: { tip: 'gripper_static_finger' },
+  // Drag the hand (assets/js/drag-hand.js): the point between the fingers, in meters from that link.
+  hands: [{ link: 'gripper_static_finger', at: [-0.06, 0, 0] }],
   urdf: '../../assets/robots/koch/koch.urdf',
   meshColors: true,
   viewDir: [0.7, 0.5, 1],

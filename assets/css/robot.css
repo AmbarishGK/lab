@@ -153,6 +153,21 @@ html.is-embed .viewer-hint { display: none; }
 .unlock-all { grid-column: 1 / -1; }
 .unlock-all[hidden] { display: none; }
 .reach-result { margin: 0; font-weight: 600; }
+/* "Drag the hand" (assets/js/drag-hand.js): a green ring on each hand, big enough for a finger. You can see the gripper through it. */
+.hand-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.hand-layer[hidden], .hand-ring[hidden], .hand-layer.is-used .hand-tip { display: none; }
+.hand-ring {
+  position: absolute; left: 0; top: 0; width: 48px; height: 48px; margin: -24px 0 0 -24px; padding: 0; border-radius: 50%;
+  border: 4px solid #0b7a4b; background: rgba(255, 255, 255, .22); box-shadow: 0 0 0 2px #fff, inset 0 0 0 1.5px #fff;
+  pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
+}
+.hand-ring:focus-visible { outline: 3px solid var(--brand); outline-offset: 4px; }
+.hand-ring.is-held { cursor: grabbing; background: transparent; }
+.hand-ring.is-behind { border-style: dashed; } /* the hand cannot keep up with the pointer here */
+.hand-tip {
+  position: absolute; left: 50%; bottom: calc(100% + 9px); transform: translateX(-50%); white-space: nowrap;
+  padding: .15rem .5rem; border-radius: 8px; font-size: .8rem; font-weight: 700; color: #fff; background: #0b7a4b; pointer-events: none;
+}
 /* The LiDAR mode: a room (assets/js/room.js) with a box on the 3D view that has a check box for each sensor. */
 .room-switches {
   position: absolute; left: .6rem; top: .6rem; z-index: 1; width: 9.5rem; padding: .15rem .55rem; border-radius: 8px;

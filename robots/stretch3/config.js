@@ -13,6 +13,8 @@ const floor = { joint_lift: 0.15, joint_arm_l3: 0.1, joint_wrist_pitch: -1.4, jo
 export default {
   // Reach view (assets/js/reach.js): the link whose position is recorded.
   reach: { tip: 'link_SG3_gripper_body' },
+  // Drag the hand (assets/js/drag-hand.js): the point between the fingers, in meters from that link.
+  hands: [{ link: 'link_SG3_gripper_body', at: [0, 0, 0.225] }],
   urdf: '../../assets/robots/stretch3/stretch3.urdf',
   // The LiDAR (assets/js/lidar.js). Hello Robot's hardware overview lists a Slamtec RPLIDAR A1
   // 2D lidar on the mobile base, 0.15 to 12 m, 1 degree apart

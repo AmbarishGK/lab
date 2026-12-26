@@ -2,6 +2,8 @@
 export default {
   // Reach view (assets/js/reach.js): the link whose position is recorded.
   reach: { tip: 'link7' },
+  // Drag the hand (assets/js/drag-hand.js): the middle of the flange, because this model has no gripper.
+  hands: [{ link: 'link7', at: [0, 0, 0.045] }],
   urdf: '../../assets/robots/iiwa14/iiwa14.urdf',
   meshColors: true,
   viewDir: [0.9, 0.45, 1],

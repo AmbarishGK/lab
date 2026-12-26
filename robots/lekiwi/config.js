@@ -10,6 +10,8 @@ const poses = Object.fromEntries(so101.presets.map((p) => [p.id, arm(p.values)])
 export default {
   // Reach view (assets/js/reach.js): the link whose position is recorded.
   reach: { tip: 'gripper' },
+  // Drag the hand (assets/js/drag-hand.js): the point between the fingers, in meters from that link.
+  hands: [{ link: 'gripper', at: [0.008, 0.042, -0.088] }],
   urdf: '../../assets/robots/lekiwi/lekiwi.urdf',
   // The Drive mode's room (assets/js/room.js).
   room: {
