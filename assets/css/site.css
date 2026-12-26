@@ -265,7 +265,7 @@ h1, h2 { line-height: 1.25; }
 .finder-empty { text-align: center; margin: 2rem 0 3rem; color: var(--muted); }
 .finder-empty p { margin: 0 0 .8rem; }
 
-.page-intro .start-here { margin: 1rem 0 .8rem; }
+.page-intro .start-here { margin: 1rem 0 .8rem; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .6rem; }
 .live-callout a { font-weight: 600; }
 
 /* Phones and tablets: buttons at least 44 px tall, so they are easy to tap. */

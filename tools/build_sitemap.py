@@ -9,7 +9,7 @@ import pathlib
 BASE = "https://ambarishgk.me/lab/"
 root = pathlib.Path(__file__).resolve().parent.parent
 
-pages = ["", "about.html", "perception/"]
+pages = ["", "about.html", "compare.html", "perception/"]
 pages += sorted(p.parent.relative_to(root).as_posix() + "/"
                 for p in root.glob("robots/*/index.html"))
 
