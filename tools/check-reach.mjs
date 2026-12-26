@@ -34,6 +34,8 @@ const MAKER_REACH = {
   ur5e: [0.850, 'https://www.universal-robots.com/manuals/latest/en/datasheets/ur5e/'],
   panda: [0.855, 'Franka Emika Panda datasheet (2018): "maximum reach 855 mm"'],
   iiwa14: [0.820, 'https://www.kuka.com/en-de/products/robot-systems/industrial-robots/lbr-iiwa (LBR iiwa 14 R820)'],
+  // I2RT's "max. workspace range". The tip here (link_6) is 147 mm before the ends of the fingers.
+  yam: [0.750 - 0.147, 'https://i2rt.com/products/yam-6-dof-arm'],
   xarm7: [0.700, 'https://www.shop.ufactory.cc/products/xarm-7'],
   piper: [0.626, 'https://global.agilex.ai/products/piper'],
   wx250s: [0.650, 'https://docs.trossenrobotics.com/interbotix_xsarms_docs/specifications/wx250s.html'],

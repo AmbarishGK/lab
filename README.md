@@ -262,6 +262,14 @@ robot's page, and "Can be built" on the home page lists them. 19 of the 57 robot
 - Start here (`assets/js/guide.js`): the button on the home page opens the Panda with `?guide=1`, which
   shows three short hints above the 3D view. The hints are the `guide` list in `robots/panda/config.js`,
   and any other robot can have one too.
+- Size comparison (`compare.html`, `assets/js/compare.js`): two robots side by side at one scale, next to the outline of a
+  person who is 1.70 m tall. With a robot hand in the pair, there is also the outline of a person's hand (18.5 cm). The
+  address keeps the choice: `compare.html?a=h1&b=go2`, and `&from=side` shows them from the side. Every robot page links to it.
+  - The sizes in its table are measured on the 3D models, in the start pose, when the page loads. The published size of the
+    real robot and its source are in `assets/js/compare-robots.js`. If no source gives one, the page says so.
+  - On a phone the heaviest pair is not more work to draw than the heaviest robot page: there are no shadows on touch
+    screens and no collision check. Without 3D graphics the table still works.
+  - Test: `cd tools && npm install && node check-compare.mjs [robot ...]`.
 - Joint numbers start hidden on robots with more than 20 joints (`numbers: off` in `page.html`), because
   they cover the robot. The check box shows them.
 - Loading: the page asks for the URDF and its meshes in the `<head>`, while the
@@ -288,6 +296,7 @@ robot's page, and "Can be built" on the home page lists them. 19 of the 57 robot
 ```
 index.html                 home page: robot cards, grouped by type (search: assets/js/home.js)
 about.html
+compare.html               two robots side by side, next to a person (assets/js/compare.js, assets/css/compare.css)
 robots/<name>/
   config.js                joint text, start pose, presets, Play motion, collision settings, reach tip
   page.html                the page's own text: settings at the top, then the info cards
@@ -323,6 +332,9 @@ What runs on a robot page, in `assets/js/`:
 | `lidar.js`, `lidar-scan.js` | The LiDAR: its panel and the point cloud, and the ray math. |
 | `stereo.js`, `stereo-math.js` | The stereo cameras: the panel with both pictures, and the depth math. |
 | `camera-models.js`, `room-table.js` | The numbers of each camera model, and the things on ALOHA 2's table. |
+| `compare.js` | The size comparison, `compare.html`: the lists, the table, the row of robots and the camera. |
+| `compare-robots.js` | The robots in its lists, with their published sizes and the sources. |
+| `compare-shapes.js`, `load-robot.js` | The outlines of the person and the hand, and a robot model to look at (no sliders). |
 | `site.js` | Theme toggle, phone menu and footer year, on every page. |
 | `show-me.js` | The "Show me" buttons on the "Try this" tips. |
 | `guide.js` | The "Start here" guide. Loads only with `?guide=1`. |
@@ -347,6 +359,7 @@ node check-lidar.mjs                              # LiDAR mode: point cloud, roo
 node check-drive.mjs                              # how the wheels of the AMRs turn (still in tools/)
 node check-stereo.mjs                             # Camera mode: both cameras, depth, points (still in tools/)
 node check-no-3d.mjs                              # robot page on a device with no 3D graphics (still in tools/)
+node check-compare.mjs                            # the size comparison, and every robot's size (still in tools/)
 ```
 
 ## Run locally
@@ -383,6 +396,7 @@ python3 -m http.server 8000 --directory /tmp/site
    `assets/img/<name>-card.png` and `.webp`.
 3. Run `node tools/build-robot-pages.mjs`. It writes the robot's `index.html`.
 4. Add a card to `index.html` under the right type, and run `python3 tools/build_sitemap.py`.
+   Add a line for the size comparison to `assets/js/compare-robots.js`, with a published size if you find one.
 5. Run `node tools/check-configs.mjs`. It checks that every joint, preset and Play motion step
    in each `config.js` names something that is really in the robot's URDF, and that the card has the same tags as the page.
 6. Run the tests in `tools/` (`cd tools && npm install` first). Each one prints PASS or FAIL lines and ends with 1 when
@@ -399,6 +413,7 @@ python3 -m http.server 8000 --directory /tmp/site
    | `node check-lidar.mjs [robot...]` | the LiDAR mode |
    | `node check-stereo.mjs [robot...]` | the Camera mode |
    | `node check-no-3d.mjs` | a page still works on a device without 3D graphics |
+   | `node check-compare.mjs [robot...]` | the size comparison, and each robot's size against its published size |
 
 ## License
 

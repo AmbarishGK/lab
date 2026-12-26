@@ -143,6 +143,7 @@ export function robotPage(p) {
     <div class="robot-head">
       <h1>${p.heading}</h1>
       <p>${p.intro}</p>
+      <p class="lidar-note"><a href="../../compare.html?a=${p.slug}">See how big it is next to a person</a></p>
       <p class="lidar-note"><span class="badge ${p.canBuild ? 'badge-build' : 'badge-nobuild'}">${p.canBuild ? 'Can be built' : 'Cannot be built'}</span> ${p.buildNote}${p.canBuild ? ' <a href="#build">Build it yourself</a>' : ''}</p>
 ${p.lidarNote ? `      <p class="lidar-note"><span class="badge badge-lidar">LiDAR</span> ${p.lidarNote}</p>\n` : ''}${p.cameraNote ? `      <p class="lidar-note"><span class="badge badge-lidar">Stereo camera</span> ${p.cameraNote}</p>\n` : ''}    </div>
 

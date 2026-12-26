@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script defer src="https://analytics.ambarishgk.me/script.js" data-website-id="5d77e5c2-dc0c-47ea-a0ef-83235d6d359c" data-exclude-search="true" data-exclude-hash="true"></script>
+  <title>Compare robot sizes | Robot Lab</title>
+  <meta name="description" content="Pick two robots and see them side by side at the same scale, next to the outline of a person.">
+  <link rel="canonical" href="https://ambarishgk.me/lab/compare.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Compare robot sizes | Robot Lab">
+  <meta property="og:description" content="Pick two robots and see them side by side at the same scale, next to the outline of a person.">
+  <meta property="og:url" content="https://ambarishgk.me/lab/compare.html">
+  <meta property="og:image" content="https://ambarishgk.me/lab/assets/img/compare-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f5f6fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <script>
+    (function () {
+      var s = null;
+      try { s = localStorage.getItem('theme'); } catch (_) { }
+      if (s === 'dark' || (!s && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="preload" href="vendor/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/robot.css">
+  <link rel="stylesheet" href="assets/css/compare.css">
+  <link rel="modulepreload" href="vendor/lab-vendor.min.js">
+  <link rel="modulepreload" href="assets/js/compare.js">
+  <script src="assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <a class="logo" href="./">AGK<span>Lab</span></a>
+    <nav class="site-nav" id="nav" aria-label="Main">
+      <a href="./">Robots</a>
+      <a href="about.html">About</a>
+      <a href="https://ambarishgk.me/">Portfolio ↗</a>
+    </nav>
+    <div class="right-ctas">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Current theme: Light. Switch to dark">🌞</button>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main id="content">
+    <p class="crumbs"><a href="./">Robots</a> / Compare sizes</p>
+    <div class="robot-head">
+      <h1>Compare robot sizes</h1>
+      <p>Pick two robots and see them side by side at the same scale, next to the outline of a person who is 1.70 m tall.</p>
+    </div>
+
+    <div class="compare">
+      <div class="card compare-pick">
+        <label>First robot <select id="robotA" autocomplete="off"></select></label>
+        <button type="button" class="button-outline" id="swap" aria-label="Swap the two robots" title="Swap the two robots">⇄</button>
+        <label>Second robot <select id="robotB" autocomplete="off"></select></label>
+      </div>
+
+      <div class="card viewer" id="viewport">
+        <div class="viewer-status" id="status" role="status" aria-live="polite">Loading the robots</div>
+        <noscript><div class="viewer-status">The size comparison needs JavaScript.</div></noscript>
+        <div class="viewer-bar">
+          <span class="viewer-hint"><span class="hint-long">Drag to turn · Pinch or scroll to zoom · Floor squares are 50 cm wide</span><span class="hint-short">Floor squares: 50 cm</span></span>
+        </div>
+      </div>
+
+      <div class="card compare-options">
+        <div class="opt-group compare-zoom" role="group" aria-label="Zoom to">
+          <span class="opt-label">Zoom to</span>
+          <button type="button" class="button-outline is-small" data-zoom="all">Everything</button>
+          <button type="button" class="button-outline is-small" data-zoom="both">Both robots</button>
+          <button type="button" class="button-outline is-small" data-zoom="a">First robot</button>
+          <button type="button" class="button-outline is-small" data-zoom="b">Second robot</button>
+        </div>
+        <div class="opt-group" role="group" aria-label="See the robots from">
+          <span class="opt-label">From the</span>
+          <button type="button" class="button-outline is-small" data-turn="front">Front</button>
+          <button type="button" class="button-outline is-small" data-turn="side">Side</button>
+          <button type="button" class="button-outline is-small" id="resetView">Reset view</button>
+        </div>
+        <div class="opt-group">
+          <button type="button" class="button-outline is-small" id="copyLink">Copy link</button>
+          <span class="share-status" id="copyStatus" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <section class="card" aria-labelledby="sizes-title">
+        <h2 id="sizes-title">The sizes</h2>
+        <p class="compare-pair" id="pairText" aria-live="polite"></p>
+        <table class="compare-table">
+          <thead><tr><td></td><th scope="col" id="name-a"></th><th scope="col" id="name-b"></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Height</th><td id="height-a"></td><td id="height-b"></td></tr>
+            <tr><th scope="row">Width, side to side</th><td id="width-a"></td><td id="width-b"></td></tr>
+            <tr><th scope="row">Depth, front to back</th><td id="length-a"></td><td id="length-b"></td></tr>
+            <tr><th scope="row">Next to a person</th><td id="beside-a"></td><td id="beside-b"></td></tr>
+            <tr><th scope="row">Published size</th><td id="published-a"></td><td id="published-b"></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" aria-labelledby="how-title">
+        <h2 id="how-title">How the sizes are measured</h2>
+        <ul class="compare-notes">
+          <li>Height, width and depth are measured on the 3D model, in the pose you see. It is the start pose of the robot's own page. Move an arm or a leg and the size changes, so a published size can differ by some centimeters.</li>
+          <li>The published size is what the maker, a paper or a shop gives. It was read on 25 December 2026. For most arms that is the reach: how far the arm gets from its base.</li>
+          <li>All robots stand on the same floor, so you can compare their heights. In real life, small arms stand on a table and hands sit on an arm.</li>
+          <li>A robot hand stands with its fingers up and its palm to you, so its height is its length. Some models also have a wrist or a forearm, such as the Shadow Hand and the ORCA hand. Beside a robot hand you see the outline of a person's hand, 18.5 cm long.</li>
+          <li>The outlines are drawings with average body proportions, not a real person. Adults are 1.71 m tall (men) and 1.59 m (women) on average, says <a href="https://ourworldindata.org/human-height">Our World in Data</a>.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+  <script type="module">
+    import { startCompare } from './assets/js/compare.js';
+    startCompare();
+  </script>
+  <footer class="site-footer">
+    <p>The robot models on this site are shared under open licenses. Each robot page credits the original project and its license.</p>
+    <p>&copy; <span id="year">2026</span> Ambarish G K · <a href="https://ambarishgk.me/">ambarishgk.me</a></p>
+    <p>AI agents may read and cite this site. Do not use its text to train AI models. The code and the robot models keep their own licenses.</p>
+  </footer>
+</body>
+</html>
