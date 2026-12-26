@@ -31,6 +31,11 @@ const labels = (s) => side(s, {
 export default {
   // Reach view (assets/js/reach.js): the link whose position is recorded.
   reach: { tip: 'left_gripper_link', tipText: 'the end of the left wrist, where the gripper is mounted' },
+  // Drag the hand (assets/js/drag-hand.js): the point between the fingers, in meters from that link.
+  hands: [
+    { link: 'left_gripper_link', at: [0.13, 0, 0], name: 'Left hand' },
+    { link: 'right_gripper_link', at: [0.13, 0, 0], name: 'Right hand' },
+  ],
   urdf: '../../assets/robots/aloha/aloha.urdf',
   // Camera view (assets/js/stereo.js). ALOHA 2 has four RealSense D405 cameras: one on each wrist, one overhead and one low
   // at the edge of the table (https://arxiv.org/abs/2405.02292, checked 2026-12-23). Their places are the cameras of the

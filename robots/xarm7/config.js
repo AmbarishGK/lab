@@ -2,6 +2,8 @@
 export default {
   // Reach view (assets/js/reach.js): the link whose position is recorded.
   reach: { tip: 'link7' },
+  // Drag the hand (assets/js/drag-hand.js): the point between the fingers, in meters from that link.
+  hands: [{ link: 'link7', at: [0, 0, 0.15] }],
   urdf: '../../assets/robots/xarm7/xarm7.urdf',
   meshColors: true,
   dofText: '7 DOF + gripper',

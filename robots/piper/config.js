@@ -2,6 +2,8 @@
 export default {
   // Reach view (assets/js/reach.js): the link whose position is recorded.
   reach: { tip: 'link6' },
+  // Drag the hand (assets/js/drag-hand.js): the point between the fingers, in meters from that link.
+  hands: [{ link: 'link6', at: [0, 0, 0.13] }],
   urdf: '../../assets/robots/piper/piper.urdf',
   meshColors: true,
   dofText: '6 DOF + gripper',

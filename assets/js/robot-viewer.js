@@ -412,6 +412,23 @@ export function createRobotViewer(o) {
     return ok;
   }
 
+  // For many small moves in one frame (drag-hand.js). Calls f(tryPose): tryPose(values) puts these joints there and
+  // returns true, or leaves the robot as it was and returns false when parts would touch. The caller keeps to the
+  // joint limits and the locks. Returns what f returns.
+  function trySteps(f) {
+    const checking = blocking() && !checker.collides(); // if parts already touch, the robot is not trapped there
+    const result = f((values) => {
+      const names = Object.keys(values), was = names.map((name) => robot.joints[name].angle);
+      for (const name of names) robot.setJointValue(name, values[name]);
+      if (!checking || !checker.collides()) return true;
+      names.forEach((name, i) => robot.setJointValue(name, was[i]));
+      return false;
+    });
+    for (const name of sliders.keys()) syncSlider(name);
+    requestRender();
+    return result;
+  }
+
   function buildSliders() {
     o.sliders.textContent = '';
     let group = null;
@@ -767,15 +784,17 @@ export function createRobotViewer(o) {
   if (o.viewButtons) {
     o.viewButtons.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => stage.showView(b.dataset.view)));
   }
-  // ---------- what other files can use (robot-page.js, share.js, teach.js, gamepad.js, reach.js, show-me.js) ----------
+  // ---------- what other files can use (robot-page.js, share.js, teach.js, gamepad.js, reach.js, drag-hand.js, show-me.js) ----------
   const round3 = (x) => Math.round(x * 1000) / 1000;
   const api = {
     get robot() { return robot; },
     // The three.js scene (Y-up). The room and the LiDAR's dots go in here.
     get scene() { return scene; },
+    // The camera and the 3D view's element (drag-hand.js puts its rings there).
+    camera, viewport: o.viewport,
     // f() runs just before each frame is drawn, after the robot has moved for that frame.
     onFrame: (f) => { frameListeners.push(f); },
-    setJoint, setPose, goTo, resetView: stage.resetView,
+    setJoint, setPose, trySteps, goTo, resetView: stage.resetView,
     // Joint locks: setLock(name, on), locks() -> Map(name -> value), onLockChange(f(map)).
     setLock,
     locks: () => new Map(locks),

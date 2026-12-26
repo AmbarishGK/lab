@@ -39,6 +39,11 @@ for (const slug of fs.readdirSync(robotsDir).sort()) {
     if (step.values) checkJoints('motion step', step.values);
     else if (step.pose !== 'home' && !presetIds.has(step.pose)) bad(slug, `motion: no preset "${step.pose}"`);
   }
+  for (const h of cfg.hands || []) {
+    if (!links.has(h.link)) bad(slug, `hands: "${h.link}" is not a link in the URDF`);
+    if (!(h.at && h.at.length === 3 && h.at.every(Number.isFinite))) bad(slug, `hands: "at" of ${h.link} must be three numbers (meters)`);
+    if (cfg.hands.length > 1 && !h.name) bad(slug, `hands: ${h.link} needs a name, because there is more than one hand`);
+  }
   if (cfg.lidar && !links.has(cfg.lidar.parent)) bad(slug, `lidar.parent: "${cfg.lidar.parent}" is not a link in the URDF`);
   if (cfg.lidar && cfg.lidar.second && !links.has(cfg.lidar.second.parent)) bad(slug, `lidar.second.parent: "${cfg.lidar.second.parent}" is not a link in the URDF`);
   if ((cfg.lidar || cfg.cameras) && !cfg.room) bad(slug, 'a robot with a `lidar` or a `cameras` entry needs a `room` entry too');

@@ -5,6 +5,8 @@ const pick = { joint2: -1.5, joint3: -1.9, joint4: 1.2, joint_left: 0.045 };
 export default {
   // Reach view (assets/js/reach.js): the link whose position is recorded.
   reach: { tip: 'link6' },
+  // Drag the hand (assets/js/drag-hand.js): the point between the fingers, in meters from that link.
+  hands: [{ link: 'link6', at: [0, 0, 0.155] }],
   urdf: '../../assets/robots/rebot/rebot.urdf',
   meshColors: true,
   viewDir: [0.8, 0.5, 1],

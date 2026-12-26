@@ -29,6 +29,11 @@ const labels = (s) => side(s, {
 export default {
   // Reach view (assets/js/reach.js): the link whose position is recorded.
   reach: { tip: 'openarm_left_ee_base_link', tipText: 'the left gripper, where it joins the wrist' },
+  // Drag the hand (assets/js/drag-hand.js): the point between the fingers, in meters from that link.
+  hands: [
+    { link: 'openarm_left_ee_base_link', at: [0, 0, -0.15], name: 'Left hand' },
+    { link: 'openarm_right_ee_base_link', at: [0, 0, -0.15], name: 'Right hand' },
+  ],
   urdf: '../../assets/robots/openarm/openarm.urdf',
   meshColors: true,
   viewDir: [0.9, 0.35, 0.8],

@@ -26,6 +26,8 @@ const leg = (p, name) => ({
 });
 
 export default {
+  // Drag the hand (assets/js/drag-hand.js): the point between the fingers, in meters from that link.
+  hands: [{ link: 'arm_link_wr1', at: [0.2, 0, -0.01] }],
   urdf: '../../assets/robots/spot/spot.urdf',
   dofText: '18 DOF + gripper',
   meshColors: true,

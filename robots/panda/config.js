@@ -2,6 +2,8 @@
 export default {
   // Reach view (assets/js/reach.js): the link whose position is recorded.
   reach: { tip: 'link7' },
+  // Drag the hand (assets/js/drag-hand.js): the point between the fingers, in meters from that link.
+  hands: [{ link: 'link7', at: [0, 0, 0.21] }],
   urdf: '../../assets/robots/panda/panda.urdf',
   meshColors: true,
   // Franka sells the Panda as a 7 DOF arm. The gripper is counted on its own.

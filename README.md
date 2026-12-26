@@ -134,6 +134,15 @@ robot's page, and "Can be built" on the home page lists them. 19 of the 57 robot
   a part in the 3D view turns (or slides) the joint that moves it, with the
   collision check on. It is on by default with a mouse and off on touch
   screens, where one finger turns the view.
+- Drag the hand (`assets/js/drag-hand.js`, the math is in `arm-follow.js`): on the 16 pages of robots with an arm (not the
+  humanoids), "Drag the hand" shows a green ring on the gripper, or two on ALOHA 2 and OpenArm. Drag the ring and all joints
+  of that arm turn so that the hand follows (inverse kinematics). The arrow keys move it 1 cm. Dragging any other part still
+  moves one joint. It keeps to the joint limits and the locks, and to the collision check when that is on: joints that push
+  a part against something wait, and the others go on. When the hand stays more than 2 cm behind, the ring gets a dashed
+  edge and the note under the view says why. It sets the place of the hand, not which way it points, and it follows the way the
+  arm is already in, so a place behind the robot may need a detour. That is why the note never says "cannot reach".
+  To add it to a robot, put `hands: [{ link, at }]` in its `config.js` (the point between the fingers, in meters from that
+  link; with two hands, a `name` for each) and build the pages. Test: `cd tools && npm install && node check-hand.mjs [robot ...]`.
 - Joint locks: each slider has a lock button, and more than one joint can be
   locked. A locked joint stays where it is, whatever moves the robot (slider,
   keys, drag, game controller, poses, Play motion, Teach mode). Poses and
@@ -316,8 +325,9 @@ What runs on a robot page, in `assets/js/`:
 | `collision.js` | The self-collision check (meshes turned into small cubes). |
 | `motion.js` | The steps of Play motion. |
 | `share.js` | "Copy link", "Embed code" and opening a shared link. |
-| `panels.js` | The "Try" buttons. Loads `teach.js`, `gamepad.js`, `reach.js`, `lidar.js` and `stereo.js` only when their panel opens. |
+| `panels.js` | The "Try" buttons. Loads `teach.js`, `gamepad.js`, `reach.js`, `drag-hand.js`, `lidar.js` and `stereo.js` only when their panel opens. |
 | `teach.js`, `gamepad.js`, `reach.js` | Teach mode, the game controller, the reach view. |
+| `drag-hand.js`, `arm-follow.js` | Drag the hand: the rings on the 3D view, and the math that turns the arm's joints. |
 | `room.js`, `move.js` | The room of the LiDAR mode and the Camera mode, and the arrow buttons that move the robot in it. Only on those robots' pages. |
 | `drive.js` | How far each wheel turns when a robot on wheels drives. |
 | `lidar.js`, `lidar-scan.js` | The LiDAR: its panel and the point cloud, and the ray math. |
@@ -343,6 +353,7 @@ Checks to run before a change goes live (from the lab folder):
 node tools/build-robot-pages.mjs --check   # every robot page is built from its page.html
 node tools/check-configs.mjs               # every config.js and "Show me" step matches its URDF
 cd tools && npm install && node check-reach.mjs   # reach view numbers (arm pages)
+node check-hand.mjs                               # Drag the hand: every arm, with its limits and collision check (still in tools/)
 node check-lidar.mjs                              # LiDAR mode: point cloud, room, moving (still in tools/)
 node check-drive.mjs                              # how the wheels of the AMRs turn (still in tools/)
 node check-stereo.mjs                             # Camera mode: both cameras, depth, points (still in tools/)

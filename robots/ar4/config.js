@@ -4,6 +4,8 @@ const pick = { joint_2: 0.35, joint_3: 0.25, joint_5: 0.97, gripper_jaw1_joint: 
 export default {
   // Reach view (assets/js/reach.js): the link whose position is recorded.
   reach: { tip: 'link_6' },
+  // Drag the hand (assets/js/drag-hand.js): the point between the fingers, in meters from that link.
+  hands: [{ link: 'link_6', at: [0, 0, 0.055] }],
   urdf: '../../assets/robots/ar4/ar4.urdf',
   meshColors: true,
   viewDir: [0.8, 0.5, 1],
