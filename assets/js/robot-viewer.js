@@ -834,7 +834,7 @@ export function createRobotViewer(o) {
     onReady: (f) => { if (isReady) runReady(f); else readyCallbacks.push(f); },
     // For the LiDAR and Camera modes (room.js, move.js, lidar.js, stereo.js): the stage for a room, the dark look, and where the
     // robot stands: { x, y, turn }. See viewer-stage.js. `room` is set by room.js.
-    openRoom: stage.openRoom, closeRoom: stage.closeRoom, setDark: stage.setDark, setPlace: stage.setPlace, place: stage.place,
+    openRoom: stage.openRoom, closeRoom: stage.closeRoom, setDark: stage.setDark, setPlace: stage.setPlace, place: stage.place, fromAbove: stage.fromAbove,
     room: null,
     bodyPoints: (poses) => bodyPoints(robot, holder, poses),
     stopAll, showNote,

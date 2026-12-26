@@ -162,6 +162,8 @@ robot's page, and "Can be built" on the home page lists them. 19 of the 57 robot
 - LiDAR mode: a robot page shows the robot alone. "LiDAR mode" on the 3D view puts the robot in a room with
   objects, turns its LiDAR on and shows arrow buttons to move it. The "Point cloud" check box on the 3D view
   turns only the dots on and off. "Exit LiDAR" brings the robot alone back, with the camera where it was.
+  "Top" shows the whole room like a map, with an orange arrow for the way the robot faces. There the camera stays
+  still while the robot moves; in every other view it goes along with the robot.
   In a link, `lidar=1` opens the mode, `cloud=0` leaves the point cloud off and `at=x,y,turn` keeps the
   robot's place. Test: `cd tools && npm install && node check-lidar.mjs`.
 - The room (`assets/js/room.js`, `move.js`): walls, a person, a table, a chair, shelves, boxes and a sofa, all
@@ -345,6 +347,7 @@ node tools/check-configs.mjs               # every config.js and "Show me" step 
 cd tools && npm install && node check-reach.mjs   # reach view numbers (arm pages)
 node check-lidar.mjs                              # LiDAR mode: point cloud, room, moving (still in tools/)
 node check-drive.mjs                              # how the wheels of the AMRs turn (still in tools/)
+node check-top-view.mjs                           # "Top" in the room shows all of it (still in tools/)
 node check-stereo.mjs                             # Camera mode: both cameras, depth, points (still in tools/)
 node check-no-3d.mjs                              # robot page on a device with no 3D graphics (still in tools/)
 ```
@@ -397,6 +400,7 @@ python3 -m http.server 8000 --directory /tmp/site
    | `node check-reach.mjs` | the reach of the arms, against the makers' numbers |
    | `node check-drive.mjs` | the wheels roll without slipping |
    | `node check-lidar.mjs [robot...]` | the LiDAR mode |
+   | `node check-top-view.mjs` | "Top" in the room: all of it fits, the camera stays still, the arrow points ahead |
    | `node check-stereo.mjs [robot...]` | the Camera mode |
    | `node check-no-3d.mjs` | a page still works on a device without 3D graphics |
 

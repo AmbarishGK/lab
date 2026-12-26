@@ -275,7 +275,7 @@ for (const { slug, cfgFile, cfg, s, isSecond } of sensors) {
     robot, scene, room: null, jointNames, pose, homePose: () => homePose,
     onReady: (fn) => fn(viewer), onFrame: (fn) => frameFns.push(fn), redraw: () => { wanted = true; }, render: () => {},
     openRoom: () => { seen.stage = 'room'; }, closeRoom: () => { seen.stage = 'robot'; viewer.setPlace({ x: 0, y: 0, turn: 0 }); },
-    getView: () => [-3, 3, 3, 0, 0, 0], stopAll: () => {}, locks: () => locked,
+    getView: () => [-3, 3, 3, 0, 0, 0], fromAbove: () => false, stopAll: () => {}, locks: () => locked,
     showNote: (text) => { seen.note = text; }, showRobot: (on) => { seen.robot = on; }, setDark: (light) => { seen.dark = light; },
     setPose: (values) => { for (const [n, v] of Object.entries(values)) robot.setJointValue(n, v); },
     bodyPoints: (poses) => bodyPoints(robot, holder, poses),

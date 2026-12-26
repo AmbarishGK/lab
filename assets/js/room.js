@@ -8,9 +8,11 @@
 // A robot that stands still can have its own things around it, such as the table of ALOHA 2 (room-table.js).
 // Obstacles that the visitor adds belong to the room, and stay when it closes.
 //
+// The view button "Top" shows the whole room like a map (lookFromAbove in viewer-stage.js).
+//
 // Positions are in the floor frame (see lidar-scan.js, also for the shapes): meters, x to the robot's front and
 // y to its left at the start, z up. The robot starts at (0, 0), with about 1 m free around it.
-import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, MeshStandardMaterial, Color } from '../../vendor/lab-vendor.min.js';
+import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, BufferGeometry, BufferAttribute, MeshStandardMaterial, Color, Box3 } from '../../vendor/lab-vendor.min.js';
 import { isDark } from './viewer-format.js';
 import { setupMove } from './move.js';
 
@@ -20,7 +22,7 @@ const ball = (x, y, z, r) => ({ shape: 'ball', x, y, z, r });
 
 // The inside of the room, 6 by 6 m. There is no ceiling, and the walls behind the robot and to its right are
 // only 1 m high, so you can look in from there.
-export const ROOM = { x: [-2, 4], y: [-3, 3] };
+export const ROOM = { x: [-2, 4], y: [-3, 3], height: 2.5 };
 
 // `inside` says on which side of a wall the room is: a wall is not drawn when you look at it from outside.
 const wall = (inside, ...shape) => ({ ...box(...shape), inside });
@@ -116,6 +118,7 @@ function createRoom(viewer, config) {
   function open() {
     if (before) return;
     before = viewer.getView(true);
+    nose = new Box3().setFromObject(viewer.robot).max.x;
     // The start view: from behind the robot, to its right and above. A narrow screen looks from farther away.
     const { target, dir, distance } = config.room.view;
     const aspect = viewport.clientWidth / viewport.clientHeight || 1.5;
@@ -139,6 +142,29 @@ function createRoom(viewer, config) {
     input.addEventListener('change', onChange);
     switches.append(el);
     return { el, input };
+  }
+
+  // ---------- which way the robot faces, seen from above ----------
+  // From above a small robot is only a few dots wide, so an orange arrow points ahead, just in front of it.
+  const arrow = new Mesh(
+    new BufferGeometry().setAttribute('position', new BufferAttribute(Float32Array.of(0.5, 0, 0, -0.5, 0.45, 0, -0.2, 0, 0, 0.5, 0, 0, -0.2, 0, 0, -0.5, -0.45, 0), 3)),
+    new MeshStandardMaterial({ color: 0x000000, emissive: 0xff8a00, flatShading: true, depthTest: false }),
+  );
+  arrow.name = 'heading';
+  arrow.rotation.x = -Math.PI / 2; // flat on the floor
+  arrow.renderOrder = 10;     // on top of the dots
+  arrow.raycast = () => {};   // it never catches a click or a drag
+  arrow.visible = false;
+  viewer.scene.add(arrow);
+  let nose = 0;               // meters from the robot's middle to its front, measured when the room opens
+  function placeArrow() {
+    arrow.visible = !!before && viewer.fromAbove();
+    if (!arrow.visible) return;
+    const [, height] = viewer.getView(), { x, y, turn } = viewer.place();
+    const long = height * 0.04, ahead = nose + long; // the same size on the screen from any height
+    arrow.scale.setScalar(long);
+    arrow.position.set(x + Math.cos(turn) * ahead, 0, -(y + Math.sin(turn) * ahead));
+    arrow.rotation.z = turn;
   }
 
   // ---------- drawing ----------
@@ -185,6 +211,7 @@ function createRoom(viewer, config) {
 
   // Just before each frame: leave out the walls that are seen from outside.
   viewer.onFrame(() => {
+    placeArrow();
     const [cx, , cz] = viewer.getView();
     for (const sh of shapes) if (sh.inside) meshes.get(sh).visible = (cx - sh.x) * sh.inside[0] + (-cz - sh.y) * sh.inside[1] > 0;
   });
@@ -227,11 +254,12 @@ function createRoom(viewer, config) {
     setLidar(on, lamps = 1) { lidarOn = on; light = lamps; paint(); },
     /** Runs f with the normal colors and all walls showing, as someone in the room sees it. */
     asSeen(f) {
+      arrow.visible = false;
       const was = lidarOn, hidden = shapes.map((sh) => meshes.get(sh)).filter((m) => !m.visible), shown = group.visible;
       lidarOn = false; paint();
       hidden.forEach((m) => { m.visible = true; });
       group.visible = true;
-      try { f(); } finally { lidarOn = was; paint(); hidden.forEach((m) => { m.visible = false; }); group.visible = shown; }
+      try { f(); } finally { placeArrow(); lidarOn = was; paint(); hidden.forEach((m) => { m.visible = false; }); group.visible = shown; }
     },
     /**
      * The shape that a robot with these surface points (viewer.bodyPoints) touches at this place, or comes
