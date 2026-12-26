@@ -73,7 +73,8 @@ export function openLidar(viewer, panel, s, cloud = true) {
   panel.innerHTML = `
     <h2 class="panel-title">LiDAR</h2>
     <p class="panel-note"><strong>Simulated, not real sensor data.</strong> ${s.sees}</p>
-    <p class="panel-note">Use the <strong>Point cloud</strong> check box on the 3D view to turn the dots on or off. ${mounts.length > 1 ? 'The orange balls are the sensors.' : 'The orange ball is the sensor.'}</p>
+    <p class="panel-note">Use the <strong>Point cloud</strong> check box on the 3D view to turn the dots on or off. ${mounts.length > 1 ? 'The orange balls are the sensors.' : 'The orange ball is the sensor.'}
+      <strong>Top</strong> shows the whole room, with an orange arrow for the way the robot faces.</p>
     <div class="lidar-options">
       ${flat ? '' : `<span class="opt-group" role="group" aria-label="Color of the dots">
         <span class="opt-label">Color</span>

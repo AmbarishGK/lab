@@ -14,6 +14,9 @@ import { prefersLessMotion } from './motion.js';
 // Named camera views. URDF x points to the robot's front and y to its left;
 // in the 3D scene they are +x and -z (y is up).
 const VIEW_DIRS = { front: [1, 0, 0], side: [0, 0, -1], top: [0.001, 1, 0], under: [0.001, -1, 0] };
+// In a room, Top looks at the whole room from straight above, with the front of the room at the top of the screen.
+// The camera counts as "from above" when it looks this steeply down (1 is straight down), from at least this far (meters).
+const STEEP = 0.95, HIGH = 5;
 // How bright: the sky light, the main lamp and the second lamp.
 const LIGHTS = [1.6, 2.2, 0.6];
 const GLIDE_MS = 700; // time for the camera to go to the room and back
@@ -112,6 +115,7 @@ export function createStage({ canvas, requestRender, floorToggle, underButton, v
   let homeView = null;          // where Reset view looks from: { target, pos }
   let robotView = null;         // the same for the robot alone; the named views (Front, Side, ...) use it
   let robotStage = null;        // the stage's size for the robot alone, see setStage
+  let openedRoom = null;        // the room that is open now (see openRoom), or null
   let standing = 0;             // the holder's height with the robot standing on the floor
 
   /**
@@ -186,11 +190,13 @@ export function createStage({ canvas, requestRender, floorToggle, underButton, v
    * Makes the stage big enough for a room, and moves the camera to see it.
    * @param {object} r
    * @param {number[]} r.x, r.y   the room's floor from and to, in meters (x to the robot's front, y to its left)
+   * @param {number} [r.height]   its walls' height. Then Top shows the whole room; without walls it shows the robot
    * @param {number[]} r.target   where the room's start view looks, in three.js (Y-up) axes
    * @param {number[]} r.dir      where it looks from: direction from the target
    * @param {number} r.distance   and how far away
    */
-  function openRoom({ x, y, target, dir, distance }) {
+  function openRoom({ x, y, height, target, dir, distance }) {
+    openedRoom = { x, y, height };
     const w = x[1] - x[0], d = y[1] - y[0], cx = (x[0] + x[1]) / 2, cz = -(y[0] + y[1]) / 2;
     const half = Math.hypot(w, d) / 2, side = Math.max(w, d);
     setStage({
@@ -203,8 +209,9 @@ export function createStage({ canvas, requestRender, floorToggle, underButton, v
   }
   /** Back to the robot alone, at its start spot, with the camera at `view` ([x, y, z, targetX, targetY, targetZ]). */
   function closeRoom(view) {
-    setStage(robotStage);
     setPlace({ x: 0, y: 0, turn: 0 });
+    openedRoom = null;
+    setStage(robotStage);
     homeView = robotView;
     glideTo({ pos: new Vector3(...view.slice(0, 3)), target: new Vector3(...view.slice(3)) });
   }
@@ -246,11 +253,16 @@ export function createStage({ canvas, requestRender, floorToggle, underButton, v
     lamps.forEach((l, i) => { l.intensity = LIGHTS[i]; });
     try { f(); } finally { lamps.forEach((l, i) => { l.intensity = was[i]; }); }
   }
+  /** Does the camera look down on the whole room? Then the page is like a map, see setPlace and room.js. */
+  function fromAbove() {
+    const height = camera.position.y - controls.target.y, far = camera.position.distanceTo(controls.target);
+    return !!(openedRoom && openedRoom.height) && far > HIGH && height > STEEP * far;
+  }
   // Where the robot stands on the floor: x and y in meters from the start spot, turn in radians to the left.
-  // The camera goes along with it.
+  // The camera goes along with it, but not from above: there the room stays still and you see the robot move in it.
   let place = { x: 0, y: 0, turn: 0 };
   function setPlace({ x, y, turn, drop = 0 }) { // drop: how far the body sinks, in meters (while walking)
-    const dx = x - place.x, dz = place.y - y;
+    const follow = !fromAbove(), dx = follow ? x - place.x : 0, dz = follow ? place.y - y : 0;
     if (glide) for (const v of [glide.from.pos, glide.from.target, glide.to.pos, glide.to.target]) { v.x += dx; v.z += dz; }
     place = { x, y, turn };
     holder.position.set(x, standing - drop, -y);
@@ -273,17 +285,28 @@ export function createStage({ canvas, requestRender, floorToggle, underButton, v
   function resetView() {
     if (homeView) look(homeView.target, homeView.pos);
   }
+  // The whole room from straight above, as big as it fits. The tops of the walls are nearer, so they need the most space.
+  function lookFromAbove({ x, y, height }) {
+    stopGlide();
+    const long = (x[1] - x[0]) / 2, wide = (y[1] - y[0]) / 2; // half the room, up and across the screen
+    const far = Math.max(long, wide / camera.aspect) / Math.tan(camera.fov * Math.PI / 360) * 1.05 + height;
+    controls.target.set((x[0] + x[1]) / 2, 0, -(y[0] + y[1]) / 2);
+    camera.position.copy(controls.target).add(new Vector3(-0.001 * far, far, 0)); // a hair behind, so the front is up
+    controls.update();
+    requestRender();
+  }
   // One of the named views of the robot: 'front', 'side', 'top' or 'under', at the start view's distance.
   function showView(name) {
     if (!robotView || !VIEW_DIRS[name]) return;
     if (name === 'under' && solidOn()) return;
+    if (name === 'top' && openedRoom && openedRoom.height) { lookFromAbove(openedRoom); return; }
     const { target } = robotView, dist = robotView.pos.distanceTo(target);
     look(target, target.clone().addScaledVector(new Vector3(...VIEW_DIRS[name]).normalize(), dist), place.turn);
   }
 
   return {
     scene, camera, controls, holder,
-    frameRobot, resetView, showView, openRoom, closeRoom, setDark, asSeen, setPlace, updateStage, stepGlide, stopGlide,
+    frameRobot, resetView, showView, openRoom, closeRoom, setDark, asSeen, setPlace, fromAbove, updateStage, stepGlide, stopGlide,
     glidingTo: () => glide && glide.to,
     place: () => ({ ...place }),
     /** Show or hide the floor, grid and shadow. */

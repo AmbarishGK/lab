@@ -159,7 +159,14 @@ html.is-embed .viewer-hint { display: none; }
   background: var(--card); border: 1px solid var(--line);
 }
 .room-switches .check { min-height: 32px; font-weight: 600; }
-@media (max-width: 600px) { .room-switches { top: 2.6rem; } } /* under the short hint */
+/* On a phone the box takes the place of the short hint, with the check box and the legend side by side: a tall box
+   would cover the table and the shelves in the Top view. */
+@media (max-width: 600px) {
+  .room-switches { width: max-content; max-width: calc(100% - 1.2rem); }
+  .room-switches > div { display: flex; align-items: center; gap: .8rem; }
+  .room-switches .lidar-legend { width: 11rem; gap: .1rem; padding: .15rem 0; }
+  .viewer:has(.room-switches:not([hidden], :empty)) .viewer-hint { visibility: hidden; }
+}
 html.is-embed .room-switches { top: 2.9rem; }                 /* under "Open in Robot Lab" */
 /* The point cloud (assets/js/lidar.js): a dark 3D view, so the colored dots stand out (in the light theme too). */
 .viewer.is-lidar, :root[data-theme="dark"] .viewer.is-lidar { background: #0d1017; }
@@ -167,7 +174,7 @@ html.is-embed .room-switches { top: 2.9rem; }                 /* under "Open in 
 .viewer.is-lidar .room-switches { color: #e8ecf5; background: rgba(13, 16, 23, .8); border-color: #39415a; }
 .viewer.is-lidar .room-switches .check input { accent-color: #8bb8ff; }
 .lidar-legend { display: grid; gap: .25rem; padding-bottom: .3rem; font-size: .76rem; line-height: 1.2; }
-.lidar-legend[hidden], .lidar-options[hidden], .room-switches[hidden], .room-switches:empty { display: none; }
+.room-switches .lidar-legend[hidden], .lidar-options[hidden], .room-switches[hidden], .room-switches > [hidden], .room-switches:empty { display: none; }
 .lidar-scale { height: .5rem; border-radius: 3px; }
 .lidar-ends { display: flex; justify-content: space-between; }
 /* The stereo camera's panel (assets/js/stereo.js): the two pictures and the depth picture. */
